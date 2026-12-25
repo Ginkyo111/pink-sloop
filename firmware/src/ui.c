@@ -29,7 +29,9 @@ static uint32_t up_gen;                      /* bumped on every user bank change
 static uint8_t sync_reload;                  /* engine / preset / project / user preset loaded: editor RELOAD push */
 
 #define ACC C_HI                   /* amber everywhere; white is the only accent */
-#define VAL(c) ((c) == ui.hot_col && ui.hot_t ? C_WHITE : TE_COL[(c) & 3u])   /* LIVE: one colour per knob */
+/* Pink Sloop: a colour is an instrument: a page is in its track's colour, a page about the whole box in white */
+static uint16_t ui_acc(void);
+#define VAL(c) ((c) == ui.hot_col && ui.hot_t ? C_WHITE : ui_acc())
 #define RATIO(d, v) ((d)->max > (d)->min ? ((int32_t)(v) - (d)->min) * 1000 / ((d)->max - (d)->min) : -1)
 /* layout: four 60 px columns, 4 px inset */
 /* Terminus 8x16 (S) and 16x32 (L) */
@@ -95,6 +97,7 @@ static struct {
 } ui;
 
 UI_SMALL static const page_t *cur_page(void) { return &PAGES[ui.page]; }
+UI_SMALL static uint16_t ui_acc(void) { return !ui.home && cur_page()->scope == SC_GLOBAL ? C_HI : TE_COL[song.sel & 3u]; }
 static int32_t accel(uint32_t role, int32_t s, int32_t range);   /* ui_input.c */
 static void layer_screen_draw(void);                            /* ui_layers.c */
 static void hold_screen_draw(void);

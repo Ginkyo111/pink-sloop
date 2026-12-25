@@ -87,7 +87,7 @@ UI_SMALL static void cv_card(int32_t x, int32_t y, int32_t w, int32_t h, int32_t
 UI_SMALL static void cv_tile(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c) { cv_card(x, y, w, h, h < 12 ? 2 : 4, c); }
 UI_SMALL static void cv_panel(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c, int32_t t)
 {
-    cv_card(x, y, w, h, h < 12 ? 2 : 4, jg_mix(jg_mix(pal_bg, te_g[0], 170), c, t * 3 / 4));
+    cv_card(x, y, w, h, h < 12 ? 2 : 4, jg_mix(RGB(20,16,20), c, c == C_HI ? t / 4 : t * 3 / 4));
 }
 /* a gauge: a thin groove, the fill, a bead; ratio 0..1000 */
 UI_SMALL static void cv_gauge(int32_t x, int32_t y, int32_t w, int32_t ratio, uint16_t c, int live)

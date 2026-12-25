@@ -173,7 +173,7 @@ UI_SMALL static void draw_menu(void)
             for (i = 0; i < MS_COUNT; i++) {        /* the sections as tabs: this one lit */
                 int32_t w = text_w(&FONT_S, MS_NAME[i]);
                 if (i == sec)
-                    cv_tile(x - 3, 3, w + 6, 18, TE_COL[sec & 3u]);
+                    cv_tile(x - 3, 3, w + 6, 18, TE_COL[0]);
                 cv_text(x, 4, &FONT_S, MS_NAME[i], i == sec ? C_INK : C_GRAY);
                 x += w + 6;                         /* (2.7.1: five sections: 6, the last ends at 236) */
             }
@@ -184,9 +184,9 @@ UI_SMALL static void draw_menu(void)
                 uint16_t vc;
                 const char *v = mi_value(i, &vc);
                 char k[4] = {'K', (char)('1' + r), 0, 0};
-                cv_panel(1, y - 1, 238, dy - 2, TE_COL[r & 3u], cur ? 84 : 10);
-                cv_tile(7, y + 6, 32, 32, TE_COL[r & 3u]);     /* its picture on a tile of the knob's colour */
-                xv = cv_text(46, y, &FONT_S, k, TE_COL[r & 3u]);
+                cv_panel(1, y - 1, 238, dy - 2, TE_COL[0], cur ? 84 : 10);
+                cv_tile(7, y + 6, 32, 32, TE_COL[0]);     /* its picture on a tile of the knob's colour */
+                xv = cv_text(46, y, &FONT_S, k, TE_COL[0]);
                 cv_text(xv + 6, y, &FONT_S, MI_NAME[i], cur ? C_WHITE : C_GRAY);
                 if (v[0] && text_w(&FONT_L, v) <= 190) {
                     xv = cv_text(46, y + 16, &FONT_L, v, cur && vc == C_HI ? C_WHITE : vc);
@@ -195,7 +195,7 @@ UI_SMALL static void draw_menu(void)
                 } else {
                     xv = cv_text(46, y + 24, &FONT_S, "OCT+ OPENS", cur ? C_WHITE : C_AMB);
                 }
-                art_draw(MI_ART[i], 11, y + 10, C_INK, TE_COL[r & 3u]);
+                art_draw(MI_ART[i], 11, y + 10, C_INK, TE_COL[0]);
                 if (i == MI_COLOR) {                    /* the palette's colours */
                     uint32_t q;
                     for (q = 0; q < 5u; q++)

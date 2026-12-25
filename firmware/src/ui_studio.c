@@ -75,7 +75,7 @@ UI_SMALL static void te_play_icon(int32_t x, int32_t y, int playing)
     int32_t i;
     if (playing)
         for (i = 0; i < 12; i++)
-            cv_rect(x + i, y + i / 2, 1, 14 - i / 2 * 2, jg_mix(TE_COL[1], C_WHITE, 220 - i * 14));   /* a triangle */
+            cv_rect(x + i, y + i / 2, 1, 14 - i / 2 * 2, C_WHITE);   /* a triangle */
     else
         cv_card(x, y + 1, 12, 12, 3, TE_G4);
 }
@@ -95,6 +95,7 @@ UI_SMALL static void te_text_c(int32_t cx, int32_t y, const char *s, uint16_t c)
 
 /* the dial strip: KNOB 1..4, label + value under each (a dial with no label: an empty column); a
  * message replaces it */
+static uint8_t te_dial_of;               /* the four knobs are about: 0 the selected track, 1 a track each, 2 the whole mix */
 UI_SMALL static void te_dials(int32_t y0, const char *const lab[4], const char *const val[4], const int32_t ratio[4],
                      uint32_t sig, uint32_t *cache)
 {
@@ -118,8 +119,9 @@ UI_SMALL static void te_dials(int32_t y0, const char *const lab[4], const char *
         int32_t cx = 30 + 60 * (int32_t)k;
         if (!lab[k][0])
             continue;
-        te_dial(cx, 14, 11, ratio[k], TE_COL[k], TE_DIM[k]);
-        te_text_c(cx, 26, lab[k], ui.hot_t && ui.hot_col == k ? TE_COL[k] : TE_G3);
+        uint16_t c = te_dial_of == 2u ? C_HI : TE_COL[te_dial_of ? k : song.sel & 3u];
+        te_dial(cx, 14, 11, ratio[k], c, jg_mix(pal_bg, c, 85));
+        te_text_c(cx, 26, lab[k], ui.hot_t && ui.hot_col == k ? c : TE_G3);
     }
     cv_blit(0, (uint32_t)y0);
     cv_begin(240, 16, C_BLACK);                         /* the values: white while turned */
@@ -367,7 +369,7 @@ UI_SMALL static void studio_tracks_draw(void)
                 if (on == 2u && !silent)
                     cv_tile(sx, 21, 8, 9, at ? C_WHITE : selected || i == TRK_DRUM ? col : jg_mix(dim, col, 220));
                 else if (on)
-                    cv_card(sx, 21, 8, 9, 2, on == 2u ? TE_G3 : at ? TE_G3 : jg_mix(pal_bg, TE_G2, 170));
+                    cv_card(sx, 21, 8, 9, 2, on == 2u ? TE_G3 : at ? TE_G3 : jg_mix(pal_bg, col, 46));
                 if (at)
                     cv_rect(sx, 32, 8, 2, C_WHITE);
             }
@@ -552,7 +554,7 @@ UI_SMALL static void drum_screen_draw(void)
                 if (pad_lit[i])
                     cv_tile(x, y + 1, 56, 22, TE_DRUM);
                 else
-                    cv_panel(x, y + 1, 56, 22, TE_COL[i / 4u], i == drum_lane ? 60 : 14);
+                    cv_panel(x, y + 1, 56, 22, TE_DRUM, i == drum_lane ? 60 : 14);
                 if (drum_page == 2u && (drum_tune[i] || drum_dec[i]))
                     cv_rect(x + 3, y + 3, 4, 4, TE_DRUM);
                 te_text_c(x + 28, y + 4, LANE_SHORT[i], pad_lit[i] ? C_BLACK : i == drum_lane ? C_WHITE : TE_G4);
@@ -892,7 +894,7 @@ UI_SMALL static void rec_rows(uint32_t rt, uint32_t take, uint32_t y0, uint32_t 
             uint32_t a = j * len / 16u, z = (j + 1u) * len / 16u, k, on = 0;
             if (z == a) z = a + 1u;
             for (k = a; k < z && k < NSTEP; k++) if (trk_step_on(t, k)) on = 1;
-            cv_rect(106 + (int32_t)j * 8, y + 5, 6, 8, on ? (armed ? TE_COL[i] : TE_DIM[i]) : TE_G1);
+            cv_rect(106 + (int32_t)j * 8, y + 5, 6, 8, on ? (armed ? TE_COL[i] : TE_DIM[i]) : jg_mix(pal_bg, TE_COL[i], 36));
         }
     }
     cv_blit(0, y0);
@@ -925,7 +927,7 @@ UI_SMALL static void rec_screen_draw(void)
             uint32_t n = secs > 99u ? 99u : secs;
             body = sig;
             cv_begin(240, 106, C_BLACK);
-            te_disc(18, 30, 9, blink ? TE_RED : TE_DIM[3]);
+            te_disc(18, 30, 9, blink ? TE_RED : jg_mix(TE_RED, 0, 170));
             if (n >= 10u)
                 te_digit(36, 4, 32, 56, 7, n / 10u, C_WHITE);
             te_digit(76, 4, 32, 56, 7, n % 10u, C_WHITE);
@@ -971,7 +973,7 @@ UI_SMALL static void rec_screen_draw(void)
             cv_text(144, 14, &FONT_S, "count-in", TE_G4);
             cv_text(144, 34, &FONT_S, "rec: cancel", TE_G3);
         } else {
-            te_disc(28, 30, 18, blink ? TE_RED : TE_DIM[3]);
+            te_disc(28, 30, 18, blink ? TE_RED : jg_mix(TE_RED, 0, 170));
             te_disc(28, 30, 7, C_BLACK);
             cv_text(60, 6, &FONT_S, L1[m], C_WHITE);
             cv_text(60, 24, &FONT_S, L2[m], TE_G4);

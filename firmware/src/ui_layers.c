@@ -710,7 +710,7 @@ UI_SMALL static void layer_screen_draw(void)
     int32_t ratio[4] = {-1, -1, -1, -1};
     uint32_t i, layer = ui.layer, sel = song.sel;
     track_t *t = TSEL;
-    uint16_t col = TE_COL[sel & 3u];
+    uint16_t col = layer == LY_FX ? C_WHITE : TE_COL[sel & 3u];      /* (PUNCH plays on the whole mix) */
     if (!layer_shown) {
         ui_clear(0, 0, 240, 240);
         ui.force = 1;
@@ -729,7 +729,7 @@ UI_SMALL static void layer_screen_draw(void)
     sub[7] = 0;
     switch (layer) {
     case LY_FX:                                         /* the 27 punch-in effects: 16 white keys, 11 black */
-        col = TE_DRUM;
+        col = C_WHITE;
         str_cpy(sub, thr_req == 3u ? "rev + echo throw" : thr_req == 2u ? "echo throw" : thr_req ? "rev throw" : "hold + key",
                 sizeof sub);
         for (i = 0; i < PUNCH_NFX; i++) {
@@ -741,7 +741,7 @@ UI_SMALL static void layer_screen_draw(void)
             str_cpy(tl[i].lab, PSHORT[i], 8);
             tl[i].bg = on ? C_WHITE : black ? C_BLACK : TE_G1;
             tl[i].fg = on ? C_BLACK : black ? TE_G3 : TE_G4;
-            tl[i].top = on || black ? 0 : TE_DIM[i / 4u];
+            tl[i].top = on || black ? 0 : TE_G2;
         }
         lab[0] = "filter", lab[1] = "dust", lab[2] = "duck", lab[3] = "trk flt";
         str_cpy(hdr_r, "fade ", sizeof hdr_r);          /* (2.7.2) SELECT sets the fade; shown top right */
@@ -923,7 +923,7 @@ UI_SMALL static void layer_screen_draw(void)
     }
     case LY_SCALE: {                                    /* the white keys' notes / chords; the root lit */
         uint32_t root = (uint32_t)trk[0].p[P_ROOT] % 12u, mask = SCALE_MASK[clamp(trk[0].p[P_SCALE], 0, NSCALES - 1)];
-        col = TE_COL[1];
+        col = TE_COL[song.sel & 3u];
         str_cpy(sub, "key: ", sizeof sub);
         str_cpy(sub + 5, N_NOTE[root], 4);
         str_cpy(sub + str_len(sub), " ", 2);
@@ -1052,7 +1052,9 @@ UI_SMALL static void layer_screen_draw(void)
     {   /* (a message shows in the title: the dials stay) */
         uint8_t m = ui.msg_t;
         ui.msg_t = 0;
-        te_dials(184, lab, val, ratio, layer * 7919u, &foot);
+        te_dial_of = layer == LY_MIX ? 1u : layer == LY_FX ? 2u : 0u;
+        te_dials(184, lab, val, ratio, layer * 7919u + song.sel, &foot);
+        te_dial_of = 0;
         ui.msg_t = m;
     }
 }

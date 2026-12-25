@@ -58,7 +58,7 @@ UI_SMALL static void draw_head(void)
     }
     if (song.playing) {                               /* > play, square stop */
         for (i = 0; i < 10u; i++)
-            cv_rect(4 + (int32_t)i, 4 + (int32_t)i / 2, 1, 11 - (int32_t)i / 2 * 2, jg_mix(TE_COL[1], C_WHITE, 200 - (int32_t)i * 16));
+            cv_rect(4 + (int32_t)i, 4 + (int32_t)i / 2, 1, 11 - (int32_t)i / 2 * 2, C_WHITE);
     } else {
         cv_card(3, 5, 10, 10, 2, C_HI);
     }
@@ -98,7 +98,7 @@ UI_SMALL static void draw_head(void)
         cv_card(bx + 1, 5, 15, 9, 2, jg_mix(pal_bg, 0, 90));
         cv_rect(bx + 17, 7, 2, 5, C_AMB);
         for (k = 0; k < lvl; k++)
-            cv_rect(bx + 2 + k * 5, 6, 3, 7, lvl == 1 && batt_level() <= 1 ? TE_RED : TE_COL[1]);
+            cv_rect(bx + 2 + k * 5, 6, 3, 7, lvl == 1 && batt_level() <= 1 ? TE_RED : C_HI);
         if (usb.config && !usb.suspended)
             cv_text(bx - 28, 1, &FONT_S, "USB", C_DIM);
     }
@@ -160,16 +160,16 @@ UI_SMALL static void draw_column(uint32_t c, const char *label, const char *val,
     cv_begin(60, Y_SEP_END - COL_Y, C_BLACK);
     if (l[0]) {                                         /* the card: the knob's colour on its left, brighter while turned */
         int hot = vc == C_WHITE;
-        cv_panel(1, 0, 58, 47, TE_COL[c & 3u], hot ? 96 : 16);
-        cv_card(8, 0, 44, 2, 1, TE_COL[c & 3u]);
+        cv_panel(1, 0, 58, 47, ui_acc(), hot ? 96 : 16);
+        cv_card(8, 0, 44, 2, 1, ui_acc());
     }
     if (FELUCCA_ICONS && icon != ICON_NONE && l[0])
-        cv_icon(4, 5, icon, TE_COL[c & 3u]);            /* icon rows 1..10 = the label's cap height */
+        cv_icon(4, 5, icon, ui_acc());            /* icon rows 1..10 = the label's cap height */
     cv_text(l[0] ? LABEL_X + 4 : 4, 4, &FONT_S, l, C_AMB);
     x = cv_text(4, 21, &FONT_S, v, vc);
     cv_text(x + 3, 21, &FONT_S, u, C_GRAY);
     if (ratio >= 0)
-        cv_gauge(5, 39, gw - 2, ratio, vc == C_DIM ? C_DIM : TE_COL[c & 3u], vc == C_WHITE);
+        cv_gauge(5, 39, gw - 2, ratio, vc == C_DIM ? C_DIM : ui_acc(), vc == C_WHITE);
     cv_blit(c * 60u, COL_Y);
 }
 
@@ -211,8 +211,8 @@ UI_SMALL static void graph_adsr(const track_t *t, uint16_t c)
     }
     graph_ruler(bot);
     cv_curve(y, bot, c);
-    cv_node(x1, y[x1] >> 4, TE_COL[0]), cv_node(x1 + d, y[x1 + d] >> 4, TE_COL[1]);     /* the knobs' points */
-    cv_node(x3, y[x3] >> 4, TE_COL[2]), cv_node(232, y[232] >> 4, TE_COL[3]);
+    cv_node(x1, y[x1] >> 4, C_WHITE), cv_node(x1 + d, y[x1 + d] >> 4, C_WHITE);     /* the knobs' points */
+    cv_node(x3, y[x3] >> 4, C_WHITE), cv_node(232, y[232] >> 4, C_WHITE);
 #undef EGY
 }
 
@@ -389,7 +389,7 @@ UI_SMALL static void graph_fx(const track_t *t, uint16_t c)       /* four faders
     (void)c;
     for (i = 0; i < 4u; i++) {
         int32_t h = t->p[P_DIST + i] * 80 / 127, x = (int32_t)i * 60;
-        uint16_t k = TE_COL[i];
+        uint16_t k = ui_acc();
         cv_panel(x + 1, -22, 58, 120, k, 8);
         for (y = 0; y <= 10; y++)
             cv_rect(x + 14, 8 + y * 8, y % 5 ? 4 : 7, 1, C_DIM), cv_rect(x + (y % 5 ? 42 : 39), 8 + y * 8, y % 5 ? 4 : 7, 1, C_DIM);
@@ -505,8 +505,8 @@ UI_SMALL static void graph_browse(void)
             str_cpy(tag, preset_kind(n), sizeof tag);
             str_cpy(nm, ENGINES[e]->presets[k].name, sizeof nm);
         }
-        {   /* the kind's own colour; the rows fade away from the one picked */
-            uint16_t k = TE_COL[str_hash(5u, tag) >> 7 & 3u];
+        {   /* the track's colour; the rows fade away from the one picked */
+            uint16_t k = TE_COL[song.sel & 3u];
             int32_t far = (row < 0 ? -row : row) * 46;
             if (sel) {
                 cv_tile(2, y - 1, 236, 18, TE_COL[song.sel & 3u]);
@@ -538,7 +538,7 @@ UI_SMALL static void graph_user(void)
         if (sel)
             cv_tile(2, y - 1, 236, 18, used ? TE_COL[song.sel & 3u] : C_DIM);
         else
-            jg_oval(7 * 16, (y + 8) * 16, 36, 36, 0, used ? TE_COL[1] : C_LINE);
+            jg_oval(7 * 16, (y + 8) * 16, 36, 36, 0, used ? TE_COL[song.sel & 3u] : C_LINE);
         cv_text(14, y, &FONT_S, tag, sel ? C_INK : C_GRAY);
         cv_text(54, y, &FONT_S, nm, sel ? C_INK : used ? C_HI : C_DIM);
     }
@@ -760,7 +760,7 @@ UI_SMALL static void graph_big(void)
         n += ui.big_l[c][0] != 0;
     for (c = 0; c < 4u; c++) {                          /* a card a knob: icon and name, the value, its gauge */
         int32_t x0 = c & 1u ? 121 : 1, y0 = c & 2u ? 62 : 0, w = 118, h = 60, x;
-        uint16_t k = TE_COL[c & 3u], vc = ui.big_c[c] == C_DIM ? C_DIM : ui.big_c[c] == C_WHITE ? C_WHITE : C_HI;
+        uint16_t k = ui_acc(), vc = ui.big_c[c] == C_DIM ? C_DIM : ui.big_c[c] == C_WHITE ? C_WHITE : C_HI;
         int hot = ui.big_c[c] == C_WHITE;
         if (!ui.big_l[c][0])
             continue;
@@ -853,8 +853,8 @@ UI_SMALL static void draw_graph(void)
     if (ui.hot_t && settings.zoom && !(top && (big_page(pg) || pg->graph == GR_ROLL) && !drum_note)) {   /* (the big values show it already) */                 /* focus (menu ZOOM): the touched value, large and white */
         int32_t x;
         top = 1;
-        cv_panel(4, 0, 146, 50, TE_COL[ui.hot_col & 3u], 80);
-        cv_text(12, 1, &FONT_S, ui.focus_l, TE_COL[ui.hot_col & 3u]);
+        cv_panel(4, 0, 146, 50, ui_acc(), 80);
+        cv_text(12, 1, &FONT_S, ui.focus_l, ui_acc());
         x = cv_text(12, 16, &FONT_L, ui.focus_v, C_WHITE);
         cv_text(x + 4, 30, &FONT_S, ui.focus_u, C_DIM);
     }
@@ -934,7 +934,7 @@ UI_SMALL static void draw_foot(void)
             if (step_on(st))
                 cv_tile(sx, 2, 12, 9, TE_COL[song.sel & 3u]);
             else
-                cv_card(sx, 2, 12, 9, 2, TE_G2);
+                cv_card(sx, 2, 12, 9, 2, jg_mix(pal_bg, TE_COL[song.sel & 3u], 58));
             if ((song.playing && si == t->seq_idx) || (song.seq_mode && si == ui.cursor)) {
                 cv_rect(sx + 1, 13, 10, 2, C_WHITE);
             }
