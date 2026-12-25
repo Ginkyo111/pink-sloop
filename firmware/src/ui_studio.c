@@ -95,6 +95,8 @@ UI_SMALL static void te_text_c(int32_t cx, int32_t y, const char *s, uint16_t c)
 
 /* the dial strip: KNOB 1..4, label + value under each (a dial with no label: an empty column); a
  * message replaces it */
+/* what plays on the whole mix (PUNCH): no track's colour, but the title's, from pink to blue, a row (a knob) each */
+static const uint16_t MIX_COL[4] = {RGB(255, 60, 170), RGB(176, 90, 255), RGB(70, 130, 255), RGB(0, 205, 255)};
 static uint8_t te_dial_of;               /* the four knobs are about: 0 the selected track, 1 a track each, 2 the whole mix */
 UI_SMALL static void te_dials(int32_t y0, const char *const lab[4], const char *const val[4], const int32_t ratio[4],
                      uint32_t sig, uint32_t *cache)
@@ -119,7 +121,7 @@ UI_SMALL static void te_dials(int32_t y0, const char *const lab[4], const char *
         int32_t cx = 30 + 60 * (int32_t)k;
         if (!lab[k][0])
             continue;
-        uint16_t c = te_dial_of == 2u ? C_HI : TE_COL[te_dial_of ? k : song.sel & 3u];
+        uint16_t c = te_dial_of == 2u ? MIX_COL[k] : TE_COL[te_dial_of ? k : song.sel & 3u];
         te_dial(cx, 14, 11, ratio[k], c, jg_mix(pal_bg, c, 85));
         te_text_c(cx, 26, lab[k], ui.hot_t && ui.hot_col == k ? c : TE_G3);
     }

@@ -660,7 +660,7 @@ UI_SMALL static void punch_tiles_draw(const tile_t *tl, uint32_t *cache)
                 continue;
             x = w % 4 < 3 ? 60 * (w % 4 + 1) - PT_BW / 2 : 238 - PT_BW;
             if (t->bg == C_BLACK)
-                cv_card(x, 0, PT_BW, 17, 4, TE_G3), cv_card(x + 1, 1, PT_BW - 2, 15, 3, C_INK);
+                cv_card(x, 0, PT_BW, 17, 4, jg_mix(0, t->top, 150)), cv_card(x + 1, 1, PT_BW - 2, 15, 3, C_INK);
             else                                        /* (an outline: a black key on the dark screen) */
                 cv_tile(x, 0, PT_BW, 17, t->bg);
             te_text_c(x + PT_BW / 2, 1, t->lab, t->fg);
@@ -739,9 +739,10 @@ UI_SMALL static void layer_screen_draw(void)
                                                           "pan", "freeze", "loop8t", "mono", "fade"};
             int on = punch.req == (int8_t)i, black = i >= 16u;
             str_cpy(tl[i].lab, PSHORT[i], 8);
-            tl[i].bg = on ? C_WHITE : black ? C_BLACK : TE_G1;
-            tl[i].fg = on ? C_BLACK : black ? TE_G3 : TE_G4;
-            tl[i].top = on || black ? 0 : TE_G2;
+            uint16_t mc = MIX_COL[(black ? (uint32_t)punch_key(PUNCH_BLACK[i - 16u] - 1u) : i) / 4u & 3u];
+            tl[i].bg = on ? mc : black ? C_BLACK : TE_G1;
+            tl[i].fg = on ? C_BLACK : black ? jg_mix(mc, C_WHITE, 90) : TE_G4;
+            tl[i].top = on ? 0 : mc;
         }
         lab[0] = "filter", lab[1] = "dust", lab[2] = "duck", lab[3] = "trk flt";
         str_cpy(hdr_r, "fade ", sizeof hdr_r);          /* (2.7.2) SELECT sets the fade; shown top right */
