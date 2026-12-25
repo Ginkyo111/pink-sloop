@@ -370,8 +370,12 @@ UI_SMALL static void vis_eq(void)
         int32_t h = clamp((vs.bar[i * 8 / 5] - 380) / 62, 0, 10);
         if (!cv_oy)                                 /* (once a picture) its peak: up with it, then it falls slowly */
             vs.cap[i] = (uint8_t)(vs.cap[i] <= h * 16 + 19 ? h * 16 + 15 : vs.cap[i] - 4);
-        if (vs.cap[i] >> 4 > h)
-            cv_rect(2 + i * 12, 235 - (vs.cap[i] >> 4) * 5, 8, 2, C_WHITE);
+        y = 235 - (vs.cap[i] >> 4) * 5 + cv_oy;
+        if (vs.cap[i] >> 4 > h && y >= 0 && y + 1 < (int32_t)cv_h) {      /* in negative: what is behind it, inverted */
+            int32_t x;
+            for (x = 0; x < 16; x++)
+                cv_px[(y + x / 8) * 240 + 2 + i * 12 + x % 8] ^= 0xFFFFu;
+        }
         for (y = 0; y <= h; y++)
             cv_rect(2 + i * 12, 234 - y * 5, 8, 3, y < 4 ? jg_mix(RGB(0, 235, 225), C_WHITE, y * 64) : jg_mix(C_WHITE, RGB(255, 50, 165), clamp(y - 4, 0, 4) * 64));
     }
