@@ -673,7 +673,7 @@ static char hdr_r[12] = "";                              /* (2.7.2) a value show
 UI_SMALL static void layer_title(const char *name, const char *sub, uint16_t col, uint32_t *cache)
 {
     uint32_t locked = ly_lock != LY_PLAY;
-    uint32_t sig = studio_hash(studio_hash(col, name), sub) + (ui.msg_t ? studio_hash(3u, ui.msg) : 0u) + locked * 7919u +
+    uint32_t sig = studio_hash(studio_hash(col, name), sub) + (ui.msg_t ? studio_hash(3u, ui.msg) : 0u) + locked * 7919u + cv_flash * 7001u +
                    (locked ? 0u : studio_hash(104729u, hdr_r));
     if (!ui.force && sig == *cache)
         return;

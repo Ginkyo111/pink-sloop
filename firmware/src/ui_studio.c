@@ -190,7 +190,7 @@ UI_SMALL static void te_header(const char *title, uint16_t tc, uint32_t *cache, 
                                (playing ? beat * 131u + TSEL->seq_idx * 7919u : 0u) + (uint32_t)song.g[G_CLOCK] * 77u +
                                arrangement_enabled * 5u + (ui.bpm_t != 0) * 104729u + song.solo * 37u, title);
     sig = sig * 31u + tc;
-    sig = sig * 31u + (uint32_t)(sect + 1) * 211u;    /* (2.7.2) the section A..D badge */
+    sig = sig * 31u + (uint32_t)(sect + 1) * 211u + cv_flash * 7001u;    /* (2.7.2) the section A..D badge */
     if (!ui.force && sig == *cache)
         return;
     *cache = sig;
@@ -343,14 +343,14 @@ UI_SMALL static void studio_tracks_draw(void)
         }
         b[13] = 0;
         h = studio_hash(selected + level * 7u + silent * 997u + rec * 1999u + solo * 4999u + len * 37u +
-                        song.playing * 7u + pos * 71u + bank * 13u, b);
+                        song.playing * 7u + pos * 71u + bank * 13u + cv_flash * 7001u, b);
         for (j = 0; j < len; j++) h = h * 31u + (uint32_t)trk_step_on(t, j);
         if (!ui.force && h == rows[i]) continue;
         rows[i] = h;
         cv_begin(240, 36, C_BLACK);
         trk_card(i, 1, 1, selected);
         trk_tile(i, 4, 3, selected);                   /* the track tile */
-        cv_text(36, 3, &FONT_S, b, selected ? C_WHITE : TE_G4);
+        cv_text(36, 3, &FONT_S, b, cv_flash ? col : selected ? C_WHITE : TE_G4);
         if (36 + text_w(&FONT_S, b) + 6 + text_w(&FONT_S, e) < 198)
             cv_text(36 + text_w(&FONT_S, b) + 6, 3, &FONT_S, e, selected ? col : TE_G3);
         if (rec) {
@@ -481,7 +481,7 @@ UI_SMALL static void drum_screen_draw(void)
         st[12] = 0;
         te_header(st, TE_DRUM, &head, -1);
     }
-    sig = kit * 131u + drum_page * 7u + drum_lane * 977u + bank * 31u + len + (uint32_t)drum_tweaked() * 7919u;   /* title band */
+    sig = kit * 131u + drum_page * 7u + drum_lane * 977u + bank * 31u + len + (uint32_t)drum_tweaked() * 7919u + cv_flash * 7001u;   /* title band */
     if (ui.force || sig != title_sig) {
         char b[8];
         title_sig = sig;

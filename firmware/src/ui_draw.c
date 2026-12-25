@@ -454,12 +454,12 @@ UI_SMALL static uint32_t graph_signature(void)
     const track_t *t = TSEL;
     uint32_t h = 2166136261u, i;
     if (ui.hot_t && settings.zoom)
-        h = str_hash(str_hash(str_hash(h ^ 0x5555u, ui.focus_v), ui.focus_l), ui.focus_u);
+        h = str_hash(str_hash(str_hash(h ^ 0x5555u ^ cv_flash, ui.focus_v), ui.focus_l), ui.focus_u);
     if (!ui.home)
         for (i = 0; i < 4u; i++)
             h = h * 31u + (uint32_t)(big_r[i] + 1) + big_ic[i] * 1009u;
     if (!ui.home && big_page(pg))                    /* the big values: as the columns show them */
-        for (i = 0; i < 4u; i++)
+        for (i = 0, h += cv_flash; i < 4u; i++)
             h = str_hash(str_hash(str_hash(h ^ ui.big_c[i] * 31u, ui.big_v[i]), ui.big_l[i]), ui.big_u[i]);
     if (ui.home)
         return h ^ (ui.frame / 2u);                  /* scope: redraw every other frame */
@@ -921,7 +921,7 @@ UI_SMALL static void draw_foot(void)
     {   /* step markers: the playhead only when it is in the shown bank, the cursor only in SEQ */
         uint32_t ph = song.playing && t->seq_idx / 16u == ui.bank ? t->seq_idx : 0xFFu;
         sig = str_hash(0x9E3779B9u, s) + ph * 97u + (song.seq_mode ? ui.cursor : 0xFFu) * 3001u + steps_hash(t) +
-              ui.bank * 7u + (uint32_t)t->p[P_SLEN] * 13u;
+              ui.bank * 7u + (uint32_t)t->p[P_SLEN] * 13u + cv_flash * 7001u;
     }
     if (!ui.force && sig == ui.foot_sig)
         return;
@@ -950,7 +950,7 @@ UI_SMALL static void draw_foot(void)
         x += 14;
     }
     fit(en, ename, &FONT_S, 90 - (x - 4));
-    x = cv_text(x, 20, &FONT_S, en, C_HI);
+    x = cv_text(x, 20, &FONT_S, en, cv_flash ? TE_COL[song.sel & 3u] : C_HI);
     {
         char pf[16];
         int32_t room = 236 - text_w(&FONT_S, ti) - 10 - (x + 10);
@@ -1100,9 +1100,25 @@ UI_SMALL static void ui_timers(void)
 static void vis_draw(void);                     /* ui_vis.c */
 static int vis_shown(void);
 static uint8_t vis_on, vis_shown_last, vis_name_t;   /* the visualiser (ui_vis.c): on, drawn last frame, its name's time */
+/* the selected track's loop starts again: the names and the large values blink, 150 ms (at most twice a second,
+ * however short the loop) */
+UI_SMALL static void loop_flash(void)
+{
+    static uint32_t t0, was;
+    uint32_t at = song.playing ? TSEL->seq_idx : 0xFFFFu;
+    if (at < was && fm1_ms - t0 >= 500u)
+        t0 = fm1_ms;
+    was = at;
+    cv_flash = song.playing && fm1_ms - t0 < 150u && !ui.menu && !ui.hold_kind && !rec_wait && !ft_on;
+#if FELUCCA_ARRANGER
+    if (on_song_page())
+        cv_flash = 0;
+#endif
+}
 UI_SMALL static void ui_draw(void)
 {
     ui.frame++;
+    loop_flash();
     pads_tick();
     if (rec_go) {                                       /* the take started: say so */
         rec_go = 0;
