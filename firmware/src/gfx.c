@@ -38,7 +38,12 @@ typedef struct {
     uint16_t trk[4], bg, hi;     /* Jungle rose: each theme has its tracks' colours, ground and accent */
 } palette_t;
 static const palette_t PALETTES[] = {
-    {"ROSE", {RGB(58,50,60), RGB(114,106,118), RGB(160,156,166), RGB(206,203,212), RGB(255,255,255)},
+    /* Pink Sloop: the same four colours at three strengths (the FM-1's panel washes them out; lcd.c lcd_tone goes along) */
+    {"VIVID", {RGB(48,42,50), RGB(98,90,102), RGB(156,152,162), RGB(206,203,212), RGB(255,255,255)},
+     {RGB(255,40,146), RGB(0,216,136), RGB(255,186,0), RGB(255,84,30)}, RGB(28,6,22), RGB(255,255,255)},
+    {"MAX", {RGB(40,34,42), RGB(90,80,94), RGB(156,152,162), RGB(206,203,212), RGB(255,255,255)},
+     {RGB(255,0,120), RGB(0,224,104), RGB(255,170,0), RGB(255,56,0)}, RGB(28,6,22), RGB(255,255,255)},
+    {"SOFT", {RGB(58,50,60), RGB(114,106,118), RGB(160,156,166), RGB(206,203,212), RGB(255,255,255)},
      {RGB(255,95,174), RGB(53,214,164), RGB(255,201,74), RGB(255,122,89)}, RGB(28,6,22), RGB(255,255,255)},
 };
 #define NPALETTES (sizeof(PALETTES) / sizeof(PALETTES[0]))
@@ -162,6 +167,9 @@ static void palette_set(uint32_t i)              /* built-in palette i, or the t
     for (k = 0; k < 5u; k++)
         pal[k] = cu ? theme.c[k] : PALETTES[i % NPALETTES].c[k];
     const palette_t *p = &PALETTES[i % NPALETTES];
+#ifdef LCD_BAUD
+    lcd_tone_want = (uint8_t)(i % NPALETTES);       /* the panel's own contrast (sent with the next draw) */
+#endif
     pal_bg = cu ? theme.bg : 0;                     /* the pages: on black */
     pal_night = cu ? theme.bg : p->bg;
     pal_hi = cu ? theme.hi : p->hi;

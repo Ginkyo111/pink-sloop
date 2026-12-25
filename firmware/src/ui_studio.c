@@ -315,8 +315,7 @@ UI_SMALL static void trk_tile(uint32_t i, int32_t x, int32_t y, int selected)
 /* a track's row: its card (and the ground its picture is drawn on again over it) */
 UI_SMALL static void trk_card(uint32_t i, int32_t x, int32_t y, uint32_t sel)     /* (dark: the pattern stands out on it) */
 {
-    uint16_t c = jg_mix(TE_COL[i], pal[1], 60);
-    cv_card(x, y, 238, 34, 6, jg_mix(pal_bg, c, sel ? 58 : 22));
+    cv_card(x, y, 238, 34, 6, jg_mix(pal_bg, TE_COL[i], sel ? 62 : 20));
 }
 
 UI_SMALL static void studio_tracks_draw(void)
