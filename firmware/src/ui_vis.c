@@ -217,7 +217,7 @@ UI_SMALL static void vis_update(void)
         int32_t target = mpk < 1600 ? 1600 : mpk;
         vs.scale += (target - vs.scale) / 5;
     }
-    if (vis_style) {                                /* the spectrum: the blocks along the road */
+    {                                               /* the spectrum: the blocks along the road, the panther's equaliser */
         int16_t b[32];
         vis_fft();
         vis_bands(b);
@@ -328,6 +328,14 @@ UI_SMALL static void vis_spots(void)
         jg_dot(x0, 9, 36, jg_mix(TE_COL[t], VJ_WHITE, l * 256 / 1000));
     }
 }
+/* the equaliser along the foot of the screen, in front of the panther: 20 white bars, low notes at the left, in blocks */
+UI_SMALL static void vis_eq(void)
+{
+    int32_t i, y;
+    for (i = 0; i < 20; i++)                        /* (what is under 40 dB down only leaves its foot) */
+        for (y = 0; !y || y <= (vs.bar[i * 8 / 5] - 380) / 62; y++)
+            cv_rect(2 + i * 12, 234 - y * 5, 8, 3, C_WHITE);
+}
 /* the scene's name a second, or a message */
 UI_SMALL static void vis_message(void)
 {
@@ -372,7 +380,7 @@ UI_SMALL static void vis_scene(void)
         if (road)
             vj_route();
         else
-            vis_panther(nod), vis_spots();
+            vis_panther(nod), vis_spots(), vis_eq();
         vis_message();
         cv_oy = 0;
         vis_send(pass * h);
