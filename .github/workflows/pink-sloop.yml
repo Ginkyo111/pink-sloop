@@ -1,0 +1,60 @@
+# Builds PINK SLOOP (the FM-1 package) and puts its installer page online (GitHub Pages).
+name: Pink Sloop
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow numpy scipy soundfile fonttools
+      - name: JieLi toolchain (cached)
+        id: tc
+        uses: actions/cache@v4
+        with:
+          path: ~/.jieli
+          key: jieli-linux-toolchain-1
+      - if: steps.tc.outputs.cache-hit != 'true'
+        run: sh tools/get_toolchain.sh
+      - name: SDK files, out of the official SLOOP package
+        run: python3 tools/sdk_from_package.py docs/firmware/sloop-2.8.5.fwsc "$HOME/sdk"
+      - name: Firmware
+        run: AC79_SDK="$HOME/sdk" sh build.sh
+      - name: Installer page
+        run: python3 web/make_site.py build/felucca.fwsc 2.8.5-pink site --beta
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pink-sloop
+          path: site/firmware/*.fwsc
+      - name: Release (the .fwsc, a direct download)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp build/felucca.fwsc pink-sloop.fwsc
+          sha256sum pink-sloop.fwsc
+          gh release create "build-${{ github.run_number }}" pink-sloop.fwsc --target "$GITHUB_SHA" --prerelease --title "Pink Sloop, build ${{ github.run_number }}" --notes "Unofficial build of SLOOP 2.8.5 restyled (GPL-3.0). Untested on hardware: back up first, install at your own risk."
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    continue-on-error: true          # (Pages may be off: the release has the file)
+    runs-on: ubuntu-22.04
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4

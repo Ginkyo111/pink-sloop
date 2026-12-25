@@ -1,0 +1,121 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* Pink Sloop: how the pages look. Cards and tiles on black curves, glows. Included at the
+ * end of gfx.c. A theme made in the web editor keeps the background it was drawn for. */
+#include "jungle.c"
+#define VJ_WHITE RGB(255, 255, 255)
+/* a -> b (k 0..256) with a 4 x 4 ordered dither: no steps in the gradients on a 16-bit screen */
+static const uint8_t VJ_B4[16] = {8, 136, 40, 168, 200, 72, 232, 104, 56, 184, 24, 152, 248, 120, 216, 88};
+static const uint8_t VJ_B8[16] = {0, 4, 1, 5, 6, 2, 7, 3, 1, 5, 0, 4, 7, 3, 6, 2};     /* (the same in 0..7) */
+static uint16_t vj_dmix(uint16_t a, uint16_t b, int32_t k, int32_t x, int32_t y)
+{
+    int32_t th = VJ_B4[(y & 3) * 4 + (x & 3)];
+    int32_t r = ((a >> 11) * 256 + ((b >> 11) - (a >> 11)) * k + th) >> 8;
+    int32_t g = (((a >> 5) & 63) * 256 + (((b >> 5) & 63) - ((a >> 5) & 63)) * k + th) >> 8;
+    int32_t l = ((a & 31) * 256 + ((b & 31) - (a & 31)) * k + th) >> 8;
+    return (uint16_t)(r << 11 | g << 5 | l);
+}
+static void vj_row(int32_t x, int32_t y, int32_t w, uint16_t a, uint16_t b, int32_t k)
+{
+    uint16_t c[4], *p;
+    int32_t i, x1 = x + w, yy = y + cv_oy;
+    if ((uint32_t)yy >= cv_h)
+        return;
+    if (x < 0) x = 0;
+    if (x1 > (int32_t)cv_w) x1 = (int32_t)cv_w;
+    for (i = 0; i < 4; i++)
+        c[i] = swap16(vj_dmix(a, b, k, i, y));
+    p = cv_px + (uint32_t)yy * cv_w;
+    for (; x < x1; x++)
+        p[x] = c[x & 3];
+}
+/* a soft round glow: full in the middle (k, 0..256), nothing at its edge */
+UI_SMALL static void vis_glow(int32_t cx, int32_t cy, int32_t r, uint16_t c, int32_t k)
+{
+    int32_t x, y, rr = r * r + 1, ik;
+    if (k <= 0 || cy + r + cv_oy < 0 || cy - r + cv_oy >= (int32_t)cv_h)
+        return;
+    ik = (k << 14) / rr;
+    for (y = -r; y <= r; y++) {
+        int32_t yy = cy + y + cv_oy, x1 = r;
+        const uint8_t *b4 = VJ_B8 + ((cy + y) & 3) * 4;
+        uint16_t *p;
+        if ((uint32_t)yy >= cv_h)
+            continue;
+        p = cv_px + (uint32_t)yy * cv_w;
+        if (cx + x1 >= (int32_t)cv_w) x1 = (int32_t)cv_w - 1 - cx;
+        for (x = cx - r < 0 ? -cx : -r; x <= x1; x++) {
+            int32_t d = x * x + y * y, a;
+            if (d >= rr)
+                continue;
+            a = ((ik * (rr - d) >> 14) + b4[(cx + x) & 3]) >> 3;
+            if (a > 0)
+                p[cx + x] = swap16(jg_fast(swap16(p[cx + x]), c, a > 32 ? 32u : (uint32_t)a));
+        }
+    }
+}
+/* a disc shaded from a (top) to b (bottom), its edge soft */
+UI_SMALL static void vj_disc(int32_t cx, int32_t cy, int32_t r, uint16_t a, uint16_t b)
+{
+    int32_t y;
+    for (y = -r; y <= r; y++) {
+        int32_t w16, w, f;
+        if ((uint32_t)(cy + y + cv_oy) >= cv_h)
+            continue;
+        w16 = (int32_t)jg_isqrt((uint32_t)((r * r - y * y) * 256 + r * 128));
+        w = w16 >> 4, f = (w16 & 15) * 16;
+        vj_row(cx - w, cy + y, 2 * w + 1, a, b, (y + r) * 128 / r);
+        jg_blend(cx - w - 1, cy + y, jg_mix(a, b, (y + r) * 128 / r), f);
+        jg_blend(cx + w + 1, cy + y, jg_mix(a, b, (y + r) * 128 / r), f);
+    }
+}
+
+#define ui_clear(x, y, w, h) lcd_fill(x, y, w, h, C_BLACK)
+
+/* ---- cards ---- */
+#define C_INK ((uint16_t)(pal_bg ^ 1u))              /* the background's colour as ink on a tile (never the ground) */
+/* a flat panel, its corners just rounded (r: more than 3, by three points) */
+UI_SMALL static void cv_card(int32_t x, int32_t y, int32_t w, int32_t h, int32_t r, uint16_t c)
+{
+    static const uint8_t IN[3] = {3, 1, 1};
+    int32_t i;
+    for (i = 0; i < h; i++) {
+        int32_t q = i < h - 1 - i ? i : h - 1 - i, in = r > 3 ? (q < 3 ? IN[q] : 0) : r > 1 && !q;
+        cv_rect(x + in, y + i, w - 2 * in, 1, c);
+    }
+}
+/* a lit key in colour c; a quiet panel (tinted by c, t of 256) */
+UI_SMALL static void cv_tile(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c) { cv_card(x, y, w, h, h < 12 ? 2 : 4, c); }
+UI_SMALL static void cv_panel(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c, int32_t t)
+{
+    cv_card(x, y, w, h, h < 12 ? 2 : 4, jg_mix(jg_mix(pal_bg, te_g[0], 170), c, t * 3 / 4));
+}
+/* a gauge: a thin groove, the fill, a bead; ratio 0..1000 */
+UI_SMALL static void cv_gauge(int32_t x, int32_t y, int32_t w, int32_t ratio, uint16_t c, int live)
+{
+    int32_t f = ratio * (w - 3) / 1000;
+    cv_rect(x, y + 1, w, 2, pal[0]);
+    cv_rect(x, y + 1, f, 2, c);
+    cv_rect(x + f, y, 3, 4, live ? C_WHITE : c);
+}
+/* a rule across the page */
+UI_SMALL static void cv_rule(int32_t y) { cv_rect(0, y, 240, 1, pal[0]); }
+/* a curve, y[] in 1/16 px a column: a flat light under it down (or up) to base, a soft line */
+UI_SMALL static void cv_curve(const int16_t *y, int32_t base, uint16_t c)
+{
+    int32_t x, q;
+    for (x = 0; x < 240; x++) {
+        int32_t p = x ? y[x - 1] : y[x], lo = (p < y[x] ? p : y[x]) - 14, hi = (p > y[x] ? p : y[x]) + 14, m = y[x] >> 4;
+        int32_t top = m < base ? m : base, n = m < base ? base - m : m - base;
+        cv_rect(x, top, 1, n, jg_mix(pal_bg, c, 56));
+        for (q = lo >> 4; q <= hi >> 4; q++) {
+            int32_t t = q * 16 > lo ? q * 16 : lo, e = q * 16 + 16 < hi ? q * 16 + 16 : hi;
+            if (e > t)
+                jg_blend(x, q, c, (e - t) * 16);
+        }
+    }
+}
+UI_SMALL static void cv_node(int32_t x, int32_t y, uint16_t c)     /* a point on a curve */
+{
+    jg_oval(x * 16 + 8, y * 16 + 8, 72, 72, 0, C_INK);
+    jg_oval(x * 16 + 8, y * 16 + 8, 48, 48, 0, c);
+}
