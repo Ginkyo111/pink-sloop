@@ -278,11 +278,9 @@ static void vis_panther(uint32_t nod)
 {
     static uint32_t body[PAN_W], up[PAN_W], down[PAN_W];
     static uint8_t ba[PAN_W], ua[PAN_W], da[PAN_W];     /* (their edges melt into the lights behind) */
-    uint32_t pal32[16], shine[16], i, y, k = nod > 12u ? (nod - 12u) * 32u / 20u : 0u;
+    uint32_t pal32[16], i, y, k = nod > 12u ? (nod - 12u) * 32u / 20u : 0u;
     for (i = 0; i < 16u; i++)
-        shine[i] = pal32[i] = i < 15u ? (PAN_PAL[i] | (uint32_t)PAN_PAL[i] << 16) & 0x07E0F81Fu : 0u;
-    /* a snare: the picture's own reflection on the glasses (its colours 5, 8) lights up */
-    shine[5] = PAN_MIX(pal32[5], 0x07E0F81Fu, vs.snare * 28u >> 8), shine[8] = PAN_MIX(pal32[8], 0x07E0F81Fu, vs.snare * 12u >> 8);
+        pal32[i] = i < 15u ? (PAN_PAL[i] | (uint32_t)PAN_PAL[i] << 16) & 0x07E0F81Fu : 0u;
     for (y = 0; y < cv_h; y++) {
         int32_t v = ((int32_t)y - cv_oy - 42) * PAN_Q, h = v - (int32_t)nod * 64, r = v >> 8, q = h >> 8, jaw, l, e, x;
         uint16_t *o = cv_px + y * 240u;
@@ -293,9 +291,9 @@ static void vis_panther(uint32_t nod)
         if (jaw < 200)
             pan_row(body, ba, vis_pan, v, pal32);
         if (jaw >= 0) {
-            pan_row(up, ua, vis_pan, h, q >= 33 && q < 54 ? shine : pal32);
+            pan_row(up, ua, vis_pan, h, pal32);
             if (k)
-                pan_row(down, da, vis_pan + PAN_W * PAN_H, h + 8 * 256, q >= 33 && q < 54 ? shine : pal32);
+                pan_row(down, da, vis_pan + PAN_W * PAN_H, h + 8 * 256, pal32);
             for (x = 0; x < (int32_t)PAN_W; x++) {
                 int32_t w = 2 * x - 131;
                 if ((w < 0 ? -w : w) <= 2 * jaw + 1 || x < l || x > e)
@@ -303,6 +301,14 @@ static void vis_panther(uint32_t nod)
                     ba[x] = (uint8_t)(!k ? ua[x] : (ua[x] * (32u - k) + da[x] * k + 16u) >> 5);
             }
         }
+        if (vs.snare && q >= 35 && q < 52)          /* a snare lights the reflection the picture has on the glasses: its two
+                                                     * stripes, from the top of each glass to its foot, over the eyes */
+            for (i = 0; i < 2u; i++)
+                for (x = i ? 74 : 37 + (q > 49) + (q > 50); x <= (i ? 93 : 56) - (q > 49) - (q > 50); x++) {
+                    int32_t d = x + q - (i ? 122 : 85);
+                    if (d >= 0 && d < 11 && d != 7)
+                        body[x] = PAN_MIX(body[x], 0x07E0F81Fu, vs.snare * (d == 0 || d == 6 || d > 9 ? 12u : 25u) >> 8);
+                }
         for (i = 8; i < 232u; i++) {
             uint32_t u = (i - 8u) * PAN_Q + 32u, m = u >> 8, f = (u & 255u) >> 3, c, a = (ba[m] * (32u - f) + ba[m + 1u] * f) >> 5;
             if (!a)
