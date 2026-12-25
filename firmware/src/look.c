@@ -86,7 +86,7 @@ UI_SMALL static void cv_card(int32_t x, int32_t y, int32_t w, int32_t h, int32_t
 /* a lit key in colour c; a quiet panel (tinted by c, t of 256) */
 UI_SMALL static void cv_tile(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c) { cv_card(x, y, w, h, h < 12 ? 2 : 4, c); }
 static uint8_t cv_dark;                              /* the cards' ground on the bar's first beat: 2 dark, 1 a little, 0 (ui_draw) */
-UI_SMALL static uint16_t cv_ground(uint16_t c) { return cv_dark ? jg_mix(0, c, cv_dark > 1u ? 140 : 212) : c; }
+UI_SMALL static uint16_t cv_ground(uint16_t c) { return cv_dark ? jg_mix(0, c, cv_dark > 1u ? 140 : 236) : c; }
 UI_SMALL static void cv_panel(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c, int32_t t)
 {
     cv_card(x, y, w, h, h < 12 ? 2 : 4, cv_ground(jg_mix(RGB(20,16,20), c, c == C_HI ? t / 4 : t * 3 / 4)));

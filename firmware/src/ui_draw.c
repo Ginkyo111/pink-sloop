@@ -63,12 +63,12 @@ UI_SMALL static void draw_head(void)
         cv_card(3, 5, 10, 10, 2, C_HI);
     }
     if (rec)                                          /* recording armed: white = this track, gray = another */
-        te_disc(21, 9, 4, rec == 2u ? TE_RED : C_GRAY);
+        te_disc(24, 9, 4, rec == 2u ? TE_RED : C_GRAY);
     fmt_int(b, song.g[G_BPM]);
-    x = 32;
+    x = 35;
     if (FELUCCA_ICONS) {                              /* metronome, then the BPM */
         cv_icon(x, 2, ICON_TEMPO, C_GRAY);
-        x += 14;
+        x += 15;
     }
     x = cv_text(x, 1, &FONT_S, b, ui.bpm_t ? C_WHITE : C_HI);   /* white while SELECT turns it */
     if (mlu.on) {                                     /* MIDI LEARN on (2.6, GLO + F#3): in the octave's place */
@@ -80,11 +80,11 @@ UI_SMALL static void draw_head(void)
         cv_text(x + 40, 1, &FONT_S, b, C_HI);
     }
     if (FELUCCA_ICONS) {                              /* the selected track: tape + number */
-        cv_icon(156, 2, ICON_TAPE, C_GRAY);
+        cv_icon(145, 2, ICON_TAPE, C_GRAY);
         b[0] = (char)('1' + song.sel);
         b[1] = 0;
-        cv_tile(168, 1, 16, 17, TE_COL[song.sel & 3u]);
-        cv_text(172, 2, &FONT_S, b, C_BLACK);
+        cv_tile(163, 1, 16, 17, TE_COL[song.sel & 3u]);
+        cv_text(167, 2, &FONT_S, b, C_BLACK);
     } else {
         b[0] = 'T';
         b[1] = (char)('1' + song.sel);
@@ -100,7 +100,7 @@ UI_SMALL static void draw_head(void)
         for (k = 0; k < lvl; k++)
             cv_rect(bx + 2 + k * 5, 6, 3, 7, lvl == 1 && batt_level() <= 1 ? TE_RED : C_HI);
         if (usb.config && !usb.suspended)
-            cv_text(bx - 28, 1, &FONT_S, "USB", C_DIM);
+            cv_text(bx - 31, 1, &FONT_S, "USB", C_DIM);
     }
     cv_rule(19);
     cv_blit(0, Y_HEAD);
