@@ -343,7 +343,7 @@ UI_SMALL static void vis_spots(void)
     }
 }
 /* the equaliser along the foot of the screen, in front of the panther, which melts into the dark behind it: 20 bars, low
- * notes at the left, in blocks from turquoise up to pink */
+ * notes at the left, in blocks from turquoise to white to pink, as the titles */
 UI_SMALL static void vis_eq(void)
 {
     int32_t i, y;
@@ -355,7 +355,7 @@ UI_SMALL static void vis_eq(void)
         }
     for (i = 0; i < 20; i++)                        /* (what is under 40 dB down only leaves its foot) */
         for (y = 0; !y || y <= (vs.bar[i * 8 / 5] - 380) / 62; y++)
-            cv_rect(2 + i * 12, 234 - y * 5, 8, 3, y < 4 ? jg_mix(RGB(0, 235, 225), RGB(130, 110, 255), y * 64) : jg_mix(RGB(130, 110, 255), RGB(255, 50, 165), clamp(y - 4, 0, 4) * 64));
+            cv_rect(2 + i * 12, 234 - y * 5, 8, 3, y < 4 ? jg_mix(RGB(0, 235, 225), C_WHITE, y * 64) : jg_mix(C_WHITE, RGB(255, 50, 165), clamp(y - 4, 0, 4) * 64));
 }
 /* the scene's name a second, or a message */
 UI_SMALL static void vis_message(void)
