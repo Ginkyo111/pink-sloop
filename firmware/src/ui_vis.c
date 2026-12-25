@@ -380,10 +380,10 @@ UI_SMALL static void vis_scene(void)
     } else {                                        /* the panther on plain black, as its picture; its nod on the beat */
         pal_bg = 0, vis_aim(), nod = vis_nod();
         pan_step(vis_pan, 0);
-        if (nod > 12u) {                            /* the head down, too; every other nod its eyes stay open */
+        if (nod > 12u) {                            /* the head down, too; its eyes close one nod in four, on the bar's first beat */
             uint8_t *dn = vis_pan + PAN_W * PAN_H;
             pan_step(dn, 0), pan_step(dn, 1);
-            if ((vis_ahead + 64u) >> 8 & 1u)
+            if ((vis_ahead + 64u) >> 8 & 3u)
                 pan_step(dn, 2);
         }
     }

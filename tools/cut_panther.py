@@ -20,7 +20,10 @@ def near(i):
     x, y = i % W, i // W
     return [j for j, ok in ((i - 1, x > 0), (i + 1, x < W - 1), (i - W, y > 0), (i + W, y < H - 1)) if ok]
 def cut(pic, top):
-    glass = lambda i: top <= i // W < top + 24 and 30 <= i % W <= (99 if i // W < top + 6 else 101)
+    left, right = [30, 29, 28, 28, 28, 28, 29], [100, 101, 102, 102, 102, 102, 100]      # the hinges, rounded; the frame under them
+    def glass(i):
+        y, x = i // W - top, i % W
+        return 0 <= y < 24 and (left[y] <= x <= right[y] if y < 7 else 30 <= x <= 97)
     todo = [i for i in range(W * H) if (i % W in (0, W - 1) or i < W) and pic[i] == 1]
     out = set(todo)
     while todo:
