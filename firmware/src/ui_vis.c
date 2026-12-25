@@ -300,40 +300,32 @@ static void vis_panther(uint32_t nod)
         }
     }
 }
-/* the four tracks as four spotlights, one a corner (1 2 above, 3 4 below): each beam falls towards the middle, on the panther
- * too, as strong and as long as its track is loud; the beams sway with the beat, a note starting whitens the lamp */
+/* the four tracks as four spotlights in a row above the panther, evenly spaced (1 2 3 4): each beam falls on it, the outer
+ * ones leaning in, as strong and as long as its track is loud; they sway with the beat, a note starting whitens the lamp */
 UI_SMALL static void vis_spots(void)
 {
     uint32_t t;
-    int32_t x, y;
+    int32_t x, y, d;
     for (t = 0; t < 4u; t++) {
-        int32_t l = vs.lvl[t] > 1000 ? 1000 : vs.lvl[t], reach = 60 + l * 170 / 1000;
-        int32_t sway = jg_sin(vis_beat_q8() + t * 256u) * 18 >> 15;     /* (a sweep in four beats) */
+        int32_t l = vs.lvl[t] > 1000 ? 1000 : vs.lvl[t], reach = 60 + l * 170 / 1000, x0 = 30 + (int32_t)t * 60;
+        int32_t lean = 36 - (int32_t)t * 24 + (jg_sin(vis_beat_q8() + t * 256u) * 16 >> 15);     /* (a sweep in four beats) */
         uint16_t c = jg_mix(TE_COL[t], VJ_WHITE, vs.flash[t] * 5);
-        static int16_t wide[232], slope[232], fall[232];    /* by the distance from the lamp: half the beam, its side's slope, its light */
-        for (x = 0; x < reach; x++) {
-            wide[x] = (int16_t)(13 + x * 11 / 16), slope[x] = (int16_t)(32768 / wide[x]);
-            fall[x] = (int16_t)((reach - x) * (90 + l * 130 / 1000) / reach);
-        }
-        for (y = 0; y < reach && l >= 20; y++) {
-            int32_t sy = t & 2u ? 239 - y : y;
-            if ((uint32_t)(sy + cv_oy) >= cv_h)
+        for (y = 0; y < (int32_t)cv_h && l >= 20; y++) {
+            d = y - cv_oy - 9;                      /* rows under the lamp; the beam's middle and half width, 1/16 points */
+            if (d < 0 || d >= reach)
                 continue;
-            for (x = 0; x < reach - y; x++) {
-                int32_t d = x + y, p = x - y + (sway * d >> 7), a;
-                p = p < 0 ? -p : p;
-                if (p >= wide[d])
-                    continue;
-                a = (wide[d] - p) * slope[d] >> 6;  /* (soft sides) */
-                a = ((a > 256 ? 256 : a) * fall[d] >> 8) + ((x * 3 + y * 5) & 7) - 4;      /* (no steps in the fading) */
+            int32_t m = x0 * 16 + 8 + lean * d / 8, w = 112 + d * 6, k = 131072 / w, fall = (reach - d) * (90 + l * 130 / 1000) / reach;
+            fall = fall * (fall + 50) >> 8;         /* (weaker by the time it is on the face) */
+            for (x = clamp((m - w) >> 4, 0, 239); x <= clamp((m + w) >> 4, 0, 239); x++) {
+                int32_t q = x * 16 + 8 - m, a = (w - (q < 0 ? -q : q)) * k >> 8;  /* (soft sides) */
+                a = ((a > 256 ? 256 : a) * fall >> 8) + ((x * 3 + (y - cv_oy) * 5) & 7) - 4;      /* (no steps in the fading) */
                 if (a > 3)
-                    jg_blend(t & 1u ? 239 - x : x, sy, c, a);
+                    jg_blend(x, y - cv_oy, c, a);
             }
         }
-        x = t & 1u ? 232 : 7, y = t & 2u ? 232 : 7;   /* the lamp */
-        vis_glow(x, y, 9 + l * 12 / 1000, c, 60 + l * 180 / 1000);
-        jg_dot(x, y, 72, jg_mix(pal_bg, TE_COL[t], 90 + l * 160 / 1000));
-        jg_dot(x, y, 36, jg_mix(TE_COL[t], VJ_WHITE, l * 256 / 1000));
+        vis_glow(x0, 9, 9 + l * 12 / 1000, c, 60 + l * 180 / 1000);
+        jg_dot(x0, 9, 72, jg_mix(pal_bg, TE_COL[t], 90 + l * 160 / 1000));
+        jg_dot(x0, 9, 36, jg_mix(TE_COL[t], VJ_WHITE, l * 256 / 1000));
     }
 }
 /* the scene's name a second, or a message */
