@@ -257,7 +257,7 @@ UI_SMALL static void vj_route(void)
             cv_rect(L, y, e, 1, jg_mix(TE_COL[0], haze, fog));
             cv_rect(cx - w, y, 2 * w, 1, tar);
             for (m = -w / 3; m < w / 3; m += 2)      /* the wet tar holds the sun */
-                jg_blend(cx - w / 2 + m + (y & 1), y, TE_COL[2], (w / 3 - (m < 0 ? -m : m)) * 90 / (w / 3 + 1));
+                jg_blend(cx + m + (y & 1), y, TE_COL[2], (w / 3 - (m < 0 ? -m : m)) * 90 / (w / 3 + 1));
             cv_rect(cx - w, y, e, 1, edge), cv_rect(cx + w - e, y, e, 1, edge);
             if (s & 2u)
                 cv_rect(cx - e / 2, y, e, 1, jg_mix(VJ_WHITE, haze, fog));
