@@ -227,9 +227,16 @@ static void cv_rect(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c)
         x1 = (int32_t)cv_w;
     if (y1 > (int32_t)cv_h)
         y1 = (int32_t)cv_h;
-    for (; y < y1; y++)
-        for (i = x; i < x1; i++)
-            cv_px[(uint32_t)y * cv_w + (uint32_t)i] = sc;
+    for (; y < y1; y++) {                   /* (two points at a time) */
+        uint16_t *p = cv_px + (uint32_t)y * cv_w + (uint32_t)x;
+        i = x1 - x;
+        if (i > 0 && ((uint32_t)(p - cv_px) & 1u))
+            *p++ = sc, i--;
+        for (; i > 1; i -= 2, p += 2)
+            *(uint32_t *)(void *)p = sc | (uint32_t)sc << 16;
+        if (i > 0)
+            *p = sc;
+    }
 }
 
 static void cv_line(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint16_t c)
