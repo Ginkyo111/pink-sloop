@@ -263,11 +263,16 @@ UI_SMALL static void graph_roll(const track_t *t, uint16_t c)
     str_cpy(b, "ZOOM ", 12);
     fmt_int(b + 5, (int32_t)nv);
     cv_text(238 - text_w(&FONT_S, b), 0, &FONT_S, b, C_DIM);
-    for (i = (uint32_t)lo; i <= (uint32_t)hi; i++) {    /* rows: the black keys' bands, the C's ruled and named */
+    for (i = (uint32_t)lo; i <= (uint32_t)hi; i++) {    /* rows: the scale's notes (none: the black keys' bands), the C's ruled and named */
         int32_t y = bot - ((int32_t)i - lo + 1) * rh;
         uint32_t pc = i % 12u;
-        if ((0x54Au >> pc) & 1u)
+        if (t->p[P_SCALE]) {                            /* the scale's notes lit, its root in the track's colour */
+            uint32_t deg = (i + 120u - (uint32_t)t->p[P_ROOT]) % 12u;
+            if ((scale_mask(t) >> deg) & 1u)
+                cv_rect(x0, y, w, rh - (rh > 3), deg ? TE_G1 : jg_mix(pal_bg, c, 84));
+        } else if ((0x54Au >> pc) & 1u) {
             cv_rect(x0, y, w, rh, TE_G1);
+        }
         if (!pc) {
             note_name(b, i);
             cv_text(0, y + rh / 2 - 6, &FONT_S, b, C_DIM);

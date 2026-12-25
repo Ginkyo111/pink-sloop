@@ -239,6 +239,7 @@ UI_SMALL static void head_bar(char tile, uint16_t tc)
 UI_SMALL static void te_header(const char *title, uint16_t tc, uint32_t *cache, int32_t sect)
 {
     char b[12];
+    uint32_t len = (uint32_t)clamp(TSEL->p[P_SLEN], 1, NSTEP), last = song.playing && len > 16u && TSEL->seq_idx / 16u == (len - 1u) / 16u;
     uint32_t beat = clk_beat, k, playing = song.playing, click = song.rec && song.g[G_CLOCK] != 0;
     uint32_t sig = studio_hash((uint32_t)song.g[G_BPM] * 7u + (playing ? beat * 131u : 0u) + (uint32_t)song.g[G_CLOCK] * 77u +
                                (ui.bpm_t != 0) * 104729u + song.solo * 37u, title);
@@ -254,9 +255,9 @@ UI_SMALL static void te_header(const char *title, uint16_t tc, uint32_t *cache, 
     head_bar(sect >= 0 ? (char)('A' + (sect & 3)) : 0, playing ? TE_COL[sect & 3] : TE_MID[sect & 3]);
     for (k = 0; k < 4u; k++)                           /* the four beats of the bar */
         if (playing && beat % 4u == k) {
-            jg_oval((108 + (int32_t)k * 11) * 16, 28 * 16, 60, 60, 0, k ? C_WHITE : TE_RED);
+            jg_oval((108 + (int32_t)k * 11) * 16, 28 * 16, 60, 60, 0, k ? C_WHITE : TE_RED);      /* (pink: the loop's last bar) */
         } else {
-            jg_oval((108 + (int32_t)k * 11) * 16, 28 * 16, 52, 52, 0, TE_G2);
+            jg_oval((108 + (int32_t)k * 11) * 16, 28 * 16, 52, 52, 0, last ? TE_COL[0] : TE_G2);
         }
     if (click || song.solo)                             /* (the click is on; a track is alone) */
         title = click ? "click" : "solo", tc = C_WHITE;
@@ -353,6 +354,21 @@ UI_SMALL static void trk_card(uint32_t i, int32_t x, int32_t y, uint32_t sel)   
     cv_card(x, y, 238, 34, 6, cv_ground(jg_mix(pal_bg, TE_COL[i], sel ? 62 : 20)));
 }
 
+/* how hard step p of track t plays: 0 empty, 1 soft, 2, 3 hard or accented (the hardest of its notes) */
+UI_SMALL static uint32_t step_force(const track_t *t, uint32_t p)
+{
+    uint32_t k, f = 0;
+    const dstep_t *d = &t->dstep[p % NSTEP];
+    const step_t *s = &t->step[p % NSTEP];
+    if (!trk_step_on(t, p))
+        return 0;
+    for (k = 0; k < (is_drum(t) ? DRUM_LANES : s->n); k++) {
+        uint32_t l = is_drum(t) ? dstep_lvl(d, k) : (s->lvl >> 2u * k) & 3u;
+        l = is_drum(t) && !dstep_has(d, k) ? 0u : l == LV_HARD ? 3u : l == LV_NORM ? 2u : 1u;
+        f = l > f ? l : f;
+    }
+    return !is_drum(t) && s->flags & SF_ACCENT ? 3u : f;
+}
 UI_SMALL static void studio_tracks_draw(void)
 {
     static uint32_t head, rows[NTRK], footer;
@@ -377,7 +393,7 @@ UI_SMALL static void studio_tracks_draw(void)
         b[13] = 0;
         h = studio_hash(selected + level * 7u + silent * 997u + rec * 1999u + solo * 4999u + len * 37u +
                         song.playing * 7u + pos * 71u + bank * 13u + cv_dark * 9001u, b);
-        for (j = 0; j < len; j++) h = h * 31u + (uint32_t)trk_step_on(t, j);
+        for (j = 0; j < len; j++) h = h * 31u + step_force(t, j);
         if (!ui.force && h == rows[i]) continue;
         rows[i] = h;
         cv_begin(240, 36, C_BLACK);
@@ -396,18 +412,21 @@ UI_SMALL static void studio_tracks_draw(void)
             cv_text(202, 3, &FONT_S, "mute", TE_G3);
         }
         for (j = 0; j < 16u; j++) {                    /* the 16 steps in view */
-            uint32_t p = bank * 16u + j, on = 0;
-            if (p < len) on = trk_step_on(t, p) ? 2u : 1u;   /* (longer than 16 and stopped: its first bar) */
+            uint32_t p = bank * 16u + j, on = 0, f = step_force(t, p);
+            if (p < len) on = f ? 2u : 1u;   /* (longer than 16 and stopped: its first bar) */
             {
                 int32_t sx = 36 + (int32_t)j * 10, at = song.playing && p == pos;
-                if (on == 2u && !silent)
-                    cv_tile(sx, 21, 8, 9, at ? C_WHITE : selected || i == TRK_DRUM ? col : jg_mix(dim, col, 220));
-                else if (on)
-                    cv_card(sx, 21, 8, 9, 2, on == 2u ? TE_G3 : at ? TE_G3 : jg_mix(pal_bg, col, 46));
+                if (on)                                 /* (the beats stand out) */
+                    cv_card(sx, 21, 8, 9, 2, jg_mix(pal_bg, col, j & 3u ? 40 : 76));
+                if (on == 2u)                           /* a note: low if soft, whitened if hard */
+                    cv_card(sx, f < 2u ? 25 : 21, 8, f < 2u ? 5 : 9, 2, silent ? TE_G3 : at ? C_WHITE : f > 2u ? jg_mix(col, C_WHITE, 120)
+                                                                              : selected || i == TRK_DRUM ? col : jg_mix(dim, col, 220));
                 if (at)
                     cv_rect(sx, 32, 8, 2, C_WHITE);
             }
         }
+        for (j = 0; j < 4u && j * 16u < len; j++)      /* its bars, the one playing lit */
+            cv_rect(200 + (int32_t)j * 9, 31, 7, 2, song.playing && j == bank ? C_WHITE : jg_mix(pal_bg, col, 130));
         cv_card(200, 23, 34, 6, 3, TE_G1);     /* the level */
         if (!silent)
             cv_card(200, 23, 6 + (int32_t)level * 28 / 127, 6, 3, selected ? col : TE_G3);
