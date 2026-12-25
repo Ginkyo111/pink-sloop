@@ -16,6 +16,8 @@ UI_SMALL static void song_sane(void)                         /* a bad chain (bla
 }
 
 /* SONG: the chain of sections (A..D in the track colours), bars of each, where the song is */
+static uint32_t head_sig(void);                     /* ui_studio.c */
+static void head_bar(int32_t y, char tile, uint16_t tc);
 UI_SMALL static void song_screen_draw(void)
 {
     song_sane();
@@ -24,7 +26,7 @@ UI_SMALL static void song_screen_draw(void)
     const uint16_t *SC = TE_COL;                    /* the tracks' colours (2.7.2: your theme's, when it is on) */
     uint32_t sig = song_cursor + 17u * arrangement_enabled + 37u * song.playing +
                    71u * arrangement_clock.index + 127u * arrangement_clock.bar +
-                   257u * arrangement.count + 509u * song.g[G_BPM];
+                   257u * arrangement.count + 509u * song.g[G_BPM] + head_sig() * 31u;
     char b[30];
     for (i = 0; i < arrangement.count; i++)
         sig = sig * 31u + arrangement.entry[i].scene + 7u * arrangement.entry[i].bars;
@@ -34,12 +36,11 @@ UI_SMALL static void song_screen_draw(void)
     /* Draw one small band at a time: never exceed the 124-row canvas. */
     cv_begin(240, 40, C_BLACK);
     cv_text(4, 4, &FONT_L, "SONG", C_WHITE);
-    cv_text(76, 20, &FONT_S, arrangement_enabled ? "song mode" : "loop mode", arrangement_enabled ? SC[3] : TE_G3);
+    head_bar(2, 0, 0);                              /* (the same bar as on the other screens) */
     fmt_int(b, song.g[G_BPM]);
-    cv_text(236 - text_w(&FONT_S, b) - 28, 4, &FONT_S, b, C_WHITE);
-    cv_text(236 - 24, 4, &FONT_S, "bpm", TE_G3);
-    cv_text(236 - text_w(&FONT_S, song.playing ? "playing" : "stopped"), 20, &FONT_S,
-            song.playing ? "playing" : "stopped", song.playing ? SC[1] : TE_G3);
+    str_cpy(b + str_len(b), " bpm", 5);
+    cv_text(104, 20, &FONT_S, b, TE_G3);
+    cv_text(236 - 72, 20, &FONT_S, arrangement_enabled ? "song mode" : "loop mode", arrangement_enabled ? SC[3] : TE_G3);
     cv_rule(38);
     cv_blit(0, 0);
     for (i = 0; i < 5u; i++) {

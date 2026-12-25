@@ -181,15 +181,45 @@ UI_SMALL static void loop_pos(const track_t *t, char *b)
     b[k + 2] = 0;
 }
 
-/* the header of the live screens: BPM, transport, the loop position, the beat lights, REC */
+/* the top bar, one and the same grid on every screen: the BPM at the left (its own type), a red dot while recording,
+ * play / stop, the place in the loop, the track's number (the section's letter), USB, the battery at the right */
+static int32_t batt_level(void), batt_shown(void);   /* ui_draw.c */
+UI_SMALL static uint32_t head_sig(void)
+{
+    return song.playing * 3u + (song.playing ? (TSEL->seq_idx / 4u) * 7919u : 0u) + arrangement_enabled * 5u + song.rec * 1999u +
+           song.sel * 13131u + (uint32_t)batt_shown() * 7777u + (usb.config && !usb.suspended) * 99991u;
+}
+UI_SMALL static void head_bar(int32_t y, char tile, uint16_t tc)
+{
+    char b[12];
+    int32_t lvl = batt_shown(), k;
+    if (song.rec)                                       /* red = this track, gray = another */
+        te_disc(92, y + 8, 4, (song.rec >> song.sel) & 1u ? TE_RED : C_GRAY);
+    te_play_icon(104, y + 1, song.playing);
+    if (song.playing)                                   /* bar.beat in the selected track's loop */
+        loop_pos(TSEL, b);
+    cv_text(122, y, &FONT_S, song.playing ? b : arrangement_enabled ? "song" : "loop", song.playing ? C_WHITE : TE_G3);
+    if (tile) {
+        b[0] = tile, b[1] = 0;
+        cv_tile(166, y, 16, 17, tc);
+        cv_text(170, y + 1, &FONT_S, b, C_BLACK);
+    }
+    if (usb.config && !usb.suspended)
+        cv_text(188, y, &FONT_S, "USB", C_DIM);
+    cv_card(217, y + 3, 17, 11, 3, C_AMB);              /* the battery, 3 bars */
+    cv_card(218, y + 4, 15, 9, 2, jg_mix(pal_bg, 0, 90));
+    cv_rect(234, y + 6, 2, 5, C_AMB);
+    for (k = 0; k < lvl; k++)
+        cv_rect(219 + k * 5, y + 5, 3, 7, lvl == 1 && batt_level() <= 1 ? TE_RED : C_HI);
+}
+/* the header of the live screens: the bar, the BPM large, the beat lights, the screen's name */
 UI_SMALL static void te_header(const char *title, uint16_t tc, uint32_t *cache, int32_t sect)
 {
     char b[12];
-    uint32_t beat = clk_beat, k, playing = song.playing;
-    uint32_t sig = studio_hash((uint32_t)song.g[G_BPM] * 7u + playing * 3u + (song.rec != 0) * 1999u +
-                               (playing ? beat * 131u + TSEL->seq_idx * 7919u : 0u) + (uint32_t)song.g[G_CLOCK] * 77u +
-                               arrangement_enabled * 5u + (ui.bpm_t != 0) * 104729u + song.solo * 37u, title);
-    sig = sig * 31u + tc;
+    uint32_t beat = clk_beat, k, playing = song.playing, click = song.rec && song.g[G_CLOCK] != 0;
+    uint32_t sig = studio_hash((uint32_t)song.g[G_BPM] * 7u + (playing ? beat * 131u : 0u) + (uint32_t)song.g[G_CLOCK] * 77u +
+                               (ui.bpm_t != 0) * 104729u + song.solo * 37u, title);
+    sig = sig * 31u + tc + head_sig();
     sig = sig * 31u + (uint32_t)(sect + 1) * 211u;    /* (2.7.2) the section A..D badge */
     if (!ui.force && sig == *cache)
         return;
@@ -198,36 +228,19 @@ UI_SMALL static void te_header(const char *title, uint16_t tc, uint32_t *cache, 
     fmt_int(b, song.g[G_BPM]);
     cv_text(4, 4, &FONT_L, b, ui.bpm_t ? C_WHITE : TE_G4);
     cv_text(4 + text_w(&FONT_L, b) + 4, 20, &FONT_S, "bpm", TE_G3);
-    te_play_icon(104, 6, (int)playing);
-    if (playing) {                                     /* bar.beat in the selected track's loop */
-        loop_pos(TSEL, b);
-        cv_text(122, 5, &FONT_S, b, C_WHITE);
-    } else {
-        cv_text(122, 5, &FONT_S, arrangement_enabled ? "song" : "loop", TE_G3);
-    }
+    if (sect >= 0)
+        head_bar(2, (char)('A' + (sect & 3)), playing ? TE_COL[sect & 3] : TE_MID[sect & 3]);
+    else
+        head_bar(2, (char)('1' + song.sel), TE_COL[song.sel & 3u]);
     for (k = 0; k < 4u; k++)                           /* the four beats of the bar */
         if (playing && beat % 4u == k) {
-            jg_oval((108 + (int32_t)k * 11) * 16, 29 * 16, 60, 60, 0, k ? C_WHITE : TE_RED);
+            jg_oval((108 + (int32_t)k * 11) * 16, 28 * 16, 60, 60, 0, k ? C_WHITE : TE_RED);
         } else {
-            jg_oval((108 + (int32_t)k * 11) * 16, 29 * 16, 52, 52, 0, TE_G2);
+            jg_oval((108 + (int32_t)k * 11) * 16, 28 * 16, 52, 52, 0, TE_G2);
         }
-    if (song.rec) {
-        te_disc(224, 12, 7, TE_RED);
-        cv_text(176, 4, &FONT_S, "rec", TE_RED);
-        if (song.g[G_CLOCK] != 0)                       /* the click is on */
-            cv_text(168, 22, &FONT_S, "click", TE_G3);
-    } else {
-        int32_t tx = 240 - text_w(&FONT_S, title) - 4;
-        cv_text(tx, 5, &FONT_S, title, tc);
-        if (sect >= 0) {                               /* (2.7.2) which section (A..D) is playing, SONG-layer colours */
-            char sb[2] = {(char)('A' + (sect & 3)), 0};
-            int32_t bw = text_w(&FONT_S, sb) + 8, bx = tx - bw - 6;
-            cv_tile(bx, 3, bw, 18, playing ? TE_COL[sect & 3] : TE_MID[sect & 3]);
-            cv_text(bx + 4, 4, &FONT_S, sb, C_BLACK);
-        }
-        if (song.solo)
-            cv_text(236 - text_w(&FONT_S, "solo"), 22, &FONT_S, "solo", C_WHITE);
-    }
+    if (click || song.solo)                             /* (the click is on; a track is alone) */
+        title = click ? "click" : "solo", tc = C_WHITE;
+    cv_text(236 - text_w(&FONT_S, title), 20, &FONT_S, title, tc);
     cv_rule(38);
     cv_blit(0, 0);
 }
@@ -478,7 +491,7 @@ UI_SMALL static void drum_screen_draw(void)
                 style = nm;
         }
         te_lower(st, style, sizeof st);
-        st[12] = 0;
+        st[11] = 0;
         te_header(st, TE_DRUM, &head, -1);
     }
     sig = kit * 131u + drum_page * 7u + drum_lane * 977u + bank * 31u + len + (uint32_t)drum_tweaked() * 7919u;   /* title band */
