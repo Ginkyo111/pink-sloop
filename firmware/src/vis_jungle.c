@@ -45,7 +45,7 @@ UI_SMALL static void vj_palm(int32_t x, int32_t y, int32_t h, int32_t lean, uint
     static const uint16_t RAMP[16] = {0, RGB(6, 26, 34), RGB(8, 38, 42), RGB(10, 52, 48), RGB(14, 68, 54), RGB(22, 86, 58), RGB(34, 106, 62), RGB(54, 128, 66),
                                       RGB(82, 150, 70), RGB(122, 172, 76), RGB(172, 194, 86), RGB(228, 216, 116), RGB(50, 30, 34), RGB(92, 56, 46), RGB(146, 94, 62), RGB(204, 146, 92)};
     uint16_t ramp[16];
-    int32_t t = (int32_t)(fm1_ms / 5u) + x * 5, sway = vj_wave((uint32_t)t, h / 4 + 2), k, i, dy, dx;       /* sway: 1/16 px */
+    int32_t t = (int32_t)(fm1_ms / 5u) + (lean > 0 ? 0 : 400), sway = vj_wave((uint32_t)t, h / 4 + 2), k, i, dy, dx;       /* sway: 1/16 px */
     int32_t q = 124 * 256 / (h < 4 ? 4 : h), cx = x * 16 + lean * 16 + sway, cy = y - h;                      /* q: the picture's points a pixel, Q8 */
     int32_t rx = PALM_X * 256 / q + 2, up = PALM_Y * 256 / q + 1, dn = (PALM_H - PALM_Y) * 256 / q + 1, n = q > 640 ? 4 : q > 300 ? 2 : 1, flip = lean > 0 && x < 120;
     if (h < 5 || y + 4 + cv_oy < 0 || cy - up + cv_oy >= (int32_t)cv_h || cx / 16 + rx < 0 || cx / 16 - rx > 240)
@@ -70,7 +70,7 @@ UI_SMALL static void vj_palm(int32_t x, int32_t y, int32_t h, int32_t lean, uint
         int32_t yy = cy + dy, v0 = dy * q + PALM_Y * 256, stir = vj_wave((uint32_t)(t * 2 + dy * 2048 / (h + 1)), 200) * (dy > 0 ? dy : 0) / (dn + 1);
         if ((uint32_t)(yy + cv_oy) >= cv_h)
             continue;
-        for (dx = -rx; dx <= rx; dx++) {
+        for (dx = -rx < -(cx >> 4) ? -(cx >> 4) : -rx; dx <= rx && (cx >> 4) + dx < 240; dx++) {
             int32_t xx = (cx >> 4) + dx, u0 = (flip ? -dx : dx) * q + PALM_X * 256 + stir, a = 0, sum = 0, m, o;
             if ((uint32_t)xx >= cv_w)
                 continue;
@@ -294,11 +294,12 @@ UI_SMALL static void vj_route(void)
             if (vs.flash[tr])
                 vis_glow(rt.x[i], y0 - hh, 12 + sc / 200, TE_COL[tr], vs.flash[tr] * 30);
         }
-        if (!(s & 3u) && i > 1) {                   /* a palm a bar on both sides */
-            int32_t hh = 128 * sc >> 12, o = 80 * sc >> 12;
+        if (!(s & 3u)) {                            /* a palm a bar on both sides, until it is past you */
+            int32_t z = i ? 256 : 166 - (int32_t)(way & 255u), S = z >= 96 ? sc : z > 40 ? 400 * 4096 / z : 0;   /* (closer than the road is drawn) */
+            int32_t hh = 128 * S >> 12, o = 80 * S >> 12, px = 120 + (rt.x[i] - 120) * (S / 16) / (sc / 16), py = RT_H + (y0 - RT_H) * (S / 16) / (sc / 16);
             uint16_t c = jg_mix(jg_mix(pal_bg, 0, 160), haze, fog * 3 / 4);
             if (hh > 7)
-                vj_palm(rt.x[i] - o, y0, hh, hh / 9, c), vj_palm(rt.x[i] + o + o / 4, y0, hh, -hh / 9, c);
+                vj_palm(px - o, py, hh, hh / 9, c), vj_palm(px + o + o / 4, py, hh, -hh / 9, c);
         } else if ((s & 3u) == 2u && i) {           /* lamps between them */
             int32_t hh = 74 * sc >> 12, o = 76 * sc >> 12, g = 3 + sc / 420;
             cv_rect(rt.x[i] - o, y0 - hh, 1 + sc / 2600, hh, jg_mix(jg_mix(pal_bg, VJ_WHITE, 60), haze, fog));

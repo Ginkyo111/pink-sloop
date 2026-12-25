@@ -221,12 +221,13 @@ UI_SMALL static void vis_update(void)
  * rows), 99: the head-down picture. Stopped, it looks at you */
 UI_SMALL static uint32_t vis_nod(void)
 {
-    static const uint8_t at[32] = {99, 99, 99, 99, 99, 99, 99, 99, 15, 13, 10, 8, 6, 4, 3, 2,
-                                   1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 4, 7, 10, 13, 16};
+    static const uint8_t at[32] = {99, 99, 99, 99, 99, 99, 99, 99, 12, 10, 8, 6, 5, 3, 2, 1,
+                                   1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 5, 8, 10, 13};
     return song.playing ? at[(vis_beat_q8() >> 3) & 31u] : 0u;
 }
-/* the panther in sunglasses (the owner's animation: two of its pictures, the first sliding between them) filling the screen,
- * smoothed: a colour is spread over 32 bits (g----r-b) so that one product mixes its three parts */
+/* the panther in sunglasses (the owner's animation: two of its pictures, the first sliding between them) standing on the foot of the
+ * screen, smoothed: a colour is spread over 32 bits (g----r-b) so that one product mixes its three parts */
+#define PAN_Q 147                                   /* its 1/256 points a point of the screen */
 static void vis_panther(uint32_t nod)
 {
     uint32_t pal32[15], row[PAN_W], i, y, k;
@@ -235,7 +236,7 @@ static void vis_panther(uint32_t nod)
     for (i = 0; i < 15u; i++)
         pal32[i] = (PAN_PAL[i] | (uint32_t)PAN_PAL[i] << 16) & 0x07E0F81Fu;
     for (y = 0; y < cv_h; y++) {
-        int32_t v = ((int32_t)y - cv_oy - (int32_t)nod) * 121;     /* 1/256 rows of the picture: 114 on 240 */
+        int32_t v = ((int32_t)y - cv_oy - 42 - (int32_t)nod) * PAN_Q;     /* 1/256 rows of the picture: 114 on 198 */
         const uint8_t *a, *b;
         uint16_t *o = cv_px + y * 240u;
         if (v < 0 || v >> 8 >= (int32_t)PAN_H)
@@ -244,35 +245,41 @@ static void vis_panther(uint32_t nod)
         k = (uint32_t)(v & 255) >> 3;
         for (i = 0; i < PAN_W; i++)
             row[i] = a[i] == b[i] ? pal32[a[i] % 15u] : ((pal32[a[i] % 15u] * (32u - k) + pal32[b[i] % 15u] * k) >> 5) & 0x07E0F81Fu;
-        for (i = 0; i < 240u; i++) {
-            uint32_t u = 8u * 256u + 64u + i * 121u, q = u >> 8, f = (u & 255u) >> 3;
+        for (i = 8; i < 232u; i++) {
+            uint32_t u = (i - 8u) * PAN_Q + 32u, q = u >> 8, f = (u & 255u) >> 3;
             uint32_t c = ((row[q] * (32u - f) + row[q + 1u] * f) >> 5) & 0x07E0F81Fu;
             o[i] = swap16((uint16_t)(c | c >> 16));
         }
     }
 }
-/* the four tracks as a neon frame: a side each (left, bottom, right, top), lit from its middle out by the level, its light
- * falling inwards; a note starting whitens it */
-UI_SMALL static void vis_frame(void)
+/* the four tracks as four spotlights, one a corner (1 2 above, 3 4 below): each beam falls towards the middle, on the panther
+ * too, as strong and as long as its track is loud; the beams sway with the beat, a note starting whitens the lamp */
+UI_SMALL static void vis_spots(void)
 {
     uint32_t t;
-    int32_t d, q;
+    int32_t x, y;
     for (t = 0; t < 4u; t++) {
-        int32_t n = vs.lvl[t] * 120 / 1000;
-        uint16_t c = jg_mix(TE_COL[t], VJ_WHITE, vs.flash[t] * 7);
-        for (d = 0; d < 14; d++)
-            for (q = 0; q < 120; q++) {
-                int32_t a = q < n ? (d < 3 ? 256 : (14 - d) * (14 - d) * 3 / 2) : d < 3 ? 40 : 0, e = n - q;
-                int32_t m = t == 1u || t == 2u ? 239 - d : d;
-                if (d >= 3 && e < 24)
-                    a = a * e / 24;                 /* (the light thins out at the ends) */
-                if (a <= 0 || q > 119 - d)
+        int32_t l = vs.lvl[t] > 1000 ? 1000 : vs.lvl[t], reach = 60 + l * 170 / 1000;
+        int32_t sway = jg_sin(vis_beat_q8() + t * 256u) * 18 >> 15;     /* (a sweep in four beats) */
+        uint16_t c = jg_mix(TE_COL[t], VJ_WHITE, vs.flash[t] * 5);
+        for (y = 0; y < 120; y++) {
+            int32_t sy = t & 2u ? 239 - y : y;
+            if ((uint32_t)(sy + cv_oy) >= cv_h)
+                continue;
+            for (x = 0; x < 120; x++) {
+                int32_t d = x + y, p = x - y + sway * d / 128, w = 9 + d * 5 / 16, a;
+                p = p < 0 ? -p : p;
+                if (d >= reach || p >= w || l < 20)
                     continue;
-                if (t & 1u)
-                    jg_blend(120 + q, m, c, a), jg_blend(119 - q, m, c, a);
-                else
-                    jg_blend(m, 120 + q, c, a), jg_blend(m, 119 - q, c, a);
+                a = (w - p) * 512 / w;              /* (a flat middle, soft sides) */
+                a = (a > 256 ? 256 : a) * (reach - d) / reach * (70 + l * 130 / 1000) >> 8;
+                jg_blend(t & 1u ? 239 - x : x, sy, c, a);
             }
+        }
+        x = t & 1u ? 232 : 7, y = t & 2u ? 232 : 7;   /* the lamp */
+        vis_glow(x, y, 9 + l * 12 / 1000, c, 60 + l * 180 / 1000);
+        jg_dot(x, y, 72, jg_mix(pal_bg, TE_COL[t], 90 + l * 160 / 1000));
+        jg_dot(x, y, 36, jg_mix(TE_COL[t], VJ_WHITE, l * 256 / 1000));
     }
 }
 /* the scene's name a second, or a message */
@@ -307,7 +314,7 @@ UI_SMALL static void vis_scene(void)
         if (road)
             vj_route();
         else
-            vis_panther(nod), vis_frame();
+            vis_panther(nod), vis_spots();
         vis_message();
         cv_oy = 0;
         cv_blit(0, pass * h);
