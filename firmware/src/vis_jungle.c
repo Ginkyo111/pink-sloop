@@ -225,7 +225,7 @@ UI_SMALL static void vj_route(void)
     for (i = RT_N - 1; i >= 0; i--) {               /* the far pieces first; each hides what is behind its hill */
         uint32_t s = s0 + (uint32_t)i;
         int32_t y0 = rt.y[i], y1 = rt.y[i + 1], h = y0 - y1, fog = i * 210 / RT_N, sc = rt.s[i];
-        uint16_t tar = jg_mix(s & 2u ? RGB(26, 22, 38) : RGB(18, 15, 28), haze, fog), edge = jg_mix(s & 1u ? VJ_WHITE : TE_COL[0], haze, fog);
+        uint16_t tar = jg_mix(s & 2u ? RGB(26, 22, 38) : RGB(18, 15, 28), haze, fog), edge = jg_mix(s & 1u ? TE_COL[0] : jg_mix(TE_COL[0], pal_bg, 120), haze, fog);
         uint16_t walk = jg_mix(jg_mix(pal_bg, TE_COL[0], s & 1u ? 120 : 90), haze, fog);
         for (y = y1 < -cv_oy ? -cv_oy : y1; y < y0 && y < (int32_t)cv_h - cv_oy; y++) {
             int32_t q = (y - y1) * 256 / h, cx = rt.x[i + 1] + (rt.x[i] - rt.x[i + 1]) * q / 256;
@@ -242,7 +242,7 @@ UI_SMALL static void vj_route(void)
             }
             cv_rect(L, y, cx + w + w - L, 1, walk);
             cv_rect(cx + 2 * w, y, 240, 1, jg_mix(jg_mix(pal_bg, 0, 120), haze, fog));
-            cv_rect(L, y, e, 1, jg_mix(VJ_WHITE, haze, fog));
+            cv_rect(L, y, e, 1, jg_mix(TE_COL[0], haze, fog));
             cv_rect(cx - w, y, 2 * w, 1, tar);
             for (m = -w / 3; m < w / 3; m += 2)      /* the wet tar holds the sun */
                 jg_blend(cx + m + (y & 1), y, TE_COL[2], (w / 3 - (m < 0 ? -m : m)) * 90 / (w / 3 + 1));
