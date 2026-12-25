@@ -45,27 +45,8 @@ static void lcd_data(const void *p, uint32_t n)
     lcd_busy = 1;                  /* completed by lcd_sync */
 }
 
-/* the panel's gamma preset (26h: 1 = 2.2, 4 = 2.5, darker darks) and colour enhancement (55h: 0 off, 90h medium,
- * B0h high) for VIVID, MAX, SOFT (gfx.c PALETTES); volatile registers, back to the defaults at every reset */
-static uint8_t lcd_tone_want, lcd_tone_now = 0xFFu;
-static void lcd_tone(void)
-{
-    static const uint8_t T[3][2] = {{0x04, 0x90}, {0x04, 0xB0}, {0x01, 0x00}};
-    uint32_t t = lcd_tone_want % 3u;
-    lcd_tone_now = lcd_tone_want;
-    lcd_sync();
-    lcd_small[8] = T[t][0];
-    lcd_small[9] = T[t][1];
-    lcd_cmd(0x26);
-    lcd_data(lcd_small + 8, 1);
-    lcd_cmd(0x55);
-    lcd_data(lcd_small + 9, 1);
-}
-
 static void lcd_window(uint32_t x0, uint32_t y0, uint32_t x1, uint32_t y1)
 {
-    if (lcd_tone_now != lcd_tone_want)
-        lcd_tone();
     lcd_sync();
     lcd_small[0] = (uint8_t)(x0 >> 8);
     lcd_small[1] = (uint8_t)x0;
@@ -113,16 +94,34 @@ static void lcd_blit(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint1
     lcd_data(px, w * h * 2u);
 }
 
-/* ST7789V init: reset, then 16-bit colour, scan direction and IPS inversion;
- * voltage and gamma stay at the defaults. Format: cmd, n, n data bytes;
- * cmd 0x00 = wait (data byte: ~ms). */
+/* ST7789V init: reset, then the panel's whole setup as M-VAVE's own firmware sends it (V15: porch, gate, VCOM, the supplies,
+ * both gamma curves), then 16-bit colour, scan direction and IPS inversion. The first FM-1s look right without it; the
+ * newer ones come out washed out, their reds gone. The table is Felucca's (Leo Kuroshita, GPL-3.0), checked against V15.
+ * Format: cmd, n, n data bytes; cmd 0x00 = wait (data byte: ~ms). */
 static const uint8_t LCD_SEQ[] = {
     0x01, 0,                     /* SWRESET */
     0x00, 1, 150,
+    0x28, 0,                     /* DISPOFF */
+    0x00, 1, 100,
     0x11, 0,                     /* SLPOUT */
     0x00, 1, 120,
-    0x3A, 1, 0x55,               /* COLMOD: RGB565 */
+    0xB2, 5, 0x0C, 0x0C, 0x0C, 0x00, 0x33,      /* PORCTRL */
+    0xB7, 1, 0x56,               /* GCTRL */
+    0xBB, 1, 0x18,               /* VCOMS */
+    0xC0, 1, 0x2C,               /* LCMCTRL */
+    0xC2, 1, 0x01,               /* VDVVRHEN */
+    0xC3, 1, 0x1F,               /* VRHS */
+    0xC4, 1, 0x20,               /* VDVS */
+    0xC6, 1, 0x0F,               /* FRCTRL2: 60 Hz */
+    0xD0, 2, 0xA6, 0xA1,         /* PWCTRL1 */
+    0xE0, 14, 0xD0, 0x0D, 0x14, 0x0B, 0x0B, 0x07, 0x3A, 0x44,
+              0x50, 0x08, 0x13, 0x13, 0x2D, 0x32,       /* PVGAMCTRL */
+    0xE1, 14, 0xD0, 0x0D, 0x14, 0x0B, 0x0B, 0x07, 0x3A, 0x44,
+              0x50, 0x08, 0x13, 0x13, 0x2D, 0x32,       /* NVGAMCTRL */
     0x36, 1, 0x00,               /* MADCTL: top-left origin, RGB order */
+    0x3A, 1, 0x55,               /* COLMOD: RGB565 */
+    0xE7, 1, 0x00,               /* SPI2EN off */
+    0x51, 1, 0xFF,               /* brightness */
     0x21, 0,                     /* INVON: IPS panel */
     0x13, 0,                     /* NORON */
 };
@@ -144,7 +143,6 @@ static void lcd_init(void)
             lcd_data(lcd_small, LCD_SEQ[r + 1u]);
     }
     fm1_lcd_baud(LCD_BAUD);
-    lcd_tone_now = 0xFFu;
     lcd_fill(0, 0, 240, 240, 0);
     lcd_cmd(0x29);
 }
