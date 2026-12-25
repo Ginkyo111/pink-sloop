@@ -1290,7 +1290,9 @@ UI_SMALL static void ui_input(void)
                                                          * screen's, out of sight) do nothing */
         if (panel_enc(EN_SELECT))
             vis_select();
-        for (k = 0; k < 4u; k++)
+        if ((s = panel_enc(EN_K1)) != 0 && (vis_style & 1u))
+            gm_turn(s);                             /* (ROUTE: the wheel) */
+        for (k = 1; k < 4u; k++)
             panel_enc(EN_K1 + k);
     }
     if ((s = panel_enc(EN_SELECT)) != 0 && (rec_wait || ft_on || !page_walk(s))) {   /* SELECT: the pages of the

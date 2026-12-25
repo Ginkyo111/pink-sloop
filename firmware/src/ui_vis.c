@@ -34,7 +34,7 @@ static void vis_send(uint32_t y)
     lcd_blit(0, y, 240, cv_h, (const uint16_t *)d);
 }
 #define VIS_N 2u
-static const char *const VIS_NAME[VIS_N] = {"PANTHERE", "ROUTE"};
+static const char *const VIS_NAME[VIS_N] = {"PANTHERE", "ROUTE: KNOB 1"};
 /* vis_on, vis_shown_last, vis_name_t: ui_draw.c; vis_style: panel.c (kept with the settings) */
 #define VIS_FFT 512u
 static int16_t vis_re[VIS_FFT] __attribute__((section(".pool"))), vis_im[VIS_FFT] __attribute__((section(".pool")));
@@ -340,8 +340,16 @@ UI_SMALL static void vis_spots(void)
 UI_SMALL static void vis_message(void)
 {
     const char *m = ui.msg_t ? ui.msg : VIS_NAME[vis_style & 1u];
-    if ((!ui.msg_t && !vis_name_t) || cv_oy)
+    char b[24];
+    int game = (vis_style & 1u) && gm.on;
+    if ((!ui.msg_t && !vis_name_t && !game) || cv_oy)
         return;
+    if (game && !ui.msg_t) {                        /* the points, the best */
+        fmt_int(b, gm.score);
+        str_cpy(b + str_len(b), "  BEST ", 8);
+        fmt_int(b + str_len(b), gm.best);
+        m = gm.hit ? "CRASH!" : b;
+    }
     cv_card(112 - text_w(&FONT_S, m) / 2, 6, text_w(&FONT_S, m) + 16, 18, 4, 0);
     cv_text(120 - text_w(&FONT_S, m) / 2, 7, &FONT_S, m, C_WHITE);
 }
@@ -353,6 +361,7 @@ UI_SMALL static void vis_scene(void)
     if (road) {
         pal_bg = pal_night;                         /* (the pages are on black, the road in the theme's night) */
         vj_colours(1);
+        gm_step(vis_beat_q8() * 3u / 2u);
     } else {                                        /* the panther on plain black, as its picture; its nod on the beat */
         pal_bg = 0, vis_aim(), nod = vis_nod();
         pan_step(vis_pan, 0);
@@ -387,6 +396,7 @@ UI_SMALL static void vis_scene(void)
 UI_SMALL static void vis_select(void)
 {
     vis_style ^= 1u;
+    gm.on = 0;
     vis_name_t = 50;
     ui.force = 1;
     settings_later = 1;                             /* (kept with the settings, once stopped) */

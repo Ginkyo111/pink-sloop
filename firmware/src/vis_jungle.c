@@ -139,7 +139,38 @@ UI_SMALL static void vj_sun(int32_t cx, int32_t cy, int32_t r, int32_t dim)
 #define RT_H 106                                    /* the horizon */
 #define RT_W 62                                     /* half the road */
 #define RT_LANE 31                                  /* the middle of a lane: yours on the right, theirs on the left */
-#define RT_EYE 20                                   /* the camera, a little right of the middle line */
+/* the game: KNOB 1 steers, a car every three beats in one lane or the other; each one passed is a point, a crash starts the
+ * count again. Twenty seconds without the knob, or the other scene: the car drives itself again */
+#define GM_HOME (26 * 16)
+static struct { int32_t x, to; uint32_t n; uint16_t score, best; uint8_t on, hit; uint32_t ms; } gm = {GM_HOME, GM_HOME, 0, 0, 0, 0, 0, 0};   /* x: 1/16 units from the middle line */
+UI_SMALL static uint32_t gm_lane(uint32_t n) { return gm.on ? vj_hash(n * 7u) >> 9 & 1u : 0u; }      /* car n's: 1 yours */
+UI_SMALL static void gm_turn(int32_t s)
+{
+    if (!gm.on)
+        gm.on = 1, gm.score = 0, gm.n = 1u << 31;  /* (counting from the next car) */
+    gm.ms = fm1_ms;
+    gm.to = clamp(gm.to + s * 128, -44 * 16, 44 * 16);
+}
+#define GM_GAP (gm.on ? 1152u : 5376u)
+UI_SMALL static void gm_step(uint32_t p)              /* p: how far the traffic has come */
+{
+    uint32_t n = (p + 17u) / GM_GAP;                 /* the last car level with yours */
+    if (gm.on && fm1_ms - gm.ms > 20000u)
+        gm.on = 0;
+    if (!gm.on)
+        gm.to = GM_HOME;
+    gm.x += (gm.to - gm.x) / 2;
+    if (gm.hit)
+        gm.hit--;
+    if (gm.on && n == gm.n + 1u && !gm.hit) {
+        int32_t d = gm.x - (gm_lane(n) ? RT_LANE : -RT_LANE) * 16;
+        if (d < 34 * 16 && d > -34 * 16)
+            gm.hit = 24, gm.score = 0;
+        else if (++gm.score > gm.best)
+            gm.best = gm.score;
+    }
+    gm.n = n;
+}
 static struct { int16_t x[RT_N + 2], y[RT_N + 2]; int32_t s[RT_N + 2]; } rt;     /* each piece's near edge: middle, ground, scale Q12 */
 /* 1/16 units: a piece's bend, the ground's height at its near edge */
 UI_SMALL static int32_t rt_curve(uint32_t s) { return vj_wave(s * 9u, 144) + vj_wave(s * 4u + 300u, 112); }
@@ -155,7 +186,7 @@ UI_SMALL static void rt_project(uint32_t way)
         int32_t z = i * 256 - f + 166, s = 400 * 4096 / (z < 96 ? 96 : z), c = rt_curve(s0 + (uint32_t)i);
         int32_t rel = (x - (c0 * f / 256 * f / 256) - 2 * (c0 * f / 16) * (i * 256 - f) / 4096) / 2;
         rt.s[i] = s;
-        rt.x[i] = (int16_t)clamp(120 + (((rel - RT_EYE * 16) / 4 * (s / 4)) >> 12), -2000, 2000);
+        rt.x[i] = (int16_t)clamp(120 + (((rel - gm.x * 10 / 13) / 4 * (s / 4)) >> 12), -2000, 2000);
         rt.y[i] = (int16_t)clamp(RT_H + ((cam - rt_hill(s0 + (uint32_t)i)) * (s / 4) >> 14), -400, 800);
         x += 2 * dx + c, dx += c;
     }
@@ -175,11 +206,11 @@ UI_SMALL static int32_t rt_at(uint32_t way, int32_t d, int32_t *X, int32_t *Y, i
     *X = rt.x[i + 1] + (rt.x[i] - rt.x[i + 1]) * k / 256, *Y = rt.y[i + 1] + (rt.y[i] - rt.y[i + 1]) * k / 256;
     return i;
 }
-UI_SMALL static void rt_car(int32_t x, int32_t y, int32_t s, uint16_t c, int front)       /* s: 256 = the player's size; front: coming */
+UI_SMALL static void rt_car(int32_t x, int32_t y, int32_t s, uint16_t c, int front)       /* s: 256 = the player's size; front: 1 coming, 2 going your way, 0 yours */
 {
 #define CX(v) (x + (v) * s / 256)
 #define CY(v) (y + (v) * s / 256)
-    uint16_t dark = jg_mix(c, 0, 130), lite = jg_mix(c, VJ_WHITE, 110), lamp = front ? jg_mix(TE_COL[2], VJ_WHITE, 170) : RGB(255, 40, 74);
+    uint16_t dark = jg_mix(c, 0, 130), lite = jg_mix(c, VJ_WHITE, 110), lamp = front == 1 ? jg_mix(TE_COL[2], VJ_WHITE, 170) : RGB(255, 40, 74);
     cv_rect(CX(-36), CY(-9), 12 * s / 256 + 1, 9 * s / 256 + 1, 0), cv_rect(CX(24), CY(-9), 12 * s / 256 + 1, 9 * s / 256 + 1, 0);
     vj_quad(CX(-23), CY(-44), CX(23), CY(-44), CX(34), CY(-26), CX(-34), CY(-26), dark);
     vj_quad(CX(-19), CY(-41), CX(19), CY(-41), CX(28), CY(-27), CX(-28), CY(-27), jg_mix(pal_bg, TE_COL[1], 80));
@@ -192,7 +223,8 @@ UI_SMALL static void rt_car(int32_t x, int32_t y, int32_t s, uint16_t c, int fro
         if (s > 40)
             cv_rect(CX(-14), CY(-15), 28 * s / 256, 1 + s / 90, 0), cv_rect(CX(-9), CY(-9), 18 * s / 256, 1 + s / 60, VJ_WHITE);
         vis_glow(CX(-29), CY(-13), g, lamp, 240), vis_glow(CX(29), CY(-13), g, lamp, 240);
-        jg_dot(CX(-29), CY(-13), 10 + s / 3, VJ_WHITE), jg_dot(CX(29), CY(-13), 10 + s / 3, VJ_WHITE);
+        if (front == 1)
+            jg_dot(CX(-29), CY(-13), 10 + s / 3, VJ_WHITE), jg_dot(CX(29), CY(-13), 10 + s / 3, VJ_WHITE);
         return;
     }
     cv_rect(CX(-40), CY(-31), 80 * s / 256, 3, c), cv_rect(CX(-40), CY(-32), 80 * s / 256, 1, lite);              /* the wing */
@@ -317,17 +349,21 @@ UI_SMALL static void vj_route(void)
             cv_rect(rt.x[i] - o, y0 - hh, 1 + sc / 2600, hh, jg_mix(jg_mix(pal_bg, VJ_WHITE, 60), haze, fog));
             vis_glow(rt.x[i] - o + (4 * sc >> 12), y0 - hh, g * 2, TE_COL[2], 200), jg_dot(rt.x[i] - o + (4 * sc >> 12), y0 - hh, g * 5, VJ_WHITE);
         }
-        for (k = 0; k < 2u; k++) {                  /* two cars coming the other way */
-            int32_t X, Y, S, d = 10752 - (int32_t)((way * 3u / 2u + k * 5400u) % 10752u);        /* (half as fast as you) */
+        for (k = 1; k < 7u; k++) {                  /* the other cars: coming the other way (in the game: in your lane too) */
+            int32_t X, Y, S, p = (int32_t)(way * 3u / 2u), n = (int32_t)((uint32_t)p / GM_GAP + k), d = (int32_t)((uint32_t)n * GM_GAP - (uint32_t)p), own = (int32_t)gm_lane((uint32_t)n);
             if (rt_at(way, d, &X, &Y, &S) == i)     /* (at yours' scale: 236 where the road is 8970 / 4096 large) */
-                rt_car(X - (RT_LANE * S >> 12), Y, S / 38, k ? TE_COL[0] : TE_COL[2], 1);
+                rt_car(X + ((own ? RT_LANE : -RT_LANE) * S >> 12), Y, S / 38, n & 1 ? TE_COL[0] : TE_COL[2], 1 + own);
         }
     }
     {   /* yours, leaning into the bend */
-        int32_t cx = 120 + (RT_LANE - 5 - RT_EYE) * 8970 / 4096 + (rt_curve(s0 + 3u) * (256 - (int32_t)(way & 255u)) + rt_curve(s0 + 4u) * (int32_t)(way & 255u)) / 24576, cy = 233 - (vs.kick > 200 ? 2 : 0), n;
+        int32_t cx = 120 + gm.x * 3 / 13 * 8970 / 65536 + (rt_curve(s0 + 3u) * (256 - (int32_t)(way & 255u)) + rt_curve(s0 + 4u) * (int32_t)(way & 255u)) / 24576, cy = 233 - (vs.kick > 200 ? 2 : 0), n;
         for (y = 0; y < 7; y++)
             for (n = -46 + y; n < 46 - y; n++)
                 jg_blend(cx + n, 230 + y, 0, 200 - y * 26);
+        if (gm.hit)                                 /* a crash: red, and it blinks */
+            vis_glow(cx, 205, 90, RGB(255, 30, 40), gm.hit * 9);
+        if (gm.hit & 2u)
+            return;
         rt_car(cx, cy, 236, RGB(0, 196, 190), 0);     /* (turquoise) */
         for (n = 0; n < 9; n++)                     /* its lights: the level, from the middle out */
             if (n * 110 <= vs.lvl[4])
