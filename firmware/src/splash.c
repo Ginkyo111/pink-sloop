@@ -51,32 +51,36 @@ UI_SMALL static void sloop_logo_draw(uint32_t y0)
 }
 #endif
 
-/* the boot screen: the panther in sunglasses comes up out of the black, "PINK SLOOP" and "by Ginkyo" under it, a bar fills.
- * t = 24 ms steps */
+/* the boot screen: the panther in sunglasses (ui_vis.c) comes up out of the black, "PINK SLOOP" and "by Ginkyo" under it, a
+ * bar fills; just before it is full, one slow nod. t = 24 ms steps */
 #define PAN_FADE 40u                                    /* the fade: about a second */
-#define pan_fb ((uint8_t *)(cv_px + 240u * 60u))        /* the picture, a colour a point, behind the bands in the canvas */
-_Static_assert(PAN_W * PAN_H <= (CV_MAX - 240u * 60u) * 2u, "the picture fits behind the bands");
-static uint32_t pan_k;                                  /* the brightness on the screen, 0..256; 999: none yet */
+#define PAN_NOD 80u                                     /* the nod: from here, for 56 steps */
+static uint32_t pan_k;                                  /* what is on the screen: the brightness 0..256, the nod; 999: nothing yet */
 UI_SMALL static void splash_frame(uint32_t t)
 {
     uint32_t k = t < PAN_FADE ? t * 256u / PAN_FADE : 256u, x, y, y0;
-    if (k != pan_k) {
-        pan_k = k;
-        pan_step(pan_fb, 0);
-        for (y0 = 0; y0 < 171u; y0 += 57u) {            /* one and a half times as large; its foot melts into the black */
-            cv_begin(195, 57, 0);
-            for (y = 0; y < 57u; y++)
-                for (x = 0; x < 195u; x++) {
-                    uint32_t f = 171u - y0 - y, c = pan_fb[(y0 + y) * 2u / 3u * PAN_W + x * 2u / 3u];
-                    if (c < 15u && PAN_PAL[c])
-                        cv_px[y * 195u + x] = swap16(jg_mix(0, PAN_PAL[c], (int32_t)(f < 28u ? k * f / 28u : k)));
+    uint32_t nod = t - PAN_NOD < 56u ? (uint32_t)(32768 - icos((t - PAN_NOD) * 1024u / 56u)) >> 11 : 0u;
+    if ((k | nod << 9) != pan_k) {
+        pan_k = k | nod << 9;
+        pan_step(vis_pan, 0);
+        pan_step(vis_pan + PAN_W * PAN_H, 0), pan_step(vis_pan + PAN_W * PAN_H, 1);
+        for (y0 = 0; y0 < 6u * PAN_ROWS; y0 += PAN_ROWS) {
+            cv_begin(240, PAN_ROWS, 0);
+            cv_oy = -(int32_t)(y0 + 40u);               /* (forty rows higher than in the visualiser) */
+            vis_panther(nod);
+            cv_oy = 0;
+            for (y = 0; y < PAN_ROWS; y++)              /* its foot melts into the black */
+                for (x = 0; x < 240u; x++) {
+                    int32_t f = 173 - (int32_t)(y0 + y);
+                    uint16_t *p = &cv_px[y * 240u + x];
+                    *p = swap16(jg_mix(0, swap16(*p), f <= 0 ? 0 : f < 28 ? (int32_t)k * f / 28 : (int32_t)k));
                 }
-            cv_blit(22, 2u + y0);
+            cv_blit(0, y0);
         }
-        cv_begin(240, 48, 0);
+        cv_begin(240, 46, 0);
         cv_text(120 - text_w(&FONT_L, "PINK SLOOP") / 2, 0, &FONT_L, "PINK SLOOP", jg_mix(0, RGB(255, 255, 255), (int32_t)k));
         cv_text(120 - text_w(&FONT_S, "by Ginkyo") / 2, 29, &FONT_S, "by Ginkyo", jg_mix(0, RGB(255, 40, 146), (int32_t)k));
-        cv_blit(0, 176);
+        cv_blit(0, 180);
     }
     cv_begin(120, 2, RGB(56, 56, 56));
     cv_rect(0, 0, (int32_t)(t >= 144u ? 120u : t * 5u / 6u), 2, RGB(255, 40, 146));

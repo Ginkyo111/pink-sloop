@@ -149,12 +149,12 @@ UI_SMALL static void vj_sun(int32_t cx, int32_t cy, int32_t r, int32_t dim)
 #define GM_HOME (26 * 16)
 #define GM_CARS 8u
 static struct {
-    int32_t x, to;                                   /* 1/16 units from the middle line: the car, where the knob wants it */
+    int32_t x, to, mid;                              /* 1/16 units from the middle line: the car, where the knob wants it, and between */
     int32_t d[GM_CARS];                              /* the other cars: how far ahead (256 a piece) */
     uint32_t ms, way, seed, last, every;             /* every: ms a picture, 1/16 */
     uint16_t score, best;
     uint8_t on, hit, own;                            /* own: a bit a car, in your lane */
-} gm = {.x = GM_HOME, .to = GM_HOME, .d = {1}};
+} gm = {.x = GM_HOME, .to = GM_HOME, .mid = GM_HOME, .d = {1}};
 UI_SMALL static int32_t gm_speed(void) { return gm.on ? 448 + clamp(gm.score, 0, 64) * 5 : 384; }     /* the traffic's, a beat */
 UI_SMALL static void gm_new(uint32_t k, int32_t last)  /* car k: behind the one at last */
 {
@@ -192,7 +192,9 @@ UI_SMALL static void gm_step(uint32_t way)
         rt_lite = 1;
     else if (gm.every < 26u * 16u)
         rt_lite = 0;
-    gm.x += way > 45u ? gm.to - gm.x : (gm.to - gm.x) / 2;      /* (the wheel answers as fast, however slow the pictures) */
+    /* the car follows the wheel softly, slow to start and slow to stop, in the same time however slow the pictures */
+    gm.mid += (gm.to - gm.mid) * (int32_t)way / (int32_t)(way + 60u);
+    gm.x += (gm.mid - gm.x) * (int32_t)way / (int32_t)(way + 60u);
     if (gm.hit)
         gm.hit--;
     dw = dw * gm_speed() / 256;
@@ -251,10 +253,11 @@ UI_SMALL static void rt_car(int32_t x, int32_t y, int32_t s, uint16_t c, int fro
 #define CX(v) (x + (v) * s / 256)
 #define CY(v) (y + (v) * s / 256)
     uint16_t dark = jg_mix(c, 0, 130), lite = jg_mix(c, VJ_WHITE, 110), lamp = front == 1 ? jg_mix(TE_COL[2], VJ_WHITE, 170) : RGB(255, 40, 74);
+    int32_t l = front ? 0 : clamp((gm.mid - gm.x) / 14, -9, 9);     /* its nose turned where it goes */
     cv_rect(CX(-36), CY(-9), 12 * s / 256 + 1, 9 * s / 256 + 1, 0), cv_rect(CX(24), CY(-9), 12 * s / 256 + 1, 9 * s / 256 + 1, 0);
-    vj_quad(CX(-23), CY(-44), CX(23), CY(-44), CX(34), CY(-26), CX(-34), CY(-26), dark);
-    vj_quad(CX(-19), CY(-41), CX(19), CY(-41), CX(28), CY(-27), CX(-28), CY(-27), jg_mix(pal_bg, TE_COL[1], 80));
-    vj_quad(CX(-5), CY(-41), CX(5), CY(-41), CX(1), CY(-27), CX(-14), CY(-27), jg_mix(pal_bg, TE_COL[1], 170));
+    vj_quad(CX(-23) + l, CY(-44), CX(23) + l, CY(-44), CX(34), CY(-26), CX(-34), CY(-26), dark);
+    vj_quad(CX(-19) + l, CY(-41), CX(19) + l, CY(-41), CX(28), CY(-27), CX(-28), CY(-27), jg_mix(pal_bg, TE_COL[1], 80));
+    vj_quad(CX(-5) + l, CY(-41), CX(5) + l, CY(-41), CX(1), CY(-27), CX(-14), CY(-27), jg_mix(pal_bg, TE_COL[1], 170));
     vj_quad(CX(-36), CY(-27), CX(36), CY(-27), CX(41), CY(-19), CX(-41), CY(-19), lite);
     vj_quad(CX(-41), CY(-19), CX(41), CY(-19), CX(38), CY(-4), CX(-38), CY(-4), c);
     cv_rect(CX(-37), CY(-17), 74 * s / 256, 6 * s / 256 + 1, jg_mix(dark, 0, 120));
