@@ -13,7 +13,7 @@ static void power_on(void)                      /* RAM lost, the flash kept; as 
     persist_boot();
     project_new();
     transport_req = 0;
-    groove_sections();
+    groove_sections(0);
     groove_start(GV_FIRST);
     for (i = 0; i < NPART; i++) trk[i].engine = trk[i].eng_req;
     autosave_resume();
@@ -71,7 +71,27 @@ int main(void)
     project_erase(1);
     power_on();
     ck(!project_used(1) && !sec_dirty, "B erased: stays empty");
+    ck(project_used(0) && project_used(3), "(before STYLE)");
     ck(!memcmp(&proj_slot[0], &slot_a, sizeof slot_a) && !fl_bad, "A kept, no flash access out of range");
+    {   /* SAVE > TOOLS > STYLE: KNOB 3, one detent asks, the next one does it; not while playing */
+        uint32_t i;
+        for (i = 0; i < NPAGES && !(PAGES[i].id[3] == G_NEWPRJ && PAGES[i].scope == SC_GLOBAL); i++)
+            ;
+        ui.home = 0, ui.page = (uint8_t)i, ui.arm = 0;
+        song.playing = 1;
+        edit_param(2, 1), edit_param(2, 1);
+        ck(!memcmp(&proj_slot[0], &slot_a, sizeof slot_a), "STYLE while playing: nothing");
+        song.playing = 0, transport_req = 0, ui.arm = 0;
+        edit_param(2, 1);
+        ck(!memcmp(&proj_slot[0], &slot_a, sizeof slot_a) && !project_used(1), "one detent: asks only");
+        edit_param(2, 1);
+        ck(proj_slot[0].g[G_BPM] == 140 && proj_slot[1].g[G_BPM] == 124 && proj_slot[2].g[G_BPM] == 90 && proj_slot[3].g[G_BPM] == 174 &&
+           project_used(0) && project_used(1) && project_used(2) && project_used(3) && song.g[G_BPM] == 140, "the second: the four styles over A to D, trap plays");
+        ck(!memcmp(house.t, proj_slot[1].t, sizeof house.t), "house as at the first power-on");
+        sections_write();
+        power_on();
+        ck(proj_slot[0].g[G_BPM] == 140 && !sec_dirty && !fl_bad, "still there after a power-off");
+    }
     printf("house section %s\n", fails ? "FAILED" : "PASS");
     return fails != 0;
 }

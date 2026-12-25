@@ -865,15 +865,16 @@ UI_SMALL static void persist_boot(void)                    /* before settings_in
 
 UI_SMALL static int project_used(uint32_t slot) { return proj_ok(&proj_slot[slot & 3u]); }
 /* Pink Sloop: the grooves (house.c) as sections A to D at power-on, the first time only: a section saved there is
- * never touched, one erased (an object of no bytes: st_load 0, not -1) stays empty */
-UI_SMALL static void groove_sections(void)
+ * never touched, one erased (an object of no bytes: st_load 0, not -1) stays empty. all: SAVE > TOOLS > STYLE, asked for
+ * twice: over whatever the four hold; A is the loop then */
+UI_SMALL static void groove_sections(int all)
 {
     uint32_t i;
-    for (i = 0; i < 4u; i++) {
-        if (project_used(i))
+    for (i = 4; i-- > 0;) {
+        if (!all && project_used(i))
             continue;
 #if FELUCCA_FLASH
-        if (!flash_ok || st_load(OBJ_PROJECT0 + i, &proj_tmp, sizeof proj_tmp) >= 0)
+        if (!all && (!flash_ok || st_load(OBJ_PROJECT0 + i, &proj_tmp, sizeof proj_tmp) >= 0))
             continue;
 #endif
         groove_start(i);

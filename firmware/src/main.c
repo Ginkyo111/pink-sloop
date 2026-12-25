@@ -183,7 +183,7 @@ UI_SMALL static void felucca_init(void)
     TDRUM->p[P_E0] = DRUM_DEFAULT_KIT;        /* the 808 kit */
     song.sel = 0;
     song.master_q12 = 2048;
-    groove_sections();                        /* the grooves, in the sections never used (project.c) */
+    groove_sections(0);                       /* the grooves, in the sections never used (project.c) */
     groove_start(GV_FIRST);                   /* nothing saved yet: a groove to start from (house.c) */
     for (i = 0; i < NPART; i++)
         trk[i].engine = trk[i].eng_req;       /* (nothing sounds yet: no fade) */

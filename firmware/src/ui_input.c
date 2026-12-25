@@ -540,16 +540,25 @@ UI_SMALL static void edit_param(uint32_t slot, int32_t steps)
         up_ui(slot - 1u, ui.uslot);
         return;
     }
-    if (pg->graph == GR_SLOTS && slot == 1u) {           /* 2.6: KNOB 2 ERASE, a GO button (the slot KNOB 1 picks) */
+    if ((pg->graph == GR_SLOTS && slot == 1u) || (pg->id[3] == G_NEWPRJ && pg->scope == SC_GLOBAL && slot == 2u)) {
+        /* 2.6: KNOB 2 ERASE, a GO button (the slot KNOB 1 picks); Pink Sloop: TOOLS, KNOB 3: the four styles over A to D */
         if (steps <= 0)
             return;
-        if (ui.arm != 0xE8u) {                            /* one detent arms, a second one within ~1.5 s acts */
-            ui.arm = 0xE8u;
+        if (ui.arm != 0xE6u + slot * 2u) {                /* one detent arms, a second one within ~1.5 s acts */
+            ui.arm = (uint8_t)(0xE6u + slot * 2u);
             ui.arm_t = 90;
-            ui_say("AGAIN: ", "ERASE");
+            ui_say("AGAIN: ", slot == 1u ? "ERASE" : "REPLACE A-D");
             return;
         }
         ui.arm = 0;
+        if (slot == 2u) {
+            if (song.playing || transport_req) { ui_message("STOP FIRST"); return; }
+            project_new();
+            groove_sections(1);
+            sync_reload = 1;
+            ui_message("4 STYLES IN A-D");
+            return;
+        }
         project_erase((uint32_t)song.g[G_SLOT] - 1u);
         return;
     }

@@ -1056,7 +1056,8 @@ UI_SMALL static void draw_columns(void)
             continue;
         }
         if (!d || !d->label || d->label[0] == '-') {
-            draw_column(c, "", "", "", C_HI, -1, ICON_AUTO);
+            int st = c == 2u && cur_page()->id[3] == G_NEWPRJ && cur_page()->scope == SC_GLOBAL;   /* (TOOLS) */
+            draw_column(c, st ? "STYLE" : "", st ? "--" : "", "", C_HI, -1, ICON_AUTO);
             continue;
         }
         if (cur_page()->id[c] == G_INFO && cur_page()->scope == SC_GLOBAL && !usb.config) {   /* not connected: the
