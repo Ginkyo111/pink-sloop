@@ -102,7 +102,7 @@ UI_SMALL static void te_dials(int32_t y0, const char *const lab[4], const char *
                      uint32_t sig, uint32_t *cache)
 {
     uint32_t k;
-    sig = studio_hash(sig, ui.msg_t ? ui.msg : "");
+    sig = studio_hash(sig + cv_flash * 7001u, ui.msg_t ? ui.msg : "");
     for (k = 0; k < 4u; k++) {
         sig = studio_hash(sig * 7u + (uint32_t)ratio[k] + (ui.hot_t && ui.hot_col == k) * 5003u, lab[k]);
         sig = studio_hash(sig, val[k]);
@@ -350,7 +350,7 @@ UI_SMALL static void studio_tracks_draw(void)
         cv_begin(240, 36, C_BLACK);
         trk_card(i, 1, 1, selected);
         trk_tile(i, 4, 3, selected);                   /* the track tile */
-        cv_text(36, 3, &FONT_S, b, cv_flash ? col : selected ? C_WHITE : TE_G4);
+        cv_text(36, 3, &FONT_S, b, selected ? C_WHITE : TE_G4);
         if (36 + text_w(&FONT_S, b) + 6 + text_w(&FONT_S, e) < 198)
             cv_text(36 + text_w(&FONT_S, b) + 6, 3, &FONT_S, e, selected ? col : TE_G3);
         if (rec) {
@@ -501,7 +501,7 @@ UI_SMALL static void drum_screen_draw(void)
     sig = drum_page + drum_lane * 7u + drum_cursor * 101u + song.playing * 71u + len * 3u + ui.sheet * 7919u +
           (uint32_t)(TDRUM->micro[drum_cursor] + 64) * 104729u + step_fill(TDRUM, drum_cursor) * 13u;
     for (i = 0; i < DRUM_LANES; i++) sig = sig * 5u + (uint32_t)(drum_tune[i] + 8) * 9u + (uint32_t)(drum_dec[i] + 4);
-    if (song.playing) sig = sig * 31u + TDRUM->seq_idx + (drum_page ? cv_dark * 9001u : 0u);
+    if (song.playing) sig = sig * 31u + TDRUM->seq_idx + (drum_page ? cv_dark * 9001u : 0u) + cv_flash * 7001u;
     for (i = 0; i < DRUM_LANES; i++) sig = sig * 3u + (pad_lit[i] != 0);
     for (i = 0; i < len; i++) {
         const dstep_t *s = &TDRUM->dstep[i];
