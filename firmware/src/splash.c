@@ -75,11 +75,11 @@ UI_SMALL static void splash_frame(uint32_t t)
         }
         cv_begin(240, 48, 0);
         cv_text(120 - text_w(&FONT_L, "PINK SLOOP") / 2, 0, &FONT_L, "PINK SLOOP", jg_mix(0, RGB(255, 255, 255), (int32_t)k));
-        cv_text(120 - text_w(&FONT_S, "by Ginkyo") / 2, 29, &FONT_S, "by Ginkyo", jg_mix(0, RGB(255, 120, 180), (int32_t)k));
+        cv_text(120 - text_w(&FONT_S, "by Ginkyo") / 2, 29, &FONT_S, "by Ginkyo", jg_mix(0, RGB(255, 40, 146), (int32_t)k));
         cv_blit(0, 176);
     }
     cv_begin(120, 2, RGB(56, 56, 56));
-    cv_rect(0, 0, (int32_t)(t >= 144u ? 120u : t * 5u / 6u), 2, RGB(255, 80, 160));
+    cv_rect(0, 0, (int32_t)(t >= 144u ? 120u : t * 5u / 6u), 2, RGB(255, 40, 146));
     cv_blit(60, 234);
 }
 UI_SMALL static void sloop_splash(void)
