@@ -253,15 +253,18 @@ UI_SMALL static uint32_t vis_nod(void)
 }
 /* two colours mixed, k of 32; spread over 32 bits (g----r-b) one product does the three parts */
 #define PAN_MIX(a, b, k) ((((a) * (32u - (k)) + (b) * (k)) >> 5) & 0x07E0F81Fu)
-/* a row of a picture at v (1/256 rows), smoothed, into row[] */
-static void pan_row(uint32_t *row, const uint8_t *pic, int32_t v, const uint32_t *pal32)
+/* a row of a picture at v (1/256 rows), smoothed, into row[]; how much of it is there (0..32: colour 13 is nothing), into al[] */
+static void pan_row(uint32_t *row, uint8_t *al, const uint8_t *pic, int32_t v, const uint32_t *pal32)
 {
     const uint8_t *a, *b;
     uint32_t i, k = (uint32_t)(v & 255) >> 3;
     v >>= 8;
     a = pic + (uint32_t)clamp(v, 0, (int32_t)PAN_H - 1) * PAN_W, b = pic + (uint32_t)clamp(v + 1, 0, (int32_t)PAN_H - 1) * PAN_W;
-    for (i = 0; i < PAN_W; i++)
-        row[i] = a[i] == b[i] ? pal32[a[i] & 15u] : PAN_MIX(pal32[a[i] & 15u], pal32[b[i] & 15u], k);
+    for (i = 0; i < PAN_W; i++) {
+        uint32_t p = a[i], q = b[i];
+        row[i] = p == q ? pal32[p & 15u] : PAN_MIX(pal32[p & 15u], pal32[q & 15u], k);
+        al[i] = (uint8_t)((p == 13u ? 0u : 32u - k) + (q == 13u ? 0u : k));
+    }
 }
 /* the panther in sunglasses standing on the foot of the screen (the owner's animation): its body stays, its head slides over it
  * by nod / 32 of its 8 rows and turns, on the way, into the picture of the head down */
@@ -269,6 +272,7 @@ static void pan_row(uint32_t *row, const uint8_t *pic, int32_t v, const uint32_t
 static void vis_panther(uint32_t nod)
 {
     static uint32_t body[PAN_W], up[PAN_W], down[PAN_W];
+    static uint8_t ba[PAN_W], ua[PAN_W], da[PAN_W];     /* (their edges melt into the lights behind) */
     uint32_t pal32[16], i, y, k = nod > 12u ? (nod - 12u) * 32u / 20u : 0u;
     for (i = 0; i < 16u; i++)
         pal32[i] = i < 15u ? (PAN_PAL[i] | (uint32_t)PAN_PAL[i] << 16) & 0x07E0F81Fu : 0u;
@@ -280,30 +284,28 @@ static void vis_panther(uint32_t nod)
         jaw = q < 62 ? 200 : q <= 92 ? PAN_JAW[q - 62] : -1;
         l = q < 82 && r >= 62 ? PAN_L[r - 62] : 0, e = q < 82 && r >= 62 ? PAN_R[r - 62] : 200;
         if (jaw < 200)
-            pan_row(body, vis_pan, v, pal32);
+            pan_row(body, ba, vis_pan, v, pal32);
         if (jaw >= 0) {
-            pan_row(up, vis_pan, h, pal32);
+            pan_row(up, ua, vis_pan, h, pal32);
             if (k)
-                pan_row(down, vis_pan + PAN_W * PAN_H, h + 8 * 256, pal32);
+                pan_row(down, da, vis_pan + PAN_W * PAN_H, h + 8 * 256, pal32);
             for (x = 0; x < (int32_t)PAN_W; x++) {
                 int32_t w = 2 * x - 131;
                 if ((w < 0 ? -w : w) <= 2 * jaw + 1 || x < l || x > e)
-                    body[x] = !k || up[x] == down[x] ? up[x] : PAN_MIX(up[x], down[x], k);
+                    body[x] = !k || up[x] == down[x] ? up[x] : PAN_MIX(up[x], down[x], k),
+                    ba[x] = (uint8_t)(!k ? ua[x] : (ua[x] * (32u - k) + da[x] * k + 16u) >> 5);
             }
         }
-        l = PAN_W, e = -1;                          /* the glasses' rows: their black hides the light behind */
-        if (q >= 30 && q < 57)
-            for (x = 0; x < (int32_t)PAN_W; x++)
-                if (body[x])
-                    l = l < x ? l : x, e = x;
         for (i = 8; i < 232u; i++) {
-            uint32_t u = (i - 8u) * PAN_Q + 32u, m = u >> 8, f = (u & 255u) >> 3, c;
-            if (!(body[m] | body[m + 1u])) {        /* (the black around it) */
-                if ((int32_t)m > l && (int32_t)m < e)
-                    o[i] = 0;
-                continue;
-            }
+            uint32_t u = (i - 8u) * PAN_Q + 32u, m = u >> 8, f = (u & 255u) >> 3, c, a = (ba[m] * (32u - f) + ba[m + 1u] * f) >> 5;
+            if (!a)
+                continue;                       /* (nothing here: the light behind it) */
             c = PAN_MIX(body[m], body[m + 1u], f);
+            if (a < 32u) {
+                uint32_t g = swap16(o[i]);
+                g = (g | g << 16) & 0x07E0F81Fu;
+                c += (g * (32u - a) >> 5) & 0x07E0F81Fu;
+            }
             o[i] = swap16((uint16_t)(c | c >> 16));
         }
     }
@@ -317,7 +319,7 @@ UI_SMALL static void vis_spots(void)
     for (t = 0; t < 4; t++) {
         int32_t l = vs.lvl[t] > 1000 ? 1000 : vs.lvl[t], reach = 80 + l * 150 / 1000, x0 = 30 + t * 60;
         int32_t lean = 36 - t * 24 + (jg_sin(vis_beat_q8() + (uint32_t)t * 256u) * 16 >> 15);     /* (a sweep in four beats) */
-        uint16_t c = jg_mix(TE_COL[t], VJ_WHITE, 110 + vs.flash[t] * 8);
+        uint16_t c = jg_mix(TE_COL[t], VJ_WHITE, 70 + vs.flash[t] * 8);
         for (y = 0; y < (int32_t)cv_h; y++) {
             int32_t Y = y - cv_oy, m = x0 * 16 + 8 + lean * (Y - 3) / 8, w, k, fall;     /* the middle, 1/16 points: it hangs from row 3 */
             if (Y >= 3 && Y < 19) {                 /* the lamp: its hook, its body lit from the left, its rim, the glass */
