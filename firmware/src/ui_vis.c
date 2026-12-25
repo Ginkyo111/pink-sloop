@@ -309,12 +309,12 @@ UI_SMALL static void vis_spots(void)
     for (t = 0; t < 4u; t++) {
         int32_t l = vs.lvl[t] > 1000 ? 1000 : vs.lvl[t], reach = 60 + l * 170 / 1000, x0 = 30 + (int32_t)t * 60;
         int32_t lean = 36 - (int32_t)t * 24 + (jg_sin(vis_beat_q8() + t * 256u) * 16 >> 15);     /* (a sweep in four beats) */
-        uint16_t c = jg_mix(TE_COL[t], VJ_WHITE, vs.flash[t] * 5);
+        uint16_t c = jg_mix(TE_COL[t], VJ_WHITE, 110 + vs.flash[t] * 8);
         for (y = 0; y < (int32_t)cv_h && l >= 20; y++) {
             d = y - cv_oy - 9;                      /* rows under the lamp; the beam's middle and half width, 1/16 points */
             if (d < 0 || d >= reach)
                 continue;
-            int32_t m = x0 * 16 + 8 + lean * d / 8, w = 112 + d * 6, k = 131072 / w, fall = (reach - d) * (90 + l * 130 / 1000) / reach;
+            int32_t m = x0 * 16 + 8 + lean * d / 8, w = 144 + d * 11, k = 131072 / w, fall = (reach - d) * (90 + l * 130 / 1000) / reach;
             fall = fall * (fall + 50) >> 8;         /* (weaker by the time it is on the face) */
             for (x = clamp((m - w) >> 4, 0, 239); x <= clamp((m + w) >> 4, 0, 239); x++) {
                 int32_t q = x * 16 + 8 - m, a = (w - (q < 0 ? -q : q)) * k >> 8;  /* (soft sides) */
