@@ -304,10 +304,13 @@ static void vis_panther(uint32_t nod)
         if (vs.snare && q >= 35 && q < 52)          /* a snare lights the reflection the picture has on the glasses: its two
                                                      * stripes, from the top of each glass to its foot, over the eyes */
             for (i = 0; i < 2u; i++)
-                for (x = i ? 74 : 37 + (q > 49) + (q > 50); x <= (i ? 93 : 56) - (q > 49) - (q > 50); x++) {
-                    int32_t d = x + q - (i ? 122 : 85);
-                    if (d >= 0 && d < 11 && d != 7)
-                        body[x] = PAN_MIX(body[x], 0x07E0F81Fu, vs.snare * (d == 0 || d == 6 || d > 9 ? 12u : 25u) >> 8);
+                for (x = 0; x < 20; x++) {          /* (x in the glass; it fades towards the frame, whose corners are round) */
+                    int32_t d = x + q - 48, w = 19 - x + q - 38, e = x + 48 - q;
+                    e = e < w ? e : w, e = e < x ? e : x, e = e < 19 - x ? e : 19 - x, e = e < 51 - q ? e : 51 - q, e = e < q - 35 ? e : q - 35;
+                    if (d >= 0 && d < 11 && d != 7 && e > 0) {
+                        uint32_t *o = body + x + (i ? 74 : 37);
+                        *o = PAN_MIX(*o, 0x07E0F81Fu, vs.snare * (uint32_t)(e > 3 ? 25 : e * 6) / (d == 0 || d == 6 || d > 9 ? 512u : 256u));
+                    }
                 }
         for (i = 8; i < 232u; i++) {
             uint32_t u = (i - 8u) * PAN_Q + 32u, m = u >> 8, f = (u & 255u) >> 3, c, a = (ba[m] * (32u - f) + ba[m + 1u] * f) >> 5;
