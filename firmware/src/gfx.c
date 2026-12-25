@@ -275,25 +275,26 @@ UI_SMALL static uint32_t glyph(uint32_t ch)
 
 /* text over whatever the canvas holds (the ground, a tile), with colour c; returns the end x. The large type is the small
  * one's points at twice the size: no second copy in flash; in white it goes from pink to white to blue, as on an arcade's
- * title screen; on a card of a track (cv_ink: its colour) from white to that colour */
+ * title screen; on a card of a track (cv_ink: its colour) from that colour, dark, to white to that colour */
 static uint16_t cv_ink;
+static uint8_t cv_z;                                    /* a dot's size in points, in place of the font's (the boot title); 0: the font's */
 static int32_t cv_text(int32_t x, int32_t y, const felucca_font_t *f, const char *s, uint16_t c)
 {
     if (c == pal_bg)
         c ^= 1u;                                       /* (dark text on a tile: not the ground's colour) */
     for (; *s; s++) {
         const uint8_t *gd = FONT_S_DATA + glyph((uint8_t)*s) * 13u;
-        int32_t gx, gy, sh = f->sh, z = 1 << sh;
+        int32_t gx, gy, sh = f->sh, z = cv_z ? cv_z : 1 << sh;
         for (gy = 0; gy < 13; gy++) {
             int32_t d = gy - 5;                        /* (the capitals: rows 1 to 9) */
             uint16_t col = c;
             if (sh && (c == C_WHITE || c == TE_G4 || c == C_HI))
-                col = !cv_ink ? jg_mix(c, d < 0 ? RGB(255, 60, 170) : RGB(0, 200, 255), (d < 0 ? -d : d) * 56) : jg_mix(c, cv_ink, (d < 0 ? 0 : d > 4 ? 5 : d + 1) * 44);
+                col = !cv_ink ? jg_mix(c, d < 0 ? RGB(255, 60, 170) : RGB(0, 200, 255), (d < 0 ? -d : d) * 56) : jg_mix(c, d < 0 ? jg_mix(0, cv_ink, 130) : cv_ink, (d < 0 ? -d : d) * 56);
             for (gx = 0; gx < 8; gx++)
                 if (gd[gy] << gx & 128)
-                    cv_rect(x + (gx << sh), y + ((gy + 2) << sh), z, z, col);
+                    cv_rect(x + gx * z, y + (gy + 2) * z, z, z, col);
         }
-        x += 8 << sh;
+        x += 8 * (cv_z ? cv_z : 1 << f->sh);
     }
     return x;
 }
