@@ -217,12 +217,25 @@ UI_SMALL static void vis_update(void)
 
 #include "vis_jungle.c"
 
+/* where the beat will be when the picture is seen: drawing a scene and sending it takes most of a tenth of a second, and
+ * it then stays as long, so the head aims that much ahead (the time between two scenes, measured, and the panel's own) */
+#define VIS_PANEL_MS 20u
+static uint32_t vis_ahead;                              /* the beat aimed at, 1/256 */
+UI_SMALL static void vis_aim(void)
+{
+    static uint32_t last, every = 90u;
+    uint32_t dt = fm1_ms - last;
+    last = fm1_ms;
+    if (dt && dt < 250u)
+        every = (every * 3u + dt + 2u) / 4u;
+    vis_ahead = vis_beat_q8() + (every + VIS_PANEL_MS) * (uint32_t)song.g[G_BPM] * 256u / 60000u;
+}
 /* the nod: down on the beat, then up, a wait, and down again to land on the next one: 0 (looking at you) .. 32 (down) */
 UI_SMALL static uint32_t vis_nod(void)
 {
     static const uint8_t at[32] = {32, 32, 32, 32, 32, 32, 31, 30, 27, 24, 21, 17, 14, 11, 8, 6,
                                    4, 2, 1, 0, 0, 0, 0, 0, 0, 0, 1, 3, 7, 13, 20, 27};
-    uint32_t q = vis_beat_q8() & 255u, a = at[q >> 3], b = at[((q >> 3) + 1u) & 31u];
+    uint32_t q = vis_ahead & 255u, a = at[q >> 3], b = at[((q >> 3) + 1u) & 31u];
     return song.playing ? (a * (8u - (q & 7u)) + b * (q & 7u) + 4u) >> 3 : 0u;
 }
 /* two colours mixed, k of 32; spread over 32 bits (g----r-b) one product does the three parts */
@@ -325,12 +338,12 @@ UI_SMALL static void vis_scene(void)
         pal_bg = pal_night;                         /* (the pages are on black, the road in the theme's night) */
         vj_colours(1);
     } else {                                        /* the panther on plain black, as its picture; its nod on the beat */
-        pal_bg = 0, nod = vis_nod();
+        pal_bg = 0, vis_aim(), nod = vis_nod();
         pan_step(vis_pan, 0);
         if (nod > 12u) {                            /* the head down, too; every other nod its eyes stay open */
             uint8_t *dn = vis_pan + PAN_W * PAN_H;
             pan_step(dn, 0), pan_step(dn, 1);
-            if ((vis_beat_q8() + 64u) >> 8 & 1u)
+            if ((vis_ahead + 64u) >> 8 & 1u)
                 pan_step(dn, 2);
         }
     }
