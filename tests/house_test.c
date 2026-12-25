@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* PINK SLOOP: the house groove as section B (project.c house_section), on the flash image of editor_host.c:
+/* PINK SLOOP: the grooves as sections A to D (project.c groove_sections), on the flash image of editor_host.c:
  * put there once, never over a section saved by the player, not again after an ERASE */
 #include "fm1_flash_id.h"
 #include "editor_host.c"
@@ -13,9 +13,9 @@ static void power_on(void)                      /* RAM lost, the flash kept; as 
     persist_boot();
     project_new();
     transport_req = 0;
-    house_start();
+    groove_sections();
+    groove_start(GV_FIRST);
     for (i = 0; i < NPART; i++) trk[i].engine = trk[i].eng_req;
-    house_section();
     autosave_resume();
 }
 int main(void)
@@ -25,7 +25,21 @@ int main(void)
     memset(nor, 0xFF, sizeof nor);
     power_on();
     proj_capture(&house);
-    ck(project_used(1) && !project_used(0) && !project_used(2) && !project_used(3), "a new FM-1: the groove is section B alone");
+    {
+        static const char *const SND[4][3] = {{"808 BOOM", "TRAP BELL", "DARK STR"}, {"FUNK BASS", "M1 PIANO", "HOUSE ORGN"},
+                                              {"UP BASS", "LOFI KEYS", "LOFI FLUTE"}, {"REESE", "ATMOS PAD", "FM PLUCK"}};
+        static const char *const KIT[4] = {"TRAP", "909", "BOOMBAP", "JUNGLE"};
+        static const int BPM[4] = {140, 124, 90, 174};
+        uint32_t i, k;
+        int ok = 1;
+        for (i = 0; i < 4; i++) {
+            ok &= project_used(i) && proj_slot[i].g[G_BPM] == BPM[i] && str_eq(DRUM_KIT_NAMES[pt_get(&proj_slot[i].t[3], P_E0)], KIT[i]);
+            for (k = 0; k < 3; k++)
+                ok &= str_eq(ENGINES[proj_slot[i].t[k].engine]->presets[proj_slot[i].t[k].preset].name, SND[i][k]);
+        }
+        ck(ok, "a new FM-1: trap, house, boom bap, drum and bass in A to D, each with its sounds, kit and tempo");
+        ck(song.g[G_BPM] == 124, "house plays first");
+    }
     sections_write();
     ck(!sec_dirty && st_load(OBJ_PROJECT0 + 1, &now, sizeof now) == (int)sizeof now, "written to flash");
     /* the player's own work in A and as the working project, B never used (an FM-1 updated) */
@@ -41,7 +55,7 @@ int main(void)
     power_on();
     proj_capture(&now);
     ck(!memcmp(&now, &mine, sizeof now) && !memcmp(&proj_slot[0], &mine, sizeof mine), "the working project and section A as they were");
-    ck(project_used(1), "the groove added as section B");
+    ck(project_used(1) && project_used(2) && project_used(3), "the grooves added as B, C, D");
     sections_write();
     power_on();
     ck(project_used(1) && !sec_dirty, "still there at the next power-on, not written again");

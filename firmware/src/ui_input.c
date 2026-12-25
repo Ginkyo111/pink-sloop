@@ -607,10 +607,12 @@ UI_SMALL static void edit_param(uint32_t slot, int32_t steps)
             break;
         }
 #endif
-        if (project_empty() && !song.playing) {         /* empty already: the house groove (house.c) */
-            house_start();
+        if (project_empty() && !song.playing) {         /* empty already: a groove, the next one each time (house.c) */
+            static uint32_t next;
+            groove_start(next);
             sync_reload = 1, ui.force = 1;
-            ui_message("HOUSE GROOVE");
+            ui_message(GROOVES[next].name);
+            next = (next + 1u) % GV_N;
             break;
         }
         project_new();

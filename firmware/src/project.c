@@ -864,19 +864,22 @@ UI_SMALL static void persist_boot(void)                    /* before settings_in
 }
 
 UI_SMALL static int project_used(uint32_t slot) { return proj_ok(&proj_slot[slot & 3u]); }
-/* Pink Sloop: the house groove (just made by house_start) kept as section B, the first time only: a section saved
- * there is never touched, one erased (an object of no bytes: st_load 0, not -1) stays empty */
-#define HOUSE_SLOT 1u
-UI_SMALL static void house_section(void)
+/* Pink Sloop: the grooves (house.c) as sections A to D at power-on, the first time only: a section saved there is
+ * never touched, one erased (an object of no bytes: st_load 0, not -1) stays empty */
+UI_SMALL static void groove_sections(void)
 {
-    if (project_used(HOUSE_SLOT))
-        return;
+    uint32_t i;
+    for (i = 0; i < 4u; i++) {
+        if (project_used(i))
+            continue;
 #if FELUCCA_FLASH
-    if (!flash_ok || st_load(OBJ_PROJECT0 + HOUSE_SLOT, &proj_tmp, sizeof proj_tmp) >= 0)
-        return;
+        if (!flash_ok || st_load(OBJ_PROJECT0 + i, &proj_tmp, sizeof proj_tmp) >= 0)
+            continue;
 #endif
-    proj_capture(&proj_slot[HOUSE_SLOT]);
-    sec_dirty |= (uint8_t)(1u << HOUSE_SLOT);           /* (into flash when quiet) */
+        groove_start(i);
+        proj_capture(&proj_slot[i]);
+        sec_dirty |= (uint8_t)(1u << i);                /* (into flash when quiet) */
+    }
 }
 
 #if FELUCCA_FLASH
