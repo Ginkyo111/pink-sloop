@@ -289,7 +289,7 @@ static int32_t cv_text(int32_t x, int32_t y, const felucca_font_t *f, const char
             int32_t d = gy - 5;                        /* (the capitals: rows 1 to 9) */
             uint16_t col = c;
             if (sh && (c == C_WHITE || c == TE_G4 || c == C_HI))
-                col = !cv_ink ? jg_mix(c, d < 0 ? RGB(255, 60, 170) : RGB(0, 200, 255), (d < 0 ? -d : d) * 56) : jg_mix(c, d < 0 ? jg_mix(0, cv_ink, 130) : cv_ink, (d < 0 ? -d : d) * 56);
+                col = !cv_ink ? jg_mix(c, d < 0 ? RGB(255, 60, 170) : RGB(0, 200, 255), (d < 0 ? -d : d) * 56) : jg_mix(C_WHITE, d < 0 ? jg_mix(0, cv_ink, 130) : cv_ink, d < -1 ? (-1 - d) * 42 : d > 1 ? (d - 1) * 50 : 0);
             for (gx = 0; gx < 8; gx++)
                 if (gd[gy] << gx & 128)
                     cv_rect(x + gx * z, y + (gy + 2) * z, z, z, col);
