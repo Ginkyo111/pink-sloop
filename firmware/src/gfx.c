@@ -273,50 +273,24 @@ UI_SMALL static uint32_t glyph(uint32_t ch)
     return ch >= 32u && ch < 96u ? ch - 32u : '?' - 32u;
 }
 
-static uint16_t jg_fast_(uint16_t a, uint16_t b, uint32_t k);
-/* a glyph's alpha (0..15) at column x, row y of its 8 x 16 cell */
-static uint32_t glyph_a(const uint8_t *gd, int32_t x, int32_t y)
-{
-    uint32_t i;
-    x -= FONT_PAD, y -= 2;
-    if ((uint32_t)x >= 8u || (uint32_t)y >= 13u)
-        return 0;
-    i = gd[y * 4 + x / 2];
-    return x & 1 ? i & 15u : i >> 4;
-}
-/* text blended onto whatever the canvas holds (the ground, a tile), with colour c; returns the end x. The large type is
- * the small one's bitmaps smoothed at twice the size: no second copy in flash, no blocks; it is shaded top to bottom */
+/* text over whatever the canvas holds (the ground, a tile), with colour c; returns the end x. The large type is the small
+ * one's points at twice the size: no second copy in flash; in white it goes from pink to white to blue, as on an arcade's
+ * title screen */
 static int32_t cv_text(int32_t x, int32_t y, const felucca_font_t *f, const char *s, uint16_t c)
 {
     if (c == pal_bg)
         c ^= 1u;                                       /* (dark text on a tile: not the ground's colour) */
     for (; *s; s++) {
-        int32_t w = 12 << f->sh, gx, gy;
-        const uint8_t *gd = FONT_S_DATA + glyph((uint8_t)*s) * 52u;
-        for (gy = 0; gy < f->h; gy++) {
-            int32_t yy = y + gy + cv_oy;
-            uint16_t col = f->sh && gy > 13 ? jg_mix(c, pal[3], (gy - 13) * 9) : c;
-            if ((uint32_t)yy >= cv_h)
-                continue;
-            for (gx = 0; gx < w; gx++) {
-                int32_t xx = x - f->pad + gx, a;
-                if ((uint32_t)xx >= cv_w)
-                    continue;
-                if (f->sh) {
-                    int32_t u = 2 * gx - 1, v = 2 * gy - 1, ix = u >> 2, iy = v >> 2, p = u & 3, q = v & 3;
-                    a = (int32_t)((glyph_a(gd, ix, iy) * (uint32_t)(4 - p) + glyph_a(gd, ix + 1, iy) * (uint32_t)p) * (uint32_t)(4 - q) +
-                                  (glyph_a(gd, ix, iy + 1) * (uint32_t)(4 - p) + glyph_a(gd, ix + 1, iy + 1) * (uint32_t)p) * (uint32_t)q);
-                    a = (a - 78) * 32 / 80;            /* (240 full: a steeper edge) */
-                    a = a < 0 ? 0 : a > 32 ? 32 : a;
-                } else {
-                    a = (int32_t)(glyph_a(gd, gx, gy) * 32u + 7u) / 15;
-                }
-                if (a)
-                    cv_px[(uint32_t)yy * cv_w + (uint32_t)xx] =
-                        a >= 32 ? swap16(col) : swap16(jg_fast_(swap16(cv_px[(uint32_t)yy * cv_w + (uint32_t)xx]), col, (uint32_t)a));
-            }
+        const uint8_t *gd = FONT_S_DATA + glyph((uint8_t)*s) * 13u;
+        int32_t gx, gy, sh = f->sh, z = 1 << sh;
+        for (gy = 0; gy < 13; gy++) {
+            int32_t d = gy - 5;                        /* (the capitals: rows 1 to 9) */
+            uint16_t col = sh && (c == C_WHITE || c == TE_G4) ? jg_mix(c, d < 0 ? RGB(255, 60, 170) : RGB(0, 200, 255), (d < 0 ? -d : d) * 56) : c;
+            for (gx = 0; gx < 8; gx++)
+                if (gd[gy] << gx & 128)
+                    cv_rect(x + (gx << sh), y + ((gy + 2) << sh), z, z, col);
         }
-        x += 8 << f->sh;
+        x += 8 << sh;
     }
     return x;
 }
@@ -344,4 +318,4 @@ static void draw_text_box(uint32_t x, uint32_t y, uint32_t w, const felucca_font
     lcd_sync();                     /* one-shots (boot, crash, UBOOT, update) finish here */
 }
 #include "look.c"
-static uint16_t jg_fast_(uint16_t a, uint16_t b, uint32_t k) { return jg_fast(a, b, k); }
+

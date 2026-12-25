@@ -85,8 +85,10 @@ UI_SMALL static void splash_frame(uint32_t t)
         cv_free = 0;
         if (text) {                                     /* (as bright as it was: there already) */
         cv_begin(240, 46, 0);
-        cv_text(120 - text_w(&FONT_L, "PINK SLOOP") / 2, 0, &FONT_L, "PINK SLOOP", jg_mix(0, RGB(255, 255, 255), k));
-        cv_text(120 - text_w(&FONT_S, "by Ginkyo") / 2, 29, &FONT_S, "by Ginkyo", jg_mix(0, RGB(255, 40, 146), k));
+        cv_text(120 - text_w(&FONT_L, "PINK SLOOP") / 2, 0, &FONT_L, "PINK SLOOP", C_WHITE);
+        cv_text(120 - text_w(&FONT_S, "by Ginkyo") / 2, 29, &FONT_S, "by Ginkyo", RGB(255, 40, 146));
+        for (x = 0; x < 240u * 46u; x++)
+            cv_px[x] = swap16(jg_mix(0, swap16(cv_px[x]), k));
         cv_blit(0, 180);
         }
     }
