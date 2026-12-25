@@ -17,9 +17,9 @@ UI_SMALL static void pan_step(uint8_t *fb, uint32_t f)
             if (c != 15u)
                 fb[p] = (uint8_t)c;
 }
-/* the visualiser's copy: behind three bands of 80 rows in the canvas */
-#define vis_pan ((uint8_t *)(cv_px + 240u * 80u))
-_Static_assert(PAN_W * PAN_H <= (CV_MAX - 240u * 80u) * 2u, "the picture fits behind the bands");
+/* the visualiser's two copies (its head up, its head down): behind four bands of 60 rows in the canvas */
+#define vis_pan ((uint8_t *)(cv_px + 240u * 60u))
+_Static_assert(2u * PAN_W * PAN_H <= (CV_MAX - 240u * 60u) * 2u, "the pictures fit behind the bands");
 #define VIS_N 2u
 static const char *const VIS_NAME[VIS_N] = {"PANTHERE", "ROUTE"};
 /* vis_on, vis_shown_last, vis_name_t: ui_draw.c; vis_style: panel.c (kept with the settings) */
@@ -217,37 +217,56 @@ UI_SMALL static void vis_update(void)
 
 #include "vis_jungle.c"
 
-/* the nod: down on the beat, then up, a wait, and down again to land on the next one: how far the picture slides (screen
- * rows), 99: the head-down picture. Stopped, it looks at you */
+/* the nod: down on the beat, then up, a wait, and down again to land on the next one: 0 (looking at you) .. 32 (down) */
 UI_SMALL static uint32_t vis_nod(void)
 {
-    static const uint8_t at[32] = {99, 99, 99, 99, 99, 99, 99, 99, 12, 10, 8, 6, 5, 3, 2, 1,
-                                   1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 5, 8, 10, 13};
-    return song.playing ? at[(vis_beat_q8() >> 3) & 31u] : 0u;
+    static const uint8_t at[32] = {32, 32, 32, 32, 32, 32, 31, 30, 27, 24, 21, 17, 14, 11, 8, 6,
+                                   4, 2, 1, 0, 0, 0, 0, 0, 0, 0, 1, 3, 7, 13, 20, 27};
+    uint32_t q = vis_beat_q8() & 255u, a = at[q >> 3], b = at[((q >> 3) + 1u) & 31u];
+    return song.playing ? (a * (8u - (q & 7u)) + b * (q & 7u) + 4u) >> 3 : 0u;
 }
-/* the panther in sunglasses (the owner's animation: two of its pictures, the first sliding between them) standing on the foot of the
- * screen, smoothed: a colour is spread over 32 bits (g----r-b) so that one product mixes its three parts */
+/* two colours mixed, k of 32; spread over 32 bits (g----r-b) one product does the three parts */
+#define PAN_MIX(a, b, k) ((((a) * (32u - (k)) + (b) * (k)) >> 5) & 0x07E0F81Fu)
+/* a row of a picture at v (1/256 rows), smoothed, into row[] */
+static void pan_row(uint32_t *row, const uint8_t *pic, int32_t v, const uint32_t *pal32)
+{
+    const uint8_t *a, *b;
+    uint32_t i, k = (uint32_t)(v & 255) >> 3;
+    v >>= 8;
+    a = pic + (uint32_t)clamp(v, 0, (int32_t)PAN_H - 1) * PAN_W, b = pic + (uint32_t)clamp(v + 1, 0, (int32_t)PAN_H - 1) * PAN_W;
+    for (i = 0; i < PAN_W; i++)
+        row[i] = a[i] == b[i] ? pal32[a[i] & 15u] : PAN_MIX(pal32[a[i] & 15u], pal32[b[i] & 15u], k);
+}
+/* the panther in sunglasses standing on the foot of the screen (the owner's animation): its body stays, its head slides over it
+ * by nod / 32 of its 8 rows and turns, on the way, into the picture of the head down */
 #define PAN_Q 147                                   /* its 1/256 points a point of the screen */
 static void vis_panther(uint32_t nod)
 {
-    uint32_t pal32[15], row[PAN_W], i, y, k;
-    if (nod == 99u)
-        nod = 0;
-    for (i = 0; i < 15u; i++)
-        pal32[i] = (PAN_PAL[i] | (uint32_t)PAN_PAL[i] << 16) & 0x07E0F81Fu;
+    static uint32_t body[PAN_W], up[PAN_W], down[PAN_W];
+    uint32_t pal32[16], i, y, k = nod > 12u ? (nod - 12u) * 32u / 20u : 0u;
+    for (i = 0; i < 16u; i++)
+        pal32[i] = i < 15u ? (PAN_PAL[i] | (uint32_t)PAN_PAL[i] << 16) & 0x07E0F81Fu : 0u;
     for (y = 0; y < cv_h; y++) {
-        int32_t v = ((int32_t)y - cv_oy - 42 - (int32_t)nod) * PAN_Q;     /* 1/256 rows of the picture: 114 on 198 */
-        const uint8_t *a, *b;
+        int32_t v = ((int32_t)y - cv_oy - 42) * PAN_Q, h = v - (int32_t)nod * 64, r = v >> 8, q = h >> 8, jaw, l, e, x;
         uint16_t *o = cv_px + y * 240u;
-        if (v < 0 || v >> 8 >= (int32_t)PAN_H)
+        if (h < 0 || r >= (int32_t)PAN_H)
             continue;
-        a = vis_pan + (uint32_t)(v >> 8) * PAN_W, b = v >> 8 < (int32_t)PAN_H - 1 ? a + PAN_W : a;
-        k = (uint32_t)(v & 255) >> 3;
-        for (i = 0; i < PAN_W; i++)
-            row[i] = a[i] == b[i] ? pal32[a[i] % 15u] : ((pal32[a[i] % 15u] * (32u - k) + pal32[b[i] % 15u] * k) >> 5) & 0x07E0F81Fu;
+        jaw = q < 62 ? 200 : q <= 92 ? PAN_JAW[q - 62] : -1;
+        l = q < 82 && r >= 62 ? PAN_L[r - 62] : 0, e = q < 82 && r >= 62 ? PAN_R[r - 62] : 200;
+        if (jaw < 200)
+            pan_row(body, vis_pan, v, pal32);
+        if (jaw >= 0) {
+            pan_row(up, vis_pan, h, pal32);
+            if (k)
+                pan_row(down, vis_pan + PAN_W * PAN_H, h + 8 * 256, pal32);
+            for (x = 0; x < (int32_t)PAN_W; x++) {
+                int32_t w = 2 * x - 131;
+                if ((w < 0 ? -w : w) <= 2 * jaw + 1 || x < l || x > e)
+                    body[x] = !k || up[x] == down[x] ? up[x] : PAN_MIX(up[x], down[x], k);
+            }
+        }
         for (i = 8; i < 232u; i++) {
-            uint32_t u = (i - 8u) * PAN_Q + 32u, q = u >> 8, f = (u & 255u) >> 3;
-            uint32_t c = ((row[q] * (32u - f) + row[q + 1u] * f) >> 5) & 0x07E0F81Fu;
+            uint32_t u = (i - 8u) * PAN_Q + 32u, m = u >> 8, f = (u & 255u) >> 3, c = PAN_MIX(body[m], body[m + 1u], f);
             o[i] = swap16((uint16_t)(c | c >> 16));
         }
     }
@@ -301,17 +320,18 @@ UI_SMALL static void vis_message(void)
 UI_SMALL static void vis_scene(void)
 {
     uint16_t ground = pal_bg;
-    uint32_t road = vis_style & 1u, pass, n = road ? 2u : 3u, h = 240u / n, nod = 0;
+    uint32_t road = vis_style & 1u, pass, n = road ? 2u : 4u, h = 240u / n, nod = 0;
     if (road) {
         pal_bg = pal_night;                         /* (the pages are on black, the road in the theme's night) */
         vj_colours(1);
     } else {                                        /* the panther on plain black, as its picture; its nod on the beat */
         pal_bg = 0, nod = vis_nod();
         pan_step(vis_pan, 0);
-        if (nod == 99u) {
-            pan_step(vis_pan, 1);
-            if ((vis_beat_q8() + 64u) >> 8 & 1u)    /* every other nod: the eyes stay open */
-                pan_step(vis_pan, 2);
+        if (nod > 12u) {                            /* the head down, too; every other nod its eyes stay open */
+            uint8_t *dn = vis_pan + PAN_W * PAN_H;
+            pan_step(dn, 0), pan_step(dn, 1);
+            if ((vis_beat_q8() + 64u) >> 8 & 1u)
+                pan_step(dn, 2);
         }
     }
     for (pass = 0; pass < n; pass++) {
