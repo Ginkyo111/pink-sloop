@@ -186,6 +186,7 @@ UI_SMALL static void felucca_init(void)
     house_start();                            /* nothing saved yet: a groove to start from (house.c) */
     for (i = 0; i < NPART; i++)
         trk[i].engine = trk[i].eng_req;       /* (nothing sounds yet: no fade) */
+    house_section();                          /* and as section B, when that one was never used (project.c) */
     autosave_resume();                        /* the project as it was left (project.c) */
     song.g[G_SYNC] = (int16_t)lights_sync;    /* a setting of the FM-1 (panel.c) */
     song.g[G_MIDI] = (int16_t)lights_mout;
