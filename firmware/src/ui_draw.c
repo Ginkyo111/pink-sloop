@@ -137,7 +137,7 @@ UI_SMALL static void draw_column(uint32_t c, const char *label, const char *val,
     str_cpy(key + str_len(key), u, 8);
     {
         uint32_t n = str_len(key);
-        key[n] = (char)('A' + (vc == C_WHITE) + (vc == C_DIM) * 2);
+        key[n] = (char)('A' + (vc == C_WHITE) + (vc == C_DIM) * 2 + cv_dark * 4);
         key[n + 1] = (char)(' ' + (ratio < 0 ? 0 : 1 + ratio / 20));
         key[n + 2] = (char)(icon == ICON_NONE ? '~' : '!' + icon % 90u);   /* same label, other icon */
         key[n + 3] = 0;
@@ -452,7 +452,7 @@ UI_SMALL static uint32_t graph_signature(void)
 {
     const page_t *pg = cur_page();
     const track_t *t = TSEL;
-    uint32_t h = 2166136261u, i;
+    uint32_t h = 2166136261u ^ cv_dark, i;
     if (ui.hot_t && settings.zoom)
         h = str_hash(str_hash(str_hash(h ^ 0x5555u ^ cv_flash, ui.focus_v), ui.focus_l), ui.focus_u);
     if (!ui.home)
@@ -784,6 +784,7 @@ UI_SMALL static void graph_big(void)
 
 UI_SMALL static void draw_graph(void)
 {
+    static uint8_t dark;                              /* the ground as drawn (cv_dark) */
     const page_t *pg = cur_page();
     const track_t *t = TSEL;
     uint16_t c = TE_COL[song.sel & 3u];               /* LIVE: the curves in the track's colour */
@@ -863,7 +864,8 @@ UI_SMALL static void draw_graph(void)
         cv_text(x + 4, 30, &FONT_S, ui.focus_u, C_DIM);
     }
     /* graphs keep out of the top G_OY rows: skip them unless something is (or was) there */
-    cv_blit_from(0, Y_GRAPH, top || ui.graph_top || ui.force ? 0u : G_OY);
+    cv_blit_from(0, Y_GRAPH, top || ui.graph_top || ui.force || cv_dark != dark ? 0u : G_OY);
+    dark = cv_dark;
     ui.graph_top = (uint8_t)top;
 }
 
@@ -1101,18 +1103,23 @@ static void vis_draw(void);                     /* ui_vis.c */
 static int vis_shown(void);
 static uint8_t vis_on, vis_shown_last, vis_name_t;   /* the visualiser (ui_vis.c): on, drawn last frame, its name's time */
 /* the selected track's loop starts again: the names and the large values blink, 150 ms (at most twice a second,
- * however short the loop) */
+ * however short the loop); every four beats the cards' ground goes dark and comes back, 240 ms */
 UI_SMALL static void loop_flash(void)
 {
-    static uint32_t t0, was;
+    static uint32_t t0, was, d0, bar;
     uint32_t at = song.playing ? TSEL->seq_idx : 0xFFFFu;
     if (at < was && fm1_ms - t0 >= 500u)
         t0 = fm1_ms;
     was = at;
-    cv_flash = song.playing && fm1_ms - t0 < 150u && !ui.menu && !ui.hold_kind && !rec_wait && !ft_on;
+    at = song.playing ? clk_beat >> 2 : 0xFFFFFFFFu;
+    if (at != bar)
+        bar = at, d0 = fm1_ms;
+    at = song.playing && !ui.menu && !ui.hold_kind && !rec_wait && !ft_on;
+    cv_flash = at && fm1_ms - t0 < 150u;
+    cv_dark = !at || fm1_ms - d0 >= 240u ? 0u : fm1_ms - d0 < 130u ? 2u : 1u;
 #if FELUCCA_ARRANGER
     if (on_song_page())
-        cv_flash = 0;
+        cv_flash = cv_dark = 0;
 #endif
 }
 UI_SMALL static void ui_draw(void)

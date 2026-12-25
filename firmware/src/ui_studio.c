@@ -317,7 +317,7 @@ UI_SMALL static void trk_tile(uint32_t i, int32_t x, int32_t y, int selected)
 /* a track's row: its card (and the ground its picture is drawn on again over it) */
 UI_SMALL static void trk_card(uint32_t i, int32_t x, int32_t y, uint32_t sel)     /* (dark: the pattern stands out on it) */
 {
-    cv_card(x, y, 238, 34, 6, jg_mix(pal_bg, TE_COL[i], sel ? 62 : 20));
+    cv_card(x, y, 238, 34, 6, cv_ground(jg_mix(pal_bg, TE_COL[i], sel ? 62 : 20)));
 }
 
 UI_SMALL static void studio_tracks_draw(void)
@@ -343,7 +343,7 @@ UI_SMALL static void studio_tracks_draw(void)
         }
         b[13] = 0;
         h = studio_hash(selected + level * 7u + silent * 997u + rec * 1999u + solo * 4999u + len * 37u +
-                        song.playing * 7u + pos * 71u + bank * 13u + cv_flash * 7001u, b);
+                        song.playing * 7u + pos * 71u + bank * 13u + cv_flash * 7001u + cv_dark * 9001u, b);
         for (j = 0; j < len; j++) h = h * 31u + (uint32_t)trk_step_on(t, j);
         if (!ui.force && h == rows[i]) continue;
         rows[i] = h;
@@ -501,7 +501,7 @@ UI_SMALL static void drum_screen_draw(void)
     sig = drum_page + drum_lane * 7u + drum_cursor * 101u + song.playing * 71u + len * 3u + ui.sheet * 7919u +
           (uint32_t)(TDRUM->micro[drum_cursor] + 64) * 104729u + step_fill(TDRUM, drum_cursor) * 13u;
     for (i = 0; i < DRUM_LANES; i++) sig = sig * 5u + (uint32_t)(drum_tune[i] + 8) * 9u + (uint32_t)(drum_dec[i] + 4);
-    if (song.playing) sig = sig * 31u + TDRUM->seq_idx;
+    if (song.playing) sig = sig * 31u + TDRUM->seq_idx + (drum_page ? cv_dark * 9001u : 0u);
     for (i = 0; i < DRUM_LANES; i++) sig = sig * 3u + (pad_lit[i] != 0);
     for (i = 0; i < len; i++) {
         const dstep_t *s = &TDRUM->dstep[i];
