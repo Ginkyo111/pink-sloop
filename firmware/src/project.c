@@ -401,7 +401,7 @@ UI_SMALL static void proj_tx_put(project_t *p)
     p->g[G_DRCH] = (int16_t)((song.g[G_TXLVL] & 127) | ((song.g[G_TXTONE] + 64) & 127) << 7);
     p->g[G_INFO] = song.g[G_TXMOVE];
 }
-static void proj_tx_get(const project_t *p)
+UI_SMALL static void proj_tx_get(const project_t *p)
 {
     static const uint8_t ID[7] = {G_TXSRC, G_TXLVL, G_TXTONE, G_TXMOVE, G_TXRATE, G_TXWHEN, G_TXDUCK};
     int32_t v[7];
@@ -443,7 +443,7 @@ UI_SMALL static void drum_tw_put(project_t *p)
         p->t[TRK_DRUM].e[l + 1u] = (int16_t)w[l];
     p->g[G_SAVE] = (int16_t)(DRUM_TW_MARK | drum_tw_sum(p->t[TRK_DRUM].e));
 }
-static void drum_tw_get(const project_t *p)
+UI_SMALL static void drum_tw_get(const project_t *p)
 {
     const int16_t *e = p->t[TRK_DRUM].e;
     uint32_t l, b, ok = (uint16_t)p->g[G_SAVE] == (DRUM_TW_MARK | drum_tw_sum(e));
@@ -486,7 +486,7 @@ UI_SMALL static void proj_capture(project_t *p)        /* what is playing now, a
 /* a project's tracks (and its globals, all: a load; or only the drum level / reverb / delay: a song
  * section) into the working one, every value back inside its range. The audio ISR must not run
  * meanwhile (the song sections: called from it; a load: IRQ off) */
-static void proj_apply(const project_t *p, int all)
+UI_SMALL static void proj_apply(const project_t *p, int all)
 {
     uint32_t i, k;
     for (i = 0; i < PROJ_NG; i++)

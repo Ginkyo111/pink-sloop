@@ -27,7 +27,7 @@ static void jg_blend(int32_t x, int32_t y, uint16_t c, int32_t k)
         c = jg_fast(swap16(cv_px[(uint32_t)y * cv_w + (uint32_t)x]), c, (uint32_t)(k + 4) >> 3);
     cv_px[(uint32_t)y * cv_w + (uint32_t)x] = swap16(c);
 }
-static uint32_t jg_isqrt(uint32_t v)
+UI_SMALL static uint32_t jg_isqrt(uint32_t v)
 {
     uint32_t r = 0, b = 1u << 30;
     while (b > v) b >>= 2;

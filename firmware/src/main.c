@@ -261,8 +261,8 @@ UI_SMALL static void fm1_main(void)
         uint32_t f, t0 = fm1_ms;
         for (f = 1; (uint32_t)(fm1_ms - t0) < 3500u; f++) {   /* the jungle wakes up */
             fm1_wdt_feed();
-            splash_frame((fm1_ms - t0) / 24u);   /* by the clock: 0..145 */
-            fm1_delay_ms(20);
+            splash_frame((fm1_ms - t0) / 6u);    /* by the clock: 0..583 */
+            fm1_delay_ms(1);
         }
     }
     lcd_fill(0, 0, 240, 240, C_BLACK);

@@ -82,19 +82,19 @@ static const uint16_t TE_DIM_DEF[4] = {RGB(14, 40, 86), RGB(10, 66, 38), RGB(86,
 static uint16_t TE_COL[4] = {RGB(40, 124, 255), RGB(30, 204, 112), RGB(255, 198, 24), RGB(255, 98, 26)};
 static uint16_t TE_MID[4] = {RGB(26, 82, 170), RGB(20, 136, 76), RGB(170, 132, 16), RGB(170, 66, 18)};
 static uint16_t TE_DIM[4] = {RGB(14, 40, 86), RGB(10, 66, 38), RGB(86, 66, 8), RGB(86, 32, 8)};
-static uint16_t rgb565_scale(uint32_t c, uint32_t num, uint32_t den)
+UI_SMALL static uint16_t rgb565_scale(uint32_t c, uint32_t num, uint32_t den)
 {
     uint32_t r = ((c >> 11) & 31u) * num / den, g = ((c >> 5) & 63u) * num / den, b = (c & 31u) * num / den;
     return (uint16_t)(r << 11 | g << 5 | b);
 }
 static uint32_t st_crc32(const void *p, uint32_t n);   /* storage.c (zlib CRC-32, as the editor's) */
 /* a channel of an RGB565 colour on 0..255 (as the editor reads it: x * 8, x * 4, x * 8) */
-static int32_t rgb565_ch(uint32_t c, uint32_t k)
+UI_SMALL static int32_t rgb565_ch(uint32_t c, uint32_t k)
 {
     return k == 0u ? (int32_t)((c >> 11) & 31u) * 8 : k == 1u ? (int32_t)((c >> 5) & 63u) * 4 : (int32_t)(c & 31u) * 8;
 }
 /* one colour stands out from the background: one channel 96 or more apart */
-static int theme_apart(uint32_t c, uint32_t bg)
+UI_SMALL static int theme_apart(uint32_t c, uint32_t bg)
 {
     uint32_t k;
     for (k = 0; k < 3u; k++) {
@@ -107,7 +107,7 @@ static int theme_apart(uint32_t c, uint32_t bg)
 /* a theme as the editor sends it and flash keeps it: its magic, its CRC, a name of printable ASCII, and the strongest
  * step and the accent standing out from the background (a screen whose values or menu cursor cannot be seen would hide
  * the way back to COLOR). A first-beta THM1 (36 bytes) is turned into a THM2 in *t */
-static int theme_check(theme_t *t)
+UI_SMALL static int theme_check(theme_t *t)
 {
     uint32_t k;
     if (t->magic == THEME_MAGIC1) {
@@ -144,7 +144,7 @@ static uint16_t te_g[4] = {RGB(26, 26, 30), RGB(54, 54, 60), RGB(118, 118, 126),
 #define TE_G2 te_g[1]                    /* empty steps, dial tracks */
 #define TE_G3 te_g[2]                    /* labels */
 #define TE_G4 te_g[3]                    /* secondary text */
-static uint16_t te_gray(uint32_t c)
+UI_SMALL static uint16_t te_gray(uint32_t c)
 {
     uint32_t bg = pal_bg, k, out = 0;
     static const uint8_t SH[3] = {11, 5, 0}, MX[3] = {31, 63, 31};
@@ -239,7 +239,7 @@ static void cv_rect(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c)
     }
 }
 
-static void cv_line(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint16_t c)
+UI_SMALL static void cv_line(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint16_t c)
 {
     int32_t dx = x1 > x0 ? x1 - x0 : x0 - x1, sx = x0 < x1 ? 1 : -1;
     int32_t dy = y1 > y0 ? y0 - y1 : y1 - y0, sy = y0 < y1 ? 1 : -1;
@@ -321,7 +321,7 @@ static int32_t cv_text(int32_t x, int32_t y, const felucca_font_t *f, const char
     return x;
 }
 
-static int32_t text_w(const felucca_font_t *f, const char *s)
+UI_SMALL static int32_t text_w(const felucca_font_t *f, const char *s)
 {
     int32_t w = 0;
     for (; *s; s++)
