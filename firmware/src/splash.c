@@ -52,38 +52,38 @@ UI_SMALL static void sloop_logo_draw(uint32_t y0)
 #endif
 
 /* the boot screen: the panther in sunglasses (ui_vis.c) comes up out of the black, "PINK SLOOP" and "by Ginkyo" under it, a
- * bar fills; just before it is full, one slow nod. t = 24 ms steps */
-#define PAN_FADE 40u                                    /* the fade: about a second */
-#define PAN_NOD 80u                                     /* the nod: from here, for 56 steps */
+ * bar fills. It comes up asleep, its head down; its eyes open, then it lifts its head. t = 24 ms steps */
+#define PAN_WAKE 60u                                    /* its eyes open */
+#define PAN_NOD 78u                                     /* its head comes up: from here, for 48 steps */
 static uint32_t pan_k;                                  /* what is on the screen: the brightness 0..256, the nod; 999: nothing yet */
 UI_SMALL static void splash_frame(uint32_t t)
 {
-    uint32_t k = t < PAN_FADE ? t * 256u / PAN_FADE : 256u, x, y, y0;
-    uint32_t nod = t - PAN_NOD < 56u ? (uint32_t)(32768 - icos((t - PAN_NOD) * 1024u / 56u)) >> 11 : 0u;
-    if ((k | nod << 9) != pan_k) {
-        pan_k = k | nod << 9;
+    uint32_t x, y0;
+    int32_t k = clamp((int32_t)t * 6, 0, 256);          /* the fade: about a second */
+    uint32_t nod = (uint32_t)(32768 + icos((uint32_t)clamp((int32_t)t - (int32_t)PAN_NOD, 0, 48) * 32u / 3u)) >> 11, up = t >= PAN_WAKE, now = (uint32_t)k | nod << 9 | up << 16;
+    if (now != pan_k) {
+        pan_k = now;
+        uint8_t *dn = vis_pan + PAN_W * PAN_H;
         pan_step(vis_pan, 0);
-        pan_step(vis_pan + PAN_W * PAN_H, 0), pan_step(vis_pan + PAN_W * PAN_H, 1);
+        pan_step(dn, 0), pan_step(dn, 1);
+        if (up)
+            pan_step(dn, 2);
         for (y0 = 0; y0 < 6u * PAN_ROWS; y0 += PAN_ROWS) {
             cv_begin(240, PAN_ROWS, 0);
             cv_oy = -(int32_t)(y0 + 40u);               /* (forty rows higher than in the visualiser) */
             vis_panther(nod);
             cv_oy = 0;
-            for (y = 0; y < PAN_ROWS; y++)              /* its foot melts into the black */
-                for (x = 0; x < 240u; x++) {
-                    int32_t f = 173 - (int32_t)(y0 + y);
-                    uint16_t *p = &cv_px[y * 240u + x];
-                    *p = swap16(jg_mix(0, swap16(*p), f <= 0 ? 0 : f < 28 ? (int32_t)k * f / 28 : (int32_t)k));
-                }
+            for (x = 0; x < 240u * PAN_ROWS; x++)       /* its foot melts into the black */
+                cv_px[x] = swap16(jg_mix(0, swap16(cv_px[x]), clamp(k * (173 - (int32_t)(y0 + x / 240u)) / 28, 0, k)));
             cv_blit(0, y0);
         }
         cv_begin(240, 46, 0);
-        cv_text(120 - text_w(&FONT_L, "PINK SLOOP") / 2, 0, &FONT_L, "PINK SLOOP", jg_mix(0, RGB(255, 255, 255), (int32_t)k));
-        cv_text(120 - text_w(&FONT_S, "by Ginkyo") / 2, 29, &FONT_S, "by Ginkyo", jg_mix(0, RGB(255, 40, 146), (int32_t)k));
+        cv_text(120 - text_w(&FONT_L, "PINK SLOOP") / 2, 0, &FONT_L, "PINK SLOOP", jg_mix(0, RGB(255, 255, 255), k));
+        cv_text(120 - text_w(&FONT_S, "by Ginkyo") / 2, 29, &FONT_S, "by Ginkyo", jg_mix(0, RGB(255, 40, 146), k));
         cv_blit(0, 180);
     }
     cv_begin(120, 2, RGB(56, 56, 56));
-    cv_rect(0, 0, (int32_t)(t >= 144u ? 120u : t * 5u / 6u), 2, RGB(255, 40, 146));
+    cv_rect(0, 0, (int32_t)(t * 5u / 6u), 2, RGB(255, 40, 146));
     cv_blit(60, 234);
 }
 UI_SMALL static void sloop_splash(void)
