@@ -48,7 +48,7 @@ UI_SMALL static void vj_palm(int32_t x, int32_t y, int32_t h, int32_t lean, uint
     uint16_t ramp[16];
     int32_t t = (int32_t)(fm1_ms / 5u) + (lean > 0 ? 0 : 400), sway = vj_wave((uint32_t)t, h / 4 + 2), k, i, dy, dx;       /* sway: 1/16 px */
     int32_t q = 124 * 256 / (h < 4 ? 4 : h), cx = x * 16 + lean * 16 + sway, cy = y - h;                      /* q: the picture's points a pixel, Q8 */
-    int32_t rx = PALM_X * 256 / q + 2, up = PALM_Y * 256 / q + 1, dn = (PALM_H - PALM_Y) * 256 / q + 1, n = rt_lite ? 1 : q > 640 ? 3 : q > 360 ? 2 : 1, flip = lean > 0 && x < 60;
+    int32_t rx = PALM_X * 256 / q + 2, up = PALM_Y * 256 / q + 1, dn = (PALM_H - PALM_Y) * 256 / q + 1, n = rt_lite ? 1 : q > 640 ? 3 : q > 360 ? 2 : 1;
     int32_t qs = q / n, two = rt_lite && h > 40;                      /* two: the crown two points wide at a time */
     if (h < 5 || y + 4 + cv_oy < 0 || cy - up + cv_oy >= (int32_t)cv_h || cx / 16 + rx < 0 || cx / 16 - rx > 240)
         return;
@@ -60,7 +60,7 @@ UI_SMALL static void vj_palm(int32_t x, int32_t y, int32_t h, int32_t lean, uint
         if ((uint32_t)(yy + cv_oy) >= cv_h)
             continue;
         for (dx = (X - w) >> 4; dx <= (X + w) >> 4; dx++) {
-            int32_t d = dx * 16 + 8 - X, cov = w + 8 - (d < 0 ? -d : d), l = 128 - (flip ? -d : d) * 128 / (w + 1);     /* l: 256 at the lit edge */
+            int32_t d = dx * 16 + 8 - X, cov = w + 8 - (d < 0 ? -d : d), l = 128 - d * 128 / (w + 1);     /* l: 256 at the lit edge */
             if (cov <= 0)
                 continue;
             l = l * (232 - f / 5) / 256 + (ring < 5 ? -60 : ring < 9 ? 26 : 0) + (int32_t)(vj_hash((uint32_t)(dx * 7 + k * 131)) & 31u) - 16;
@@ -73,7 +73,7 @@ UI_SMALL static void vj_palm(int32_t x, int32_t y, int32_t h, int32_t lean, uint
         if ((uint32_t)(yy + cv_oy) >= cv_h)
             continue;
         for (dx = -rx < -(cx >> 4) ? -(cx >> 4) : -rx; dx <= rx && (cx >> 4) + dx < 240; dx += 1 + two) {
-            int32_t xx = (cx >> 4) + dx, u0 = (flip ? -dx : dx) * q + PALM_X * 256 + stir + qs / 2, a = 0, sum = 0, m, o;
+            int32_t xx = (cx >> 4) + dx, u0 = dx * q + PALM_X * 256 + stir + qs / 2, a = 0, sum = 0, m, o;
             if ((uint32_t)xx >= cv_w)
                 continue;
             for (m = 0; m < n; m++)                 /* smaller than the picture: the mean of its points */
