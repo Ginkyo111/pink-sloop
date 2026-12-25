@@ -139,37 +139,66 @@ UI_SMALL static void vj_sun(int32_t cx, int32_t cy, int32_t r, int32_t dim)
 #define RT_H 106                                    /* the horizon */
 #define RT_W 62                                     /* half the road */
 #define RT_LANE 31                                  /* the middle of a lane: yours on the right, theirs on the left */
-/* the game: KNOB 1 steers, a car every three beats in one lane or the other; each one passed is a point, a crash starts the
- * count again. Twenty seconds without the knob, or the other scene: the car drives itself again */
+/* the game: KNOB 1 steers, the other cars come in one lane or the other; each one passed is a point, a crash starts the
+ * count again. A car every three beats, every two from 15 points on, every beat from 40, and faster point by point (to 64).
+ * Twenty seconds without the knob, or the other scene: the car drives itself again */
 #define GM_HOME (26 * 16)
-static struct { int32_t x, to; uint32_t n; uint16_t score, best; uint8_t on, hit; uint32_t ms; } gm = {GM_HOME, GM_HOME, 0, 0, 0, 0, 0, 0};   /* x: 1/16 units from the middle line */
-UI_SMALL static uint32_t gm_lane(uint32_t n) { return gm.on ? vj_hash(n * 7u) >> 9 & 1u : 0u; }      /* car n's: 1 yours */
+#define GM_CARS 8u
+static struct {
+    int32_t x, to;                                   /* 1/16 units from the middle line: the car, where the knob wants it */
+    int32_t d[GM_CARS];                              /* the other cars: how far ahead (256 a piece) */
+    uint32_t ms, way, seed;
+    uint16_t score, best;
+    uint8_t on, hit, own;                            /* own: a bit a car, in your lane */
+} gm = {.x = GM_HOME, .to = GM_HOME, .d = {1}};
+UI_SMALL static int32_t gm_speed(void) { return 384 + (gm.on ? clamp(gm.score, 0, 64) * 4 : 0); }     /* the traffic's, a beat */
+UI_SMALL static void gm_new(uint32_t k, int32_t last)  /* car k: behind the one at last */
+{
+    gm.d[k] = last + gm_speed() * (!gm.on ? 14 : gm.score < 15u ? 3 : gm.score < 40u ? 2 : 1);
+    gm.own = (uint8_t)((gm.own & ~(1u << k)) | (gm.on ? vj_hash(++gm.seed + fm1_ms) >> 9 & 1u : 0u) << k);
+}
+UI_SMALL static void gm_fill(void)                    /* the road empty, then all of them again */
+{
+    uint32_t k;
+    for (k = 0; k < GM_CARS; k++)
+        gm_new(k, k ? gm.d[k - 1u] : 1024);
+}
 UI_SMALL static void gm_turn(int32_t s)
 {
     if (!gm.on)
-        gm.on = 1, gm.score = 0, gm.n = 1u << 31;  /* (counting from the next car) */
+        gm.on = 1, gm.score = 0, gm_fill();
     gm.ms = fm1_ms;
     gm.to = clamp(gm.to + s * 128, -44 * 16, 44 * 16);
 }
-#define GM_GAP (gm.on ? 1152u : 5376u)
-UI_SMALL static void gm_step(uint32_t p)              /* p: how far the traffic has come */
+UI_SMALL static void gm_step(uint32_t way)
 {
-    uint32_t n = (p + 17u) / GM_GAP;                 /* the last car level with yours */
+    int32_t dw = (int32_t)(way - gm.way);
+    uint32_t k;
+    gm.way = way;
+    if (dw < 0 || dw > 1024)                         /* (PLAY, a new song: the beat jumps, not the cars) */
+        dw = 0;
     if (gm.on && fm1_ms - gm.ms > 20000u)
-        gm.on = 0;
+        gm.on = 0, gm_fill();
     if (!gm.on)
         gm.to = GM_HOME;
     gm.x += (gm.to - gm.x) / 2;
     if (gm.hit)
         gm.hit--;
-    if (gm.on && n == gm.n + 1u && !gm.hit) {
-        int32_t d = gm.x - (gm_lane(n) ? RT_LANE : -RT_LANE) * 16;
-        if (d < 34 * 16 && d > -34 * 16)
-            gm.hit = 24, gm.score = 0;
-        else if (++gm.score > gm.best)
-            gm.best = gm.score;
+    dw = dw * gm_speed() / 256;
+    for (k = 0; k < GM_CARS; k++) {
+        int32_t was = gm.d[k], x = gm.x - ((gm.own >> k & 1u) ? RT_LANE : -RT_LANE) * 16;
+        gm.d[k] -= dw;
+        if (gm.on && was >= 17 && gm.d[k] < 17) {    /* level with yours */
+            if (x < 34 * 16 && x > -34 * 16) {
+                gm.hit = 24, gm.score = 0, gm_fill();
+                return;
+            }
+            if (++gm.score > gm.best)
+                gm.best = gm.score;
+        }
+        if (gm.d[k] < 0)
+            gm_new(k, gm.d[(k + GM_CARS - 1u) % GM_CARS]);
     }
-    gm.n = n;
 }
 static struct { int16_t x[RT_N + 2], y[RT_N + 2]; int32_t s[RT_N + 2]; } rt;     /* each piece's near edge: middle, ground, scale Q12 */
 /* 1/16 units: a piece's bend, the ground's height at its near edge */
@@ -349,10 +378,10 @@ UI_SMALL static void vj_route(void)
             cv_rect(rt.x[i] - o, y0 - hh, 1 + sc / 2600, hh, jg_mix(jg_mix(pal_bg, VJ_WHITE, 60), haze, fog));
             vis_glow(rt.x[i] - o + (4 * sc >> 12), y0 - hh, g * 2, TE_COL[2], 200), jg_dot(rt.x[i] - o + (4 * sc >> 12), y0 - hh, g * 5, VJ_WHITE);
         }
-        for (k = 1; k < 7u; k++) {                  /* the other cars: coming the other way (in the game: in your lane too) */
-            int32_t X, Y, S, p = (int32_t)(way * 3u / 2u), n = (int32_t)((uint32_t)p / GM_GAP + k), d = (int32_t)((uint32_t)n * GM_GAP - (uint32_t)p), own = (int32_t)gm_lane((uint32_t)n);
-            if (rt_at(way, d, &X, &Y, &S) == i)     /* (at yours' scale: 236 where the road is 8970 / 4096 large) */
-                rt_car(X + ((own ? RT_LANE : -RT_LANE) * S >> 12), Y, S / 38, n & 1 ? TE_COL[0] : TE_COL[2], 1 + own);
+        for (k = 0; k < GM_CARS; k++) {             /* the other cars: coming the other way (in the game: in your lane too) */
+            int32_t X, Y, S, own = gm.own >> k & 1u;
+            if (rt_at(way, gm.d[k], &X, &Y, &S) == i)     /* (at yours' scale: 236 where the road is 8970 / 4096 large) */
+                rt_car(X + ((own ? RT_LANE : -RT_LANE) * S >> 12), Y, S / 38, k & 1u ? TE_COL[0] : TE_COL[2], 1 + own);
         }
     }
     {   /* yours, leaning into the bend */

@@ -361,7 +361,7 @@ UI_SMALL static void vis_scene(void)
     if (road) {
         pal_bg = pal_night;                         /* (the pages are on black, the road in the theme's night) */
         vj_colours(1);
-        gm_step(vis_beat_q8() * 3u / 2u);
+        gm_step(vis_beat_q8());
     } else {                                        /* the panther on plain black, as its picture; its nod on the beat */
         pal_bg = 0, vis_aim(), nod = vis_nod();
         pan_step(vis_pan, 0);
@@ -396,7 +396,7 @@ UI_SMALL static void vis_scene(void)
 UI_SMALL static void vis_select(void)
 {
     vis_style ^= 1u;
-    gm.on = 0;
+    gm.on = 0, gm_fill();
     vis_name_t = 50;
     ui.force = 1;
     settings_later = 1;                             /* (kept with the settings, once stopped) */
