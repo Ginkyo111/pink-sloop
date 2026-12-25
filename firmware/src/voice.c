@@ -465,7 +465,9 @@ static void trk_note_on(track_t *t, uint32_t note, uint32_t vel)
     vis_note[(uint32_t)(t - trk) & 3u] = (uint8_t)note;
     if (is_drum(t)) {                                   /* the drum track: GM drums (drums.c) */
         if (note == 35u || note == 36u)
-            vis_kick_hit = 1;
+            vis_kick_hit |= 1u;
+        else if (note >= 38u && note <= 40u)            /* the snares, the clap */
+            vis_kick_hit |= 2u;
         drum_on(note, vel);
         return;
     }

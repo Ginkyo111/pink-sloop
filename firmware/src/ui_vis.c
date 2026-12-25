@@ -46,6 +46,7 @@ static struct {
     int32_t scale, peak;                            /* auto-scale (the smoothed peak), this frame's peak */
     int16_t bar[32];                                /* the spectrum (0..1000), falling slowly */
     int16_t lvl[5];                                 /* the tracks' levels (0..1000) this frame, the master */
+    uint8_t snare, cap[20];                         /* a snare or a clap, fading; the equaliser's peaks, 1/16 block */
     uint8_t flash[4], kick;                         /* frames since a note started (0 = none) / a kick, fading */
     uint32_t free_q8, last_ms;                      /* beats (1/256) when stopped */
 } vs;
@@ -190,8 +191,11 @@ UI_SMALL static void vis_update(void)
     hit = vis_hit;
     vis_hit = 0;
     if (vis_kick_hit) {
+        if (vis_kick_hit & 1u)
+            vs.kick = 255;
+        if (vis_kick_hit & 2u)
+            vs.snare = 255;
         vis_kick_hit = 0;
-        vs.kick = 255;
     }
     fm1_irq_on();
     for (i = 0; i < 4u; i++) {
@@ -205,6 +209,7 @@ UI_SMALL static void vis_update(void)
     }
     vs.lvl[4] = (int16_t)vis_lvl(mpk);
     vs.kick = (uint8_t)(vs.kick > 20 ? vs.kick - 20 : 0);
+    vs.snare = (uint8_t)(vs.snare > 24 ? vs.snare - 24 : 0);
     /* the free beat count (stopped) */
     {
         uint32_t dt = now - vs.last_ms;
@@ -273,9 +278,11 @@ static void vis_panther(uint32_t nod)
 {
     static uint32_t body[PAN_W], up[PAN_W], down[PAN_W];
     static uint8_t ba[PAN_W], ua[PAN_W], da[PAN_W];     /* (their edges melt into the lights behind) */
-    uint32_t pal32[16], i, y, k = nod > 12u ? (nod - 12u) * 32u / 20u : 0u;
+    uint32_t pal32[16], shine[16], i, y, k = nod > 12u ? (nod - 12u) * 32u / 20u : 0u;
     for (i = 0; i < 16u; i++)
-        pal32[i] = i < 15u ? (PAN_PAL[i] | (uint32_t)PAN_PAL[i] << 16) & 0x07E0F81Fu : 0u;
+        shine[i] = pal32[i] = i < 15u ? (PAN_PAL[i] | (uint32_t)PAN_PAL[i] << 16) & 0x07E0F81Fu : 0u;
+    /* a snare: the picture's own reflection on the glasses (its colours 5, 8) lights up */
+    shine[5] = PAN_MIX(pal32[5], 0x07E0F81Fu, vs.snare * 28u >> 8), shine[8] = PAN_MIX(pal32[8], 0x07E0F81Fu, vs.snare * 12u >> 8);
     for (y = 0; y < cv_h; y++) {
         int32_t v = ((int32_t)y - cv_oy - 42) * PAN_Q, h = v - (int32_t)nod * 64, r = v >> 8, q = h >> 8, jaw, l, e, x;
         uint16_t *o = cv_px + y * 240u;
@@ -286,9 +293,9 @@ static void vis_panther(uint32_t nod)
         if (jaw < 200)
             pan_row(body, ba, vis_pan, v, pal32);
         if (jaw >= 0) {
-            pan_row(up, ua, vis_pan, h, pal32);
+            pan_row(up, ua, vis_pan, h, q >= 33 && q < 54 ? shine : pal32);
             if (k)
-                pan_row(down, da, vis_pan + PAN_W * PAN_H, h + 8 * 256, pal32);
+                pan_row(down, da, vis_pan + PAN_W * PAN_H, h + 8 * 256, q >= 33 && q < 54 ? shine : pal32);
             for (x = 0; x < (int32_t)PAN_W; x++) {
                 int32_t w = 2 * x - 131;
                 if ((w < 0 ? -w : w) <= 2 * jaw + 1 || x < l || x > e)
@@ -353,9 +360,15 @@ UI_SMALL static void vis_eq(void)
             if (swap16(*p) & 0xC618u)               /* (not the last of the lights: they would stop at a line) */
                 *p = swap16(jg_mix(swap16(*p), 0, (y - cv_oy - 180) * 5 / 2 + ((i * 3 + y * 5) & 7)));
         }
-    for (i = 0; i < 20; i++)                        /* (what is under 40 dB down only leaves its foot) */
-        for (y = 0; !y || y <= (vs.bar[i * 8 / 5] - 380) / 62; y++)
+    for (i = 0; i < 20; i++) {                      /* (what is under 40 dB down only leaves its foot) */
+        int32_t h = clamp((vs.bar[i * 8 / 5] - 380) / 62, 0, 10);
+        if (!cv_oy)                                 /* (once a picture) its peak: up with it, then it falls slowly */
+            vs.cap[i] = (uint8_t)(vs.cap[i] <= h * 16 + 19 ? h * 16 + 15 : vs.cap[i] - 4);
+        if (vs.cap[i] >> 4 > h)
+            cv_rect(2 + i * 12, 235 - (vs.cap[i] >> 4) * 5, 8, 2, C_WHITE);
+        for (y = 0; y <= h; y++)
             cv_rect(2 + i * 12, 234 - y * 5, 8, 3, y < 4 ? jg_mix(RGB(0, 235, 225), C_WHITE, y * 64) : jg_mix(C_WHITE, RGB(255, 50, 165), clamp(y - 4, 0, 4) * 64));
+    }
 }
 /* the scene's name a second, or a message */
 UI_SMALL static void vis_message(void)
