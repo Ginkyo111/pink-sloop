@@ -74,7 +74,7 @@ UI_SMALL static void draw_head(void)
     } else {
         cv_text(x, 2, &FONT_S, "bpm", C_GRAY);
     }
-    head_bar((char)('1' + song.sel), TE_COL[song.sel & 3u]);
+    head_bar(0, 0);
     cv_rule(19);
     cv_blit(0, Y_HEAD);
 }
