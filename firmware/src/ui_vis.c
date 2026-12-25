@@ -262,18 +262,24 @@ UI_SMALL static void vis_spots(void)
         int32_t l = vs.lvl[t] > 1000 ? 1000 : vs.lvl[t], reach = 60 + l * 170 / 1000;
         int32_t sway = jg_sin(vis_beat_q8() + t * 256u) * 18 >> 15;     /* (a sweep in four beats) */
         uint16_t c = jg_mix(TE_COL[t], VJ_WHITE, vs.flash[t] * 5);
-        for (y = 0; y < 120; y++) {
+        static int16_t wide[232], slope[232], fall[232];    /* by the distance from the lamp: half the beam, its side's slope, its light */
+        for (x = 0; x < reach; x++) {
+            wide[x] = (int16_t)(13 + x * 11 / 16), slope[x] = (int16_t)(32768 / wide[x]);
+            fall[x] = (int16_t)((reach - x) * (90 + l * 130 / 1000) / reach);
+        }
+        for (y = 0; y < reach && l >= 20; y++) {
             int32_t sy = t & 2u ? 239 - y : y;
             if ((uint32_t)(sy + cv_oy) >= cv_h)
                 continue;
-            for (x = 0; x < 120; x++) {
-                int32_t d = x + y, p = x - y + sway * d / 128, w = 9 + d * 5 / 16, a;
+            for (x = 0; x < reach - y; x++) {
+                int32_t d = x + y, p = x - y + (sway * d >> 7), a;
                 p = p < 0 ? -p : p;
-                if (d >= reach || p >= w || l < 20)
+                if (p >= wide[d])
                     continue;
-                a = (w - p) * 512 / w;              /* (a flat middle, soft sides) */
-                a = (a > 256 ? 256 : a) * (reach - d) / reach * (70 + l * 130 / 1000) >> 8;
-                jg_blend(t & 1u ? 239 - x : x, sy, c, a);
+                a = (wide[d] - p) * slope[d] >> 6;  /* (soft sides) */
+                a = ((a > 256 ? 256 : a) * fall[d] >> 8) + ((x * 3 + y * 5) & 7) - 4;      /* (no steps in the fading) */
+                if (a > 3)
+                    jg_blend(t & 1u ? 239 - x : x, sy, c, a);
             }
         }
         x = t & 1u ? 232 : 7, y = t & 2u ? 232 : 7;   /* the lamp */
