@@ -307,7 +307,7 @@ UI_SMALL static void vj_route(void)
         for (k = 0; k < 2u; k++) {                  /* two cars coming the other way */
             int32_t X, Y, S, d = 10752 - (int32_t)((way * 3u / 2u + k * 5400u) % 10752u);        /* (half as fast as you) */
             if (rt_at(way, d, &X, &Y, &S) == i)     /* (at yours' scale: 236 where the road is 8970 / 4096 large) */
-                rt_car(X - (RT_LANE * S >> 12), Y, S / 38, k ? TE_COL[1] : TE_COL[2], 1);
+                rt_car(X - (RT_LANE * S >> 12), Y, S / 38, k ? TE_COL[0] : TE_COL[2], 1);
         }
     }
     {   /* yours, leaning into the bend */
@@ -315,7 +315,7 @@ UI_SMALL static void vj_route(void)
         for (y = 0; y < 7; y++)
             for (n = -46 + y; n < 46 - y; n++)
                 jg_blend(cx + n, 230 + y, 0, 200 - y * 26);
-        rt_car(cx, cy, 236, TE_COL[0], 0);
+        rt_car(cx, cy, 236, RGB(0, 196, 190), 0);     /* (turquoise) */
         for (n = 0; n < 9; n++)                     /* its lights: the level, from the middle out */
             if (n * 110 <= vs.lvl[4])
                 cv_rect(cx + n * 11 / 3 + 1, cy - 15, 3, 4, RGB(255, 50, 84)), cv_rect(cx - n * 11 / 3 - 4, cy - 15, 3, 4, RGB(255, 50, 84));

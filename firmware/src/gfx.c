@@ -38,8 +38,8 @@ typedef struct {
     uint16_t trk[4], bg, hi;     /* Jungle rose: each theme has its tracks' colours, ground and accent */
 } palette_t;
 static const palette_t PALETTES[] = {
-    {"ROSE", {RGB(74,24,54), RGB(140,63,107), RGB(198,98,152), RGB(240,122,180), RGB(255,194,224)},
-     {RGB(255,95,174), RGB(53,214,164), RGB(255,201,74), RGB(255,122,89)}, RGB(28,6,22), RGB(255,240,248)},
+    {"ROSE", {RGB(74,24,54), RGB(140,63,107), RGB(160,156,166), RGB(206,203,212), RGB(255,255,255)},
+     {RGB(255,95,174), RGB(53,214,164), RGB(255,201,74), RGB(255,122,89)}, RGB(28,6,22), RGB(255,255,255)},
 };
 #define NPALETTES (sizeof(PALETTES) / sizeof(PALETTES[0]))
 static uint16_t pal[5];
@@ -166,8 +166,8 @@ static void palette_set(uint32_t i)              /* built-in palette i, or the t
     pal_night = cu ? theme.bg : p->bg;
     pal_hi = cu ? theme.hi : p->hi;
     for (k = 0; k < 4u; k++)
-        te_g[k] = cu ? te_gray(TE_G_DEF[k]) : k == 0u ? jg_mix(pal_bg, pal[1], 110) : k == 1u ? jg_mix(pal[0], pal[2], 90)
-                       : k == 2u ? jg_mix(pal[2], pal[4], 90) : jg_mix(pal[4], pal[3], 40);   /* (the theme's own tints) */
+        te_g[k] = cu ? te_gray(TE_G_DEF[k]) : k == 0u ? jg_mix(pal_bg, pal[1], 110) : k == 1u ? jg_mix(pal[0], pal[1], 128)
+                       : pal[k];   /* (pink grounds, white and grey writing) */
     for (k = 0; k < 4u; k++) {
         TE_COL[k] = cu ? theme.trk[k] : p->trk[k];
         TE_MID[k] = rgb565_scale(TE_COL[k], 2u, 3u);
