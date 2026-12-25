@@ -771,8 +771,10 @@ UI_SMALL static void graph_big(void)
         if (FELUCCA_ICONS && big_ic[c] != ICON_NONE)
             cv_icon(x0 + 9, y0 + 6, big_ic[c], C_INK);
         cv_text(x0 + 29, y0 + 4, &FONT_S, ui.big_l[c], k);
+        cv_ink = k;
         x = text_w(&FONT_L, ui.big_v[c]) <= w - 14 ? cv_text(x0 + 6, y0 + 19, &FONT_L, ui.big_v[c], vc)
                                                     : cv_text(x0 + 6, y0 + 28, &FONT_S, ui.big_v[c], vc);
+        cv_ink = 0;
         if (ui.big_u[c][0])
             cv_text(x + 3, y0 + 31, &FONT_S, ui.big_u[c], C_AMB);
         if (big_r[c] >= 0)
@@ -855,7 +857,9 @@ UI_SMALL static void draw_graph(void)
         top = 1;
         cv_panel(4, 0, 146, 50, ui_acc(), 80);
         cv_text(12, 1, &FONT_S, ui.focus_l, ui_acc());
+        cv_ink = ui_acc();
         x = cv_text(12, 16, &FONT_L, ui.focus_v, C_WHITE);
+        cv_ink = 0;
         cv_text(x + 4, 30, &FONT_S, ui.focus_u, C_DIM);
     }
     /* graphs keep out of the top G_OY rows: skip them unless something is (or was) there */

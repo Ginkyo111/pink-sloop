@@ -487,7 +487,9 @@ UI_SMALL static void drum_screen_draw(void)
         cv_tile(2, 4, 34, 34, TE_DRUM);
         fmt_int(b, (int32_t)kit + 1);
         cv_text(19 - text_w(&FONT_S, b) / 2, 13, &FONT_S, b, C_BLACK);
+        cv_ink = TE_DRUM;
         cv_text(44, 6, &FONT_L, DRUM_KIT_NAMES[kit], C_WHITE);
+        cv_ink = 0;
         cv_text(194, 1, &FONT_S, "grid", drum_page == 0 ? C_WHITE : TE_G3);
         cv_text(194, 15, &FONT_S, "kit", drum_page == 1 ? C_WHITE : TE_G3);
         cv_text(194, 29, &FONT_S, "sound", drum_page == 2 ? C_WHITE : TE_G3);

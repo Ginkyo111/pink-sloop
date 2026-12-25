@@ -189,7 +189,9 @@ UI_SMALL static void draw_menu(void)
                 xv = cv_text(46, y, &FONT_S, k, TE_COL[0]);
                 cv_text(xv + 6, y, &FONT_S, MI_NAME[i], cur ? C_WHITE : C_GRAY);
                 if (v[0] && text_w(&FONT_L, v) <= 190) {
+                    cv_ink = TE_COL[0];
                     xv = cv_text(46, y + 16, &FONT_L, v, cur && vc == C_HI ? C_WHITE : vc);
+                    cv_ink = 0;
                 } else if (v[0]) {                      /* (too wide for the large type: WHITE KEYS) */
                     xv = cv_text(46, y + 24, &FONT_S, v, cur && vc == C_HI ? C_WHITE : vc);
                 } else {

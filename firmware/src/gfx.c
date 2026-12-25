@@ -275,7 +275,8 @@ UI_SMALL static uint32_t glyph(uint32_t ch)
 
 /* text over whatever the canvas holds (the ground, a tile), with colour c; returns the end x. The large type is the small
  * one's points at twice the size: no second copy in flash; in white it goes from pink to white to blue, as on an arcade's
- * title screen */
+ * title screen; on a card of a track (cv_ink: its colour) from white to that colour */
+static uint16_t cv_ink;
 static int32_t cv_text(int32_t x, int32_t y, const felucca_font_t *f, const char *s, uint16_t c)
 {
     if (c == pal_bg)
@@ -285,7 +286,9 @@ static int32_t cv_text(int32_t x, int32_t y, const felucca_font_t *f, const char
         int32_t gx, gy, sh = f->sh, z = 1 << sh;
         for (gy = 0; gy < 13; gy++) {
             int32_t d = gy - 5;                        /* (the capitals: rows 1 to 9) */
-            uint16_t col = sh && (c == C_WHITE || c == TE_G4) ? jg_mix(c, d < 0 ? RGB(255, 60, 170) : RGB(0, 200, 255), (d < 0 ? -d : d) * 56) : c;
+            uint16_t col = c;
+            if (sh && (c == C_WHITE || c == TE_G4 || c == C_HI))
+                col = !cv_ink ? jg_mix(c, d < 0 ? RGB(255, 60, 170) : RGB(0, 200, 255), (d < 0 ? -d : d) * 56) : jg_mix(c, cv_ink, clamp(d + 1, 0, 5) * 44);
             for (gx = 0; gx < 8; gx++)
                 if (gd[gy] << gx & 128)
                     cv_rect(x + (gx << sh), y + ((gy + 2) << sh), z, z, col);
