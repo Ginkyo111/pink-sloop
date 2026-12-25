@@ -17,9 +17,22 @@ UI_SMALL static void pan_step(uint8_t *fb, uint32_t f)
             if (c != 15u)
                 fb[p] = (uint8_t)c;
 }
-/* the visualiser's two copies (its head up, its head down): behind four bands of 60 rows in the canvas */
-#define vis_pan ((uint8_t *)(cv_px + 240u * 60u))
-_Static_assert(2u * PAN_W * PAN_H <= (CV_MAX - 240u * 60u) * 2u, "the pictures fit behind the bands");
+/* the canvas while a scene is drawn: a band, its copy on its way to the panel (the next band is drawn meanwhile), and the
+ * panther's two pictures (its head up, its head down) behind them */
+#define PAN_ROWS 30u
+#define RT_ROWS 60u
+#define vis_pan ((uint8_t *)(cv_px + 2u * 240u * PAN_ROWS))
+_Static_assert(2u * PAN_W * PAN_H <= (CV_MAX - 2u * 240u * PAN_ROWS) * 2u, "the pictures fit behind the bands");
+_Static_assert(2u * 240u * RT_ROWS <= CV_MAX, "a band of the road and its copy fit");
+/* the band drawn: copied (once the one before has gone) and sent, y its first row */
+static void vis_send(uint32_t y)
+{
+    uint32_t i, n = 120u * cv_h, *s = (uint32_t *)(void *)cv_px, *d = s + n;
+    lcd_sync();
+    for (i = 0; i < n; i++)
+        d[i] = s[i];
+    lcd_blit(0, y, 240, cv_h, (const uint16_t *)d);
+}
 #define VIS_N 2u
 static const char *const VIS_NAME[VIS_N] = {"PANTHERE", "ROUTE"};
 /* vis_on, vis_shown_last, vis_name_t: ui_draw.c; vis_style: panel.c (kept with the settings) */
@@ -44,7 +57,7 @@ UI_SMALL static int vis_shown(void) { return vis_on && !ui.home && !ui.menu && c
 UI_SMALL static void vis_open(void)
 {
     vis_on = 1;
-    vis_name_t = 30;
+    vis_name_t = 50;
     ui.force = 1;
 }
 UI_SMALL static int32_t isin(uint32_t a) { return SINE[a & 1023u]; }          /* a: 1024 a turn; Q15 */
@@ -183,7 +196,7 @@ UI_SMALL static void vis_update(void)
     fm1_irq_on();
     for (i = 0; i < 4u; i++) {
         int32_t v = trk_level(i) && !trk[i].p[P_MUTE] ? vis_lvl(pk[i]) : 0;   /* (as the TRACKS meters) */
-        vs.lvl[i] = (int16_t)v;
+        vs.lvl[i] = (int16_t)(v > vs.lvl[i] * 3 / 4 ? v : vs.lvl[i] * 3 / 4);   /* (up at once, down softly) */
         if ((hit >> i) & 1u) {
             vs.flash[i] = 8;
         } else if (vs.flash[i]) {
@@ -279,7 +292,10 @@ static void vis_panther(uint32_t nod)
             }
         }
         for (i = 8; i < 232u; i++) {
-            uint32_t u = (i - 8u) * PAN_Q + 32u, m = u >> 8, f = (u & 255u) >> 3, c = PAN_MIX(body[m], body[m + 1u], f);
+            uint32_t u = (i - 8u) * PAN_Q + 32u, m = u >> 8, f = (u & 255u) >> 3, c;
+            if (!(body[m] | body[m + 1u]))
+                continue;                       /* (the black around it) */
+            c = PAN_MIX(body[m], body[m + 1u], f);
             o[i] = swap16((uint16_t)(c | c >> 16));
         }
     }
@@ -333,7 +349,7 @@ UI_SMALL static void vis_message(void)
 UI_SMALL static void vis_scene(void)
 {
     uint16_t ground = pal_bg;
-    uint32_t road = vis_style & 1u, pass, n = road ? 2u : 4u, h = 240u / n, nod = 0;
+    uint32_t road = vis_style & 1u, pass, h = road ? RT_ROWS : PAN_ROWS, n = 240u / h, nod = 0;
     if (road) {
         pal_bg = pal_night;                         /* (the pages are on black, the road in the theme's night) */
         vj_colours(1);
@@ -347,6 +363,8 @@ UI_SMALL static void vis_scene(void)
                 pan_step(dn, 2);
         }
     }
+    lcd_sync();
+    cv_free = 1;
     for (pass = 0; pass < n; pass++) {
         cv_begin(240, h, C_BLACK);
         cv_oy = -(int32_t)(pass * h);
@@ -356,8 +374,9 @@ UI_SMALL static void vis_scene(void)
             vis_panther(nod), vis_spots();
         vis_message();
         cv_oy = 0;
-        cv_blit(0, pass * h);
+        vis_send(pass * h);
     }
+    cv_free = 0;
     if (road)
         vj_colours(0);
     pal_bg = ground;
@@ -368,18 +387,16 @@ UI_SMALL static void vis_scene(void)
 UI_SMALL static void vis_select(void)
 {
     vis_style ^= 1u;
-    vis_name_t = 30;
+    vis_name_t = 50;
     ui.force = 1;
     settings_later = 1;                             /* (kept with the settings, once stopped) */
 }
-/* the visualiser, every other frame */
+/* the visualiser, as often as it can */
 UI_SMALL static void vis_draw(void)
 {
     if (!vis_shown_last || ui.force) {
         vis_shown_last = 1;
         lcd_fill(0, 0, 240, 240, C_BLACK);
-    } else if (ui.frame & 1u) {
-        return;
     }
     vis_update();
     vis_scene();

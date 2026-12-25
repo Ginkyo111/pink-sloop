@@ -7,7 +7,8 @@
  * while the last strip of a frame goes out. */
 /* pins and SPI1: hal/fm1_lcd_hw.h */
 #ifndef LCD_BAUD
-#define LCD_BAUD 4u                /* lsb/(BAUD+1): 4 = 12 MHz */
+#define LCD_BAUD 0u                /* lsb/(BAUD+1): 0 = 60 MHz (~44 measured: a whole screen in 21 ms, 77 at M-VAVE's 12 MHz; the
+                                    * clock handy-1 runs both kinds of FM-1 at); the panel's setup is sent at 12 */
 #endif
 
 static uint8_t lcd_small[64];

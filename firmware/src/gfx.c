@@ -21,7 +21,8 @@ typedef struct {               /* a size of the one screen font (font_pink.h) */
 #include "font_pink.h"
 
 #define CV_MAX (240u * 124u)      /* the graph strip is 240 x 124 */
-static uint16_t cv_px[CV_MAX] __attribute__((section(".pool")));
+static uint16_t cv_px[CV_MAX] __attribute__((section(".pool"), aligned(4)));
+static uint8_t cv_free;            /* the visualiser sends a copy: nothing reads cv_px meanwhile (ui_vis.c vis_send) */
 static uint32_t cv_w, cv_h;
 static int32_t cv_oy;            /* y offset for graph drawing */
 
@@ -187,12 +188,14 @@ static void cv_begin(uint32_t w, uint32_t h, uint16_t bg)
     uint32_t i, n;
     if (w * h > CV_MAX)
         h = CV_MAX / w;
-    lcd_sync();                     /* the last blit may still read cv_px */
+    if (!cv_free)
+        lcd_sync();                 /* the last blit may still read cv_px */
     cv_w = w;
     cv_h = h;
-    n = w * h;
+    n = (w * h + 1u) / 2u;          /* (two points at a time) */
+    bg = swap16(bg);
     for (i = 0; i < n; i++)
-        cv_px[i] = swap16(bg);
+        ((uint32_t *)(void *)cv_px)[i] = bg | (uint32_t)bg << 16;
 }
 
 static void cv_blit(uint32_t x, uint32_t y) { lcd_blit(x, y, cv_w, cv_h, cv_px); }
