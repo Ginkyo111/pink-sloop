@@ -47,7 +47,7 @@ UI_SMALL static void vj_palm(int32_t x, int32_t y, int32_t h, int32_t lean, uint
     uint16_t ramp[16];
     int32_t t = (int32_t)(fm1_ms / 5u) + (lean > 0 ? 0 : 400), sway = vj_wave((uint32_t)t, h / 4 + 2), k, i, dy, dx;       /* sway: 1/16 px */
     int32_t q = 124 * 256 / (h < 4 ? 4 : h), cx = x * 16 + lean * 16 + sway, cy = y - h;                      /* q: the picture's points a pixel, Q8 */
-    int32_t rx = PALM_X * 256 / q + 2, up = PALM_Y * 256 / q + 1, dn = (PALM_H - PALM_Y) * 256 / q + 1, n = q > 640 ? 3 : q > 360 ? 2 : 1, flip = lean > 0 && x < 120;
+    int32_t rx = PALM_X * 256 / q + 2, up = PALM_Y * 256 / q + 1, dn = (PALM_H - PALM_Y) * 256 / q + 1, n = q > 640 ? 3 : q > 360 ? 2 : 1, flip = lean > 0 && x < 60;
     if (h < 5 || y + 4 + cv_oy < 0 || cy - up + cv_oy >= (int32_t)cv_h || cx / 16 + rx < 0 || cx / 16 - rx > 240)
         return;
     for (i = 1; i < 16; i++)
@@ -135,6 +135,7 @@ UI_SMALL static void vj_sun(int32_t cx, int32_t cy, int32_t r, int32_t dim)
 
 /* ---- ROUTE: a drive along the bay in 3D: bends, hills, blocks as high as the spectrum, a palm a bar ---- */
 #define RT_N 44                                     /* the road ahead: pieces of 64 units, one a beat */
+#define RT_SUN 46                                   /* the sun, over the sea */
 #define RT_H 106                                    /* the horizon */
 #define RT_W 62                                     /* half the road */
 #define RT_LANE 31                                  /* the middle of a lane: yours on the right, theirs on the left */
@@ -207,12 +208,12 @@ UI_SMALL static void vj_route(void)
     int32_t i, x, y, bx, sun;
     uint16_t haze = jg_mix(jg_mix(pal_bg, TE_COL[3], 110), TE_COL[0], 120), sea = jg_mix(pal_bg, TE_COL[3], 120);
     rt_project(way);
-    bx = clamp((rt.x[RT_N] - 120) / 4, -70, 70), sun = 120 + bx;
+    bx = clamp((rt.x[RT_N] - 120) / 4, -70, 70), sun = RT_SUN + bx / 2;
     vj_grad(0, 60, jg_mix(pal_bg, 0, 130), jg_mix(pal_bg, TE_COL[3], 90));
     vj_grad(60, RT_H + 6, jg_mix(pal_bg, TE_COL[3], 90), jg_mix(haze, TE_COL[2], 70));
     vj_stars(50, 70);
-    vis_glow(sun, 84, 96, TE_COL[0], 130 + vs.kick / 3);
-    vj_sun(sun, 82, 46, 0);
+    vis_glow(sun, 82, 84, TE_COL[0], 130 + vs.kick / 3);
+    vj_sun(sun, 80, 37, 0);
     for (k = 0; k < 2u; k++)                        /* two ranges sliding as the road turns */
         for (x = 0; x < 240; x++) {
             uint32_t u = (uint32_t)(x - bx * (int32_t)(k + 1u) / 2 + 2048);
@@ -229,10 +230,22 @@ UI_SMALL static void vj_route(void)
         uint16_t walk = jg_mix(jg_mix(pal_bg, TE_COL[0], s & 1u ? 120 : 90), haze, fog);
         for (y = y1 < -cv_oy ? -cv_oy : y1; y < y0 && y < (int32_t)cv_h - cv_oy; y++) {
             int32_t q = (y - y1) * 256 / h, cx = rt.x[i + 1] + (rt.x[i] - rt.x[i + 1]) * q / 256;
-            int32_t w = (RT_W * (rt.s[i + 1] + (sc - rt.s[i + 1]) / 256 * q)) >> 12, e = w / 16 + 1, m;
+            int32_t sq = rt.s[i + 1] + (sc - rt.s[i + 1]) / 256 * q, w = RT_W * sq >> 12, e = w / 16 + 1, m;
             int32_t L = cx - w - w / 2;
             if (L > 0) {                            /* the sea, its lines of light */
+                int32_t d = y - RT_H, hw = 21 + d / 2;
                 vj_row(0, y, L, jg_mix(sea, haze, fog), jg_mix(TE_COL[1], pal_bg, 120), clamp(y - RT_H, 0, 150));
+                for (m = 0; m < 3; m++) {           /* the sun on the water: a path of broken light, wider towards you */
+                    uint32_t g = vj_hash((uint32_t)(m * 57 + y / (1 + d / 40) * 29) + t / 170u);
+                    int32_t gw = m ? hw * (40 + (int32_t)(g & 63u)) / 100 : hw * (150 + (int32_t)(g & 63u)) / 100;
+                    int32_t gx = sun - gw / 2 + (m ? ((int32_t)(g >> 8 & 63u) - 32) * hw / 60 : 0);
+                    if (gx < 0)
+                        gw += gx, gx = 0;
+                    if (gx + gw > L)
+                        gw = L - gx;
+                    if (gw > 0 && (m || g >> 16 & 3u))
+                        cv_rect(gx, y, gw, 1, m ? jg_mix(TE_COL[2], TE_COL[0], clamp(d * 3, 0, 200)) : jg_mix(sea, TE_COL[0], 130));
+                }
                 for (m = 0; m < 5; m++) {
                     uint32_t g = vj_hash((uint32_t)(m * 91 + y * 7) + t / 260u);
                     int32_t gx = (int32_t)(g % (uint32_t)L), gw = 2 + (y - RT_H) / 14;
@@ -240,12 +253,11 @@ UI_SMALL static void vj_route(void)
                         cv_rect(gx, y, gx + gw > L ? L - gx : gw, 1, jg_mix(TE_COL[2], sea, 90 + (int32_t)(g >> 16 & 127u)));
                 }
             }
-            cv_rect(L, y, cx + w + w - L, 1, walk);
-            cv_rect(cx + 2 * w, y, 240, 1, jg_mix(jg_mix(pal_bg, 0, 120), haze, fog));
+            cv_rect(L, y, 240 - L, 1, walk);           /* (the pavement: under the buildings too, up to their foot) */
             cv_rect(L, y, e, 1, jg_mix(TE_COL[0], haze, fog));
             cv_rect(cx - w, y, 2 * w, 1, tar);
             for (m = -w / 3; m < w / 3; m += 2)      /* the wet tar holds the sun */
-                jg_blend(cx + m + (y & 1), y, TE_COL[2], (w / 3 - (m < 0 ? -m : m)) * 90 / (w / 3 + 1));
+                jg_blend(cx - w / 2 + m + (y & 1), y, TE_COL[2], (w / 3 - (m < 0 ? -m : m)) * 90 / (w / 3 + 1));
             cv_rect(cx - w, y, e, 1, edge), cv_rect(cx + w - e, y, e, 1, edge);
             if (s & 2u)
                 cv_rect(cx - e / 2, y, e, 1, jg_mix(VJ_WHITE, haze, fog));
