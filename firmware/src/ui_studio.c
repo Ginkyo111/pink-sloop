@@ -102,7 +102,7 @@ UI_SMALL static void te_dials(int32_t y0, const char *const lab[4], const char *
                      uint32_t sig, uint32_t *cache)
 {
     uint32_t k;
-    sig = studio_hash(sig + cv_flash * 7001u, ui.msg_t ? ui.msg : "");
+    sig = studio_hash(sig, ui.msg_t ? ui.msg : "");
     for (k = 0; k < 4u; k++) {
         sig = studio_hash(sig * 7u + (uint32_t)ratio[k] + (ui.hot_t && ui.hot_col == k) * 5003u, lab[k]);
         sig = studio_hash(sig, val[k]);
@@ -190,7 +190,7 @@ UI_SMALL static void te_header(const char *title, uint16_t tc, uint32_t *cache, 
                                (playing ? beat * 131u + TSEL->seq_idx * 7919u : 0u) + (uint32_t)song.g[G_CLOCK] * 77u +
                                arrangement_enabled * 5u + (ui.bpm_t != 0) * 104729u + song.solo * 37u, title);
     sig = sig * 31u + tc;
-    sig = sig * 31u + (uint32_t)(sect + 1) * 211u + cv_flash * 7001u;    /* (2.7.2) the section A..D badge */
+    sig = sig * 31u + (uint32_t)(sect + 1) * 211u;    /* (2.7.2) the section A..D badge */
     if (!ui.force && sig == *cache)
         return;
     *cache = sig;
@@ -343,7 +343,7 @@ UI_SMALL static void studio_tracks_draw(void)
         }
         b[13] = 0;
         h = studio_hash(selected + level * 7u + silent * 997u + rec * 1999u + solo * 4999u + len * 37u +
-                        song.playing * 7u + pos * 71u + bank * 13u + cv_flash * 7001u + cv_dark * 9001u, b);
+                        song.playing * 7u + pos * 71u + bank * 13u + cv_dark * 9001u, b);
         for (j = 0; j < len; j++) h = h * 31u + (uint32_t)trk_step_on(t, j);
         if (!ui.force && h == rows[i]) continue;
         rows[i] = h;
@@ -481,7 +481,7 @@ UI_SMALL static void drum_screen_draw(void)
         st[12] = 0;
         te_header(st, TE_DRUM, &head, -1);
     }
-    sig = kit * 131u + drum_page * 7u + drum_lane * 977u + bank * 31u + len + (uint32_t)drum_tweaked() * 7919u + cv_flash * 7001u;   /* title band */
+    sig = kit * 131u + drum_page * 7u + drum_lane * 977u + bank * 31u + len + (uint32_t)drum_tweaked() * 7919u;   /* title band */
     if (ui.force || sig != title_sig) {
         char b[8];
         title_sig = sig;
@@ -501,7 +501,7 @@ UI_SMALL static void drum_screen_draw(void)
     sig = drum_page + drum_lane * 7u + drum_cursor * 101u + song.playing * 71u + len * 3u + ui.sheet * 7919u +
           (uint32_t)(TDRUM->micro[drum_cursor] + 64) * 104729u + step_fill(TDRUM, drum_cursor) * 13u;
     for (i = 0; i < DRUM_LANES; i++) sig = sig * 5u + (uint32_t)(drum_tune[i] + 8) * 9u + (uint32_t)(drum_dec[i] + 4);
-    if (song.playing) sig = sig * 31u + TDRUM->seq_idx + (drum_page ? cv_dark * 9001u : 0u) + cv_flash * 7001u;
+    if (song.playing) sig = sig * 31u + TDRUM->seq_idx + (drum_page ? cv_dark * 9001u : 0u);
     for (i = 0; i < DRUM_LANES; i++) sig = sig * 3u + (pad_lit[i] != 0);
     for (i = 0; i < len; i++) {
         const dstep_t *s = &TDRUM->dstep[i];

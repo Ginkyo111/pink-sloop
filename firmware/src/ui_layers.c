@@ -598,7 +598,7 @@ UI_SMALL static void tile_ground(int32_t x, int32_t y, int32_t w, int32_t h, uin
 }
 UI_SMALL static void tiles_draw(const tile_t *tl, uint32_t *cache)
 {
-    uint32_t r, c, sig = 7u + cv_dark * 9001u + cv_flash * 7001u;
+    uint32_t r, c, sig = 7u + cv_dark * 9001u;
     for (r = 0; r < 16u; r++)
         sig = studio_hash(sig * 31u + tl[r].bg * 3u + tl[r].fg * 5u + tl[r].top * 7u + tl[r].marks + tl[r].tag * 11u + tl[r].cond * 13u,
                           tl[r].lab);
@@ -639,7 +639,7 @@ UI_SMALL static void tiles_draw(const tile_t *tl, uint32_t *cache)
 #define PT_BW 52                                        /* a black key's tile */
 UI_SMALL static void punch_tiles_draw(const tile_t *tl, uint32_t *cache)
 {
-    uint32_t r, c, i, sig = 11u + cv_dark * 9001u + cv_flash * 7001u;
+    uint32_t r, c, i, sig = 11u + cv_dark * 9001u;
     for (i = 0; i < PUNCH_NFX; i++)
         sig = studio_hash(sig * 31u + tl[i].bg * 3u + tl[i].fg * 5u + tl[i].top * 7u, tl[i].lab);
     if (!ui.force && sig == *cache)
@@ -673,7 +673,7 @@ static char hdr_r[12] = "";                              /* (2.7.2) a value show
 UI_SMALL static void layer_title(const char *name, const char *sub, uint16_t col, uint32_t *cache)
 {
     uint32_t locked = ly_lock != LY_PLAY;
-    uint32_t sig = studio_hash(studio_hash(col, name), sub) + (ui.msg_t ? studio_hash(3u, ui.msg) : 0u) + locked * 7919u + cv_flash * 7001u +
+    uint32_t sig = studio_hash(studio_hash(col, name), sub) + (ui.msg_t ? studio_hash(3u, ui.msg) : 0u) + locked * 7919u +
                    (locked ? 0u : studio_hash(104729u, hdr_r));
     if (!ui.force && sig == *cache)
         return;

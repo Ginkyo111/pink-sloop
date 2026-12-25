@@ -45,7 +45,7 @@ UI_SMALL static void draw_head(void)
     uint32_t rec = (song.rec >> song.sel) & 1u ? 2u : song.rec != 0u;   /* 2 the selected track armed, 1 another */
     uint32_t sig = (uint32_t)song.playing * 3u + rec * 5u + (uint32_t)(song.octave + 8) * 11u + song.sel * 13131u +
                    (ui.msg_t ? str_hash(7u, ui.msg) : 0u) + (uint32_t)song.g[G_BPM] * 101u + (ui.bpm_t != 0) * 31u +
-                   (uint32_t)batt_shown() * 7777u + (usb.config && !usb.suspended) * 99991u + mlu.on * 7919u + cv_flash * 7001u;
+                   (uint32_t)batt_shown() * 7777u + (usb.config && !usb.suspended) * 99991u + mlu.on * 7919u;
     if (!ui.force && sig == ui.head_sig)
         return;
     ui.head_sig = sig;
@@ -137,7 +137,7 @@ UI_SMALL static void draw_column(uint32_t c, const char *label, const char *val,
     str_cpy(key + str_len(key), u, 8);
     {
         uint32_t n = str_len(key);
-        key[n] = (char)('A' + (vc == C_WHITE) + (vc == C_DIM) * 2 + cv_dark * 4 + cv_flash * 12);
+        key[n] = (char)('A' + (vc == C_WHITE) + (vc == C_DIM) * 2 + cv_dark * 4);
         key[n + 1] = (char)(' ' + (ratio < 0 ? 0 : 1 + ratio / 20));
         key[n + 2] = (char)(icon == ICON_NONE ? '~' : '!' + icon % 90u);   /* same label, other icon */
         key[n + 3] = 0;
@@ -452,7 +452,7 @@ UI_SMALL static uint32_t graph_signature(void)
 {
     const page_t *pg = cur_page();
     const track_t *t = TSEL;
-    uint32_t h = 2166136261u ^ (cv_dark + cv_flash * 4u), i;
+    uint32_t h = 2166136261u ^ cv_dark, i;
     if (ui.hot_t && settings.zoom)
         h = str_hash(str_hash(str_hash(h ^ 0x5555u, ui.focus_v), ui.focus_l), ui.focus_u);
     if (!ui.home)
@@ -923,7 +923,7 @@ UI_SMALL static void draw_foot(void)
     {   /* step markers: the playhead only when it is in the shown bank, the cursor only in SEQ */
         uint32_t ph = song.playing && t->seq_idx / 16u == ui.bank ? t->seq_idx : 0xFFu;
         sig = str_hash(0x9E3779B9u, s) + ph * 97u + (song.seq_mode ? ui.cursor : 0xFFu) * 3001u + steps_hash(t) +
-              ui.bank * 7u + (uint32_t)t->p[P_SLEN] * 13u + cv_flash * 7001u;
+              ui.bank * 7u + (uint32_t)t->p[P_SLEN] * 13u;
     }
     if (!ui.force && sig == ui.foot_sig)
         return;
@@ -1102,31 +1102,25 @@ UI_SMALL static void ui_timers(void)
 static void vis_draw(void);                     /* ui_vis.c */
 static int vis_shown(void);
 static uint8_t vis_on, vis_shown_last, vis_name_t;   /* the visualiser (ui_vis.c): on, drawn last frame, its name's time */
-/* the selected track's loop starts again: the writing lights up, 130 ms (at most twice a second,
- * however short the loop); the cards' ground goes dark on the bar's first beat
- * and comes back, 240 ms; a little darker on the beats between, 110 ms */
-UI_SMALL static void loop_flash(void)
+/* while it plays the cards' ground goes dark on the bar's first beat and comes back, 240 ms; a little darker on the
+ * beats between, 110 ms */
+UI_SMALL static void beat_dark(void)
 {
-    static uint32_t t0, was, d0, bar;
-    uint32_t at = song.playing ? TSEL->seq_idx : 0xFFFFu;
-    if (at < was && fm1_ms - t0 >= 500u)
-        t0 = fm1_ms;
-    was = at;
-    at = song.playing ? clk_beat : 0xFFFFFFFFu;
-    if (at != bar)
-        bar = at, d0 = fm1_ms;
-    at = song.playing && !ui.menu && !ui.hold_kind && !rec_wait && !ft_on;
-    cv_flash = at && fm1_ms - t0 < 130u;
-    cv_dark = !at ? 0u : bar & 3u ? fm1_ms - d0 < 110u : fm1_ms - d0 < 130u ? 2u : fm1_ms - d0 < 240u;
+    static uint32_t d0, was;
+    uint32_t at = song.playing ? clk_beat : 0xFFFFFFFFu, d;
+    if (at != was)
+        was = at, d0 = fm1_ms;
+    d = fm1_ms - d0;
+    cv_dark = !song.playing || ui.menu || ui.hold_kind || rec_wait || ft_on ? 0u : at & 3u ? d < 110u : d < 130u ? 2u : d < 240u;
 #if FELUCCA_ARRANGER
     if (on_song_page())
-        cv_flash = cv_dark = 0;
+        cv_dark = 0;
 #endif
 }
 UI_SMALL static void ui_draw(void)
 {
     ui.frame++;
-    loop_flash();
+    beat_dark();
     pads_tick();
     if (rec_go) {                                       /* the take started: say so */
         rec_go = 0;
