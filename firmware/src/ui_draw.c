@@ -1102,8 +1102,8 @@ UI_SMALL static void ui_timers(void)
 static void vis_draw(void);                     /* ui_vis.c */
 static int vis_shown(void);
 static uint8_t vis_on, vis_shown_last, vis_name_t;   /* the visualiser (ui_vis.c): on, drawn last frame, its name's time */
-/* while it plays the cards' ground goes dark on the bar's first beat and comes back, 240 ms; a little darker on the
- * beats between, 110 ms */
+/* while it plays the cards' ground goes dark on the bar's first beat and comes back, 95 ms; a little darker on the
+ * beats between, 50 ms */
 UI_SMALL static void beat_dark(void)
 {
     static uint32_t d0, was;
@@ -1111,7 +1111,7 @@ UI_SMALL static void beat_dark(void)
     if (at != was)
         was = at, d0 = fm1_ms;
     d = fm1_ms - d0;
-    cv_dark = !song.playing || ui.menu || ui.hold_kind || rec_wait || ft_on ? 0u : at & 3u ? d < 110u : d < 130u ? 2u : d < 240u;
+    cv_dark = !song.playing || ui.menu || ui.hold_kind || rec_wait || ft_on ? 0u : at & 3u ? d < 50u : d < 60u ? 2u : d < 95u;
 #if FELUCCA_ARRANGER
     if (on_song_page())
         cv_dark = 0;

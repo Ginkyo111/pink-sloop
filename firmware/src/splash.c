@@ -56,15 +56,16 @@ UI_SMALL static void sloop_logo_draw(uint32_t y0)
 #define PAN_WAKE 240u                                   /* its eyes open */
 #define PAN_NOD 312u                                    /* its head comes up: from here, for 192 steps */
 static uint32_t pan_k;                                  /* what is on the screen: the brightness 0..256, the nod; 999: nothing yet */
-/* the title, over the two bands it lies across: capitals from row 167 (27 high) and 200 (18 high) */
+/* the title, over the two bands it lies across: capitals from row 172 (23 high) and 200 (14 high) */
 UI_SMALL static void splash_title(uint32_t y0)
 {
     cv_oy = -(int32_t)y0;
+    cv_z = 5;
+    cv_text(26, 165, &FONT_L, "PINK", C_WHITE);
+    cv_text(115, 165, &FONT_L, "SLOOP", C_WHITE);
     cv_z = 3;
-    cv_text(7, 158, &FONT_L, "PINK", C_WHITE);
-    cv_text(114, 158, &FONT_L, "SLOOP", C_WHITE);
+    cv_text(67, 196, &FONT_L, "by Ginkyo", RGB(255, 40, 146));
     cv_z = 0;
-    cv_text(49, 194, &FONT_L, "by Ginkyo", RGB(255, 40, 146));
     cv_oy = 0;
 }
 UI_SMALL static void splash_frame(uint32_t t)
@@ -85,16 +86,16 @@ UI_SMALL static void splash_frame(uint32_t t)
         cv_free = 1;                                    /* (a band is drawn while the one before is sent) */
         for (y0 = 0; y0 < 6u * PAN_ROWS; y0 += PAN_ROWS) {
             cv_begin(240, PAN_ROWS, 0);
-            cv_oy = -(int32_t)(y0 + 46u);               /* (46 rows higher than in the visualiser) */
+            cv_oy = -(int32_t)(y0 + 43u);               /* (43 rows higher than in the visualiser) */
             vis_panther(nod);
             cv_oy = 0;
             if (y0 == 150u) {
-                cv_rect(0, 15, 240, 15, 0);
+                cv_rect(0, 19, 240, 11, 0);
                 splash_title(y0);
             }
             for (x = k < 256 || y0 >= 120u ? 0 : 240u * PAN_ROWS; x < 240u * PAN_ROWS; x++)     /* its foot melts into the black */
                 if (cv_px[x])
-                    cv_px[x] = swap16(jg_mix(0, swap16(cv_px[x]), y0 + x / 240u >= 165u ? k : clamp(k * (165 - (int32_t)(y0 + x / 240u)) / 28, 0, k)));
+                    cv_px[x] = swap16(jg_mix(0, swap16(cv_px[x]), y0 + x / 240u >= 169u ? k : clamp(k * (169 - (int32_t)(y0 + x / 240u)) / 28, 0, k)));
             vis_send(y0);
         }
         cv_free = 0;
@@ -106,10 +107,10 @@ UI_SMALL static void splash_frame(uint32_t t)
         cv_blit(0, 180);
         }
     }
-    cv_begin(208, 10, 0);
-    cv_card(0, 0, 208, 10, 4, RGB(56, 56, 56));
-    cv_card(0, 0, clamp((int32_t)(t * 13u / 36u), 10, 208), 10, 4, RGB(255, 40, 146));
-    cv_blit(16, 226);
+    cv_begin(160, 6, 0);
+    cv_card(0, 0, 160, 6, 3, RGB(56, 56, 56));
+    cv_card(0, 0, clamp((int32_t)(t * 5u / 18u), 6, 160), 6, 3, RGB(255, 40, 146));
+    cv_blit(40, 225);
 }
 UI_SMALL static void sloop_splash(void)
 {
