@@ -70,14 +70,14 @@ UI_SMALL static void te_dial(int32_t cx, int32_t cy, int32_t r, int32_t ratio, u
         jg_oval(ex, ey, 26, 26, 0, C_WHITE);
     }
 }
-UI_SMALL static void te_play_icon(int32_t x, int32_t y, int playing)
+UI_SMALL static void te_play_icon(int32_t x, int32_t y, int playing, uint16_t c)
 {
     int32_t i;
     if (playing)
         for (i = 0; i < 12; i++)
-            cv_rect(x + i, y + i / 2, 1, 14 - i / 2 * 2, C_WHITE);   /* a triangle */
+            cv_rect(x + i, y + i / 2, 1, 14 - i / 2 * 2, c ? c : C_WHITE);   /* a triangle */
     else
-        cv_card(x, y + 1, 12, 12, 3, TE_G4);
+        cv_card(x, y + 1, 12, 12, 3, c ? c : TE_G4);
 }
 UI_SMALL static uint32_t studio_hash(uint32_t h, const char *p)
 { while (*p) h = h * 31u + (uint8_t)*p++; return h; }
@@ -181,36 +181,55 @@ UI_SMALL static void loop_pos(const track_t *t, char *b)
     b[k + 2] = 0;
 }
 
-/* the top bar, one and the same grid on every screen: the BPM at the left (its own type), a red dot while recording,
- * play / stop, the place in the loop, the track's number (the section's letter), USB, the battery at the right */
-static int32_t batt_level(void), batt_shown(void);   /* ui_draw.c */
+/* the top bar, one and the same grid on every screen: the BPM at the left (its own type), the selected track's
+ * picture, play / stop (red while recording), the place in the loop, the track's number (the section's letter), the battery at the right. Its rows
+ * never change: nothing in it moves from a screen to the next */
+static int32_t batt_shown(void);   /* ui_draw.c */
 UI_SMALL static uint32_t head_sig(void)
 {
     return song.playing * 3u + (song.playing ? (TSEL->seq_idx / 4u) * 7919u : 0u) + arrangement_enabled * 5u + song.rec * 1999u +
            song.sel * 13131u + (uint32_t)batt_shown() * 7777u + (usb.config && !usb.suspended) * 99991u;
 }
-UI_SMALL static void head_bar(int32_t y, char tile, uint16_t tc)
+/* the tracks' pictures (TRK_ART), small, a bit a point, 15 x 13: bars, a wave, notes, the drum */
+static const uint16_t HEAD_ART[4][13] = {
+    {0x0700, 0x0700, 0x0700, 0x0770, 0x0770, 0x0770, 0x7770, 0x7770, 0x7777, 0x7777, 0x7777, 0x7777, 0x7777},
+    {0x0000, 0x1C00, 0x3E00, 0x3600, 0x6300, 0x6303, 0x6303, 0x0303, 0x0186, 0x0186, 0x00DC, 0x00F8, 0x0070},
+    {0x07FF, 0x07FF, 0x0603, 0x0603, 0x0603, 0x0603, 0x0603, 0x0603, 0x3E1F, 0x7E3F, 0x7E3F, 0x3C1E, 0x0000},
+    {0x6003, 0x380E, 0x0E38, 0x0360, 0x3FFE, 0x7FFF, 0x4001, 0x5085, 0x59CD, 0x4F79, 0x4631, 0x7FFF, 0x3FFE}};
+UI_SMALL static void head_bar(char tile, uint16_t tc)
 {
+    enum { y = 1 };
     char b[12];
-    int32_t lvl = batt_shown(), k;
-    if (song.rec)                                       /* red = this track, gray = another */
-        te_disc(92, y + 8, 4, (song.rec >> song.sel) & 1u ? TE_RED : C_GRAY);
-    te_play_icon(104, y + 1, song.playing);
+    int32_t lvl = batt_shown(), k, usb_on = usb.config && !usb.suspended;
+    for (k = 0; k < 13 * 15; k++)                       /* the selected track's picture */
+        if (HEAD_ART[song.sel & 3u][k / 15] >> (14 - k % 15) & 1u)
+            cv_rect(84 + k % 15, y + 2 + k / 15, 1, 1, TE_COL[song.sel & 3u]);
+    te_play_icon(104, y + 1, song.playing, !song.rec ? 0u : (song.rec >> song.sel) & 1u ? TE_RED : jg_mix(TE_RED, 0, 110));    /* (red: it records; dark: another track does) */
     if (song.playing)                                   /* bar.beat in the selected track's loop */
         loop_pos(TSEL, b);
-    cv_text(122, y, &FONT_S, song.playing ? b : arrangement_enabled ? "song" : "loop", song.playing ? C_WHITE : TE_G3);
+    cv_text(122, y + 1, &FONT_S, song.playing ? b : arrangement_enabled ? "song" : "loop", song.playing ? C_WHITE : TE_G3);
     if (tile) {
         b[0] = tile, b[1] = 0;
         cv_tile(166, y, 16, 17, tc);
         cv_text(170, y + 1, &FONT_S, b, C_BLACK);
     }
-    if (usb.config && !usb.suspended)
-        cv_text(188, y, &FONT_S, "USB", C_DIM);
-    cv_card(217, y + 3, 17, 11, 3, C_AMB);              /* the battery, 3 bars */
-    cv_card(218, y + 4, 15, 9, 2, jg_mix(pal_bg, 0, 90));
-    cv_rect(234, y + 6, 2, 5, C_AMB);
-    for (k = 0; k < lvl; k++)
-        cv_rect(219 + k * 5, y + 5, 3, 7, lvl == 1 && batt_level() <= 1 ? TE_RED : C_HI);
+    /* the battery, as high as the track's tile: how full it is, a point about 4 %, behind its percentage (a bolt while the
+     * USB feeds it) */
+    cv_card(204, 1, 30, 17, 4, C_AMB);
+    cv_card(205, 2, 28, 15, 4, C_INK);
+    cv_rect(234, 6, 2, 7, C_AMB);
+    for (k = 0; k < 24 && k * 100 < lvl * 24; k++)
+        cv_rect(207 + k, 4, 1, 11, lvl < 15 && !usb_on ? jg_mix(0, TE_RED, 150) : jg_mix(RGB(0, 110, 125), RGB(190, 20, 110), k * 11));
+    if (usb_on) {
+        for (k = 0; k < 5; k++)
+            cv_rect(220 - k / 2, 4 + k, 3, 1, C_WHITE), cv_rect(220 - k / 2, 10 + k, 3, 1, C_WHITE);
+        cv_rect(217, 8, 6, 2, C_WHITE);
+    } else if (lvl >= 0) {
+        fmt_int(b, lvl);
+        if (lvl < 100)
+            str_cpy(b + str_len(b), "%", 2);
+        cv_text(219 - text_w(&FONT_S, b) / 2, y + 1, &FONT_S, b, C_WHITE);
+    }
 }
 /* the header of the live screens: the bar, the BPM large, the beat lights, the screen's name */
 UI_SMALL static void te_header(const char *title, uint16_t tc, uint32_t *cache, int32_t sect)
@@ -229,9 +248,9 @@ UI_SMALL static void te_header(const char *title, uint16_t tc, uint32_t *cache, 
     cv_text(4, 4, &FONT_L, b, ui.bpm_t ? C_WHITE : TE_G4);
     cv_text(4 + text_w(&FONT_L, b) + 4, 20, &FONT_S, "bpm", TE_G3);
     if (sect >= 0)
-        head_bar(2, (char)('A' + (sect & 3)), playing ? TE_COL[sect & 3] : TE_MID[sect & 3]);
+        head_bar((char)('A' + (sect & 3)), playing ? TE_COL[sect & 3] : TE_MID[sect & 3]);
     else
-        head_bar(2, (char)('1' + song.sel), TE_COL[song.sel & 3u]);
+        head_bar((char)('1' + song.sel), TE_COL[song.sel & 3u]);
     for (k = 0; k < 4u; k++)                           /* the four beats of the bar */
         if (playing && beat % 4u == k) {
             jg_oval((108 + (int32_t)k * 11) * 16, 28 * 16, 60, 60, 0, k ? C_WHITE : TE_RED);

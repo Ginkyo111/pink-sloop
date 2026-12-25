@@ -17,7 +17,7 @@ UI_SMALL static void song_sane(void)                         /* a bad chain (bla
 
 /* SONG: the chain of sections (A..D in the track colours), bars of each, where the song is */
 static uint32_t head_sig(void);                     /* ui_studio.c */
-static void head_bar(int32_t y, char tile, uint16_t tc);
+static void head_bar(char tile, uint16_t tc);
 UI_SMALL static void song_screen_draw(void)
 {
     song_sane();
@@ -36,7 +36,7 @@ UI_SMALL static void song_screen_draw(void)
     /* Draw one small band at a time: never exceed the 124-row canvas. */
     cv_begin(240, 40, C_BLACK);
     cv_text(4, 4, &FONT_L, "SONG", C_WHITE);
-    head_bar(2, 0, 0);                              /* (the same bar as on the other screens) */
+    head_bar(0, 0);                              /* (the same bar as on the other screens) */
     fmt_int(b, song.g[G_BPM]);
     str_cpy(b + str_len(b), " bpm", 5);
     cv_text(104, 20, &FONT_S, b, TE_G3);

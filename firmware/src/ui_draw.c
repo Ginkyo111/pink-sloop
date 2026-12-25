@@ -23,17 +23,27 @@ UI_SMALL static void fit(char *d, const char *src, const felucca_font_t *f, int3
         d[str_len(d) - 1u] = 0;
 }
 
-UI_SMALL static int32_t batt_level(void)                         /* ADC ch3 thresholds */
+/* what is left in the battery, 0..100 (-1: not read yet): its voltage (half of it on ADC ch3, 1023 = 3.3 V) on a lithium
+ * cell's curve; what is shown moves by 2 at least, so it does not flicker */
+UI_SMALL static int32_t batt_pct(void)
 {
-    return song.batt_raw >= 591 ? 3 : song.batt_raw >= 561 ? 2 : song.batt_raw >= 531 ? 1 : 0;
+    static const uint16_t V[9] = {511, 542, 558, 573, 580, 589, 604, 620, 643};     /* 3.3 3.5 3.6 3.7 3.74 3.8 3.9 4.0 4.15 V */
+    static const uint8_t P[9] = {0, 5, 12, 28, 40, 55, 72, 86, 100};
+    static int32_t shown = -1;
+    int32_t v = song.batt_raw, i = 0, p;
+    if (!v)
+        return -1;
+    while (i < 7 && v > V[i + 1])
+        i++;
+    p = clamp(P[i] + (v - V[i]) * (P[i + 1] - P[i]) / (V[i + 1] - V[i]), 0, 100);
+    if (shown < 0 || p > shown + 1 || p < shown - 1)
+        shown = p;
+    return shown;
 }
-/* charging (a USB host powers us; there is no charger status line): bars fill 1, 2, 3
- * every 0.6 s, so the header is redrawn twice a second at most; else the level */
+/* charging (a USB host powers us; there is no charger status line): it fills, step by step, every 0.4 s */
 UI_SMALL static int32_t batt_shown(void)
 {
-    if (usb.config && !usb.suspended)
-        return 1 + (int32_t)((fm1_ms / 600u) % 3u);
-    return batt_level();
+    return usb.config && !usb.suspended ? (int32_t)((fm1_ms / 400u) % 5u) * 25 : batt_pct();
 }
 
 /* top bar: transport, BPM, octave | USB, battery, CPU; messages replace it */
@@ -54,17 +64,17 @@ UI_SMALL static void draw_head(void)
         return;
     }
     fmt_int(b, song.g[G_BPM]);
-    x = cv_text(4, 1, &FONT_S, b, ui.bpm_t ? C_WHITE : C_HI) + 4;   /* white while SELECT turns it */
+    x = cv_text(4, 2, &FONT_S, b, ui.bpm_t ? C_WHITE : C_HI) + 4;   /* white while SELECT turns it */
     if (mlu.on) {                                     /* MIDI LEARN on (2.6, GLO + F#3) */
-        cv_text(x, 1, &FONT_S, "LEARN", C_AMB);
+        cv_text(x, 2, &FONT_S, "LEARN", C_AMB);
     } else if (song.octave) {                         /* (the keys moved: in the unit's place) */
         str_cpy(b, song.octave > 0 ? "oct+" : "oct", 5);
         fmt_int(b + str_len(b), song.octave);
-        cv_text(x, 1, &FONT_S, b, C_HI);
+        cv_text(x, 2, &FONT_S, b, C_HI);
     } else {
-        cv_text(x, 1, &FONT_S, "bpm", C_GRAY);
+        cv_text(x, 2, &FONT_S, "bpm", C_GRAY);
     }
-    head_bar(1, (char)('1' + song.sel), TE_COL[song.sel & 3u]);
+    head_bar((char)('1' + song.sel), TE_COL[song.sel & 3u]);
     cv_rule(19);
     cv_blit(0, Y_HEAD);
 }

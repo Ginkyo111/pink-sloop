@@ -276,9 +276,10 @@ UI_SMALL static void fm1_main(void)
             bootguard_clear(&bootguard);     /* 30 s of this boot, even if TIMER4 survived reset */
         }
         {
+            static int32_t batt_q8;
             int32_t b = fm1_adc_read(FM1_ADC_BATT);     /* battery: slow IIR */
             if (b > 0)
-                song.batt_raw = song.batt_raw ? song.batt_raw + (b - song.batt_raw) / 32 : b;
+                batt_q8 += batt_q8 ? (b * 256 - batt_q8) / 128 : b * 256, song.batt_raw = (batt_q8 + 128) >> 8;    /* (finer: it stopped up to 31 off) */
         }
         {
             int32_t a = fm1_adc_read(FM1_ADC_MASTER);
