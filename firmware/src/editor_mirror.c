@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* Pink Sloop: the app's live picture of this FM-1 (mirror.c: the screen; here: its lights, keys and knobs) and the
  * sound that goes to the phone alone. Included by editor.c. Command 78, MIRROR: 0 stop, 1 on (again within 3 s: it
- * stays on), 2 on from the start (everything is sent again), 3 + 1 / 0 the FM-1's own output silent while its USB audio is taken. */
+ * stays on), 2 on from the start (everything is sent again), 4 on without the screen (what the phone's volume
+ * needs), 3 + 1 / 0 the FM-1's own output silent while its USB audio is taken. */
 #define ED_MIRROR 78u
 static uint32_t mr_sig;
 UI_SMALL static void ed_mirror(uint32_t op, uint32_t v)
@@ -10,13 +11,13 @@ UI_SMALL static void ed_mirror(uint32_t op, uint32_t v)
         usb_quiet = (uint8_t)v;
         return;
     }
-    if (op > mr_on) {                                       /* (2: always) */
+    if (op == 4u ? !mr_on : op == 2u || (op && mr_on != 1u)) {   /* from the start: 2 always, the others if it was not so */
         memset(mr_h, 0, sizeof mr_h);
         memset(mr_tab, 0, sizeof mr_tab);
         mr_prev = 0, mr_seq = 0, mr_sig = 0;
-        ui.force = 1;
+        ui.force = op != 4u;
     }
-    mr_on = op != 0u;
+    mr_on = op == 4u ? 2u : op != 0u;
     mr_ms = fm1_ms;
 }
 UI_SMALL static __attribute__((noinline)) void mr_put(const void *p, uint32_t n)
@@ -35,7 +36,7 @@ UI_SMALL static void mr_tick(uint32_t master)
     mr_hold = mr_p - mr_r > MR_HOLD;
     if (!mr_on || MRQ - (mr_p - mr_r) < 128u)
         return;
-    if (!(++mr_again & 7u)) {
+    if (mr_on == 1u && !(++mr_again & 7u)) {
         if (mr_wait < 40u)
             mr_wait += 16u;
         for (i = 0; i < 240u; i++) {

@@ -82,7 +82,7 @@ static void mr_blit(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint16
 {
     static uint16_t half[2][120];                       /* the visualiser's row and the one above */
     uint32_t i, c, e, k, q, b, a, above, now = fm1_ms >> 3;
-    if (!mr_on)
+    if (mr_on != 1u)                                    /* (2: the lights and knobs alone) */
         return;
     if (!cv_free)
         mr_from = 0;

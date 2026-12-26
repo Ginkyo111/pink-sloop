@@ -29,7 +29,8 @@ console.log('TRY after', await ev(info), 'fresh page:', await ev('!window.OLD'),
 console.log('TRY midi', await ev("navigator.requestMIDIAccess({sysex:true}).then(m=>JSON.stringify([...m.inputs.values()].map(i=>i.name+' '+i.state)),e=>String(e))"));
 await ev("$('maj-b').click()"); await sleep(4000);
 const hash = "(async()=>live?[...new Uint8Array(await crypto.subtle.digest('SHA-256',live.slice().buffer))].map(b=>b.toString(16).padStart(2,'0')).join(''):'not live')()";
-await sleep(3000); const seen = await ev(hash), due = readFileSync('simulator/android/fake/mirror.sha256', 'utf8').trim();
+console.log('TRY at first', await ev("$('dev').className+' / eye '+(!$('eye').hidden)+' / live '+!!live"));
+await ev("$('eye').click()"); await sleep(6000); const seen = await ev(hash), due = readFileSync('simulator/android/fake/mirror.sha256', 'utf8').trim();
 console.log('TRY live', seen === due ? 'THE SAME PICTURE' : seen);
 execSync('adb exec-out screencap -p > try-1.png');
 console.log('TRY panel', await ev("$('mt').textContent+' / '+$('ms').value"));

@@ -30,6 +30,16 @@ body{position:fixed;inset:0}
 .pan button:disabled{opacity:.4}
 #bar button{position:relative}
 #mdot{position:absolute;right:3px;top:3px;width:11px;height:11px;border-radius:50%;background:#ff4fa3}
+#dev{transition:filter .25s}
+#dev.grey{filter:grayscale(1) brightness(.42)}
+#eye{position:fixed;z-index:4;top:calc(14px + env(safe-area-inset-top,0px));right:calc(16px + env(safe-area-inset-right,0px));width:76px;height:76px;border:0;border-radius:50%;padding:0;background:#232323;color:#e3e3e3;display:grid;place-items:center;touch-action:manipulation;transition:background .2s,color .2s}
+#eye[hidden]{display:none}
+:root:not(.wide) body:not(.wide) #eye{top:calc(55px + env(safe-area-inset-top,0px));width:58px;height:58px}
+#eye svg{width:44px;height:44px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#eye.on{background:#e3e3e3;color:#161616}
+#eye.on .no{display:none}
+#eye.wait{opacity:.6}
+.zoomed #eye{opacity:0;visibility:hidden}
 #maj-b.there::after{content:'';position:absolute;right:2px;bottom:2px;width:11px;height:11px;border-radius:50%;background:#35d07f;border:2px solid #000}
 #mdot[hidden]{display:none}
 #maj #mt{min-height:3.6em;margin-bottom:6px;font-size:14px}
@@ -242,15 +252,17 @@ k=s.rindex('</script>');s=s[:k]+app+s[k:]
 def one(a,b,n=1):
     global s
     assert s.count(a)==n,(s.count(a),a[:80]); s=s.replace(a,b)
+one("let last=0,silent=0;","let last=0,silent=0,grey=false;                         /* grey: the real FM-1 is there and not shown live (app.js) */")
 one("function draw(){const q=new Uint32Array(x.memory.buffer,x.sim_rgba(),57600);\n","let live=null;                                         /* the real FM-1's picture (app.js): its points as the panel gets them */\nfunction draw(){const q=live||new Uint32Array(x.memory.buffer,x.sim_rgba(),57600);\n  if(live)for(let i=0;i<57600;i++){const c=q[i];spx[i]=LCD[c>>8|(c&255)<<8]}else\n")
-one("  const dt=Math.min(100,t-last);last=t;\n","  const dt=Math.min(100,t-last);last=t;if(live)return;\n")
-one("if(ac){if(!rst&&!document.hidden)ac.resume();return}","if(ac){if(!rst&&!live&&!document.hidden)ac.resume();return}")
-one("  el.addEventListener('pointerdown',e=>{e.preventDefault();\n    el.setPointerCapture","  el.addEventListener('pointerdown',e=>{e.preventDefault();if(live){say('Ici, tu vois ta vraie FM-1 : joue dessus');return}\n    el.setPointerCapture")
+one("  const dt=Math.min(100,t-last);last=t;\n","  const dt=Math.min(100,t-last);last=t;if(live||grey)return;\n")
+one("if(ac){if(!rst&&!document.hidden)ac.resume();return}","if(ac){if(!rst&&!live&&!grey&&!document.hidden)ac.resume();return}")
+one("  el.addEventListener('pointerdown',e=>{e.preventDefault();\n    el.setPointerCapture","  el.addEventListener('pointerdown',e=>{e.preventDefault();if(live||grey){say(live?'Ici, tu vois ta vraie FM-1 : joue dessus':\"Touche l'œil pour voir ta FM-1 en direct\");return}\n    el.setPointerCapture")
 one("const leds=[],hits=[];","const leds=[],hits=[],dials={};")
-one("  const turn=d=>{if(enc<0)","  dials[enc]=(d,to)=>{f=to===undefined?f+d:to;show()};\n  const turn=d=>{if(live)return;if(enc<0)")
+one("  const turn=d=>{if(enc<0)","  dials[enc]=(d,to)=>{f=to===undefined?f+d:to;show()};\n  const turn=d=>{if(live||grey)return;if(enc<0)")
 one("function lights(){glow();leds.forEach((l,i)=>{const v=x.sim_led(i);","function lights(of=x.sim_led){glow();leds.forEach((l,i)=>{const v=of(i);")
 one("new Uint8Array(x.memory.buffer,x.sim_rgba(),230400)","new Uint8Array(live?sim.data.buffer:x.memory.buffer,live?0:x.sim_rgba(),230400)")
-one("addEventListener('visibilitychange',()=>{if(ac&&!rst)document.hidden?ac.suspend():ac.resume()})","addEventListener('visibilitychange',()=>{if(ac&&!rst&&!live&&!away(document.hidden))document.hidden?ac.suspend():ac.resume()})")
+one("addEventListener('visibilitychange',()=>{if(ac&&!rst)document.hidden?ac.suspend():ac.resume()})","addEventListener('visibilitychange',()=>{if(ac&&!rst&&!live&&!grey&&!away(document.hidden))document.hidden?ac.suspend():ac.resume()})")
+one("node.connect(ac.destination);ac.resume();","node.connect(ac.destination);live||grey?ac.suspend():ac.resume();")
 one("let first=!APP;","let away=()=>false,first=!APP;                          /* (away: the app keeps the music going in the background) */")
 for f in ['../www/index.html']: open(f,'w').write(s)
 print(len(s))

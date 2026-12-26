@@ -472,7 +472,7 @@ before 2.7 does not answer `LIVE`: the page keeps its mixer and keys (TRACK_MIX,
 
 ## Mirror (Pink Sloop)
 
-Command **78**, `MIRROR` (`editor_mirror.c`): `0` stop, `1` on (repeat it within 3 s), `2` on from the start, `3 v` the FM-1's own
+Command **78**, `MIRROR` (`editor_mirror.c`): `0` stop, `1` on (repeat it within 3 s), `2` on from the start, `4` on without the screen (build 115 on), `3 v` the FM-1's own
 output silent (1) while its USB audio is taken; it comes back by itself when the stream ends. The reply is an empty 78. While it is on,
 the FM-1 pushes **79**, the pieces of its screen that changed (`mirror.c` has the format; a counter tells a lost message: ask `2`),
 and **80**, its lights, buttons, keys and knobs. The instrument never waits for either.
