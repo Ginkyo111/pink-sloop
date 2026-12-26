@@ -32,10 +32,10 @@ body{position:fixed;inset:0}
 #mdot{position:absolute;right:3px;top:3px;width:11px;height:11px;border-radius:50%;background:#ff4fa3}
 #dev{transition:filter .25s}
 #dev.grey{filter:grayscale(1) brightness(.42)}
-#eye{position:fixed;z-index:4;top:calc(14px + env(safe-area-inset-top,0px));right:calc(16px + env(safe-area-inset-right,0px));width:76px;height:76px;border:0;border-radius:50%;padding:0;background:#232323;color:#e3e3e3;display:grid;place-items:center;touch-action:manipulation;transition:background .2s,color .2s}
+#eye{position:fixed;z-index:4;top:calc(14px + env(safe-area-inset-top,0px));right:calc(16px + env(safe-area-inset-right,0px));width:48px;height:48px;border:0;border-radius:50%;padding:0;background:#232323;color:#e3e3e3;display:grid;place-items:center;touch-action:manipulation;transition:background .2s,color .2s}
 #eye[hidden]{display:none}
-:root:not(.wide) body:not(.wide) #eye{top:calc(55px + env(safe-area-inset-top,0px));width:58px;height:58px}
-#eye svg{width:44px;height:44px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+:root:not(.wide) body:not(.wide) #eye{top:calc(55px + env(safe-area-inset-top,0px))}
+#eye svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #eye.on{background:#e3e3e3;color:#161616}
 #eye.on .no{display:none}
 #eye.wait{opacity:.6}
