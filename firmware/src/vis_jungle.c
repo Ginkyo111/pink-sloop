@@ -169,7 +169,7 @@ UI_SMALL static void vj_sun(int32_t cx, int32_t cy, int32_t r, int32_t dim)
 static struct {
     int32_t x, to, mid;                              /* 1/16 units from the middle line: the car, where the knob wants it, and between */
     int32_t d[GM_CARS];                              /* the other cars: how far ahead (256 a piece) */
-    uint32_t ms, way, seed, last, every;             /* every: ms a picture, 1/16 */
+    uint32_t ms, way, seed, last, every;             /* every: ms of work a picture, 1/16 */
     int16_t tail[GM_TAIL], go;                       /* where the car was, a little later each (its lights' trails); 0..256: it drives */
     uint16_t score, best;
     uint8_t on, hit, own;                            /* own: a bit a car, in your lane */
@@ -204,9 +204,9 @@ UI_SMALL static void gm_step(uint32_t way)
         gm.on = 0, gm_fill();
     if (!gm.on)
         gm.to = GM_HOME;
-    way = fm1_ms - gm.last, gm.last = fm1_ms;        /* how long a picture takes */
+    way = fm1_ms - gm.last, gm.last = fm1_ms;        /* since the last picture */
     if (way < 400u)
-        gm.every = (gm.every * 7u + way * 16u) / 8u;
+        gm.every = (gm.every * 7u + vis_used * 16u) / 8u;
     if (gm.every > 56u * 16u)
         rt_lite = 1;
     else if (gm.every < 26u * 16u)

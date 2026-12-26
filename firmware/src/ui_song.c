@@ -74,7 +74,7 @@ UI_SMALL static void song_screen_draw(void)
             cv_card(60, 7, w, 9, 3, used ? sc : jg_mix(pal_bg, sc, 36));
             fmt_int(b, e->bars);
             str_cpy(b + str_len(b), e->bars == 1 ? " bar" : " bars", 8);
-            cv_text(60 + w + 6, 4, &FONT_S, used ? b : selected ? "empty: rec stores" : "empty", selected ? C_WHITE : jg_mix(sc, pal_bg, used ? 0 : 64));
+            cv_text(60 + w + 6, 4, &FONT_S, used ? b : "empty", selected ? C_WHITE : jg_mix(sc, pal_bg, used ? 0 : 64));
             if (saved_t && saved_slot == e->scene)      /* just stored */
                 cv_tick(214, 5, C_WHITE);
             if (arrangement_clock.running && arrangement_clock.index == pos) {
@@ -96,8 +96,10 @@ UI_SMALL static void song_screen_draw(void)
             cv_text((int32_t)i * 60 + 30 - text_w(&FONT_S, L[i]) / 2, 14, &FONT_S, L[i], TE_G4);
         }
     }
-    cv_text(4, 34, &FONT_S, "rec: store   save: chain", TE_G4);
-    cv_text(4, 50, &FONT_S, "oct-: loop/song oct+x2: load", TE_G3);
+    /* what can be done now, no more */
+    cv_text(4, 34, &FONT_S, song.playing ? "play: stop to edit" : project_used(arrangement.entry[song_cursor].scene) ? "rec: replace  oct+ x2: load" : "rec: store here", TE_G4);
+    if (!song.playing)
+        cv_text(4, 50, &FONT_S, arrangement_enabled ? "oct-: loop mode  save: keep" : "oct-: song mode  save: keep", TE_G3);
     cv_blit(0, 172);
 }
 

@@ -373,7 +373,8 @@ UI_SMALL static void fm1_main(void)
         sections_flush();                               /* live sections / the recorded song, when quiet */
 #endif
         felucca_dbg.stage = 9;
-        while (fm1_ms - m < 15u) {                               /* ~60 UI frames/s at most */
+        uint32_t pace = vis_pace(fm1_ms - m);           /* ~60 UI frames/s at most; the visualiser: evenly, at the rate it can keep */
+        while (fm1_ms - m < pace) {
             ui_input();
 #if FELUCCA_OTA
             ed_service();                       /* editor replies without waiting for the next frame */

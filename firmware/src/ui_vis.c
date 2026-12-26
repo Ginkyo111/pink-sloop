@@ -37,6 +37,7 @@ static void vis_send(uint32_t y)
     lcd_blit(0, y, 240, cv_h, (const uint16_t *)d);
 }
 #define VIS_N 2u
+static uint8_t vis_used;                            /* ms the last picture took (vis_pace) */
 static const char *const VIS_NAME[VIS_N] = {"PANTHERE", "ROUTE: KNOB 1"};
 /* vis_on, vis_shown_last, vis_name_t: ui_draw.c; vis_style: panel.c (kept with the settings) */
 #define VIS_FFT 512u
@@ -514,6 +515,62 @@ UI_SMALL static void vis_scene(void)
     pal_bg = ground;
     if (vis_name_t)
         vis_name_t--;
+}
+/* ms from a picture to the next: what the eye sees as smooth is an even step, not the most pictures. used: how long this one
+ * took. Two in a row too long: the next slower step; well under the faster one for ~1.5 s: back to it */
+UI_SMALL static uint32_t vis_pace(uint32_t used)
+{
+    static const uint8_t MS[8] = {15, 20, 25, 33, 40, 50, 66, 100};
+    static uint8_t at, late, calm;
+    vis_used = (uint8_t)(used > 255u ? 255u : used);
+    if (!vis_shown_last) {
+        at = late = calm = 0;
+        return 15;
+    }
+    late = used > MS[at] ? (uint8_t)(late + 1u) : 0u;
+    calm = at > 1u && used + 2u <= MS[at - 1u] ? (uint8_t)(calm + 1u) : 0u;
+    if (!at || (late > 1u && at < 7u))
+        at++, late = calm = 0;
+    else if (calm > 45u)
+        at--, calm = 0;
+    return MS[at];
+}
+/* three minutes without a touch nor a sound: the panther sleeps, its head down, its eyes shut, breathing; any key, button or
+ * knob wakes the screen, a button or a knob no more than that (ui_input.c: its page was not to be seen) */
+static uint8_t asleep;
+UI_SMALL static int sleep_draw(void)
+{
+    static uint32_t was;                            /* 0: awake; else the nod drawn + 1 */
+    uint32_t y, i, nod;
+    if (song.playing || rec_wait || ft_on || ui.menu || ui.hold_kind || fm1_ms - ui_input_ms < 180000u || voices_busy()) {
+        if (was) {
+            was = 0, asleep = 0;
+            ui_clear(0, 0, 240, 240);
+            ui.force = 1;
+        }
+        return 0;
+    }
+    if (!was)
+        pan_step(vis_pan, 0), pan_step(vis_pan + PAN_W * PAN_H, 0), pan_step(vis_pan + PAN_W * PAN_H, 1);
+    nod = (uint32_t)(29 + (jg_sin(fm1_ms / 5u) * 3 >> 15));
+    if (was == nod + 1u)
+        return 1;
+    was = nod + 1u, asleep = 1;
+    lcd_sync();
+    cv_free = 1;
+    for (y = 0; y < 240u; y += PAN_ROWS) {
+        cv_begin(240, PAN_ROWS, 0);
+        cv_oy = -(int32_t)y;
+        vis_panther(nod, 0);
+        cv_oy = 0;
+        for (i = 0; i < 240u * PAN_ROWS; i++)
+            if (cv_px[i])
+                cv_px[i] = swap16(jg_fast(0, swap16(cv_px[i]), 13));
+        vis_send(y);
+    }
+    cv_free = 0;
+    pan_ok = 0;
+    return 1;
 }
 /* SELECT on the visualiser: the other scene */
 UI_SMALL static void vis_select(void)

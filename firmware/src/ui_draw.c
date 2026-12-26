@@ -165,7 +165,7 @@ UI_SMALL static void draw_column(uint32_t c, const char *label, const char *val,
     {                                                   /* its name in full, if it fits (the drawing under it says the rest) */
         char name[14];
         full_name(name, l, icon);
-        cv_text(3, 12, &FONT_S, text_w(&FONT_S, name) <= 56 ? name : l, card_acc(c));
+        cv_text(text_w(&FONT_S, name) == 56 ? 2 : 3, 12, &FONT_S, text_w(&FONT_S, name) <= 56 ? name : l, card_acc(c));
     }
     x = cv_text(3, 28, &FONT_S, v, vc);
     cv_text(x + 3, 28, &FONT_S, u, C_GRAY);
@@ -520,6 +520,8 @@ UI_SMALL static uint32_t graph_signature(void)
     }
     if (pg->graph == GR_SLCR && t->p[P_SLCR])        /* the SLICER's step playing */
         h ^= (sl[song.sel].idx + 1u) * 2654435761u;
+    if (pg->graph == GR_SLOTS)
+        h ^= ui.arm * 60013u;
     if (pg->graph == GR_SLOTS && saved_t)
         h ^= 40503u + saved_slot;
     if (pg->graph == GR_SLOTS)                       /* (a checksum over each slot) */
@@ -608,7 +610,8 @@ UI_SMALL static void graph_slots(void)
         if (project_used(i))
             cv_tile(7, y - 1, 22, 18, k);
         cv_text(14, y, &FONT_S, b, project_used(i) ? C_INK : k);
-        cv_text(40, y, &FONT_S, project_used(i) ? "USED" : "EMPTY", project_used(i) ? (sel ? C_WHITE : C_HI) : C_DIM);
+        cv_text(40, y, &FONT_S, sel && ui.arm == G_SAVE ? "SAVE HERE: AGAIN" : sel && ui.arm == G_LOAD ? "LOAD THIS: AGAIN" : sel && ui.arm == 0xE8u ? "ERASE THIS: AGAIN"
+                                : project_used(i) ? "USED" : "EMPTY", project_used(i) ? (sel ? C_WHITE : C_HI) : C_DIM);
         if (saved_t && saved_slot == i)                 /* just stored */
             cv_tick(214, y + 1, C_WHITE);
     }
@@ -913,6 +916,24 @@ UI_SMALL static void draw_foot(void)
         sig = str_hash(0x9E3779B9u, s) + ph * 97u + (song.seq_mode ? ui.cursor : 0xFFu) * 3001u + steps_hash(t) +
               ui.bank * 7u + (uint32_t)t->p[P_SLEN] * 13u + page * 7001u + pages * 911u;
     }
+    /* a page just opened: for a moment, what the same button brings next, in the place of the sound's name */
+    const char *next = 0;
+    {
+        static uint32_t t0;
+        static uint8_t was = 255;
+        if (was != ui.page)
+            was = ui.page, t0 = fm1_ms;
+        if (pages > 1u && fm1_ms - t0 < 1600u) {
+            uint32_t i = ui.page + 1u;
+            while (i < NPAGES && PAGES[i].fam == pg->fam && !page_shown(&PAGES[i]))
+                i++;
+            if (i >= NPAGES || PAGES[i].fam != pg->fam)
+                i = page_first(pg->fam);
+            next = PAGES[i].scope == SC_ENGINE ? e->page_title[PAGES[i].id[0] != P_E0] : 0;
+            next = next ? next : PAGES[i].title;
+            sig += 524287u;
+        }
+    }
     if (!ui.force && sig == ui.foot_sig)
         return;
     ui.foot_sig = sig;
@@ -935,6 +956,10 @@ UI_SMALL static void draw_foot(void)
         }
     }
     x = 4, dots = (int32_t)pages * 5 + (pages ? 2 : 0);
+    if (next) {
+        cv_text(cv_text(4, 20, &FONT_S, "NEXT ", TE_G3), 20, &FONT_S, next, TE_G4);
+        goto title;
+    }
     if (FELUCCA_ICONS) {                              /* row 2: engine icon + name, preset, page */
         cv_icon(x, 21, engine_icon(ename), TE_COL[song.sel & 3u]);
         x += 14;
@@ -949,6 +974,7 @@ UI_SMALL static void draw_foot(void)
             pf[str_len(pf) - 1u] = 0;
         cv_text(x + 10, 20, &FONT_S, pf, C_AMB);
     }
+title:
     cv_text(236 - dots - text_w(&FONT_S, ti), 20, &FONT_S, ti, C_GRAY);
     for (sig = 1; sig <= pages; sig++)
         cv_rect(237 - dots + (int32_t)sig * 5 - 3, 26, 3, sig == page ? 5 : 3, sig == page ? C_WHITE : C_DIM);
@@ -968,6 +994,11 @@ UI_SMALL static int page_idle(const page_t *pg, uint32_t c)
         first = pg->scope == SC_TRACK && (a == P_AMODE || a == P_ITYPE || a == P_SLCR),
         off = pg->scope == SC_TRACK && ((first && !p[a]) || (a == P_ASWING && !p[P_AMODE]) || (a == P_IMIX && !p[P_ITYPE]));
     return !off ? 0 : first && !c ? 2 : 1;
+}
+/* a knob that does something (a section, a user sound): TURN, then AGAIN; greyed when there is nothing to do it to */
+UI_SMALL static void go_column(uint32_t c, const char *label, int can, int armed)
+{
+    draw_column(c, label, !can ? "--" : armed ? "AGAIN" : "TURN", "", !can ? C_DIM : armed ? C_WHITE : TE_G4, -1, ICON_AUTO);
 }
 UI_SMALL static void draw_columns(void)
 {
@@ -996,9 +1027,8 @@ UI_SMALL static void draw_columns(void)
         int used = up_used(ui.uslot);
         up_slot_label(val, ui.uslot);
         draw_column(0, "SLOT", val, "", VAL(0u), (int32_t)ui.uslot * 1000 / (int32_t)(UP_SLOTS - 1u), ICON_AUTO);
-        draw_column(1, "LOAD", "--", "", used ? TE_G4 : C_DIM, -1, ICON_AUTO);
-        draw_column(2, "ERASE", "--", "", used ? TE_G4 : C_DIM, -1, ICON_AUTO);
-        draw_column(3, "SAVE", "--", "", TE_G4, -1, ICON_AUTO);
+        for (c = 1; c < 4u; c++)
+            go_column(c, c == 1u ? "LOAD" : c == 2u ? "ERASE" : "SAVE", used || c == 3u, ui.arm == 0xE0u + c);
         return;
     }
     if (cur_page()->scope == SC_STEP) {                 /* (2.7.2) NOTES: NOTE PITCH LEN FORCE of the note under edit */
@@ -1033,8 +1063,8 @@ UI_SMALL static void draw_columns(void)
     for (c = 0; c < 4u; c++) {
         int16_t *vp;
         const param_desc_t *d = page_desc(cur_page(), c, &vp);
-        if (cur_page()->graph == GR_SLOTS && c == 1u) {   /* 2.6: ERASE, lit while the slot holds a project */
-            draw_column(1, "ERASE", "--", "", project_used((uint32_t)song.g[G_SLOT] - 1u) ? TE_G4 : C_DIM, -1, ICON_AUTO);
+        if (cur_page()->graph == GR_SLOTS && c) {         /* 2.6: ERASE (LOAD), lit while the slot holds a project */
+            go_column(c, c == 1u ? "ERASE" : c == 2u ? "LOAD" : "SAVE", c == 3u || project_used((uint32_t)song.g[G_SLOT] - 1u), ui.arm == (c == 1u ? 0xE8u : cur_page()->id[c]));
             continue;
         }
         if (!d || !d->label || d->label[0] == '-') {
@@ -1099,6 +1129,7 @@ UI_SMALL static void ui_timers(void)
 }
 
 static void vis_draw(void);                     /* ui_vis.c */
+static int sleep_draw(void);
 static int vis_shown(void);
 static uint8_t vis_on, vis_shown_last, vis_name_t;   /* the visualiser (ui_vis.c): on, drawn last frame, its name's time */
 /* while it plays the cards' ground lights up on the bar's first beat and comes back, 95 ms; a little on the
@@ -1119,6 +1150,10 @@ UI_SMALL static void beat_glow(void)
 UI_SMALL static void ui_draw(void)
 {
     ui.frame++;
+    if (sleep_draw()) {
+        ui_timers();
+        return;
+    }
     beat_glow();
     pads_tick();
     if (rec_go) {                                       /* the take started: say so */
