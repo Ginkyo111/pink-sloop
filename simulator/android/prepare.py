@@ -14,7 +14,7 @@ os.makedirs(R + 'mipmap-xxxhdpi', exist_ok=True)
 for a, b in (('icon', 'ic_launcher'), ('icon_round', 'ic_launcher_round'), ('icon_fg', 'ic_launcher_foreground')):
     shutil.copy('res/%s.png' % a, R + 'mipmap-xxxhdpi/%s.png' % b)
 c = R + 'values/ic_launcher_background.xml'
-open(c, 'w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#FF3FA0</color>\n</resources>\n')
+open(c, 'w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#000000</color>\n</resources>\n')
 g = open('android/app/build.gradle').read()
 g, n = re.subn(r'versionCode \d+', 'versionCode ' + sys.argv[1], g); assert n == 1
 g, n = re.subn(r'versionName "[^"]*"', 'versionName "1.%s"' % sys.argv[1], g); assert n == 1
