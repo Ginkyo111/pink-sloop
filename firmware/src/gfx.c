@@ -298,19 +298,27 @@ static int32_t cv_text(int32_t x, int32_t y, const felucca_font_t *f, const char
 {
     if (c == pal_bg)
         c ^= 1u;                                       /* (dark text on a tile: not the ground's colour) */
+    const char *s0 = s;
+    int32_t x0 = x;
+    int grad = f->sh && (c == C_WHITE || c == TE_G4 || c == C_HI), o = grad;  /* o: first its outline, black, then itself */
+again:
     for (; *s; s++) {
         const uint8_t *gd = FONT_S_DATA + glyph((uint8_t)*s) * 13u;
         int32_t gx, gy, sh = f->sh, z = cv_z ? cv_z : 2 << sh;
         for (gy = 0; gy < 13; gy++) {
             int32_t d = gy - 5;                        /* (the capitals: rows 1 to 9) */
             uint16_t col = c;
-            if (sh && (c == C_WHITE || c == TE_G4 || c == C_HI))
+            if (grad)
                 col = !cv_ink ? jg_mix(c, d < 0 ? pal_top : pal_low, (d < 0 ? -d : d) * 56) : jg_mix(C_WHITE, d < 0 ? jg_mix(0, cv_ink, 130) : cv_ink, d < -1 ? (-1 - d) * 42 : d > 1 ? (d - 1) * 50 : 0);
             for (gx = 0; gx < 8; gx++)
                 if (gd[gy] << gx & 128)
-                    cv_rect(x + gx * z / 2, y + (gy + 2) * z / 2, (gx + 1) * z / 2 - gx * z / 2, (gy + 3) * z / 2 - (gy + 2) * z / 2, col);
+                    cv_rect(x + gx * z / 2 - o, y + (gy + 2) * z / 2 - o, (gx + 1) * z / 2 - gx * z / 2 + 2 * o, (gy + 3) * z / 2 - (gy + 2) * z / 2 + 2 * o, o ? 0 : col);
         }
         x += cv_z ? cv_z * 4 : 8 << f->sh;
+    }
+    if (o) {
+        o = 0, s = s0, x = x0;
+        goto again;
     }
     return x;
 }
