@@ -6,9 +6,9 @@ D='./'
 i=s.index('<style>'); j=s.index('</style>')
 css='''<style>
 :root{--b:url(@BASE@);--p:url(@PRESS@);--nb:url(@BASEN@);--np:url(@PRESSN@)}
-*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-html,body{margin:0;height:100%;background:#1d1511;color:#eee;font:13px system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
-#bar{position:absolute;z-index:3;left:0;right:0;top:0;height:60px;display:flex;justify-content:center;align-items:center;gap:clamp(4px,calc((100vw - 320px)/7),12px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;background:#000;color:#eee;font:13px system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+#bar{position:absolute;z-index:3;left:0;right:0;top:0;height:60px;display:flex;justify-content:center;align-items:center;gap:clamp(4px,calc((100vw - 276px)/6),12px)}
 #bar button,#cols button{flex:none;width:44px;height:44px;border-radius:50%;border:0;padding:0;color:#efe6d6;cursor:pointer;background:radial-gradient(circle at 36% 28%,#4b4541,#292523 55%,#191614);box-shadow:inset 0 1px 1px rgba(255,255,255,.28),inset 0 -2px 4px rgba(0,0,0,.5),0 3px 7px rgba(0,0,0,.65)}
 #bar svg{width:21px;height:21px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #bar button:active{transform:scale(.94)}
@@ -33,22 +33,16 @@ html,body{margin:0;height:100%;background:#1d1511;color:#eee;font:13px system-ui
 .wide #stage{inset:0 env(safe-area-inset-right,0px) 0 calc(60px + env(safe-area-inset-left,0px))}
 #dev{position:absolute;left:50%;top:50%;width:904px;height:566px}
 #dev>*{position:absolute}
-#base{left:-40px;top:-40px;width:984px;height:646px;background:var(--b) 0 0/100% 100%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 3.6%,#000 96.4%,transparent);mask-image:linear-gradient(90deg,transparent,#000 3.6%,#000 96.4%,transparent)}
-#base::before,#base::after{content:"";position:absolute;left:0;right:0;height:34px}
-#base::before{top:0;background:linear-gradient(#1d1511,rgba(29,21,17,0))}
-.dark #base::before{background:linear-gradient(#05060a,rgba(5,6,10,0))}
-#base::after{bottom:0;background:linear-gradient(rgba(29,21,17,0),#1d1511)}
-.dark #base::after{background:linear-gradient(rgba(5,6,10,0),#05060a)}
+#base{left:-40px;top:-40px;width:984px;height:646px;background:var(--b) 0 0/100% 100%;clip-path:inset(62.4px round 37.6px)}
 #c{left:272px;top:84px;width:150px;height:150px;image-rendering:pixelated;pointer-events:none;border-radius:2px;box-shadow:0 0 14px rgba(150,170,255,.10)}
 #glass{left:247px;top:59px;width:201px;height:201px;border-radius:17px;pointer-events:none;overflow:hidden;box-shadow:inset 1px 1px 1px rgba(255,255,255,.22),inset -1px -1px 1px rgba(255,255,255,.06)}
 .cap{background:var(--p);background-size:984px 646px;opacity:0;pointer-events:none}
 .lit{background:url(@LIGHT@);background-size:448px 188px;opacity:0;pointer-events:none}
 .dial{width:48px;height:48px;border-radius:50%;clip-path:circle(22px);background:url(@KNOB@);background-size:960px 48px;pointer-events:none}
 #night{position:absolute;inset:0;background:var(--nb) 0 0/100% 100%;opacity:0;transition:opacity .5s;pointer-events:none}
-#halo{left:167px;top:-21px;width:361px;height:361px;opacity:0;pointer-events:none;-webkit-mask-image:radial-gradient(closest-side,#000 40%,rgba(0,0,0,.35) 62%,transparent);mask-image:radial-gradient(closest-side,#000 40%,rgba(0,0,0,.35) 62%,transparent)}
+#halo{clip-path:inset(43px 0 0);left:167px;top:-21px;width:361px;height:361px;opacity:0;pointer-events:none;-webkit-mask-image:radial-gradient(closest-side,#000 40%,rgba(0,0,0,.35) 62%,transparent);mask-image:radial-gradient(closest-side,#000 40%,rgba(0,0,0,.35) 62%,transparent)}
 .lit i{display:none;position:absolute;inset:-26px -34px;background:radial-gradient(closest-side,rgba(120,180,255,.30),rgba(100,165,255,.10) 45%,transparent)}
 .lit.red i{background:radial-gradient(closest-side,rgba(255,60,40,.34),rgba(255,40,30,.10) 45%,transparent)}
-.dark,.dark body{background:#05060a}
 .dark #night{opacity:1}
 .dark #halo{opacity:.17}
 .dark #glass{opacity:.28}
@@ -62,8 +56,9 @@ html,body{margin:0;height:100%;background:#1d1511;color:#eee;font:13px system-ui
 '''
 for k,f in [('BASE','f/b0'),('PRESS','f/p0'),('LIGHT','light'),('KNOB','knob'),('BASEN','f/nb0'),('PRESSN','f/np0'),('KNOBN','nknob')]: css=css.replace('@%s@'%k,'data:image/webp;base64,'+b(D+f+'.webp'))
 s=s[:i]+css+s[j:]
+s=s.replace('lock=false,','').replace('held.forEach(f=>f());held=[];boot()','held.forEach(f=>f());boot()');assert 'held=[];' in s
 s=s.replace('user-scalable=no">','user-scalable=no,viewport-fit=cover">',1)
-s=s.replace('</title>','</title>\n<meta name="claude:search" content="A photorealistic FM-1 synthesizer simulator that runs in the browser: cream plastic body, black rubber keys and buttons, knurled knobs and a glass screen on a wooden desk. Eight case colours, full screen, and a night mode where the backlight glows in the dark. It can also relay a real FM-1 plugged in over USB to a Bluetooth speaker. Press keys, turn knobs, play and record loops with sound. Also known as Pink Sloop, SLOOP firmware emulator, pocket groovebox.">',1)
+s=s.replace('</title>','</title>\n<meta name="claude:search" content="A photorealistic FM-1 synthesizer simulator that runs in the browser: cream plastic body, black rubber keys and buttons, knurled knobs and a glass screen on pure black. Eight case colours, full screen, and a night mode where the backlight glows in the dark. It can also relay a real FM-1 plugged in over USB to a Bluetooth speaker. Press keys, turn knobs, play and record loops with sound. Also known as Pink Sloop, SLOOP firmware emulator, pocket groovebox.">',1)
 s=s.replace('<svg id="p" width="904" height="566" viewBox="0 0 904 566"></svg><canvas id="c" width="240" height="240"></canvas>','''<div id="base"><div id="night"></div></div><div id="halo"></div><canvas id="c" width="240" height="240"></canvas><div id="glass"><svg width="201" height="201" viewBox="0 0 201 201"><defs><linearGradient id="g1" x1="0" y1="0" x2=".75" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#e8f0ff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#cfe0ff" stop-opacity=".10"/></linearGradient></defs><path d="M0 0H128Q84 70 0 118Z" fill="url(#g1)"/><path d="M146 0H164Q104 104 0 164V143Q88 92 146 0Z" fill="url(#g1)" opacity=".55"/><path d="M201 120V201H110Q172 176 201 120Z" fill="url(#g2)"/></svg></div>''',1)
 i=s.index("const NS='http"); j=s.index('function fit()')
 js='''const dev=$('dev');let vol=.8,rot=false;
@@ -72,10 +67,8 @@ const leds=[],hits=[];
 function hold(el,cap,set){
   const off=()=>{delete el.dataset.d;cap.style.opacity=0;set(0)};
   el.addEventListener('pointerdown',e=>{e.preventDefault();
-    if(el.dataset.d){off();return}
-    el.setPointerCapture(e.pointerId);el.dataset.d=1;cap.style.opacity=1;set(1);
-    if(lock)held.push(off)});
-  for(const ev of['pointerup','pointercancel'])el.addEventListener(ev,()=>{if(el.dataset.d&&!lock)off()});
+    el.setPointerCapture(e.pointerId);el.dataset.d=1;cap.style.opacity=1;set(1)});held.push(off);
+  for(const ev of['pointerup','pointercancel'])el.addEventListener(ev,()=>{if(el.dataset.d)off()});
   el.addEventListener('contextmenu',e=>e.preventDefault());
 }
 /* a control: its pressed look (cut out of the picture where all are down), its light, the place to touch */
@@ -122,14 +115,13 @@ s=s[:i]+js+s[j:]
 s=s.replace("const s=Math.min((rot?H:W)/866,(rot?W:H)/528);","const s=Math.min((rot?H:W)/884,(rot?W:H)/546);")
 
 ic=lambda id,label,d:'<button id="%s" aria-label="%s" title="%s"><svg viewBox="0 0 24 24">%s</svg></button>'%(id,label,label,d)
-bar='<div id="bar">'+ic('snd','Son','<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5Z"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>')+ic('lock','Garder les touches enfoncées','<rect x="5.5" y="11" width="13" height="8.5" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>')+ic('night-b','Mode nuit','<path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7Z"/>')+ic('col','Couleur de la machine','<path d="M12 3.5s6 6.4 6 10.6a6 6 0 0 1-12 0C6 9.900 12 3.5 12 3.5Z"/><path d="M9.3 14.500a2.800 2.800 0 0 0 2.700 2.700"/>')+ic('reboot','Redémarrer','<path d="M12 4v7.500"/><path d="M7.200 6.800a7.200 7.200 0 1 0 9.600 0"/>')+ic('full','Plein écran','<path d="M4.500 9V4.500H9M15 4.500h4.500V9M19.500 15v4.500H15M9 19.500H4.500V15"/>')+ic('relay','Écouter la vraie FM-1 (USB) sur une enceinte','<rect x="3" y="8" width="6.500" height="8" rx="1.500"/><path d="M12 12h1.500"/><rect x="15.500" y="4" width="6" height="16" rx="1.800"/><circle cx="18.500" cy="14.300" r="1.700"/><path d="M18.500 8h.010"/>')+'</div><div id="rel" hidden><b>Vraie FM-1 vers enceinte</b><p id="rt"></p><label id="rl" hidden>Entrée audio<select id="rs"></select></label><div id="lv"><i id="lvi"></i></div><button id="rb">Démarrer</button></div><div id="cols" hidden><p id="cn"></p></div><div id="msg" role="status"></div>'
+bar='<div id="bar">'+ic('snd','Son','<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5Z"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>')+ic('night-b','Mode nuit','<path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7Z"/>')+ic('col','Couleur de la machine','<path d="M12 3.5s6 6.4 6 10.6a6 6 0 0 1-12 0C6 9.900 12 3.5 12 3.5Z"/><path d="M9.3 14.500a2.800 2.800 0 0 0 2.700 2.700"/>')+ic('reboot','Redémarrer','<path d="M12 4v7.500"/><path d="M7.200 6.800a7.200 7.200 0 1 0 9.600 0"/>')+ic('full','Plein écran','<path d="M4.500 9V4.500H9M15 4.500h4.500V9M19.500 15v4.500H15M9 19.500H4.500V15"/>')+ic('relay','Écouter la vraie FM-1 (USB) sur une enceinte','<rect x="3" y="8" width="6.500" height="8" rx="1.500"/><path d="M12 12h1.500"/><rect x="15.500" y="4" width="6" height="16" rx="1.800"/><circle cx="18.500" cy="14.300" r="1.700"/><path d="M18.500 8h.010"/>')+'</div><div id="rel" hidden><b>Vraie FM-1 vers enceinte</b><p id="rt"></p><label id="rl" hidden>Entrée audio<select id="rs"></select></label><div id="lv"><i id="lvi"></i></div><button id="rb">Démarrer</button></div><div id="cols" hidden><p id="cn"></p></div><div id="msg" role="status"></div>'
 s,n=re.subn(r'<div id="bar">.*?</div>',lambda m:bar,s,count=1,flags=re.S); assert n==1
 s=s.replace("ac.resume();$('snd').textContent='Son activé';","ac.resume();sbtn();")
 s=s.replace("if(ac){ac.resume();return}","if(ac){(ac.state==='running'?ac.suspend():ac.resume()).then(sbtn);return}")
 i=s.index("$('lock').onclick"); j=s.index("$('reboot').onclick")
 s=s[:i]+'''function sbtn(){$('snd').classList.toggle('on',!!ac&&ac.state==='running')}
 const say=t=>{const m=$('msg');m.textContent=t;m.style.opacity=1;clearTimeout(say.t);say.t=setTimeout(()=>m.style.opacity=0,2600)};
-$('lock').onclick=()=>{lock=!lock;$('lock').classList.toggle('on',lock);if(!lock){held.forEach(f=>f());held=[]}say(lock?'Les touches restent enfoncées':'Les touches se relâchent')};
 $('night-b').onclick=()=>night(!nm);
 /* the finishes: the first is in the page, the others are fetched when chosen */
 const FIN=[['Crème et noir','#dbcfb2','#262628'],['Noir','#4a4a4c','#222224'],['Rose et violet','#d688cd','#9263bc'],['Orange','#e85c26','#a24836'],['Noir et vert','#3b3b3c','#5cc7ae'],['Blanc et bleu','#f3eee3','#4a729d'],['Blanc et violet','#f1ede4','#7a38b4'],['Blanc et vert','#f1ede4','#5cc7ae']];
