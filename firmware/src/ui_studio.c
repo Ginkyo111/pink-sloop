@@ -452,12 +452,52 @@ UI_SMALL static void tracks_meters(uint32_t fresh)      /* fresh: a bit a track,
         cv_blit(203, 40 + i * 36 + 23);
     }
 }
+/* what the keys held play, for the screen's title: a drum's name, a note, a chord ("A MIN7", "C/E": over its bass); 0: none */
+UI_SMALL static int held_name(char *b)
+{
+    static const struct { uint16_t m; char n[8]; } CH[] = {          /* the notes above the root, a bit a semitone */
+        {0x091, ""}, {0x089, "MIN"}, {0x491, "7"}, {0x891, "MAJ7"}, {0x489, "MIN7"}, {0x0A1, "SUS4"}, {0x085, "SUS2"}, {0x049, "DIM"}, {0x111, "AUG"}, {0x081, "5"},
+        {0x249, "DIM7"}, {0x449, "MIN7B5"}, {0x495, "9"}, {0x415, "9"}, {0x895, "MAJ9"}, {0x815, "MAJ9"}, {0x48D, "MIN9"}, {0x40D, "MIN9"}, {0x291, "6"}, {0x289, "MIN6"}};
+    uint32_t k, j, m = 0, low = 128, keys = fm1_in.notes;
+    for (k = 0; k < 27u; k++)
+        if ((keys >> k & 1u) && kb_kind[k] == KS_DRUM && is_drum(TSEL)) {
+            str_cpy(b, LANE_NAME[lane_of_key(k)], 12);
+            return 1;
+        } else if ((keys >> k & 1u) && kb_kind[k] == KS_NOTE && kb_trk[k] == song.sel) {
+            for (j = 0; j < kb_n[k]; j++) {
+                uint32_t n = kb_nt[k][j];
+                m |= 1u << n % 12u, low = n < low ? n : low;
+            }
+        }
+    if (low > 127u)
+        return 0;
+    for (k = 0; k < 12u && (m & (m - 1u)); k++) {        /* each of its notes as the root, the bass first */
+        uint32_t root = (low + k) % 12u, r = (m >> root | m << (12u - root)) & 0xFFFu;
+        for (j = 0; (r & 1u) && j < sizeof CH / sizeof CH[0]; j++)
+            if (CH[j].m == r) {
+                note_name(b, root);
+                b[1 + (b[1] == '#')] = 0;
+                if (CH[j].n[0])
+                    str_cpy(b + str_len(b), " ", 2), str_cpy(b + str_len(b), CH[j].n, 8);
+                if (k && str_len(b) < 8u) {          /* (as long as it fits beside the beats) */
+                    str_cpy(b + str_len(b), "/", 2);
+                    note_name(b + (j = str_len(b)), low);
+                    b[j + 1u + (b[j + 1u] == '#')] = 0;
+                }
+                return 1;
+            }
+    }
+    note_name(b, low);
+    return 1;
+}
 UI_SMALL static void studio_tracks_draw(void)
 {
     static uint32_t head, rows[NTRK], tops[NTRK], footer;
     uint32_t i, j, fresh = 0;
     int32_t sect = song.playing && live_sec >= 0 ? live_sec : (int32_t)song.g[G_SLOT] - 1;   /* (2.7.2) the section playing */
-    te_header("tracks", TE_G3, &head, sect);
+    char held[20];
+    int name = held_name(held);
+    te_header(name ? held : "tracks", name ? C_WHITE : TE_G3, &head, sect);
     for (i = 0; i < NTRK; i++) {
         track_t *t = &trk[i];
         char b[24], e[16];
