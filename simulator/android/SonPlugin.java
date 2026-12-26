@@ -6,6 +6,7 @@ import android.annotation.SuppressLint;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.media.AudioAttributes;
 import android.media.AudioDeviceInfo;
 import android.media.AudioFormat;
@@ -138,6 +139,15 @@ public class SonPlugin extends Plugin {
     @PluginMethod
     public void volume(PluginCall call) {
         volume = Math.max(0f, Math.min(1f, call.getFloat("v", 1f)));
+        call.resolve();
+    }
+
+    /** {relay, sim, stop, channel}: the notification's words, in the pages' language */
+    @PluginMethod
+    public void words(PluginCall call) {
+        SharedPreferences.Editor e = getContext().getSharedPreferences("mots", Context.MODE_PRIVATE).edit();
+        for (String k : new String[] {"relay", "sim", "stop", "channel"}) if (call.getString(k) != null) e.putString(k, call.getString(k));
+        e.apply();
         call.resolve();
     }
 

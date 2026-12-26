@@ -62,6 +62,7 @@ jobs:
   try:                                  # in a virtual phone: does it start, what does it show
     needs: apk
     continue-on-error: true
+    timeout-minutes: 18
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4

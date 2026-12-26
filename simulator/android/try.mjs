@@ -85,4 +85,9 @@ await son('stop'); console.log('TRY sound, stopped', await son('state'));
 console.log('TRY end', await ev(there));
 await ev("$('mi').click()"); await sleep(5000);                 // the phone's own file list opens
 console.log('TRY files', sh('dumpsys activity activities | grep -m1 -E "topResumedActivity|ResumedActivity"'));
+// other languages, then night: last, a virtual phone was seen to die of it
+sh('input keyevent 4'); await sleep(1500);
+for (const l of ['fr', 'ar']) { await ev(`$('lg').value='${l}';$('lg').onchange()`); console.log('TRY language', l, await ev("$('t-reg').textContent+' / '+$('mc').textContent")); }
+await ev("$('lg').value='';$('lg').onchange()"); console.log('TRY language, the phone\'s', await ev("navigator.language+' / '+$('t-reg').textContent"));
+await ev("$('sky').children[2].click()"); await sleep(15000); console.log('TRY night', await Promise.race([ev('dk'), sleep(5000).then(() => 'NO ANSWER')]));
 process.exit(0);

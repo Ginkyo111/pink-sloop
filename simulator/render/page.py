@@ -240,7 +240,9 @@ one("addEventListener('visibilitychange',()=>{if(ac&&!rst)document.hidden?ac.sus
 one("node.connect(ac.destination);ac.resume();","node.connect(ac.destination);live||grey?ac.suspend():ac.resume();")
 one("let first=!APP;","let away=()=>false,first=!APP;                          /* (away: the app keeps the music going in the background) */")
 one('rot=H>W;','rot=H>W&&innerHeight>=innerWidth;')
-one('@PAGES@',open(D+'ui.js').read())
+TXT=[[c.strip() for c in l.rstrip('\n').split(' | ')] for l in open(D+'lang.txt') if l.strip()]; assert all(len(t)==10 for t in TXT)
+import json
+one('@PAGES@',open(D+'ui.js').read().replace('@LANG@',json.dumps(TXT,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')))
 one('@SUN@',open(D+'sun.js').read().replace('@TOWNS@',open(D+'towns.txt').read())+'dusk();')
 for f in ['../www/index.html']: open(f,'w').write(s)
 print(len(s))

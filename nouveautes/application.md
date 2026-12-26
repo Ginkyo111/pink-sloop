@@ -1,5 +1,7 @@
-- État toujours visible : FM-1, son, batterie
-- Assistant de connexion, avec l'OTG et le Bluetooth à portée de doigt
-- Vérifications et sauvegarde avant chaque installation
+- Nouvelle interface : cinq pages à côté de la machine, et l'état de la FM-1 toujours visible
+- Dix langues, choisies d'après le téléphone : français, English, español, português, Deutsch, italiano, русский, العربية, 中文, 日本語
 - Les touches de l'écran jouent sur la vraie FM-1
+- Aide à la connexion, avec une alerte quand l'OTG est désactivé
+- Vérifications et sauvegarde des morceaux avant chaque installation
+- Enregistrement du son de la FM-1
 - Le jour et la nuit comme dehors

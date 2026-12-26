@@ -59,7 +59,8 @@ function tape(m){if(!m||!m.name&&!m.error)return;taped(-1);const t=m.error?"L'en
 /* the simulator's own music goes on in the background if it was playing */
 away=h=>{if(!sonOk||rst||live||grey)return false;if(!h){son('hold',{on:false}).catch(()=>{});return false}
   if(!x.sim_playing())return false;son('hold',{on:true}).catch(()=>{});return true};
-son('state').then(()=>{sonOk=true;try{window.Capacitor.nativeCallback('Son','addListener',{eventName:'tape'},tape)}catch(e){}$('sh').textContent='Son de la FM-1';refresh();$('rt').textContent=SHOW;
+const wordsOut=()=>son('words',{relay:tr('La FM-1 joue sur le téléphone'),sim:tr('Le simulateur joue'),stop:tr('Arrêter'),channel:tr('Son en arrière-plan')}).catch(()=>{});
+son('state').then(()=>{sonOk=true;wordsOut();try{window.Capacitor.nativeCallback('Son','addListener',{eventName:'tape'},tape)}catch(e){}$('sh').textContent='Son de la FM-1';refresh();$('rt').textContent=SHOW;
   $('rl').firstChild.data='Sortie';$('rl').hidden=false;$('rs').replaceChildren(new Option('Automatique (Bluetooth ou casque)','auto'),new Option('Haut-parleurs du téléphone','speaker'));
   $('rb').onclick=()=>{if(rst)sonStop();else sonStart()};
   $('rs').onchange=()=>{if(rst)sonStart()};sonAuto()}).catch(()=>{});
@@ -81,7 +82,7 @@ const tel=(m,o={})=>window.Capacitor.nativePromise('Tel',m,o),OLDAPK="Installe l
 let T=null,tel0=false,build=0,bat=127,newest=0,no='';           /* T: the phone's state; build, bat: what the FM-1 tells; no: warnings sent away */
 const dot=(k,c)=>{const u=$('t-'+k).lastElementChild;u.hidden=!c;if(c)u.style.setProperty('--c',c)};
 const known=()=>build||+pref('fm1-build')||0,isOn=()=>was==='connectée',isLoader=()=>/attente/.test(was||'');
-const put=(e,t)=>{if(e.textContent!==t)e.textContent=t};
+const put=(e,t)=>{if(e.said!==t){e.said=t;e.textContent=t}};
 async function phone(){try{T=await tel('state');tel0=true}catch(e){}refresh()}
 setInterval(()=>{if(!document.hidden&&tel0&&!flashing&&(!isOn()||page==='maj'))phone()},2500);
 async function otg(){if(!tel0)return say('Dans les réglages du téléphone, cherche « OTG »');
@@ -108,8 +109,8 @@ function refresh(){
   line($('st-usb'),u?'ok':'',u?'Câble branché':'Branche le câble',u?'Vu : '+T.usb.join(', ').slice(0,60):'Un câble USB-C qui transmet les données, du téléphone à la FM-1.');
   line($('st-midi'),u&&!was&&seenUsb>2?'warn':'',u&&!was&&seenUsb>2?'La FM-1 ne répond pas':'Allume la FM-1',u&&!was&&seenUsb>2?'Éteins-la, rallume-la, puis rebranche le câble.':'Elle se connecte en quelques secondes.');
   /* always in sight */
-  const c=$('c-fm');c.className='chip'+(on?' ok':was?' warn':'');put(c.lastElementChild,on?n?'Build '+n:'FM-1':ld?'À terminer':was?'Sans SLOOP':'Non branchée');c.setAttribute('aria-label',$('mc').textContent);
-  const cb=$('c-bat');cb.hidden=!on||!bt;cb.className='chip'+(bat<20?' low':'');put(cb.lastElementChild,bt);$('batf').setAttribute('d','M6 12.500h'+Math.max(1,bat/10));cb.setAttribute('aria-label','Batterie de la FM-1 : '+bt);
+  const c=$('c-fm');c.className='chip'+(on?' ok':was?' warn':'');put(c.lastElementChild,on?n?'Build '+n:'FM-1':ld?'À terminer':was?'Sans SLOOP':'Non branchée');c.setAttribute('aria-label',$('mc').said);
+  const cb=$('c-bat');cb.hidden=!on||!bt;cb.className='chip'+(bat<20?' low':'');put(cb.lastElementChild,bt);$('batf').setAttribute('d','M6 12.500h'+Math.max(1,bat/10));if(bt)cb.setAttribute('aria-label','Batterie de la FM-1 : '+bt);
   const cs=$('c-son');cs.hidden=!rst;put(cs.lastElementChild,(away2?'Enceinte':'Téléphone')+(away2&&late?' '+late+' ms':''));
   /* the one thing to say first */
   const al=$('alert'),A=flashing||page||Z.k>1.02?null:!was&&T&&T.host&&T.otg===0&&!u?['','OTG désactivé : sans lui, la FM-1 ne peut pas se connecter.','Activer',otg,'otg0']:
@@ -209,7 +210,8 @@ const p=$('maj'),say2=t=>$('mt').textContent=t,bar=v=>{$('ml2').hidden=v===null;
 let list=[],asked=null,own=null,net='',saved=0;const news={};
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<2?"à l'instant":m<60?'il y a '+m+' min':m<1440?'il y a '+Math.round(m/60)+' h':'il y a '+Math.round(m/1440)+' j'};
 /* what a release says it brings: its lines "- ..." */
-const brings=async t=>news[t]=news[t]||((await api('releases/tags/'+t)).body||'').split('\n---')[0].split('\n').filter(l=>/^- /.test(l)).map(l=>l.slice(2).trim()).slice(0,8);
+const brings=async t=>{const all=(news[t]=news[t]||((await api('releases/tags/'+t)).body||'').split('\n---')[0].split(/\r?\n/)),w=l=>all.filter(q=>q.startsWith(l+'- ')).map(q=>q.slice(l.length+2).trim()).slice(0,8),a=w(lang+' ');return a.length?a:lang==='fr'?w(''):w('en ').length?w('en '):w('')};
+spoken=()=>{refresh();wordsOut();(seen[page]||(()=>{}))()};
 async function builds(){list=(await nums('build-')).slice(0,8);newest=list[0]||0;const v=$('ms').value;
   $('ms').replaceChildren(...list.map((n,i)=>new Option('Build '+n+(i?'':' (le plus récent)'),n)),...(own?[new Option('Fichier : '+own.name,'f')]:[]));if(v&&[...$('ms').options].some(o=>o.value===v))$('ms').value=v}
 async function load(){net='Je regarde les versions…';checks();

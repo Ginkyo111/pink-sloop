@@ -1,5 +1,8 @@
 P=io.github.ginkyo111.pinksloop
 adb shell settings put secure immersive_mode_confirmations confirmed
+N=$(( 10#$(date -u +%H) - 12 ))                    # day in the app for the trial (it is lit as outside): the zone where it is noon
+[ $N -ge 0 ] && Z=Etc/GMT+$N || Z=Etc/GMT$N
+adb shell cmd alarm set-timezone $Z; echo "TRY zone $(adb shell getprop persist.sys.timezone)"
 adb install -g pink-sloop-simulateur.apk
 adb install -g fake-debug.apk
 adb shell am start -n io.github.ginkyo111.fakefm1/.Wake

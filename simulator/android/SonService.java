@@ -34,11 +34,14 @@ public class SonService extends Service {
         } catch (Exception e) { Log.w("PinkSloop", "background: " + e); }
     }
 
+    /** the notification's words, in the language of the pages (SonPlugin.words) */
+    private String word(String k, String fr) { return getSharedPreferences("mots", MODE_PRIVATE).getString(k, fr); }
+
     @Override
     public void onCreate() {
         here = this;
         if (Build.VERSION.SDK_INT >= 26) getSystemService(NotificationManager.class)
-            .createNotificationChannel(new NotificationChannel(CHANNEL, "Son en arrière-plan", NotificationManager.IMPORTANCE_LOW));
+            .createNotificationChannel(new NotificationChannel(CHANNEL, word("channel", "Son en arrière-plan"), NotificationManager.IMPORTANCE_LOW));
         awake = ((PowerManager) getSystemService(POWER_SERVICE)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "pinksloop:son");
         awake.setReferenceCounted(false);
     }
@@ -52,8 +55,8 @@ public class SonService extends Service {
         PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE);
         PendingIntent stop = PendingIntent.getService(this, 1, new Intent(this, SonService.class).setAction(STOP), PendingIntent.FLAG_IMMUTABLE);
         Notification n = new NotificationCompat.Builder(this, CHANNEL).setSmallIcon(android.R.drawable.ic_media_play).setContentTitle("Pink Sloop")
-            .setContentText(k == 2 ? "Le simulateur joue" : "La FM-1 joue sur le téléphone").setContentIntent(open).setOngoing(true).setSilent(true)
-            .addAction(android.R.drawable.ic_media_pause, "Arrêter", stop).build();
+            .setContentText(k == 2 ? word("sim", "Le simulateur joue") : word("relay", "La FM-1 joue sur le téléphone")).setContentIntent(open).setOngoing(true).setSilent(true)
+            .addAction(android.R.drawable.ic_media_pause, word("stop", "Arrêter"), stop).build();
         try { ServiceCompat.startForeground(this, 1, n, type); } catch (Exception e) { Log.w("PinkSloop", "background: " + e); }
         if (want == 0) leave();
         else awake.acquire(12 * 3600 * 1000L);
