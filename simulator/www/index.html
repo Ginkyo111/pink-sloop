@@ -690,7 +690,7 @@ const step=(k,a)=>{if(k==='start')say2('FM-1 trouvée. Je prépare…');if(k==='
 $('mb').onclick=async()=>{
   if(flashing)return;const mine=$('ms').value==='f'&&own,n=+$('ms').value;if(!mine&&!n)return;const what=mine?'fichier '+own.name:'build '+n;
   if(!asked){asked=true;$('mb').textContent=mine?'Oui, installer ce fichier':'Oui, installer le build '+n;say2("Garde le câble branché et l'application ouverte jusqu'à la fin. La FM-1 et le téléphone doivent être bien chargés.");return}
-  flashing=true;plain();$('mb').disabled=$('ms').disabled=$('mi').disabled=true;try{mirOff(true)}catch(e){mir=live=null}if(rst)sonOk?await sonStop():rstop();bar(0);
+  flashing=true;plain();$('mb').disabled=$('ms').disabled=$('mi').disabled=true;try{mirOff(true);await calm()}catch(e){mir=live=null}if(rst)sonOk?await sonStop():rstop();bar(0);
   try{
     await call('busy',{on:true});let pack=mine;
     if(!pack){say2('Téléchargement du build '+n+'…');
@@ -698,7 +698,9 @@ $('mb').onclick=async()=>{
       pack=check(Uint8Array.from(atob((await call('get',{url:f.url,sha256:f.sha256})).data),c=>c.charCodeAt(0)))}
     const image=pack.image;say2('Je cherche la FM-1…');
     if(!navigator.requestMIDIAccess)throw new Error('ce téléphone ne donne pas accès au MIDI');
-    const up=new Updater(await navigator.requestMIDIAccess({sysex:true})),ota=await up.find(IS_OTA,true);
+    const up=new Updater(await navigator.requestMIDIAccess({sysex:true}));let ota=null;
+    for(let k=0;k<3&&!await up.find();k++)await new Promise(k=>setTimeout(k,700));                 /* (an answer may be late: nothing is written yet) */
+    ota=await up.find(IS_OTA,true);
     if(ota){ota.link.close();if(!await up.resume(image,step))throw fail('stopped','')}else await up.install(image,pack.id,step);
     bar(1);try{mine?localStorage.removeItem('fm1-build'):localStorage.setItem('fm1-build',n)}catch(e){}$('mdot').hidden=true;say2('Terminé : le '+what+' est installé sur la FM-1.')}
   catch(e){say2(e.code&&WHY[e.code]?WHY[e.code]+(e.code==='mismatch'?e.detail:e.code==='notfound'?e.detail:''):"Ça n'a pas marché : "+(e.message||e))}
@@ -724,6 +726,9 @@ function mirOn(){
     if(m.moved&&(n-m.moved>700||n-m.asked>12000))again(m);else tell(1)},1000)}
 /* all of it once more: after a lost message, and once it is quiet (a piece in 30000 looks unchanged to it by chance) */
 function again(m){m.asked=Date.now();m.moved=0;m.d.want0=true;m.d.bad=false;tell(2)}
+/* what the machine had still on its way has come in: nothing for 400 ms, 5 s at most */
+async function calm(){if(!port)return;let t=Date.now();const p=port.i,h=()=>t=Date.now(),end=t+5000;p.addEventListener('midimessage',h);
+  while(Date.now()-t<400&&Date.now()<end)await new Promise(k=>setTimeout(k,100));p.removeEventListener('midimessage',h)}
 function mirOff(bye){const m=mir;if(!m)return;mir=null;clearInterval(m.t);m.i.removeEventListener('midimessage',m.h);if(bye)tell(0);
   if(live){live=null;hits.forEach(h=>h[4].style.opacity=0);leds.forEach(l=>l.v=-1);son('volume',{v:1}).catch(()=>{});if(!rst&&!document.hidden)sound();$('dev').classList.remove('live')}panel()}
 function liveOn(m){live=m.d.px;held.forEach(f=>f());if(ac&&ac.state==='running')ac.suspend();$('dev').classList.add('live');panel();say('FM-1 en direct');
