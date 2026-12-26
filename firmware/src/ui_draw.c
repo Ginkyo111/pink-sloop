@@ -80,7 +80,9 @@ UI_SMALL static void draw_head(void)
  * the space between them is cleared, then the rules are drawn */
 #define COL_Y 22                                     /* the columns: cards, 60 x 48 with their gaps */
 static int16_t big_r[4];                            /* (graph_big) each column's gauge and icon */
-static uint8_t big_ic[4];
+static uint8_t big_ic[4], big_k[4];                 /* .. and its drawing (graph_big) */
+static int big_now(void);
+enum { BK_UP, BK_BI, BK_WAVE, BK_LOW, BK_DJ, BK_LIST };     /* BK_LIST + its last place */
 UI_SMALL static void draw_frame(void)
 {
     ui_clear(0, H_HEAD, 240, COL_Y - H_HEAD);
@@ -117,7 +119,7 @@ UI_SMALL static void draw_column(uint32_t c, const char *label, const char *val,
         str_cpy(ui.big_l[c], l, 8);
         fit(ui.big_v[c], val, &FONT_L, 112 - (unit[0] ? 4 : 0));
         str_cpy(ui.big_u[c], unit, 8);
-        big_r[c] = (int16_t)ratio, big_ic[c] = (uint8_t)icon;
+        big_r[c] = (int16_t)ratio, big_ic[c] = (uint8_t)icon, big_k[c] = 0;
         ui.big_c[c] = vc;
     }
     if (c == ui.hot_col) {
@@ -125,7 +127,7 @@ UI_SMALL static void draw_column(uint32_t c, const char *label, const char *val,
         str_cpy(ui.focus_v, v, 8);
         str_cpy(ui.focus_u, u, 8);
     }
-    if (!ui.force && str_eq(key, ui.col[c]))
+    if (big_now() || (!ui.force && str_eq(key, ui.col[c])))      /* (the big cards say it all) */
         return;
     str_cpy(ui.col[c], key, sizeof ui.col[c]);
     cv_begin(60, Y_SEP_END - COL_Y, C_BLACK);
@@ -726,35 +728,92 @@ UI_SMALL static void graph_scope(uint16_t c)
     }
 }
 
-/* SLOOP 2.4: a page without a graph (EDIT, VOICE, the DEST pages, GLOBAL, MASTER, SYSTEM...): its values
- * large in the empty space, 2 x 2 as the knobs (KNOB 1 2 / KNOB 3 4), the one turned in white; one value
- * alone (FILTER) across the width. The columns (draw_columns, drawn first) fill ui.big_* */
-UI_SMALL static void graph_big(void)
+/* SLOOP 2.4: a page without a graph (EDIT, VOICE, the DEST pages, GLOBAL, MASTER, SYSTEM...): four cards, 2 x 2 as the
+ * knobs (KNOB 1 2 / KNOB 3 4), one value alone (FILTER) across the width: its name in full, its value large, a drawing of
+ * it. While a knob turns its card is lit, the others step back. The columns (draw_columns, drawn first) fill ui.big_* */
+UI_SMALL static int big_now(void)
 {
-    uint32_t c, n = 0;
+    return !ui.home && big_page(cur_page()) && !(is_drum(TSEL) && !page_for_drum(cur_page()));
+}
+/* a short label -> its name in full, into b (none: as it is) */
+UI_SMALL static void full_name(char *b, const char *l, uint32_t icon)
+{
+    const char *n = 0;
+    str_cpy(b, l, 8);
+    if (l[0] == 'R' && l[1] == 'E' && l[2] == 'V' && icon == ICON_ORDER)      /* (SLICE: the way it plays) */
+        str_cpy(b, "REVERSE", 8);
+    else if (label_find(l, &n) < sizeof LAB_ICON && n) {
+        while (*n != '|')
+            *b++ = *n++;
+        *b = 0;
+    }
+}
+/* the drawing of a value, 104 (or w) x 28: a wave, a filter's curve, a list's places, else bars rising to it (from the
+ * middle for what goes both ways) */
+UI_SMALL static void big_draw(int32_t x0, int32_t y0, int32_t w, uint32_t c, uint16_t k)
+{
+    int32_t kind = big_k[c], v = big_r[c], x, h, y;
+    uint16_t lo = jg_mix(pal_bg, k, 70);
+    if (v < 0)
+        return;
+    if (kind >= BK_LIST) {
+        int32_t n = kind - BK_LIST + 1, at = (v * (n - 1) + 500) / 1000;
+        for (x = 0; x < n; x++)
+            cv_rect(x0 + x * w / n, y0 + 14, (x + 1) * w / n - x * w / n - 2, x == at ? 12 : 6, x == at ? k : lo);
+        return;
+    }
+    if (kind <= BK_BI) {
+        for (x = 0; x < w / 5; x++) {
+            int32_t at = x * 1000 / (w / 5 - 1), mid = 500 - at < 0 ? at - 500 : 500 - at;
+            h = kind == BK_BI ? 4 + mid * 24 / 500 : 4 + at * 24 / 1000;
+            cv_rect(x0 + x * 5, y0 + 28 - h, 3, h, kind == BK_BI ? ((at >= 500) == (v >= 500) && mid <= (v > 500 ? v - 500 : 500 - v) ? k : lo)
+                                                                : at <= v && v ? k : lo);
+        }
+        return;
+    }
+    for (x = 0, y = 14; x < w; x++) {
+        int32_t old = y, e = v * w / 1000, p = (x * 512 / w) & 255;
+        if (kind == BK_WAVE) {
+            h = big_ic[c] == ICON_W_SIN ? 14 + (jg_sin((uint32_t)p * 4u) * 12 >> 15) : big_ic[c] == ICON_W_TRI ? 2 + (p < 128 ? p : 255 - p) * 24 / 127
+                : big_ic[c] == ICON_W_SAW ? 2 + p * 24 / 255 : p < (big_ic[c] == ICON_W_PLS ? 64 : 128) ? 26 : 2;
+        } else {                                        /* what passes: the lows up to it; DJ: from the middle, right the highs */
+            int32_t q = kind == BK_LOW ? x - e : v < 500 ? x - e * 2 : v > 503 ? e * 2 - w - x : 0;
+            h = clamp(q > 0 ? 24 - q * 2 : 24, 1, 24);
+        }
+        y = 28 - h;
+        cv_rect(x0 + x, y0 + y, 1, kind == BK_WAVE ? 1 : 28 - y, lo);
+        if (!x)
+            old = y;
+        cv_rect(x0 + x, y0 + (old < y ? old : y), 1, (old < y ? y - old : old - y) + 2, k);
+    }
+}
+UI_SMALL static void graph_big(uint32_t row)
+{
+    uint32_t c, n = 0, any = 0;
     for (c = 0; c < 4u; c++)
-        n += ui.big_l[c][0] != 0;
-    for (c = 0; c < 4u; c++) {                          /* a card a knob: icon and name, the value, its gauge */
-        int32_t x0 = c & 1u ? 121 : 1, y0 = c & 2u ? 62 : 0, w = 118, h = 60, x;
-        uint16_t k = ui_acc(), vc = ui.big_c[c] == C_DIM ? C_DIM : ui.big_c[c] == C_WHITE ? C_WHITE : C_HI;
+        n += ui.big_l[c][0] != 0, any |= ui.big_l[c][0] && ui.big_c[c] == C_WHITE;
+    for (c = row * 2u; c < row * 2u + 2u; c++) {
+        int32_t x0 = c & 1u ? 121 : 1, w = n == 1u ? 238 : 118, x;
         int hot = ui.big_c[c] == C_WHITE;
+        uint16_t k = ui_acc(), vc = ui.big_c[c] == C_DIM ? C_DIM : hot ? C_WHITE : C_HI;
+        char name[14];
         if (!ui.big_l[c][0])
             continue;
-        if (n == 1u)                                    /* one value: across the page */
-            x0 = 1, y0 = 20, w = 238, h = 70;
-        cv_panel(x0, y0, w, h, k, hot ? 90 : 14);
-        cv_tile(x0 + 6, y0 + 4, 18, 16, k);
+        if (any && !hot)
+            k = jg_mix(pal_bg, k, 140), vc = TE_G3;
+        cv_panel(x0, 1, w, 86, k, hot ? 90 : 14);
+        cv_tile(x0 + 6, 5, 18, 16, k);
         if (FELUCCA_ICONS && big_ic[c] != ICON_NONE)
-            cv_icon(x0 + 9, y0 + 6, big_ic[c], C_INK);
-        cv_text(x0 + 29, y0 + 4, &FONT_S, ui.big_l[c], k);
+            cv_icon(x0 + 9, 7, big_ic[c], C_INK);
+        full_name(name, ui.big_l[c], big_ic[c]);
+        cv_text(x0 + 28, 5, &FONT_S, name, k);
         cv_ink = k;
-        x = text_w(&FONT_L, ui.big_v[c]) <= w - 14 ? cv_text(x0 + 6, y0 + 19, &FONT_L, ui.big_v[c], vc)
-                                                    : cv_text(x0 + 6, y0 + 28, &FONT_S, ui.big_v[c], vc);
+        x = text_w(&FONT_L, ui.big_v[c]) <= w - 14 ? cv_text(x0 + 6, 21, &FONT_L, ui.big_v[c], vc)
+                                                    : cv_text(x0 + 6, 30, &FONT_S, ui.big_v[c], vc);
         cv_ink = 0;
         if (ui.big_u[c][0])
-            cv_text(x + 3, y0 + 31, &FONT_S, ui.big_u[c], C_AMB);
-        if (big_r[c] >= 0)
-            cv_gauge(x0 + 7, y0 + h - 8, w - 14, big_r[c], k, hot);
+            cv_text(x + 3, 33, &FONT_S, ui.big_u[c], C_AMB);
+        big_draw(x0 + 7, 54, w - 14, c, k);
     }
 }
 
@@ -774,14 +833,27 @@ UI_SMALL static void draw_graph(void)
     if (!ui.force && sig == ui.graph_sig)
         return;
     ui.graph_sig = sig;
+    if (big_now()) {                                 /* from under the bar down to the foot, in two bands */
+        for (top = 0; top < 2u; top++) {
+            cv_begin(240, 88, C_BLACK);
+            graph_big(top);
+            cv_blit(0, COL_Y + top * 88u);
+        }
+        ui.graph_top = 1;
+        return;
+    }
     cv_begin(240, H_GRAPH, C_BLACK);
     cv_oy = G_OY;
     if (ui.home) {
         graph_scope(c);
     } else if (drum_note) {                          /* a page the drum track has no use for */
-        static const char *const L[2] = {"DRUM TRACK", "SEQ  TRACKS  GLO DRUMS"};
-        cv_text((240 - text_w(&FONT_S, L[0])) / 2, 26, &FONT_S, L[0], C_HI);
-        cv_text((240 - text_w(&FONT_S, L[1])) / 2, 52, &FONT_S, L[1], C_DIM);
+        static const char *const L[6] = {"SEQ", "BEATS AND SOUNDS", "HOME", "LEVEL, LENGTH, PAN", "GLO", "REVERB AND DELAY"};
+        cv_text(24, 0, &FONT_S, "NOT FOR DRUMS. PRESS:", C_HI);     /* where the drums' own settings are */
+        for (top = 0; top < 6u; top += 2u) {
+            cv_tile(24, 20 + (int32_t)top * 12, 40, 18, c);
+            cv_text(44 - text_w(&FONT_S, L[top]) / 2, 21 + (int32_t)top * 12, &FONT_S, L[top], C_BLACK);
+            cv_text(72, 21 + (int32_t)top * 12, &FONT_S, L[top + 1u], TE_G4);
+        }
     } else {
         switch (pg->graph) {
         case GR_ADSR:
@@ -819,17 +891,13 @@ UI_SMALL static void draw_graph(void)
             graph_user();
             break;
         default:
-            if (big_page(pg)) {
-                cv_oy = 0;
-                graph_big();
-            }
             break;
         }
     }
     top = !ui.home && !drum_note && (pg->graph == GR_BROWSE || pg->graph == GR_SLOTS || pg->graph == GR_USER ||
-                                     pg->graph == GR_ROLL || pg->graph == GR_SCALE || big_page(pg));   /* these draw from the top */
+                                     pg->graph == GR_ROLL || pg->graph == GR_SCALE);   /* these draw from the top */
     cv_oy = 0;
-    if (ui.hot_t && settings.zoom && !(top && (big_page(pg) || pg->graph == GR_ROLL) && !drum_note)) {   /* (the big values show it already) */                 /* focus (menu ZOOM): the touched value, large and white */
+    if (ui.hot_t && settings.zoom && !(top && pg->graph == GR_ROLL && !drum_note)) {   /* (the big values show it already) */                 /* focus (menu ZOOM): the touched value, large and white */
         int32_t x;
         top = 1;
         cv_panel(4, 0, 146, 50, ui_acc(), 80);
@@ -865,6 +933,8 @@ UI_SMALL static uint32_t page_pos(uint32_t *n)
 UI_SMALL static void draw_foot(void)
 {
     char s[48], pn[16], en[10], ti[20];
+    uint32_t pages = 0, page = 0;                      /* (dots after the title: the family's pages, this one lit) */
+    int32_t dots;
     const track_t *t = TSEL;
     uint32_t sig;
     const page_t *pg = cur_page();
@@ -885,10 +955,7 @@ UI_SMALL static void draw_foot(void)
         const char *pt = pg->scope == SC_ENGINE ? e->page_title[pg->id[0] != P_E0] : 0;   /* EDIT: the engine's */
         str_cpy(ti, pt ? pt : pg->title, 10);
         if (n > 1) {
-            str_cpy(ti + str_len(ti), " ", 4);
-            fmt_int(ti + str_len(ti), (int32_t)k);
-            str_cpy(ti + str_len(ti), "/", 4);
-            fmt_int(ti + str_len(ti), (int32_t)n);
+            pages = n, page = k;
         }
     }
     str_cpy(s, ename, sizeof s);
@@ -899,7 +966,7 @@ UI_SMALL static void draw_foot(void)
     {   /* step markers: the playhead only when it is in the shown bank, the cursor only in SEQ */
         uint32_t ph = song.playing && t->seq_idx / 16u == ui.bank ? t->seq_idx : 0xFFu;
         sig = str_hash(0x9E3779B9u, s) + ph * 97u + (song.seq_mode ? ui.cursor : 0xFFu) * 3001u + steps_hash(t) +
-              ui.bank * 7u + (uint32_t)t->p[P_SLEN] * 13u;
+              ui.bank * 7u + (uint32_t)t->p[P_SLEN] * 13u + page * 7001u + pages * 911u;
     }
     if (!ui.force && sig == ui.foot_sig)
         return;
@@ -922,7 +989,7 @@ UI_SMALL static void draw_foot(void)
             }
         }
     }
-    x = 4;
+    x = 4, dots = (int32_t)pages * 5 + (pages ? 2 : 0);
     if (FELUCCA_ICONS) {                              /* row 2: engine icon + name, preset, page */
         cv_icon(x, 21, engine_icon(ename), TE_COL[song.sel & 3u]);
         x += 14;
@@ -931,13 +998,15 @@ UI_SMALL static void draw_foot(void)
     x = cv_text(x, 20, &FONT_S, en, C_HI);
     {
         char pf[16];
-        int32_t room = 236 - text_w(&FONT_S, ti) - 10 - (x + 10);
+        int32_t room = 236 - dots - text_w(&FONT_S, ti) - 10 - (x + 10);
         str_cpy(pf, pn, sizeof pf);
         while (pf[0] && text_w(&FONT_S, pf) > room)
             pf[str_len(pf) - 1u] = 0;
         cv_text(x + 10, 20, &FONT_S, pf, C_AMB);
     }
-    cv_text(236 - text_w(&FONT_S, ti), 20, &FONT_S, ti, C_GRAY);
+    cv_text(236 - dots - text_w(&FONT_S, ti), 20, &FONT_S, ti, C_GRAY);
+    for (sig = 1; sig <= pages; sig++)
+        cv_rect(237 - dots + (int32_t)sig * 5 - 3, 26, 3, sig == page ? 5 : 3, sig == page ? C_WHITE : C_DIM);
     cv_blit(0, Y_FOOT);
 }
 UI_SMALL static void draw_columns(void)
@@ -1057,6 +1126,9 @@ UI_SMALL static void draw_columns(void)
         }
         draw_column(c, d->label, val, unit, VAL(c), d->fmt == F_ENUM && d->max < 2 ? -1 : RATIO(d, *vp),
                     param_icon(d, *vp));
+        big_r[c] = d->names == N_GO || d->names == N_DASH ? -1 : (int16_t)RATIO(d, *vp);
+        big_k[c] = big_ic[c] >= ICON_W_SIN && big_ic[c] <= ICON_W_PLS ? BK_WAVE : d->fmt == F_CUTOFF ? BK_LOW : d->fmt == F_FILT ? BK_DJ
+                   : d->fmt == F_ENUM && d->max < 24 ? (uint8_t)(BK_LIST + d->max) : d->min < 0 ? BK_BI : BK_UP;
     }
 }
 
@@ -1184,6 +1256,11 @@ UI_SMALL static void ui_draw(void)
         return;
     }
     cursor_fix();
+    {
+        static uint8_t was;                             /* the big cards take the columns' place: all drawn again */
+        if (was != big_now())
+            was ^= 1u, ui.force = 1;
+    }
     if (ui.force)
         draw_frame();
     felucca_dbg.stage = 3;
