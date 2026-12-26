@@ -1061,7 +1061,7 @@ int main(int argc, char **argv)
     {   /* menu LIGHTS / KEYS: the backlight for playing in the dark */
         uint32_t m, nbits;
         go_home(); ui.force = 1; frame();
-        check(lights_lvl == LIGHTS_MID && fm1_led_bg_ns == 1750u && lights_keys_mask() == 0x7FFFFFFu, "LIGHTS: every button and key glows by default");
+        check(lights_lvl == LIGHTS_MID && fm1_led_bg_ns == 3000u && lights_keys_mask() == 0x7FFFFFFu, "LIGHTS: every button and key glows by default");
         m = lights_word(); lights_from_word(m & ~0xFFu);
         check(lights_lvl == LIGHTS_MID && lights_keys == KEYS_ALL, "LIGHTS: an older SLOOP's settings (never chosen): the glow");
         lights_lvl = LIGHTS_OFF; lights_keys = KEYS_OFF; lights_from_word(lights_word());
@@ -1077,9 +1077,9 @@ int main(int argc, char **argv)
         encs[panel.enc[EN_K1 + mi_row(ui.menu_sel)]] = 1; frame();
         check(lights_lvl == LIGHTS_LOW && fm1_led_bg_ns == 750u, "LIGHTS: KNOB 1 right: LOW (a 0.75 us pulse a frame)");
         encs[panel.enc[EN_K1 + mi_row(ui.menu_sel)]] = 1; frame();
-        check(lights_lvl == LIGHTS_MID && fm1_led_bg_ns == 1750u, "LIGHTS: MID (1.75 us)");
+        check(lights_lvl == LIGHTS_MID && fm1_led_bg_ns == 3000u, "LIGHTS: MID (3 us, under the 4 us glow)");
         encs[panel.enc[EN_K1 + mi_row(ui.menu_sel)]] = 1; frame(); encs[panel.enc[EN_K1 + mi_row(ui.menu_sel)]] = 1; frame();
-        check(lights_lvl == LIGHTS_HIGH && fm1_led_bg_ns == 2250u, "LIGHTS: HIGH (2.25 us, under the 4 us glow), and it stops there");
+        check(lights_lvl == LIGHTS_HIGH && fm1_led_bg_ns == 2250u, "LIGHTS: HIGH (2.25 us and whole ticks), and it stops there");
         ui.force = 1; frame(); ppm("page-menu-lights");
         encs[panel.enc[EN_K1 + mi_row(ui.menu_sel)]] = -1; frame();
         check(lights_lvl == LIGHTS_MID, "LIGHTS: KNOB 1 left: dimmer");

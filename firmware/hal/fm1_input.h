@@ -102,7 +102,7 @@ static uint8_t fm1_led[FM1_NCOL];
 #ifndef FM1_GLOW_NS
 #define FM1_GLOW_NS 4000u        /* the glow pulse a frame (ns); a lit LED ~95 us: ~1/24 the brightness */
 #endif
-#define FM1_DAY_NS 2000u          /* a backlight pulse from here on: made for daylight (Pink Sloop, LIGHTS = HIGH) */
+#define FM1_DAY_NS 2250u          /* this backlight pulse: made for daylight (Pink Sloop, LIGHTS = HIGH); a longer one: MID */
 #define FM1__NS_T(ns) (((uint32_t)(ns) * FM1_TICKS_PER_US + 500u) / 1000u)   /* ns -> TIMER4 ticks */
 static uint8_t fm1_led_dim[FM1_NCOL];   /* same layout as fm1_led: the glow */
 static uint8_t fm1_led_bg[FM1_NCOL];    /* same layout: the backlight (labels readable in the dark) */
@@ -355,10 +355,11 @@ static void fm1_input_tick(void)
         v.pa[i] = A | fm1__pa(on[i]), v.ph[i] = H | fm1__ph(on[i]);
     fm1__pulse(&v);
     lit = fm1_led[n];
-    if (fm1_led_bg_ns >= FM1_DAY_NS) {             /* by daylight: whole ticks as well, the backlight one frame in 8 (~114 Hz), */
-        if (!(fm1_in.frames & 7u))                 /* the glow one in 4; no time spent here, and steady */
+    if (fm1_led_bg_ns >= FM1_DAY_NS) {             /* whole ticks as well: no time spent here, and steady */
+        uint32_t day = fm1_led_bg_ns == FM1_DAY_NS;
+        if (day && !(fm1_in.frames & 7u))          /* HIGH: the backlight one frame in 8 (~114 Hz) */
             lit |= fm1_led_bg[n];
-        if (!(fm1_in.frames & 3u))
+        if (!(fm1_in.frames & (day ? 3u : 7u)))    /* the glow one in 4, in 8 with MID: over the backlight still */
             lit |= fm1_led_dim[n];
     }
     fm1__led_lines(lit);
