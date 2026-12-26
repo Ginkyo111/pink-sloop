@@ -85,8 +85,6 @@ UI_SMALL static void cv_card(int32_t x, int32_t y, int32_t w, int32_t h, int32_t
 }
 /* a lit key in colour c; a quiet panel (tinted by c, t of 256) */
 UI_SMALL static void cv_tile(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c) { cv_card(x, y, w, h, h < 12 ? 2 : 4, c); }
-/* what is about all the tracks: the mix, its sections A..D */
-static const uint16_t MIX_COL[4] = {RGB(255, 60, 170), RGB(176, 90, 255), RGB(70, 130, 255), RGB(0, 205, 255)};
 static uint8_t cv_glow;                              /* the cards' ground on the bar's first beat: 2 lit, 1 a little, 0 (ui_draw) */
 UI_SMALL static uint16_t cv_ground(uint16_t c)          /* (brighter in its own hue; they are dark: nothing overflows) */
 {

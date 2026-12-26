@@ -36,19 +36,30 @@ static uint16_t pal_hi = 0xFFFFu;        /* the accent: white unless a theme say
 typedef struct {
     const char *name;
     uint16_t c[5];
-    uint16_t trk[4], bg, hi;     /* Jungle rose: each theme has its tracks' colours, ground and accent */
+    uint16_t trk[4], bg, hi;     /* Pink Sloop: each theme has its tracks' colours, ground and accent, */
+    uint16_t mix[4];             /* .. what is about all the tracks (the mix, its sections A..D), */
+    uint16_t top, low;           /* .. the large type, from top through white to low, */
+    uint16_t vj[5];              /* .. ROUTE: its night, its four colours */
 } palette_t;
 static const palette_t PALETTES[] = {
-    /* Pink Sloop: the same four colours at three strengths */
-    {"VIVID", {RGB(48,42,50), RGB(122,114,126), RGB(178,174,184), RGB(206,203,212), RGB(255,255,255)},
-     {RGB(255,40,146), RGB(0,216,136), RGB(255,186,0), RGB(255,84,30)}, RGB(28,6,22), RGB(255,255,255)},
-    {"MAX", {RGB(40,34,42), RGB(116,106,120), RGB(178,174,184), RGB(206,203,212), RGB(255,255,255)},
-     {RGB(255,0,120), RGB(0,224,104), RGB(255,170,0), RGB(255,56,0)}, RGB(28,6,22), RGB(255,255,255)},
-    {"SOFT", {RGB(58,50,60), RGB(128,120,132), RGB(178,174,184), RGB(206,203,212), RGB(255,255,255)},
-     {RGB(255,95,174), RGB(53,214,164), RGB(255,201,74), RGB(255,122,89)}, RGB(28,6,22), RGB(255,255,255)},
+    {"ROSE", {RGB(40,34,42), RGB(116,106,120), RGB(178,174,184), RGB(206,203,212), RGB(255,255,255)},
+     {RGB(255,0,120), RGB(0,224,104), RGB(255,170,0), RGB(255,56,0)}, RGB(28,6,22), RGB(255,255,255),
+     {RGB(255,60,170), RGB(176,90,255), RGB(70,130,255), RGB(0,205,255)}, RGB(255,60,170), RGB(0,200,255),
+     {RGB(24,6,48), RGB(255,50,160), RGB(0,220,255), RGB(255,180,70), RGB(120,70,255)}},
+    /* cold: electric blue, turquoise, violet, lime; a moon on the bay */
+    {"OCEAN", {RGB(32,38,46), RGB(100,112,124), RGB(168,178,188), RGB(200,208,216), RGB(255,255,255)},
+     {RGB(0,104,255), RGB(0,240,216), RGB(168,64,255), RGB(168,255,0)}, RGB(0,10,30), RGB(255,255,255),
+     {RGB(40,110,255), RGB(0,190,255), RGB(0,240,190), RGB(160,255,60)}, RGB(0,120,255), RGB(0,255,176),
+     {RGB(0,8,36), RGB(0,110,255), RGB(0,255,210), RGB(190,250,255), RGB(0,70,170)}},
+    /* hot: orange, gold, the blue of a flame, cream; a burning evening */
+    {"LAVA", {RGB(46,36,30), RGB(126,108,98), RGB(188,176,166), RGB(216,206,196), RGB(255,255,255)},
+     {RGB(255,80,0), RGB(255,216,0), RGB(32,136,255), RGB(255,216,176)}, RGB(30,6,0), RGB(255,255,255),
+     {RGB(255,64,0), RGB(255,124,0), RGB(255,180,0), RGB(255,236,80)}, RGB(255,56,0), RGB(255,208,0),
+     {RGB(34,4,0), RGB(255,48,0), RGB(255,190,0), RGB(255,226,110), RGB(170,24,0)}},
 };
 #define NPALETTES (sizeof(PALETTES) / sizeof(PALETTES[0]))
-static uint16_t pal[5];
+static uint16_t pal[5], pal_top, pal_low, pal_vj[5];
+static uint16_t MIX_COL[4];                      /* what is about all the tracks: the mix, its sections A..D */
 #define C_LINE pal[0]                /* 1 rules, separators */
 #define C_DIM pal[1]                 /* 2 inactive, empty steps, units */
 #define C_GRAY pal[2]                /* 3 labels */
@@ -174,7 +185,11 @@ static void palette_set(uint32_t i)              /* built-in palette i, or the t
     for (k = 0; k < 4u; k++)
         te_g[k] = cu ? te_gray(TE_G_DEF[k]) : k == 0u ? RGB(26,26,26) : k == 1u ? jg_mix(pal[0], pal[1], 128)
                        : pal[k];   /* (pink grounds, white and grey writing) */
+    pal_top = p->top, pal_low = p->low;
+    for (k = 0; k < 5u; k++)
+        pal_vj[k] = p->vj[k];
     for (k = 0; k < 4u; k++) {
+        MIX_COL[k] = p->mix[k];
         TE_COL[k] = cu ? theme.trk[k] : p->trk[k];
         TE_MID[k] = rgb565_scale(TE_COL[k], 2u, 3u);
         TE_DIM[k] = rgb565_scale(TE_COL[k], 1u, 3u);
@@ -274,7 +289,7 @@ UI_SMALL static uint32_t glyph(uint32_t ch)
 }
 
 /* text over whatever the canvas holds (the ground, a tile), with colour c; returns the end x. The large type is the small
- * one's points at twice the size: no second copy in flash; in white it goes from pink to white to blue, as on an arcade's
+ * one's points at twice the size: no second copy in flash; in white it goes from pink to white to blue (the theme's top and low), as on an arcade's
  * title screen; on a card of a track (cv_ink: its colour) from that colour, dark, to white to that colour */
 static uint16_t cv_ink;
 static uint8_t cv_z;                                    /* a dot's size in half points, in place of the font's (the boot title); 0: the font's */
@@ -289,7 +304,7 @@ static int32_t cv_text(int32_t x, int32_t y, const felucca_font_t *f, const char
             int32_t d = gy - 5;                        /* (the capitals: rows 1 to 9) */
             uint16_t col = c;
             if (sh && (c == C_WHITE || c == TE_G4 || c == C_HI))
-                col = !cv_ink ? jg_mix(c, d < 0 ? RGB(255, 60, 170) : RGB(0, 200, 255), (d < 0 ? -d : d) * 56) : jg_mix(C_WHITE, d < 0 ? jg_mix(0, cv_ink, 130) : cv_ink, d < -1 ? (-1 - d) * 42 : d > 1 ? (d - 1) * 50 : 0);
+                col = !cv_ink ? jg_mix(c, d < 0 ? pal_top : pal_low, (d < 0 ? -d : d) * 56) : jg_mix(C_WHITE, d < 0 ? jg_mix(0, cv_ink, 130) : cv_ink, d < -1 ? (-1 - d) * 42 : d > 1 ? (d - 1) * 50 : 0);
             for (gx = 0; gx < 8; gx++)
                 if (gd[gy] << gx & 128)
                     cv_rect(x + gx * z / 2, y + (gy + 2) * z / 2, (gx + 1) * z / 2 - gx * z / 2, (gy + 3) * z / 2 - (gy + 2) * z / 2, col);

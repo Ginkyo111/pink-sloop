@@ -11,6 +11,8 @@ static uint32_t pan_k;                                  /* what is on the screen
 /* the title, over the two bands it lies across: capitals from row 172 (23 high) and 200 (14 high) */
 UI_SMALL static void splash_title(uint32_t y0)
 {
+    uint16_t top = pal_top, low = pal_low;             /* (pink in every theme) */
+    pal_top = PALETTES[0].top, pal_low = PALETTES[0].low;
     cv_oy = -(int32_t)y0;
     cv_z = 5;
     cv_text(26, 165, &FONT_L, "PINK", C_WHITE);
@@ -19,6 +21,7 @@ UI_SMALL static void splash_title(uint32_t y0)
     cv_text(67, 196, &FONT_L, "by Ginkyo", RGB(255, 40, 146));
     cv_z = 0;
     cv_oy = 0;
+    pal_top = top, pal_low = low;
 }
 UI_SMALL static void splash_frame(uint32_t t)
 {

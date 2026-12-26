@@ -101,19 +101,18 @@ UI_SMALL static void vj_quad(int32_t x0, int32_t y0, int32_t x1, int32_t y1, int
 }
 
 /* ---- the scene's own colours ---- */
-/* night, then the four tracks; a quarter of the theme stays in them */
-static const uint16_t VJ_PAL[5] = {RGB(24, 6, 48), RGB(255, 50, 160), RGB(0, 220, 255), RGB(255, 180, 70), RGB(120, 70, 255)};
+/* the theme's pal_vj: night, then the four tracks; a quarter of the pages' colours stays in them */
 static uint16_t vj_keep[5];
 UI_SMALL static void vj_colours(int on)             /* on: the scene's colours; off: the theme's back */
 {
     uint32_t k;
     if (on)
-        vj_keep[0] = pal_bg, pal_bg = jg_mix(pal_bg, VJ_PAL[0], 200);
+        vj_keep[0] = pal_bg, pal_bg = jg_mix(pal_bg, pal_vj[0], 200);
     else
         pal_bg = vj_keep[0];
     for (k = 0; k < 4u; k++)
         if (on)
-            vj_keep[k + 1u] = TE_COL[k], TE_COL[k] = jg_mix(TE_COL[k], VJ_PAL[k + 1u], 200);
+            vj_keep[k + 1u] = TE_COL[k], TE_COL[k] = jg_mix(TE_COL[k], pal_vj[k + 1u], 200);
         else
             TE_COL[k] = vj_keep[k + 1u];
 }
@@ -291,8 +290,8 @@ UI_SMALL static void rt_trail(int32_t x, int32_t y, int32_t out)
     int32_t Y, n, h = 240 - y;
     for (Y = y; Y < 240; Y++) {
         int32_t t = (Y - y) * 256 / h, w = 3 + t * 5 / 256, v = 24 + t / 8, a = rt_tail(t - v), b = rt_tail(t + v);      /* (v: its height, seen aslant) */
-        int32_t lo = x + out * t / 256 + (a < b ? a : b) - w, hi = x + out * t / 256 + (a < b ? b : a) + w, m = (330 - t) * gm.go / 330;
-        uint16_t c = jg_mix(RGB(255, 40, 60), TE_COL[0], t), c1 = jg_mix(c, VJ_WHITE, 36);
+        int32_t lo = x + out * t / 256 + (a < b ? a : b) - w, hi = x + out * t / 256 + (a < b ? b : a) + w, m = clamp(400 - t, 0, 256) * gm.go / 256;
+        uint16_t c = RGB(255, 0, 16), c1 = RGB(255, 40, 40);       /* (a plain bright red to the end) */
         for (n = lo; n <= hi; n++) {
             int32_t e = n - lo < hi - n ? n - lo : hi - n;
             jg_blend(n, Y, e >= w - 1 ? c1 : c, e >= w ? m : m * (e + 1) / (w + 1));

@@ -232,7 +232,7 @@ UI_SMALL static void head_bar(char tile, uint16_t tc)
         int32_t x = k % 24;
         uint16_t *q = cv_px + (4 + k / 24) * 240 + 207 + x;
         if (x * 100 < lvl * 24)
-            *q = swap16(*q == swap16(C_WHITE) ? 0 : lvl < 15 && !usb_on ? TE_RED : x < 12 ? jg_mix(RGB(0, 225, 235), C_WHITE, x * 21) : jg_mix(C_WHITE, RGB(255, 40, 160), (x - 11) * 21));
+            *q = swap16(*q == swap16(C_WHITE) ? 0 : lvl < 15 && !usb_on ? TE_RED : x < 12 ? jg_mix(pal_low, C_WHITE, x * 21) : jg_mix(C_WHITE, pal_top, (x - 11) * 21));
     }
 }
 /* the header of the live screens: the bar, the BPM large, the beat lights, the screen's name */
