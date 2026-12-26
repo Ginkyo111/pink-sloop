@@ -227,7 +227,7 @@ static const uint16_t HEAD_ART[4][13] = {
     {0x03E0, 0x0FF8, 0x1E34, 0x19CC, 0x3BEE, 0x3776, 0x3636, 0x3776, 0x3BEE, 0x19CC, 0x163C, 0x0FF8, 0x03E0},
     {0x6003, 0x3006, 0x180C, 0x0C18, 0x0FF8, 0x3FFE, 0x0FF8, 0x6003, 0x780F, 0x7FFF, 0x7FFF, 0x3FFE, 0x0FF8}};
 /* behind it, the level of the mix in decibels: one bar from the left edge, behind the BPM, to the battery, its last 30 dB (before the volume knob, as
- * the scope), in the track's colour, its end full. vu: 0..48 (48: 0 dB) */
+ * the scope), in dark grey, its end lighter. vu: 0..48 (48: 0 dB) */
 static uint8_t vu;
 static int32_t vis_lvl(int32_t a);                      /* ui_vis.c */
 UI_SMALL static void vu_tick(void)                      /* once a frame: up at once, down 33 dB a second */
@@ -303,8 +303,8 @@ UI_SMALL static void head_vu(void)
     int32_t w = ((int32_t)vu - 18) * 20 / 3;
     if (w <= 0)
         return;
-    cv_rect(0, 0, w, 18, jg_mix(0, TE_COL[song.sel & 3u], 100));
-    cv_rect(w - 3, 0, 3, 18, TE_COL[song.sel & 3u]);
+    cv_rect(0, 0, w, 18, RGB(56, 56, 56));
+    cv_rect(w - 3, 0, 3, 18, RGB(120, 120, 120));
 }
 /* the header of the live screens: the bar, the BPM large, the beat lights, the screen's name */
 UI_SMALL static void te_header(const char *title, uint16_t tc, uint32_t *cache, int32_t sect)
