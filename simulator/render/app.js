@@ -33,26 +33,30 @@ let sonOk=false,sonRun=0;
 const SONS={absente:"Je ne trouve pas le son de la FM-1. Vérifie qu'elle est allumée et que le câble transmet les données.",refuse:"Accès à l'entrée audio refusé. Autorise le micro pour Pink Sloop dans les réglages d'Android : c'est par là que passe le son USB.",
   occupee:"Le téléphone ne donne pas le son de la FM-1. Ferme les autres applications audio, puis réessaie.",sortie:"La sortie du téléphone s'est coupée. Redémarre.",debranchee:'La FM-1 a été débranchée.'};
 const TOO='La FM-1 joue aussi sur le téléphone, volume réglé automatiquement. Tu peux quitter cette page : le son continue.';
-const SHOW="Branche la FM-1 en USB, puis démarre : elle joue sur le téléphone en même temps que sur son propre haut-parleur.";
+const SHOW="Branche la FM-1 en USB, puis démarre : le son passe sur l'enceinte Bluetooth ou le casque du téléphone, sinon sur ses haut-parleurs.";
 function sonEnd(t){sonRun++;rst=null;away2=false;try{mirOn()}catch(e){}$('relay').classList.remove('on');$('rb').textContent='Démarrer';$('lvi').style.transform='scaleX(0)';$('rt').textContent=t||SHOW;if(!document.hidden)sound()}
 async function sonStart(auto){
   if(rbusy||flashing)return;rbusy=true;const g=++sonRun;$('rt').textContent=LOOK;
-  try{await son('start',{out:$('rs').value});pref('fm1-son','1');rst={getTracks:()=>[]};if(ac&&ac.state==='running')await ac.suspend();
-    $('relay').classList.add('on');$('rb').textContent='Arrêter';$('rt').textContent=TOO;if(auto)say('Son de la FM-1 sur le téléphone');
+  try{await son('start',{out:$('rs').value});pref('fm1-non','0');rst={getTracks:()=>[]};if(ac&&ac.state==='running')await ac.suspend();
+    $('relay').classList.add('on');$('rb').textContent='Arrêter';$('rt').textContent=TOO;let told=!auto,born=Date.now();
     let pk=0,far=null,n=0;(async function m(){let s;try{s=await son('state')}catch(e){s={on:false,why:'erreur'}}if(g!==sonRun)return;
+      if(s.on&&!told&&s.far!==undefined){told=true;say(s.far?"Son de la FM-1 sur l'enceinte ou le casque":'Son de la FM-1 sur le téléphone')}
+      if(s.on&&s.far&&far===false&&Date.now()-born>3000&&$('rs').value==='auto'){sonStart(true);return}      /* a speaker has come: begun again, at its own pace */
       if(s.on&&s.far!==undefined&&(s.far!==far||s.far&&!(++n%20))){if(s.far!==far||s.far&&s.late)$('rt').textContent=s.far?"La FM-1 joue sur l'enceinte ou le casque. Son propre son est coupé (firmware 107 ou plus récent)."+(s.late?' Retard : environ '+s.late+' ms.':''):TOO;far=away2=s.far;quiet(far);mirOn()}
       if(!s.on){sonEnd(SONS[s.why]||"Le son s'est arrêté.");return}
       pk=Math.max(s.peak,pk*.7);$('lvi').style.transform='scaleX('+Math.max(0,Math.min(1,1+20*Math.log10(pk+1e-6)/48))+')';setTimeout(m,$('rel').hidden?700:90)})()}
-  catch(e){sonEnd(SONS[e.message]||"Ça n'a pas marché : "+(e.message||e))}
+  catch(e){if(e.message==='refuse')pref('fm1-non','1');sonEnd(SONS[e.message]||"Ça n'a pas marché : "+(e.message||e))}
   rbusy=false}
+/* by itself each time the FM-1 is plugged in (a refused permission is not asked again and again); stopped by hand: until the next time */
+function sonAuto(){if(!due||!sonOk||document.hidden||flashing||rst||was!=='connectée')return;due=false;if(pref('fm1-non')==='1')return;$('rs').value='auto';sonStart(true)}
 async function sonStop(){quiet(false);away2=false;mirOn();son('stop').catch(()=>{});sonEnd()}
 /* the simulator's own music goes on in the background if it was playing */
 away=h=>{if(!sonOk||rst||live||grey)return false;if(!h){son('hold',{on:false}).catch(()=>{});return false}
   if(!x.sim_playing())return false;son('hold',{on:true}).catch(()=>{});return true};
 son('state').then(()=>{sonOk=true;const t='Son de la FM-1 sur le téléphone';$('relay').title=t;$('relay').setAttribute('aria-label',t);$('rel').querySelector('b').textContent=t;$('rt').textContent=SHOW;
-  $('rl').firstChild.data='Sortie';$('rl').hidden=false;$('rs').replaceChildren(new Option('Haut-parleurs du téléphone','speaker'),new Option('Bluetooth ou casque','auto'));$('rs').value=pref('fm1-out')||'speaker';
-  $('rb').onclick=()=>{if(rst){pref('fm1-son','0');sonStop()}else sonStart()};
-  $('rs').onchange=()=>{pref('fm1-out',$('rs').value);if(rst)sonStart()}}).catch(()=>{});
+  $('rl').firstChild.data='Sortie';$('rl').hidden=false;$('rs').replaceChildren(new Option('Automatique (Bluetooth ou casque, sinon téléphone)','auto'),new Option('Haut-parleurs du téléphone','speaker'));
+  $('rb').onclick=()=>{if(rst)sonStop();else sonStart()};
+  $('rs').onchange=()=>{if(rst)sonStart()};sonAuto()}).catch(()=>{});
 let touched=false;addEventListener('pointerdown',()=>touched=true,{capture:true,once:true});
 /* the app's own pages: applied at once if nothing was touched yet, else at the next start */
 async function pages(){
@@ -171,9 +175,9 @@ async function seek(){
   b.classList.toggle('there',!!id);$('mc').classList.toggle('yes',!!id);$('mc').textContent=id?'FM-1 '+now+(old&&now==='connectée'?' (firmware 107 ou plus pour la voir en direct)':''):acc?'FM-1 non détectée : branche-la en USB, allumée':"Ce téléphone ne donne pas accès au MIDI";
   if(now!==was&&(was!==null||id))say(id?'FM-1 '+now:'FM-1 débranchée');
   if(now!==was)old=blind=eye=false;
-  if(now==='connectée'){if(now!==was)due=true;if(!document.hidden&&due){due=false;if(sonOk&&!rst&&pref('fm1-son')==='1')sonStart(true)}}
-           // used last time: it starts by itself
-  was=now;try{mirOn()}catch(e){mir=null}panel()}
+  if(now==='connectée'){if(now!==was)due=true}else due=false;
+
+  was=now;try{mirOn()}catch(e){mir=null}panel();sonAuto()}
 function look2(ms=700){clearTimeout(soon);soon=setTimeout(seek,ms)}
 (async()=>{try{acc=await navigator.requestMIDIAccess({sysex:true});acc.onstatechange=e=>{if(!e.port||e.port.connection!=='open'||e.port.state==='disconnected')look2()}}catch(e){}look2()})();
 document.addEventListener('visibilitychange',()=>{mirOn();if(!document.hidden)look2(0)});

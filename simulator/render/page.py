@@ -64,8 +64,8 @@ body{position:fixed;inset:0}
 .dial{width:48px;height:48px;border-radius:50%;clip-path:circle(22px);background:url(@KNOB@);background-size:960px 48px;pointer-events:none}
 #night{position:absolute;inset:0;background:var(--nb) 0 0/100% 100%;opacity:0;transition:opacity .5s;pointer-events:none}
 #halo{clip-path:inset(43px 0 0);left:167px;top:-21px;width:361px;height:361px;opacity:0;pointer-events:none;-webkit-mask-image:radial-gradient(closest-side,#000 40%,rgba(0,0,0,.35) 62%,transparent);mask-image:radial-gradient(closest-side,#000 40%,rgba(0,0,0,.35) 62%,transparent)}
-.lit i{display:none;position:absolute;inset:-26px -34px;background:radial-gradient(closest-side,rgba(255,255,255,.22),rgba(255,255,255,.07) 45%,transparent)}
-.lit.red i{background:radial-gradient(closest-side,rgba(255,60,40,.34),rgba(255,40,30,.10) 45%,transparent)}
+.lit i{display:none;position:absolute;inset:-26px -34px;background:radial-gradient(closest-side,rgba(255,255,255,.08),rgba(255,255,255,.025) 45%,transparent)}
+.lit.red i{background:radial-gradient(closest-side,rgba(255,60,40,.13),rgba(255,40,30,.04) 45%,transparent)}
 .dark #night{opacity:1}
 .dark #halo{opacity:.13}
 .dark #glass{opacity:.16}
