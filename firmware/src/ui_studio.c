@@ -214,7 +214,7 @@ UI_SMALL static void head_bar(char tile, uint16_t tc)
         cv_text(170, y + 1, &FONT_S, b, C_BLACK);
     }
     /* the battery, as high as the track's tile: how full it is, a point about 4 %, behind its percentage (a bolt while the
-     * USB feeds it), in the titles' colours */
+     * USB feeds it), in the theme's colours */
     cv_card(204, 1, 30, 17, 4, C_AMB);
     cv_card(205, 2, 28, 15, 4, C_INK);
     cv_rect(234, 6, 2, 7, C_AMB);
@@ -228,11 +228,11 @@ UI_SMALL static void head_bar(char tile, uint16_t tc)
             str_cpy(b + str_len(b), "%", 2);
         cv_text(219 - text_w(&FONT_S, b) / 2, y + 1, &FONT_S, b, C_WHITE);
     }
-    for (k = 0; k < 24 * 11; k++) {                     /* (the figures go black where it is full) */
+    for (k = 0; k < 24 * 11; k++) {                     /* (the figures stay white, on a deeper fill) */
         int32_t x = k % 24;
         uint16_t *q = cv_px + (4 + k / 24) * 240 + 207 + x;
-        if (x * 100 < lvl * 24)
-            *q = swap16(*q == swap16(C_WHITE) ? 0 : lvl < 15 && !usb_on ? TE_RED : x < 12 ? jg_mix(pal_low, C_WHITE, x * 21) : jg_mix(C_WHITE, pal_top, (x - 11) * 21));
+        if (x * 100 < lvl * 24 && *q != swap16(C_WHITE))
+            *q = swap16(jg_mix(0, lvl < 15 && !usb_on ? TE_RED : jg_mix(pal_low, pal_top, x * 11), 170));
     }
 }
 /* the header of the live screens: the bar, the BPM large, the beat lights, the screen's name */
@@ -408,7 +408,7 @@ UI_SMALL static void studio_tracks_draw(void)
         trk_card(i, 1, 1, selected);
         trk_tile(i, 4, 3, selected);                   /* the track tile */
         cv_text(36, 3, &FONT_S, b, selected ? C_WHITE : TE_G4);
-        if (36 + text_w(&FONT_S, b) + 6 + text_w(&FONT_S, e) < 198)
+        if ((selected || i == TRK_DRUM) && 36 + text_w(&FONT_S, b) + 6 + text_w(&FONT_S, e) < 198)      /* (its engine: the selected one's; the drums say so) */
             cv_text(36 + text_w(&FONT_S, b) + 6, 3, &FONT_S, e, selected ? col : TE_G3);
         if (rec) {
             cv_tile(200, 3, 35, 16, TE_RED);
@@ -433,11 +433,11 @@ UI_SMALL static void studio_tracks_draw(void)
                     cv_rect(sx, 32, 8, 2, C_WHITE);
             }
         }
-        for (j = 0; j < 4u && j * 16u < len; j++)      /* its bars, the one playing lit */
-            cv_rect(200 + (int32_t)j * 9, 31, 7, 2, song.playing && j == bank ? C_WHITE : jg_mix(pal_bg, col, 130));
-        cv_card(200, 23, 34, 6, 3, TE_G1);     /* the level */
+        for (j = 0; len > 16u && j < 4u && j * 16u < len; j++)      /* longer than a bar: its bars, the one playing lit */
+            cv_rect(200 + (int32_t)j * 9, 31, 7, 3, song.playing && j == bank ? C_WHITE : jg_mix(pal_bg, col, 170));
+        cv_card(200, 22, 34, 6, 3, TE_G1);     /* the level */
         if (!silent)
-            cv_card(200, 23, 6 + (int32_t)level * 28 / 127, 6, 3, selected ? col : TE_G3);
+            cv_card(200, 22, 6 + (int32_t)level * 28 / 127, 6, 3, selected ? col : TE_G3);
         cv_blit(0, 40 + i * 36);
     }
     for (i = 0; i < NTRK; i++) {                       /* the pictures: only their tile is drawn again */

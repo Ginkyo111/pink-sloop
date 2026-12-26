@@ -65,7 +65,7 @@ UI_SMALL static const char *mi_value(uint32_t i, uint16_t *c)
     case MI_KEYS:
         *c = lights_lvl ? C_HI : C_DIM;               /* (needs LIGHTS) */
         return KEYS_NAME[lights_keys % KEYS_N];
-    case MI_NOTES: return lights_notes ? "ON" : "OFF";
+    case MI_NOTES: return lights_notes ? "ALL PAGES" : "HOME";
     case MI_LOWCUT: return settings.lowcut ? "ON" : "OFF";
     case MI_USB: return usb_full ? "FULL" : "MASTER";
 #if FELUCCA_CDC
@@ -182,11 +182,10 @@ UI_SMALL static void draw_menu(void)
                 int cur = i == ui.menu_sel;
                 uint16_t vc;
                 const char *v = mi_value(i, &vc);
-                char k[4] = {'K', (char)('1' + r), 0, 0};
                 cv_panel(1, y - 1, 238, dy - 2, TE_COL[0], cur ? 84 : 10);
                 cv_tile(7, y + 6, 32, 32, TE_COL[0]);     /* its picture on a tile of the knob's colour */
-                xv = cv_text(46, y, &FONT_S, k, TE_COL[0]);
-                cv_text(xv + 6, y, &FONT_S, MI_NAME[i], cur ? C_WHITE : C_GRAY);
+                cv_knob(46, y + 1, r, TE_COL[0]);         /* (as on the cards) */
+                cv_text(64, y, &FONT_S, MI_NAME[i], cur ? C_WHITE : C_GRAY);
                 if (v[0] && text_w(&FONT_L, v) <= 190) {
                     cv_ink = TE_COL[0];
                     xv = cv_text(46, y + 16, &FONT_L, v, cur && vc == C_HI ? C_WHITE : vc);
@@ -213,8 +212,7 @@ UI_SMALL static void draw_menu(void)
             }
             if (MS_FIRST[sec + 1u] - MS_FIRST[sec] <= 3u) {   /* (SYSTEM has four rows with 2ND CORE: its fourth
                                                                * row, ABOUT, takes the help's place) */
-                cv_text(4, MI_Y0 + 3 * MI_DY + 6, &FONT_S, "SELECT SECTION  KNOB SETS", C_GRAY);
-                cv_text(4, MI_Y0 + 3 * MI_DY + 22, &FONT_S, "OCT+ OK   OCT- CLOSE", C_GRAY);   /* (rows .. 218) */
+                cv_text(4, MI_Y0 + 3 * MI_DY + 14, &FONT_S, "OCT+ OK   OCT- CLOSE", C_GRAY);
             }
         }
         cv_oy = 0;
