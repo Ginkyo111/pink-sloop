@@ -352,8 +352,7 @@ static void param_format(const param_desc_t *d, int32_t v, char *val, const char
             *unit = d->unit;
         break;
     case F_BPM:
-        fmt_int(val, v);
-        *unit = "BPM";
+        fmt_int(val, v);                                /* (no unit: the card is named BPM) */
         break;
     case F_NOTE:
         str_cpy(val, N_NOTE[v % 12], 6);
