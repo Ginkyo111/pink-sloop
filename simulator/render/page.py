@@ -30,8 +30,11 @@ body{position:fixed;inset:0}
 .pan button:disabled{opacity:.4}
 #bar button{position:relative}
 #mdot{position:absolute;right:3px;top:3px;width:11px;height:11px;border-radius:50%;background:#ff4fa3}
+#maj-b.there::after{content:'';position:absolute;right:2px;bottom:2px;width:11px;height:11px;border-radius:50%;background:#35d07f;border:2px solid #000}
 #mdot[hidden]{display:none}
-#maj p{min-height:4.2em}
+#maj #mt{min-height:3.6em;margin-bottom:6px;font-size:14px}
+.pan button.text{background:none;color:#e3e3e3;height:40px;margin-top:6px;font-weight:500}
+#maj #mc{margin:4px 0;color:#bdbdbd}#mc::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:#6a6a6a}#maj #mc.yes{color:#fff}#mc.yes::before{background:#35d07f}
 .pan b{font-size:16px}.pan p{margin:6px 0 10px}.pan label{display:block;margin-bottom:10px}
 .pan select{display:block;width:100%;height:44px;margin-top:4px;border-radius:10px;border:1px solid #8e8e8e;background:#1f1f1f;color:#fff;font:16px system-ui;padding:0 8px}
 .pan button{width:100%;height:44px;border:0;border-radius:22px;font:600 15px system-ui;color:#1f1f1f;background:#e3e3e3}

@@ -3,7 +3,22 @@ let flashing=false;
 if(APP)(()=>{
 @OTA@
 @PKG@
-const PRODUCT='FM-1_900',SIZE=[300000,700000],READS=1253;
+const SIZE=[300000,700000],READS=1253;
+/* what is wrong with a package, or '' (tools/fm1_install.py, package_damage): the machine checks only its loader before it rewrites the rest */
+const crc=(d,c=0)=>{for(const b of d){c^=b<<8;for(let i=0;i<8;i++)c=c&0x8000?(c<<1^0x1021)&65535:c<<1&65535}return c};
+const dec=d=>{const o=Uint8Array.from(d);let k=65535;for(let i=0;i<o.length;i++){o[i]^=k&255;k=(k<<1^(k&0x8000?0x1021:0))&65535}return o};
+const u16=(d,i)=>d[i]|d[i+1]<<8,u32=(d,i)=>(u16(d,i)|u16(d,i+2)<<16)>>>0;
+function damage(m){
+  if(m.length<64)return'trop court';const h=dec(m.subarray(0,64));if(crc(h.subarray(2))!==u16(h,0))return'en-tête';
+  const n=u16(h,8),l=m.subarray(64,64+80*n);if(n<1||n>8||l.length<80*n||crc(l)!==u16(h,2))return'liste';
+  for(let i=0;i<n;i++){const e=dec(l.subarray(i*80,i*80+80)),o=u32(e,8),z=u32(e,12);if(o+z>m.length)return'coupé';if(crc(m.subarray(o,o+z))!==u16(e,4))return'contenu'}return''}
+const MARK=new TextEncoder().encode('FELUCCA-LOADER-1'),has=(d,w)=>{for(let i=d.indexOf(w[0]);i>=0;i=d.indexOf(w[0],i+1))if(w.every((c,k)=>d[i+k]===c))return true;return false};
+/* a file's image and its name, checked whole; nothing reaches the FM-1 before */
+function check(raw){let id='';try{id=productOf(raw)}catch(e){}
+  if(!/^FM-1_\d+$/.test(id))throw new Error("ce fichier n'est pas un firmware pour la FM-1");
+  const image=logicalImage(raw),bad=damage(image);if(bad)throw new Error('ce fichier est abîmé ('+bad+'). Télécharge-le à nouveau');
+  if(!/^FM-1_9\d\d$/.test(id)||!has(raw,MARK))throw new Error("c'est un firmware d'un autre type (celui d'origine ?). Installe-le avec son propre programme : ici, seuls SLOOP, Felucca et leurs versions modifiées sont acceptés");
+  return{image,id}}
 const call=(m,o={})=>window.Capacitor.nativePromise('Maj',m,o);
 const api=async p=>{const r=await fetch('https://api.github.com/repos/Ginkyo111/pink-sloop/'+p,{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
   if(!r.ok)throw new Error(r.status===403||r.status===429?'GitHub demande de patienter une heure':'GitHub répond '+r.status);return r.json()};
@@ -22,20 +37,27 @@ async function pages(){
 const b=document.createElement('button');b.id='maj-b';b.title='Mettre à jour la FM-1';b.setAttribute('aria-label',b.title);
 b.innerHTML='<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 7V4M14 7V4M10 20v-3M14 20v-3M7 10H4M7 14H4M20 10h-3M20 14h-3"/></svg><i id="mdot" hidden></i>';$('bar').append(b);
 const p=document.createElement('div');p.id='maj';p.className='pan';p.hidden=true;
-p.innerHTML='<b>Mettre à jour la FM-1</b><p id="mt"></p><label id="ml">Version<select id="ms"></select></label><div class="lv"><i id="mp"></i></div><button id="mb" disabled>Installer</button>';$('rel').after(p);
+p.innerHTML='<b>Mettre à jour la FM-1</b><p id="mc" role="status"></p><p id="mt"></p><label id="ml">Version<select id="ms"></select></label><div class="lv"><i id="mp"></i></div><button id="mb" disabled>Installer</button><button id="mi" class="text">Importer un fichier .fwsc</button><input id="mf" type="file" hidden>';$('rel').after(p);
 const say2=t=>$('mt').textContent=t,bar=v=>$('mp').style.transform='scaleX('+Math.min(1,v)+')';
-const IDLE="Branche la FM-1 en USB et allume-la. Enregistre ton travail avant.";
-let list=[],asked=false;
+const IDLE="Enregistre ton travail avant d'installer.";
+let list=[],asked=false,own=null;
 async function builds(){list=(await nums('build-')).slice(0,8);
-  $('ms').replaceChildren(...list.map((n,i)=>new Option('Build '+n+(i?'':' (le plus récent)'),n)));$('mb').disabled=!list.length;
+  $('ms').replaceChildren(...list.map((n,i)=>new Option('Build '+n+(i?'':' (le plus récent)'),n)));if(own)$('ms').append(new Option('Fichier : '+own.name,'f'));$('mb').disabled=!list.length;
   let had=0;try{had=+localStorage.getItem('fm1-build')||0}catch(e){}
   $('mdot').hidden=!(had&&list[0]>had);say2((had?'Dernier installé par cette application : build '+had+'. ':'')+IDLE)}
-const load=()=>{say2('Je regarde les versions sur GitHub…');return builds().catch(e=>{$('mb').disabled=true;say2('Pas de liste : '+(e instanceof TypeError?'GitHub ne répond pas, vérifie ta connexion Internet':e.message)+'. Ferme et rouvre ce panneau pour réessayer.')})};
+const load=()=>{say2('Je regarde les versions sur GitHub…');return builds().catch(e=>{list=[];$('ms').replaceChildren(...(own?[new Option('Fichier : '+own.name,'f')]:[]));$('mb').disabled=!own;say2('Pas de liste : '+(e instanceof TypeError?'GitHub ne répond pas, vérifie ta connexion Internet':e.message)+'. Tu peux importer un fichier, ou rouvrir ce panneau pour réessayer.')})};
 const plain=()=>{asked=false;$('mb').textContent='Installer'};
-b.onclick=()=>{if(flashing)return;$('cols').hidden=$('rel').hidden=true;p.hidden=!p.hidden;plain();if(!p.hidden)load()};
+b.onclick=()=>{if(flashing)return;$('cols').hidden=$('rel').hidden=true;p.hidden=!p.hidden;plain();if(!p.hidden){load();look2()}};
 for(const q of['col','relay'])$(q).addEventListener('click',()=>{if(!flashing)p.hidden=true});
 $('stage').addEventListener('pointerdown',()=>{if(!flashing)p.hidden=true},true);
 $('ms').onchange=plain;
+$('mi').onclick=()=>{if(!flashing){plain();$('mf').value='';$('mf').click()}};
+$('mf').onchange=async()=>{const f=$('mf').files[0];if(!f||flashing)return;
+  try{if(f.size>SIZE[1]+300000)throw new Error("ce fichier est trop gros pour être un firmware");
+    const c=check(new Uint8Array(await f.arrayBuffer()));own={name:f.name.replace(/\.fwsc$/i,'').slice(0,40),...c};
+    [...$('ms').options].filter(o=>o.value==='f').forEach(o=>o.remove());$('ms').append(new Option('Fichier : '+own.name,'f'));$('ms').value='f';$('mb').disabled=false;
+    say2('Fichier vérifié : '+own.name+' ('+Math.round(f.size/1024)+' Ko). Enregistre ton travail avant de l\'installer.')}
+  catch(e){say2('Refusé : '+(e.message||e)+'.')}};
 const WHY={notfound:"FM-1 introuvable. Vérifie qu'elle est allumée et que le câble transmet les données.",model:"Cette machine n'utilise pas SLOOP : la première installation se fait avec l'installateur de SLOOP.",
   stopped:"Interrompu. Débranche et rebranche la FM-1, puis appuie encore sur Installer pour reprendre.",lost:"La FM-1 s'est déconnectée. Rebranche-la, puis appuie encore sur Installer pour reprendre.",
   noloader:"La FM-1 n'est pas revenue en mode mise à jour. Débranche et rebranche-la, puis appuie encore sur Installer : elle attend la suite.",
@@ -44,21 +66,33 @@ const step=(k,a)=>{if(k==='start')say2('FM-1 trouvée. Je prépare…');if(k==='
   if(k==='loader')say2('La FM-1 redémarre en mode mise à jour…');if(k==='write'){say2('Étape 2 sur 2 : écriture '+Math.min(99,Math.round(100*(74+a)/READS))+' %. Ne débranche rien.');bar((74+a)/READS)}
   if(k==='reboot')say2('Écrit. La FM-1 redémarre…')};
 $('mb').onclick=async()=>{
-  if(flashing)return;const n=+$('ms').value;if(!n)return;
-  if(!asked){asked=true;$('mb').textContent='Oui, installer le build '+n;say2("Garde le câble branché et l'application ouverte jusqu'à la fin. La FM-1 et le téléphone doivent être bien chargés.");return}
-  flashing=true;plain();$('mb').disabled=$('ms').disabled=true;if(rst)rstop();bar(0);
+  if(flashing)return;const mine=$('ms').value==='f'&&own,n=+$('ms').value;if(!mine&&!n)return;const what=mine?'fichier '+own.name:'build '+n;
+  if(!asked){asked=true;$('mb').textContent=mine?'Oui, installer ce fichier':'Oui, installer le build '+n;say2("Garde le câble branché et l'application ouverte jusqu'à la fin. La FM-1 et le téléphone doivent être bien chargés.");return}
+  flashing=true;plain();$('mb').disabled=$('ms').disabled=$('mi').disabled=true;if(rst)rstop();bar(0);
   try{
-    await call('busy',{on:true});say2('Téléchargement du build '+n+'…');
-    const f=file(await api('releases/tags/build-'+n),'pink-sloop.fwsc');if(!f||f.size<SIZE[0]||f.size>SIZE[1])throw new Error('ce build n\'a pas de firmware utilisable');
-    const raw=Uint8Array.from(atob((await call('get',{url:f.url,sha256:f.sha256})).data),c=>c.charCodeAt(0));
-    if(raw.length!==f.size||productOf(raw)!==PRODUCT)throw new Error("ce fichier n'est pas un firmware pour la FM-1");
-    const image=logicalImage(raw);say2('Je cherche la FM-1…');
+    await call('busy',{on:true});let pack=mine;
+    if(!pack){say2('Téléchargement du build '+n+'…');
+      const f=file(await api('releases/tags/build-'+n),'pink-sloop.fwsc');if(!f||f.size<SIZE[0]||f.size>SIZE[1])throw new Error("ce build n'a pas de firmware utilisable");
+      pack=check(Uint8Array.from(atob((await call('get',{url:f.url,sha256:f.sha256})).data),c=>c.charCodeAt(0)))}
+    const image=pack.image;say2('Je cherche la FM-1…');
     if(!navigator.requestMIDIAccess)throw new Error('ce téléphone ne donne pas accès au MIDI');
     const up=new Updater(await navigator.requestMIDIAccess({sysex:true})),ota=await up.find(IS_OTA,true);
-    if(ota){ota.link.close();if(!await up.resume(image,step))throw fail('stopped','')}else await up.install(image,PRODUCT,step);
-    bar(1);try{localStorage.setItem('fm1-build',n)}catch(e){}$('mdot').hidden=true;say2('Terminé : le build '+n+' est installé sur la FM-1.')}
+    if(ota){ota.link.close();if(!await up.resume(image,step))throw fail('stopped','')}else await up.install(image,pack.id,step);
+    bar(1);try{mine?localStorage.removeItem('fm1-build'):localStorage.setItem('fm1-build',n)}catch(e){}$('mdot').hidden=true;say2('Terminé : le '+what+' est installé sur la FM-1.')}
   catch(e){say2(e.code&&WHY[e.code]?WHY[e.code]+(e.code==='mismatch'?e.detail:e.code==='notfound'?e.detail:''):"Ça n'a pas marché : "+(e.message||e))}
-  flashing=false;call('busy',{on:false}).catch(()=>{});$('mb').disabled=$('ms').disabled=false};
+  flashing=false;call('busy',{on:false}).catch(()=>{});look2();$('mb').disabled=$('ms').disabled=$('mi').disabled=false};
+/* is the FM-1 there: its port appears, it answers with its name; the button lights up while it is */
+let acc=null,was=null,soon=0;
+async function seek(){
+  if(flashing)return;let id=null;
+  if(acc)try{const d=await new Updater(acc).find();if(d){id=d.id;d.link.close()}}catch(e){}
+  if(flashing)return;
+  const now=id?IS_OTA(id)?"en attente d'une mise à jour":/^FM-1_9\d\d$/.test(id.text)?'connectée':'connectée, sans SLOOP':'';
+  b.classList.toggle('there',!!id);$('mc').classList.toggle('yes',!!id);$('mc').textContent=id?'FM-1 '+now:acc?'FM-1 non détectée : branche-la en USB, allumée':"Ce téléphone ne donne pas accès au MIDI";
+  if(now!==was&&(was!==null||id))say(id?'FM-1 '+now:'FM-1 débranchée');was=now}
+function look2(){clearTimeout(soon);soon=setTimeout(seek,700)}
+(async()=>{try{acc=await navigator.requestMIDIAccess({sysex:true});acc.onstatechange=e=>{if(!e.port||e.port.connection!=='open'||e.port.state==='disconnected')look2()}}catch(e){}look2()})();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)look2()});
 booted.then(()=>{call('ok').catch(()=>{});return pages()}).catch(()=>{});
 nums('build-').then(l=>{let h=0;try{h=+localStorage.getItem('fm1-build')||0}catch(e){}$('mdot').hidden=!(h&&l[0]>h)}).catch(()=>{});
 })();

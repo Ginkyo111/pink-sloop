@@ -11,6 +11,5 @@ sleep 3
 adb exec-out screencap -p > try-1.png
 adb forward tcp:9222 localabstract:webview_devtools_remote_$(adb shell pidof $P | tr -d '\r')
 node simulator/android/try.mjs $1 $2
-adb exec-out screencap -p > try-2.png
 echo "pid: $(adb shell pidof $P)"
 adb logcat -d | grep -E "FAKEFM1|AndroidRuntime|FATAL|CONSOLE" | grep -v handshake | tail -40

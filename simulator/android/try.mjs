@@ -1,4 +1,5 @@
 // the trial, in the app's own page (Chrome's remote debugging): the pages' update, then a whole flash of the make-believe FM-1
+import { execSync } from 'node:child_process';
 const N = +process.argv[2], sha = process.argv[3], repo = 'https://github.com/Ginkyo111/pink-sloop/releases/download/';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function page() {
@@ -9,7 +10,7 @@ async function page() {
         const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no; });
         let id = 0; const wait = new Map(); ws.onmessage = (m) => { const d = JSON.parse(m.data); if (wait.has(d.id)) wait.get(d.id)(d); };
         return (e) => new Promise((ok) => { wait.set(++id, (d) => ok(d.result?.exceptionDetails ? 'ERREUR ' + JSON.stringify(d.result.exceptionDetails).slice(0, 400) : d.result?.result?.value));
-          ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression: e, awaitPromise: true, returnByValue: true } })); });
+          ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression: e, awaitPromise: true, returnByValue: true, userGesture: true } })); });
       }
     } catch (_) {}
     await sleep(1000);
@@ -27,6 +28,11 @@ console.log('TRY after', await ev(info), 'fresh page:', await ev('!window.OLD'),
 console.log('TRY midi', await ev("navigator.requestMIDIAccess({sysex:true}).then(m=>JSON.stringify([...m.inputs.values()].map(i=>i.name+' '+i.state)),e=>String(e))"));
 await ev("$('maj-b').click()"); await sleep(4000);
 console.log('TRY panel', await ev("$('mt').textContent+' / '+$('ms').value"));
+const there = "$('mc').textContent+' / '+$('maj-b').className";
+console.log('TRY there', await ev(there));
+const sh = (c) => execSync('adb shell ' + c).toString().trim();
+sh('pm disable-user --user 0 io.github.ginkyo111.fakefm1'); await sleep(5000); console.log('TRY unplugged', await ev(there));
+sh('pm enable io.github.ginkyo111.fakefm1'); sh('am start -n io.github.ginkyo111.fakefm1/.Wake'); await sleep(7000); console.log('TRY plugged again', await ev(there));
 await ev("$('mb').click();$('mb').click()");
 let last = '';
 for (let i = 0; i < 600; i++) {
@@ -35,4 +41,8 @@ for (let i = 0; i < 600; i++) {
   if (!(await ev('flashing'))) break;
   await sleep(500);
 }
+await sleep(2500); console.log('TRY end', await ev(there));
+execSync('adb exec-out screencap -p > try-2.png');
+await ev("$('mi').click()"); await sleep(5000);                 // the phone's own file list opens
+console.log('TRY files', sh('dumpsys activity activities | grep -m1 -E "topResumedActivity|ResumedActivity"'));
 process.exit(0);
