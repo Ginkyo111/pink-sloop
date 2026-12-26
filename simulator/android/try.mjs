@@ -36,13 +36,10 @@ console.log('TRY panel', await ev("$('mt').textContent+' / '+$('ms').value"));
 const there = "$('mc').textContent+' / '+$('maj-b').className";
 console.log('TRY there', await ev(there));
 const sh = (c) => execSync('adb shell ' + c).toString().trim();
-const wake = () => sh('am start -n io.github.ginkyo111.fakefm1/.Wake');
-sh('pm disable-user --user 0 io.github.ginkyo111.fakefm1'); await sleep(10000); console.log('TRY silent', await ev(there));   // still listed, answers nothing
-sh('pm enable io.github.ginkyo111.fakefm1'); wake(); await sleep(8000); console.log('TRY speaks again', await ev(there));
-execSync('adb uninstall io.github.ginkyo111.fakefm1'); await sleep(4000); console.log('TRY unplugged', await ev(there));       // its port goes
-execSync('adb install -g fake-debug.apk'); wake();
-for (let i = 0; i < 30 && !/there/.test(await ev(there)); i++) await sleep(2000);                        // (a virtual phone is slow to list it)
-console.log('TRY plugged again', await ev(there));
+// a file of one's own, while the live picture runs: the firmware the make-believe FM-1 compares with
+const fw = execSync('unzip -p fake-debug.apk assets/pink-sloop.fwsc', { maxBuffer: 1 << 24 }).toString('base64');
+await ev(`(async()=>{const d=new DataTransfer();d.items.add(new File([Uint8Array.from(atob('${fw}'),c=>c.charCodeAt(0))],'essai.fwsc'));$('mf').files=d.files;await $('mf').onchange()})()`);
+console.log('TRY imported', await ev("$('mt').textContent+' / '+$('ms').value"), 'live:', await ev('!!live'));
 await ev("$('mb').click();$('mb').click()");
 let last = '';
 for (let i = 0; i < 600; i++) {
@@ -51,6 +48,14 @@ for (let i = 0; i < 600; i++) {
   if (!(await ev('flashing'))) break;
   await sleep(500);
 }
+await sleep(5000); console.log('TRY after the flash', await ev(there), 'live:', await ev('!!live'));
+const wake = () => sh('am start -n io.github.ginkyo111.fakefm1/.Wake');
+sh('pm disable-user --user 0 io.github.ginkyo111.fakefm1'); await sleep(10000); console.log('TRY silent', await ev(there));   // still listed, answers nothing
+sh('pm enable io.github.ginkyo111.fakefm1'); wake(); await sleep(8000); console.log('TRY speaks again', await ev(there));
+execSync('adb uninstall io.github.ginkyo111.fakefm1'); await sleep(4000); console.log('TRY unplugged', await ev(there));       // its port goes
+execSync('adb install -g fake-debug.apk'); wake();
+for (let i = 0; i < 30 && !/there/.test(await ev(there)); i++) await sleep(2000);                        // (a virtual phone is slow to list it)
+console.log('TRY plugged again', await ev(there));
 await sleep(4000);
 const son = (m, o) => ev(`Capacitor.nativePromise('Son','${m}',${JSON.stringify(o || {})}).then(JSON.stringify,e=>'refused: '+e.message)`);
 console.log('TRY sound, no USB', await son('start', { out: 'speaker' }));
@@ -64,7 +69,7 @@ sh('input keyevent 26'); await sleep(15000); const s3 = JSON.parse(await son('st
 console.log('TRY screen off, played', ((s3.out - s2.out) / s3.rate).toFixed(1), 's of 15');
 sh('am start -n io.github.ginkyo111.pinksloop/.MainActivity'); await sleep(3000); console.log('TRY in front', await ev('!document.hidden'));
 await son('stop'); console.log('TRY sound, stopped', await son('state'));
-console.log('TRY end', await ev("$('mt').textContent"), '|', await ev(there));
+console.log('TRY end', await ev(there));
 execSync('adb exec-out screencap -p > try-2.png');
 await ev("$('mi').click()"); await sleep(5000);                 // the phone's own file list opens
 console.log('TRY files', sh('dumpsys activity activities | grep -m1 -E "topResumedActivity|ResumedActivity"'));
