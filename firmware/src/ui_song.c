@@ -27,7 +27,7 @@ UI_SMALL static void song_screen_draw(void)
     const uint16_t *SC = MIX_COL;                   /* (a section is all the tracks: not an instrument's colour) */
     uint32_t sig = song_cursor + 17u * arrangement_enabled + 37u * song.playing +
                    71u * arrangement_clock.index + 127u * arrangement_clock.bar +
-                   257u * arrangement.count + 509u * song.g[G_BPM] + head_sig() * 31u;
+                   257u * arrangement.count + 509u * song.g[G_BPM] + head_sig() * 31u + (saved_t ? 40503u + saved_slot : 0u);
     char b[30];
     for (i = 0; i < arrangement.count; i++)
         sig = sig * 31u + arrangement.entry[i].scene + 7u * arrangement.entry[i].bars;
@@ -75,6 +75,8 @@ UI_SMALL static void song_screen_draw(void)
             fmt_int(b, e->bars);
             str_cpy(b + str_len(b), e->bars == 1 ? " bar" : " bars", 8);
             cv_text(60 + w + 6, 4, &FONT_S, used ? b : selected ? "empty: rec stores" : "empty", selected ? C_WHITE : jg_mix(sc, pal_bg, used ? 0 : 64));
+            if (saved_t && saved_slot == e->scene)      /* just stored */
+                cv_tick(214, 5, C_WHITE);
             if (arrangement_clock.running && arrangement_clock.index == pos) {
                 cv_rect(60, 18, (int32_t)(arrangement_clock.bar + 1u) * w / (e->bars ? e->bars : 1), 2, C_WHITE);
                 jg_dot(226, 11, 64, SC[1]);

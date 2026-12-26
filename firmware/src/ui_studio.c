@@ -218,6 +218,7 @@ UI_SMALL static uint32_t head_sig(void)
 {
     return song.playing * 3u + (song.playing ? (TSEL->seq_idx / 4u) * 7919u : 0u) + arrangement_enabled * 5u + song.rec * 1999u +
            (arrangement_clock.running ? arrangement_clock.index * 641u + arrangement_clock.bar * 10007u + arrangement_clock.phase / (FS * 60u) * 52361u + 1u : 0u) +
+           (song.rec ? cv_glow * 88883u : 0u) +
            song.sel * 13131u + (uint32_t)batt_shown() * 7777u + (usb.config && !usb.suspended) * 99991u;
 }
 /* the tracks' pictures (TRK_ART), small, a bit a point, 15 x 13: bars, a wave, a record, the drum */
@@ -235,7 +236,7 @@ UI_SMALL static void head_bar(char tile, uint16_t tc)
         if (HEAD_ART[song.sel & 3u][k / 15] >> (14 - k % 15) & 1u)
             cv_rect(84 + k % 15, y + 2 + k / 15, 1, 1, TE_COL[song.sel & 3u]);
     }
-    te_play_icon(104, y + 1, song.playing, !song.rec ? 0u : (song.rec >> song.sel) & 1u ? TE_RED : jg_mix(TE_RED, 0, 110));    /* (red: it records; dark: another track does) */
+    te_play_icon(104, y + 1, song.playing, !song.rec ? 0u : (song.rec >> song.sel) & 1u ? jg_mix(TE_RED, C_WHITE, cv_glow * 80) : jg_mix(TE_RED, 0, 110));    /* (red: it records, lighter on the beats; dark: another track does) */
     if (song.playing)                                   /* bar.beat in the selected track's loop */
         loop_pos(TSEL, b);
     cv_text(122, y + 1, &FONT_S, song.playing ? b : arrangement_enabled ? "song" : "loop", song.playing ? C_WHITE : TE_G3);
@@ -420,10 +421,41 @@ UI_SMALL static uint32_t step_force(const track_t *t, uint32_t p)
     }
     return !is_drum(t) && s->flags & SF_ACCENT ? 3u : f;
 }
+/* the four tracks' sound in the middle of their LEVEL bars: up at once, down softly; drawn alone, when it moves */
+static int32_t vis_lvl(int32_t a);                      /* ui_vis.c */
+UI_SMALL static void tracks_meters(uint32_t fresh)      /* fresh: a bit a track, its row was just drawn */
+{
+    static int16_t lvl[NTRK];
+    static uint8_t shown[NTRK];
+    uint32_t i;
+    for (i = 0; i < NTRK; i++) {
+        int32_t pk, v, set = (int32_t)(i == TRK_DRUM ? song.g[G_DRLVL] : trk[i].p[P_LEVEL]), fill = 2 + set * 28 / 127, x;
+        int off = trk_silent(&trk[i]) || !set;
+        uint16_t c = TE_COL[i];
+        fm1_irq_off();
+        pk = i == TRK_DRUM ? drums.peak : trk[i].peak;
+        if (i == TRK_DRUM)
+            drums.peak = 0;
+        else
+            trk[i].peak = 0;
+        fm1_irq_on();
+        v = off ? 0 : vis_lvl(pk);
+        v = lvl[i] = (int16_t)(v > lvl[i] * 7 / 8 ? v : lvl[i] * 7 / 8);
+        x = v * fill / 1000;
+        if (x == shown[i] && !((fresh >> i) & 1u && x))
+            continue;
+        shown[i] = (uint8_t)x;
+        cv_begin(28, 4, TE_G1);
+        if (!off)
+            cv_rect(0, 0, fill, 4, song.sel == i ? c : TE_G3);
+        cv_rect(0, 0, x, 4, song.sel == i ? C_WHITE : c);
+        cv_blit(203, 40 + i * 36 + 23);
+    }
+}
 UI_SMALL static void studio_tracks_draw(void)
 {
     static uint32_t head, rows[NTRK], tops[NTRK], footer;
-    uint32_t i, j;
+    uint32_t i, j, fresh = 0;
     int32_t sect = song.playing && live_sec >= 0 ? live_sec : (int32_t)song.g[G_SLOT] - 1;   /* (2.7.2) the section playing */
     te_header("tracks", TE_G3, &head, sect);
     for (i = 0; i < NTRK; i++) {
@@ -490,7 +522,9 @@ UI_SMALL static void studio_tracks_draw(void)
         if (!silent)
             cv_card(200, 22, 6 + (int32_t)level * 28 / 127, 6, 3, selected ? col : TE_G3);
         cv_blit_from(0, 40 + i * 36, low);
+        fresh |= 1u << i;
     }
+    tracks_meters(fresh);
     for (i = 0; i < NTRK; i++) {                       /* the pictures: only their tile is drawn again */
         uint32_t hit = (art_hit >> i) & 1u;
         if (hit) {

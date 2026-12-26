@@ -6,6 +6,7 @@
 #define FELUCCA_VERSION "PINK SLOOP 2.8.5"  /* (24 characters with "FELUCCA ": editor.c's limit; installers look for FELUCCA, SLOOP and the number) the beat machine firmware for the FM-1 (based on Felucca) */
 #endif
 static void project_save(uint32_t slot);
+static uint8_t saved_slot, saved_t;                 /* the section just stored, and frames left to show it */
 static void arrangement_save(void);
 static void panel_setup(void);
 static void project_load(uint32_t slot);

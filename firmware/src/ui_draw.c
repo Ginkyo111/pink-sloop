@@ -187,6 +187,45 @@ UI_SMALL static void graph_ruler(int32_t base)
 /* Matches voice.c: attack is linear, decay and release are exponential
  * (env += (target - env) * k each tick, ~99 % after the set time). Time
  * axis is the parameter value (the times themselves are exponential). */
+/* the light that runs on ENV's and LFO's curve: where the last note, the LFO, is; its column (-1: nothing sounds) */
+static int32_t dot_x;
+UI_SMALL static void graph_dot(const int16_t *y, uint16_t c)
+{
+    if (dot_x < 0)
+        return;
+    jg_oval(dot_x * 16 + 8, y[dot_x], 88, 88, 0, C_WHITE);
+    jg_oval(dot_x * 16 + 8, y[dot_x], 48, 48, 0, c);
+}
+UI_SMALL static void dot_find(const track_t *t, uint32_t graph)
+{
+    static uint32_t was, turn;
+    uint32_t i;
+    dot_x = -1;
+    if (graph == GR_LFO) {                               /* (two turns are drawn: one, then the other) */
+        uint32_t ph = t->lfo_ph - ((uint32_t)t->p[P_LPHASE] << 25);
+        turn ^= ph < was, was = ph;
+        dot_x = (int32_t)(ph / (0xFFFFFFFFu / 120u + 1u) + turn * 120u);
+    } else if (graph == GR_ADSR) {
+        const voice_t *v = 0;
+        for (i = 0; i < NVOICE; i++)
+            if (t->v[i].active && t->v[i].stage && t->v[i].stage < 4u && (!v || t->v[i].age > v->age))
+                v = &t->v[i];
+        if (v) {
+            int32_t a = 4 + t->p[P_ATK] * 50 / 127, d = 6 + t->p[P_DEC] * 50 / 127, r = 6 + t->p[P_REL] * 60 / 127;
+            int32_t sus = t->p[P_SUS] * 1000 / 127, l = v->env / 16778, e = 32768, n = v->stage == 3u ? r : d, x = 0;
+            if (v->stage == 1u) {
+                dot_x = 6 + a * l / 1000;
+                return;
+            }
+            for (; x < n; x++) {                        /* as far on the curve as it has fallen */
+                if ((v->stage == 3u ? sus * (e >> 5) >> 10 : sus + ((1000 - sus) * (e >> 5) >> 10)) <= l + 5)
+                    break;
+                e = (e * (32768 - 150733 / n)) >> 15;
+            }
+            dot_x = v->stage == 3u ? 232 - r + x : 6 + a + x;
+        }
+    }
+}
 UI_SMALL static void graph_adsr(const track_t *t, uint16_t c)
 {
     int32_t a = 4 + t->p[P_ATK] * 50 / 127, d = 6 + t->p[P_DEC] * 50 / 127, r = 6 + t->p[P_REL] * 60 / 127;
@@ -214,6 +253,7 @@ UI_SMALL static void graph_adsr(const track_t *t, uint16_t c)
     cv_curve(y, bot, c);
     cv_node(x1, y[x1] >> 4, C_WHITE), cv_node(x1 + d, y[x1 + d] >> 4, C_WHITE);     /* the knobs' points */
     cv_node(x3, y[x3] >> 4, C_WHITE), cv_node(232, y[232] >> 4, C_WHITE);
+    graph_dot(y, c);
 #undef EGY
 }
 
@@ -229,6 +269,7 @@ UI_SMALL static void graph_lfo(const track_t *t, uint16_t c)
     }
     graph_ruler(50);
     cv_curve(w, 50, c);
+    graph_dot(w, c);
 }
 
 UI_SMALL static void graph_steps(const track_t *t, uint16_t c)
@@ -479,6 +520,8 @@ UI_SMALL static uint32_t graph_signature(void)
     }
     if (pg->graph == GR_SLCR && t->p[P_SLCR])        /* the SLICER's step playing */
         h ^= (sl[song.sel].idx + 1u) * 2654435761u;
+    if (pg->graph == GR_SLOTS && saved_t)
+        h ^= 40503u + saved_slot;
     if (pg->graph == GR_SLOTS)                       /* (a checksum over each slot) */
         for (i = 0; i < 4u; i++)
             h ^= (uint32_t)project_used(i) << (20u + i);
@@ -566,6 +609,8 @@ UI_SMALL static void graph_slots(void)
             cv_tile(7, y - 1, 22, 18, k);
         cv_text(14, y, &FONT_S, b, project_used(i) ? C_INK : k);
         cv_text(40, y, &FONT_S, project_used(i) ? "USED" : "EMPTY", project_used(i) ? (sel ? C_WHITE : C_HI) : C_DIM);
+        if (saved_t && saved_slot == i)                 /* just stored */
+            cv_tick(214, y + 1, C_WHITE);
     }
 }
 
@@ -696,6 +741,17 @@ UI_SMALL static void graph_big(uint32_t row)
     }
 }
 
+/* a red card of TOOLS waiting for its second turn: the time left to turn, shrinking */
+UI_SMALL static void arm_bar(void)
+{
+    uint32_t c;
+    for (c = 0; c < 4u; c++)
+        if (big_k[c] == BK_GO && ui.big_l[c][0] && !ui.big_u[c][0]) {
+            cv_begin(104, 3, jg_mix(0, TE_RED, 110));
+            cv_rect(0, 0, 104 * ui.arm_t / 90, 3, C_WHITE);
+            cv_blit(c & 1u ? 128 : 8, COL_Y + (c >> 1) * 88u + 80u);
+        }
+}
 UI_SMALL static void draw_graph(void)
 {
     static uint8_t dark;                              /* the ground as drawn (cv_glow) */
@@ -703,8 +759,15 @@ UI_SMALL static void draw_graph(void)
     const track_t *t = TSEL;
     uint16_t c = TE_COL[song.sel & 3u];               /* LIVE: the curves in the track's colour */
     uint32_t sig, top, drum_note = is_drum(t) && !page_for_drum(pg);
+    int32_t x;
+    static int32_t dot_was;
+    int same;                                        /* only the light moved */
     sig = graph_signature();
-    if (!ui.force && sig == ui.graph_sig)
+    dot_find(t, drum_note ? GR_NONE : pg->graph);
+    same = !ui.force && sig == ui.graph_sig;
+    if (same && ui.arm_t && big_now())
+        arm_bar();
+    if (same && dot_x == dot_was)
         return;
     ui.graph_sig = sig;
     if (big_now()) {                                 /* from under the bar down to the foot, in two bands */
@@ -779,6 +842,18 @@ UI_SMALL static void draw_graph(void)
         cv_ink = 0;
         cv_text(x + 4, 30, &FONT_S, ui.focus_u, C_DIM);
     }
+    if (same) {                                       /* the columns between where the light was and is: packed, sent */
+        int32_t a = dot_x < 0 ? dot_was : dot_was < 0 || dot_x < dot_was ? dot_x : dot_was, b = dot_x > dot_was ? dot_x : dot_was, y, n;
+        uint16_t *d = cv_px;
+        a = a < 7 ? 0 : a - 7, b = b > 232 ? 240 : b + 8, n = b - a;
+        for (y = G_OY; y < H_GRAPH; y++)
+            for (x = 0; x < n; x++)
+                *d++ = cv_px[y * 240 + a + x];
+        lcd_blit((uint32_t)a, Y_GRAPH + G_OY, (uint32_t)n, H_GRAPH - G_OY, cv_px);
+        dot_was = dot_x;
+        return;
+    }
+    dot_was = dot_x;
     /* graphs keep out of the top G_OY rows: skip them unless something is (or was) there */
     cv_blit_from(0, Y_GRAPH, top || ui.graph_top || ui.force || cv_glow != dark ? 0u : G_OY);
     dark = cv_glow;
@@ -1019,6 +1094,8 @@ UI_SMALL static void ui_timers(void)
         ui.arm = 0;
     if (ui.hot_t)
         ui.hot_t--;
+    if (saved_t)
+        saved_t--;
 }
 
 static void vis_draw(void);                     /* ui_vis.c */

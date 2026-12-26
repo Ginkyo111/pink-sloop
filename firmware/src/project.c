@@ -592,10 +592,11 @@ UI_SMALL static void project_save(uint32_t slot)
         if (st_save(OBJ_PROJECT0 + (slot & 3u), p, sizeof *p))
             ui_message("SAVE ERROR");
         else
-            ui_say("SAVED SECTION ", SEC_NAME[slot & 3u]);
+            ui_say("SAVED SECTION ", SEC_NAME[slot & 3u]), saved_slot = (uint8_t)(slot & 3u), saved_t = 60;
         return;
     }
 #endif
+    saved_slot = (uint8_t)(slot & 3u), saved_t = 60;
     ui_message("SAVED (RAM)");
 }
 

@@ -112,6 +112,13 @@ UI_SMALL static void cv_knob(int32_t x, int32_t y, uint32_t k, uint16_t c)
     cv_card(x, y, 12, 13, 2, c);
     cv_text(x + 2, y - 1, &FONT_S, b, C_BLACK);
 }
+/* a tick: done */
+UI_SMALL static void cv_tick(int32_t x, int32_t y, uint16_t c)
+{
+    int32_t i;
+    for (i = 0; i < 12; i++)
+        cv_rect(x + i, y + (i < 4 ? 5 + i : 11 - i), 2, 3, c);
+}
 /* a gauge: a thin groove, the fill, a bead; ratio 0..1000 */
 UI_SMALL static void cv_gauge(int32_t x, int32_t y, int32_t w, int32_t ratio, uint16_t c, int live)
 {
