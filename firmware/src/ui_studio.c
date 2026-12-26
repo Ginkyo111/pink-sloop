@@ -181,7 +181,7 @@ UI_SMALL static void loop_pos(const track_t *t, char *b)
     b[k + 2] = 0;
 }
 
-/* the top bar, one and the same grid on every screen: the BPM at the left (its own type), the selected track's
+/* the top bar, one and the same grid on every screen: the metronome, the BPM (its own type), the selected track's
  * picture, play / stop (red while recording), the place in the loop, the section's letter (TRACKS), the battery at the right. Its rows
  * never change: nothing in it moves from a screen to the next */
 static int32_t batt_shown(void);   /* ui_draw.c */
@@ -190,20 +190,25 @@ UI_SMALL static uint32_t head_sig(void)
     return song.playing * 3u + (song.playing ? (TSEL->seq_idx / 4u) * 7919u : 0u) + arrangement_enabled * 5u + song.rec * 1999u +
            song.sel * 13131u + (uint32_t)batt_shown() * 7777u + (usb.config && !usb.suspended) * 99991u;
 }
-/* the tracks' pictures (TRK_ART), small, a bit a point, 15 x 13: bars, a wave, notes, the drum */
-static const uint16_t HEAD_ART[4][13] = {
+/* the tracks' pictures (TRK_ART), small, a bit a point, 15 x 13: bars, a wave, notes, the drum; the
+ * metronome before the BPM */
+static const uint16_t HEAD_ART[5][13] = {
     {0x0700, 0x0700, 0x0700, 0x0770, 0x0770, 0x0770, 0x7770, 0x7770, 0x7777, 0x7777, 0x7777, 0x7777, 0x7777},
     {0x0000, 0x1C00, 0x3E00, 0x3600, 0x6300, 0x6303, 0x6303, 0x0303, 0x0186, 0x0186, 0x00DC, 0x00F8, 0x0070},
     {0x07FF, 0x07FF, 0x0603, 0x0603, 0x0603, 0x0603, 0x0603, 0x0603, 0x3E1F, 0x7E3F, 0x7E3F, 0x3C1E, 0x0000},
-    {0x6003, 0x3006, 0x180C, 0x0C18, 0x0FF8, 0x3FFE, 0x0FF8, 0x6003, 0x780F, 0x7FFF, 0x7FFF, 0x3FFE, 0x0FF8}};
+    {0x6003, 0x3006, 0x180C, 0x0C18, 0x0FF8, 0x3FFE, 0x0FF8, 0x6003, 0x780F, 0x7FFF, 0x7FFF, 0x3FFE, 0x0FF8},
+    {0x03E0, 0x03E2, 0x07F4, 0x07E8, 0x07D8, 0x0FBC, 0x0F7C, 0x0EFC, 0x1DFC, 0x1FFC, 0x3FFE, 0x2002, 0x3FFE}};
 UI_SMALL static void head_bar(char tile, uint16_t tc)
 {
     enum { y = 1 };
     char b[12];
     int32_t lvl = batt_shown(), k, usb_on = usb.config && !usb.suspended;
-    for (k = 0; k < 13 * 15; k++)                       /* the selected track's picture */
+    for (k = 0; k < 13 * 15; k++) {                     /* the metronome, the selected track's picture */
+        if (HEAD_ART[4][k / 15] >> (14 - k % 15) & 1u)
+            cv_rect(3 + k % 15, y + 2 + k / 15, 1, 1, C_AMB);
         if (HEAD_ART[song.sel & 3u][k / 15] >> (14 - k % 15) & 1u)
             cv_rect(84 + k % 15, y + 2 + k / 15, 1, 1, TE_COL[song.sel & 3u]);
+    }
     te_play_icon(104, y + 1, song.playing, !song.rec ? 0u : (song.rec >> song.sel) & 1u ? TE_RED : jg_mix(TE_RED, 0, 110));    /* (red: it records; dark: another track does) */
     if (song.playing)                                   /* bar.beat in the selected track's loop */
         loop_pos(TSEL, b);
@@ -250,8 +255,7 @@ UI_SMALL static void te_header(const char *title, uint16_t tc, uint32_t *cache, 
     *cache = sig;
     cv_begin(240, 40, C_BLACK);
     fmt_int(b, song.g[G_BPM]);
-    cv_text(4, 4, &FONT_L, b, ui.bpm_t ? C_WHITE : TE_G4);
-    cv_text(4 + text_w(&FONT_L, b) + 4, 20, &FONT_S, "bpm", TE_G3);
+    cv_text(21, 4, &FONT_L, b, ui.bpm_t ? C_WHITE : TE_G4);
     head_bar(sect >= 0 ? (char)('A' + (sect & 3)) : 0, playing ? TE_COL[sect & 3] : TE_MID[sect & 3]);
     for (k = 0; k < 4u; k++)                           /* the four beats of the bar */
         if (playing && beat % 4u == k) {

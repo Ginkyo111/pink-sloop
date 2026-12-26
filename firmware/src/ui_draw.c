@@ -64,15 +64,15 @@ UI_SMALL static void draw_head(void)
         return;
     }
     fmt_int(b, song.g[G_BPM]);
-    x = cv_text(4, 2, &FONT_S, b, ui.bpm_t ? C_WHITE : C_HI) + 4;   /* white while SELECT turns it */
+    x = cv_text(21, 2, &FONT_S, b, ui.bpm_t ? C_WHITE : C_HI);   /* white while SELECT turns it */
     if (mlu.on) {                                     /* MIDI LEARN on (2.6, GLO + F#3) */
         cv_text(x, 2, &FONT_S, "LEARN", C_AMB);
-    } else if (song.octave) {                         /* (the keys moved: in the unit's place) */
-        str_cpy(b, song.octave > 0 ? "oct+" : "oct", 5);
-        fmt_int(b + str_len(b), song.octave);
-        cv_text(x, 2, &FONT_S, b, C_HI);
-    } else {
-        cv_text(x, 2, &FONT_S, "bpm", C_GRAY);
+    } else if (song.octave) {                         /* the keys moved: an arrow up or down, the octaves */
+        int32_t k, up = song.octave > 0;
+        for (k = 0; k < 5; k++)
+            cv_rect(x + 10 - k, up ? 7 + k : 11 - k, 2 * k + 1, 1, C_AMB);
+        fmt_int(b, up ? song.octave : -song.octave);
+        cv_text(x + 17, 2, &FONT_S, b, C_HI);
     }
     head_bar(0, 0);
     cv_rule(19);
