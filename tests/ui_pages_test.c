@@ -706,8 +706,9 @@ int main(int argc, char **argv)
         song.octave = 0;
         lights_notes = 0;
         trk[0].v[0].active = 1; trk[0].v[0].gate = 1; trk[0].v[0].stage = 1; trk[0].v[0].note = 60;
-        frame();
-        check((keys_lit() & (1u << 7)) == 0, "NOTES off: a sounding synth voice lights no key");
+        open_family(FAM_GLO); frame();
+        check((keys_lit() & (1u << 7)) == 0, "NOTES off, away from HOME: a sounding synth voice lights no key");
+        go_home(); frame();
         ui.menu = 1; ui.menu_sel = MI_NOTES; ui.force = 1; frame();
         encs[panel.enc[EN_K1 + mi_row(ui.menu_sel)]] = 1; frame();
         check(lights_notes == 1u, "menu NOTES: its knob (KNOB 3) right: ON");
@@ -760,6 +761,19 @@ int main(int argc, char **argv)
         frame();
         check((keys_lit() & (1u << 19)) != 0 && (keys_lit() & (1u << 7)) == 0, "NOTES on: the octave moves the lit key");
         song.octave = 0;
+        {   /* HOME: the selected line's notes light their keys without NOTES; a deep one on the nearest octave */
+            uint8_t pg0 = ui.page, n0 = trk[0].v[0].note, l0 = lights_notes, home, other, deep;
+            lights_notes = 0;
+            studio_open(SC_TRK);
+            home = (uint8_t)((keys_lit() >> 7) & 1u);
+            trk[0].v[0].note = (uint8_t)(n0 - 36u);
+            deep = (uint8_t)((keys_lit() >> 7) & 1u);
+            trk[0].v[0].note = n0;
+            open_family(FAM_GLO);
+            other = (uint8_t)((keys_lit() >> 7) & 1u);
+            ui.page = pg0; lights_notes = l0; ui.force = 1; frame();
+            check(home && deep && !other, "HOME: the selected line lights the keys it plays, a deep note on the nearest octave");
+        }
         trk[0].v[0].gate = 0; trk[0].v[0].stage = 3;
         frame();
         check((keys_lit() & (1u << 7)) == 0, "NOTES on: the release turns the key off");

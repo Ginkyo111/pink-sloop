@@ -478,8 +478,23 @@ UI_SMALL static uint16_t lvl_col(uint32_t lvl)                   /* a hit's colo
     return lvl == LV_GHOST ? TE_DIM[3] : lvl == LV_SOFT ? TE_MID[3] : lvl == LV_HARD ? C_WHITE : TE_DRUM;
 }
 static uint16_t pad_lit[DRUM_LANES];                   /* pads and key LEDs: frames left lit */
-static uint8_t key_lit[27];                             /* menu NOTES, a synth track: frames its key stays lit */
+static uint8_t key_lit[27];                             /* HOME, menu NOTES; a synth track: frames its key stays lit */
 static uint8_t key_lit_trk = 0xFF;                      /* (the track key_lit is for) */
+/* the keys that play a note; one out of the keyboard's reach (a deep bass): the same note on the nearest octave */
+UI_SMALL static uint32_t keys_of_note(const track_t *t, uint32_t note)
+{
+    uint32_t k, m = 0, near = 0, best = 128;
+    for (k = 0; k < 27u; k++) {
+        uint32_t n = kb_map(t, k), d = n > note ? n - note : note - n;
+        if (n > 127u || d % 12u)
+            continue;
+        if (!d)
+            m |= 1u << k;
+        else if (d < best)
+            best = d, near = 1u << k;
+    }
+    return m ? m : near;
+}
 UI_SMALL static void pads_tick(void)                             /* once a frame: the hits since the last one */
 {
     uint32_t i, hits, n[NPART][4], k, w;
@@ -506,11 +521,13 @@ UI_SMALL static void pads_tick(void)                             /* once a frame
         if (key_lit[k])
             key_lit[k]--;
     if (song.sel < NPART && (n[song.sel][0] | n[song.sel][1] | n[song.sel][2] | n[song.sel][3]))
-        for (k = 0; k < 27u; k++) {
-            uint32_t note = kb_map(TSEL, k);
-            if (note < 128u && (n[song.sel][note >> 5] >> (note & 31u)) & 1u)
-                key_lit[k] = 6;
-        }
+        for (i = 0; i < 128u; i++)
+            if ((n[song.sel][i >> 5] >> (i & 31u)) & 1u) {
+                uint32_t m = keys_of_note(TSEL, i);
+                for (k = 0; k < 27u; k++)
+                    if ((m >> k) & 1u)
+                        key_lit[k] = 6;
+            }
 }
 
 UI_SMALL static void drum_screen_draw(void)

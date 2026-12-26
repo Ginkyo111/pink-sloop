@@ -63,12 +63,8 @@ UI_SMALL static uint32_t keys_sounding(const track_t *t)
     }
     for (i = 0; i < NVOICE; i++) {
         const voice_t *v = &t->v[i];
-        if (v->active && v->gate && v->stage <= 2) {
-            uint32_t k, note = v->note;
-            for (k = 0; k < 27u; k++)
-                if (kb_map(t, k) == note)
-                    m |= 1u << k;
-        }
+        if (v->active && v->gate && v->stage <= 2)
+            m |= keys_of_note(t, v->note);
     }
     if (t == TSEL)                                 /* + the notes just started, a few frames (pads_tick) */
         for (i = 0; i < 27u; i++)
@@ -162,7 +158,8 @@ UI_SMALL static uint32_t keys_lit(void)
         return m | fm1_in.notes | 1u << drum_black_key(drum_lane);   /* (2.7.1) its sound's black key */
     }
     m = fm1_in.notes;
-    if (is_drum(t) || lights_notes)                /* the drum track: each hit lights its key; NOTES: the synths too */
+    /* the drum track: each hit lights its key; HOME (the selected line plays the keys) and menu NOTES: the synths too */
+    if (is_drum(t) || lights_notes || (cur_page()->scope == SC_TRK && !ui.menu))
         m |= keys_sounding(t);
     return m;
 }
