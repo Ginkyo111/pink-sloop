@@ -35,7 +35,9 @@ const wake = () => sh('am start -n io.github.ginkyo111.fakefm1/.Wake');
 sh('pm disable-user --user 0 io.github.ginkyo111.fakefm1'); await sleep(10000); console.log('TRY silent', await ev(there));   // still listed, answers nothing
 sh('pm enable io.github.ginkyo111.fakefm1'); wake(); await sleep(8000); console.log('TRY speaks again', await ev(there));
 execSync('adb uninstall io.github.ginkyo111.fakefm1'); await sleep(4000); console.log('TRY unplugged', await ev(there));       // its port goes
-execSync('adb install -g fake-debug.apk'); wake(); await sleep(8000); console.log('TRY plugged again', await ev(there));
+execSync('adb install -g fake-debug.apk'); wake();
+for (let i = 0; i < 30 && !/there/.test(await ev(there)); i++) await sleep(2000);                        // (a virtual phone is slow to list it)
+console.log('TRY plugged again', await ev(there));
 await ev("$('mb').click();$('mb').click()");
 let last = '';
 for (let i = 0; i < 600; i++) {

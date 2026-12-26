@@ -33,7 +33,7 @@ public class SonPlugin extends Plugin {
         volatile String why = "";
         volatile float peak;
         volatile int waiting, target, dry, rate;
-        volatile long in, out;
+        volatile long in, out, dropped;
         volatile double step = 1;
         Thread thread;
     }
@@ -96,7 +96,7 @@ public class SonPlugin extends Plugin {
         JSObject o = new JSObject();
         if (r == null) { call.resolve(o.put("on", false).put("why", "")); return; }
         o.put("on", r.on).put("why", r.why).put("peak", r.peak).put("ms", r.rate == 0 ? 0 : r.waiting * 1000 / r.rate).put("target", r.rate == 0 ? 0 : r.target * 1000 / r.rate)
-            .put("dry", r.dry).put("in", r.in).put("out", r.out).put("step", r.step).put("rate", r.rate);
+            .put("dry", r.dry).put("dropped", r.dropped).put("in", r.in).put("out", r.out).put("step", r.step).put("rate", r.rate);
         r.peak = 0;
         call.resolve(o);
     }
@@ -151,13 +151,14 @@ public class SonPlugin extends Plugin {
             if (play.getState() != AudioTrack.STATE_INITIALIZED) { call.reject("sortie"); return; }
             if (speaker) play.setPreferredDevice(find(m, false));
             play.setVolume(0);
+            if (Build.VERSION.SDK_INT >= 31) play.setStartThresholdInFrames(rate / 100);     // (else it plays once its whole room is full)
             r.rate = rate;
             int block = rate / 200, most = rate / 8;                            // 5 ms at a time; at most 125 ms waiting
             Glide g = new Glide(rate * 30 / 1000);
             short[] in = new short[block * 2], out = new short[2 * (block + block / 100 + 2)], quiet = new short[most * 2];
             long written = play.write(quiet, 0, g.target * 2) / 2, head = 0;
-            int lastHead = 0, checks = 0, unknown = 0, calm = 0;
-            boolean heard = false, sure = false;
+            int lastHead = 0, checks = 0, unknown = 0, still = 0;
+            boolean heard = false, sure = false, drop = false;
             play.play();
             while (r.go) {
                 int n = rec.read(in, 0, in.length) / 2;
@@ -171,19 +172,20 @@ public class SonPlugin extends Plugin {
                 }
                 if (sure && !heard) { heard = true; if (!trial) play.setVolume(1); r.on = true; call.resolve(new JSObject().put("name", from == null ? "" : String.valueOf(from.getProductName()))); }
                 int h = play.getPlaybackHeadPosition();
+                still = h == lastHead ? still + 1 : 0;                          // not moving: it waits for more, nothing may be dropped
                 head += h - lastHead;                                           // (the 32 bits may wrap)
                 lastHead = h;
                 int waiting = (int) (written - head);
                 if (waiting < block / 2) {                                      // dry: a little more kept from now on
                     r.dry++;
-                    calm = 0;
+                    drop = false;
                     g.target = Math.min(most * 3 / 4, g.target + rate / 200);
                     int add = Math.max(0, g.target - Math.max(0, waiting));
                     written += Math.max(0, play.write(quiet, 0, add * 2) / 2);
                     g.level = g.target;
-                } else if (waiting > g.target + rate / 20) {                    // far too much (the phone was busy): this block is dropped
-                    if (++calm > 4) { g.level = g.target; continue; }
-                } else calm = 0;
+                } else if (still > 20 || waiting <= g.target + block) drop = false;
+                else if (head > 0 && still <= 20 && waiting > g.target + rate / 20) drop = true;      // far too much (the start, the phone was busy)
+                if (drop) { g.level = g.target; r.dropped += n; continue; }
                 g.steer(waiting);
                 float pk = r.peak;
                 for (int i = 0; i < 2 * n; i++) pk = Math.max(pk, Math.abs(in[i]) / 32768f);
