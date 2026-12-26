@@ -2,6 +2,9 @@ package io.github.ginkyo111.pinksloop;
 
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.Log;
 import android.view.View;
 import android.view.WindowManager;
 import androidx.core.view.WindowCompat;
@@ -20,6 +23,7 @@ public class MainActivity extends BridgeActivity {
         String pages = MajPlugin.choose(this);      // newer pages fetched from the project's releases
         if (pages != null) bridgeBuilder.setServerPath(new ServerPath(ServerPath.PathType.BASE_PATH, pages));
         super.onCreate(state);
+        guard();
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
@@ -37,6 +41,25 @@ public class MainActivity extends BridgeActivity {
             getWindow().setAttributes(p);
         }
         hideBars();
+    }
+
+    /**
+     * The web view's MIDI opens a device as it is told of it, and throws on the main thread if the device has left again
+     * meanwhile - as an FM-1 that restarts during its update may. That one error is let go; every other one is not.
+     */
+    private static boolean guarded;
+    private static void guard() {
+        if (guarded) return;
+        guarded = true;
+        new Handler(Looper.getMainLooper()).post(() -> {
+            while (true) {
+                try { Looper.loop(); return; }
+                catch (IllegalArgumentException e) {
+                    if (!String.valueOf(e.getMessage()).startsWith("device does not exist")) throw e;
+                    Log.w("PinkSloop", "a MIDI device left as it was opened");
+                }
+            }
+        });
     }
 
     @Override
