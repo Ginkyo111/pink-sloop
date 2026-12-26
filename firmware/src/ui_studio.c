@@ -176,14 +176,13 @@ UI_SMALL static void head_line(int32_t y)
     uint32_t song_on = arrangement_clock.running, len = song_on ? e->bars * 16u : (uint32_t)clamp(TSEL->p[P_SLEN], 1, NSTEP), k;
     uint32_t pos = song_on ? arrangement_clock.bar * 16u + arrangement_clock.phase / (FS * 15u) : TSEL->seq_idx % len;
     int32_t w = song.playing ? (int32_t)((pos + 1u) * 240u / len) : 0;
-    uint16_t c = song_on ? MIX_COL[e->scene & 3u] : TE_COL[song.sel & 3u];
-    uint32_t sig = ((uint32_t)w * 1031u + len) * 1031u + c * 31u + (uint32_t)y;
+    uint32_t sig = ((uint32_t)w * 1031u + len) * 1031u + (uint32_t)y;
     if (!ui.force && sig == cache)
         return;
     cache = sig;
     cv_begin(240, 2, C_BLACK);
     cv_rect(0, 0, 240, 2, pal[0]);
-    cv_rect(0, 0, w, 2, c);
+    cv_rect(0, 0, w, 2, RGB(160, 160, 160));           /* (grey on every page and in every theme) */
     for (k = 16; k < len && len <= 256u; k += 16u)
         cv_rect((int32_t)(k * 240u / len) - 1, 0, 2, 2, C_BLACK);
     if (w)
