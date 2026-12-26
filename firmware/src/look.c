@@ -96,10 +96,16 @@ UI_SMALL static void cv_card(int32_t x, int32_t y, int32_t w, int32_t h, int32_t
 /* a lit key in colour c; a quiet panel (tinted by c, t of 256) */
 UI_SMALL static void cv_tile(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c) { cv_card(x, y, w, h, h < 12 ? 2 : 4, c); }
 static uint8_t cv_glow;                              /* the cards' ground on the bar's first beat: 2 lit, 1 a little, 0 (ui_draw) */
-UI_SMALL static uint16_t cv_ground(uint16_t c)          /* (brighter in its own hue; they are dark: nothing overflows) */
+UI_SMALL static uint16_t cv_ground(uint16_t c)          /* (its colour alone rises, not the grey in it: more vivid, never paler) */
 {
-    uint32_t k = 16u + cv_glow * 7u;
-    return (uint16_t)((((c & 0xF81Fu) * k + 0x400Fu) >> 4 & 0xF81Fu) | (((c & 0x07E0u) * k + 0x100u) >> 4 & 0x07E0u));
+    int32_t v[3] = {(c >> 11) * 2, (c >> 5) & 63, (c & 31) * 2}, m = 63, t = 0, a, i;
+    for (i = 0; i < 3; i++)
+        m = v[i] < m ? v[i] : m, t = v[i] > t ? v[i] : t;
+    t -= m;                                             /* how much colour it has; what it gains (as much on a dark card as on a vivid one) */
+    a = (t * 5 / 4 < 7 ? t * 5 / 4 : 7) * cv_glow;
+    for (i = 0; t && i < 3; i++)
+        v[i] = clamp(v[i] + (v[i] - m) * a / t, 0, 63);
+    return (uint16_t)((v[0] >> 1) << 11 | v[1] << 5 | v[2] >> 1);
 }
 UI_SMALL static void cv_panel(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c, int32_t t)
 {
