@@ -102,7 +102,7 @@ UI_SMALL static uint16_t cv_ground(uint16_t c)          /* (its colour alone ris
     for (i = 0; i < 3; i++)
         m = v[i] < m ? v[i] : m, t = v[i] > t ? v[i] : t;
     t -= m;                                             /* how much colour it has; what it gains (as much on a dark card as on a vivid one) */
-    a = (t * 5 / 4 < 7 ? t * 5 / 4 : 7) * cv_glow;
+    a = (t * 5 / 8 < 3 ? t * 5 / 8 : 3) * cv_glow;
     for (i = 0; t && i < 3; i++)
         v[i] += (v[i] - m) * a / t;                     /* (these grounds are dark: nothing overflows) */
     return (uint16_t)((v[0] >> 1) << 11 | v[1] << 5 | v[2] >> 1);

@@ -492,7 +492,7 @@ UI_SMALL static void vis_scene(void)
         }
     }
     if (!road && song.playing)
-        lit = 8 - (int32_t)(vis_ahead & 1023u) / 14;
+        lit = 3 - (int32_t)(vis_ahead & 1023u) / 37;
     lcd_sync();
     cv_free = 1;
     for (pass = 0; pass < n; pass++) {

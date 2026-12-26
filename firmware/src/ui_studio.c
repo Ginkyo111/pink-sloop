@@ -589,7 +589,7 @@ UI_SMALL static void studio_tracks_draw(void)
                     int32_t tall = TALL[f - 1u];
                     cv_card(f < 2u ? sx + 2 : sx, 30 - tall, f < 2u ? 4 : 8, tall, f > 2u ? 2 : 0, jg_mix(silent ? TE_G3 : at ? C_WHITE : f < 2u ? jg_mix(pal_bg, col, 210)
                                                                               : selected || i == TRK_DRUM ? col : jg_mix(dim, col, 220),
-                                                                              C_WHITE, song.playing && pos < 3u ? 165 - (int32_t)pos * 55 : 0));
+                                                                              C_WHITE, song.playing && pos < 3u ? 75 - (int32_t)pos * 25 : 0));
                     if (f > 3u && !silent)
                         cv_rect(sx + 1, 20, 6, 3, C_WHITE);
                 }
