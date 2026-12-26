@@ -27,31 +27,32 @@ html,body{margin:0;height:100%;background:#000;color:#eee;font:13px system-ui,sa
 #rel select{display:block;width:100%;height:44px;margin-top:4px;border-radius:10px;border:1px solid #6b5f55;background:#120e0c;color:#fff;font:16px system-ui;padding:0 8px}
 #rel button{width:100%;height:44px;border:0;border-radius:22px;font:600 15px system-ui;color:#1c1713;background:linear-gradient(#fffaf0,#d3c29a)}
 #rel button:focus-visible,#rel select:focus-visible{outline:2px solid #fff;outline-offset:2px}
-#lv{height:8px;border-radius:4px;background:#000;overflow:hidden;margin:0 0 12px}#lv i{display:block;height:100%;width:100%;background:#8fd0ff;transform:scaleX(0);transform-origin:0 0}
+#lv{height:8px;border-radius:4px;background:#000;overflow:hidden;margin:0 0 12px}#lv i{display:block;height:100%;width:100%;background:#fff;transform:scaleX(0);transform-origin:0 0}
 @media(max-height:385px){.wide #bar button{width:38px;height:38px}.wide #bar{gap:6px}}
 #stage{position:absolute;inset:60px 0 0}
 .wide #stage{inset:0 env(safe-area-inset-right,0px) 0 calc(60px + env(safe-area-inset-left,0px))}
 #dev{position:absolute;left:50%;top:50%;width:904px;height:566px}
 #dev>*{position:absolute}
 #base{left:-40px;top:-40px;width:984px;height:646px;background:var(--b) 0 0/100% 100%;clip-path:inset(62.4px round 37.6px)}
-#c{left:272px;top:84px;width:150px;height:150px;image-rendering:pixelated;pointer-events:none;border-radius:2px;box-shadow:0 0 14px rgba(150,170,255,.10)}
+#c{left:272px;top:84px;width:150px;height:150px;image-rendering:pixelated;pointer-events:none;}
+#blk{display:none;left:247px;top:59px;width:201px;height:201px;border-radius:17px;background:#000}
+.dark #blk{display:block}
 #glass{left:247px;top:59px;width:201px;height:201px;border-radius:17px;pointer-events:none;overflow:hidden;box-shadow:inset 1px 1px 1px rgba(255,255,255,.22),inset -1px -1px 1px rgba(255,255,255,.06)}
 .cap{background:var(--p);background-size:984px 646px;opacity:0;pointer-events:none}
 .lit{background:url(@LIGHT@);background-size:448px 188px;opacity:0;pointer-events:none}
 .dial{width:48px;height:48px;border-radius:50%;clip-path:circle(22px);background:url(@KNOB@);background-size:960px 48px;pointer-events:none}
 #night{position:absolute;inset:0;background:var(--nb) 0 0/100% 100%;opacity:0;transition:opacity .5s;pointer-events:none}
 #halo{clip-path:inset(43px 0 0);left:167px;top:-21px;width:361px;height:361px;opacity:0;pointer-events:none;-webkit-mask-image:radial-gradient(closest-side,#000 40%,rgba(0,0,0,.35) 62%,transparent);mask-image:radial-gradient(closest-side,#000 40%,rgba(0,0,0,.35) 62%,transparent)}
-.lit i{display:none;position:absolute;inset:-26px -34px;background:radial-gradient(closest-side,rgba(120,180,255,.30),rgba(100,165,255,.10) 45%,transparent)}
+.lit i{display:none;position:absolute;inset:-26px -34px;background:radial-gradient(closest-side,rgba(255,255,255,.22),rgba(255,255,255,.07) 45%,transparent)}
 .lit.red i{background:radial-gradient(closest-side,rgba(255,60,40,.34),rgba(255,40,30,.10) 45%,transparent)}
 .dark #night{opacity:1}
-.dark #halo{opacity:.17}
-.dark #glass{opacity:.28}
-.dark #c{box-shadow:0 0 26px 3px rgba(140,160,255,.16)}
+.dark #halo{opacity:.13}
+.dark #glass{opacity:.16}
 .dark .cap{background-image:var(--np)}
 .dark .dial{background-image:url(@KNOBN@)}
 .dark .lit i{display:block}
-.dark #bar button{color:#a9b6d0;background:radial-gradient(circle at 36% 28%,#20242e,#0e1016 60%,#08090d);box-shadow:inset 0 1px 1px rgba(255,255,255,.10),0 3px 7px #000}
-.dark #bar button.on{color:#e9f3ff;box-shadow:inset 0 0 0 1.5px #8fbaff,0 0 14px rgba(110,170,255,.55)}
+.dark #bar button{color:#c4c4c4;background:radial-gradient(circle at 36% 28%,#262626,#111 60%,#090909);box-shadow:inset 0 1px 1px rgba(255,255,255,.10),0 3px 7px #000}
+.dark #bar button.on{color:#fff;box-shadow:inset 0 0 0 1.5px #fff,0 0 14px rgba(255,255,255,.4)}
 .hit{cursor:pointer;touch-action:none}
 '''
 for k,f in [('BASE','f/b0'),('PRESS','f/p0'),('LIGHT','light'),('KNOB','knob'),('BASEN','f/nb0'),('PRESSN','f/np0'),('KNOBN','nknob')]: css=css.replace('@%s@'%k,'data:image/webp;base64,'+b(D+f+'.webp'))
@@ -59,7 +60,7 @@ s=s[:i]+css+s[j:]
 s=s.replace('lock=false,','').replace('held.forEach(f=>f());held=[];boot()','held.forEach(f=>f());boot()');assert 'held=[];' in s
 s=s.replace('user-scalable=no">','user-scalable=no,viewport-fit=cover">',1)
 s=s.replace('</title>','</title>\n<meta name="claude:search" content="A photorealistic FM-1 synthesizer simulator that runs in the browser: cream plastic body, black rubber keys and buttons, knurled knobs and a glass screen on pure black. Eight case colours, full screen, and a night mode where the backlight glows in the dark. It can also relay a real FM-1 plugged in over USB to a Bluetooth speaker. Press keys, turn knobs, play and record loops with sound. Also known as Pink Sloop, SLOOP firmware emulator, pocket groovebox.">',1)
-s=s.replace('<svg id="p" width="904" height="566" viewBox="0 0 904 566"></svg><canvas id="c" width="240" height="240"></canvas>','''<div id="base"><div id="night"></div></div><div id="halo"></div><canvas id="c" width="240" height="240"></canvas><div id="glass"><svg width="201" height="201" viewBox="0 0 201 201"><defs><linearGradient id="g1" x1="0" y1="0" x2=".75" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#e8f0ff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#cfe0ff" stop-opacity=".10"/></linearGradient></defs><path d="M0 0H128Q84 70 0 118Z" fill="url(#g1)"/><path d="M146 0H164Q104 104 0 164V143Q88 92 146 0Z" fill="url(#g1)" opacity=".55"/><path d="M201 120V201H110Q172 176 201 120Z" fill="url(#g2)"/></svg></div>''',1)
+s=s.replace('<svg id="p" width="904" height="566" viewBox="0 0 904 566"></svg><canvas id="c" width="240" height="240"></canvas>','''<div id="base"><div id="night"></div></div><div id="halo"></div><div id="blk"></div><canvas id="c" width="240" height="240"></canvas><div id="glass"><svg width="201" height="201" viewBox="0 0 201 201"><defs><linearGradient id="g1" x1="0" y1="0" x2=".75" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#e8f0ff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#cfe0ff" stop-opacity=".10"/></linearGradient></defs><path d="M0 0H128Q84 70 0 118Z" fill="url(#g1)"/><path d="M146 0H164Q104 104 0 164V143Q88 92 146 0Z" fill="url(#g1)" opacity=".55"/><path d="M201 120V201H110Q172 176 201 120Z" fill="url(#g2)"/></svg></div>''',1)
 i=s.index("const NS='http"); j=s.index('function fit()')
 js='''const dev=$('dev');let vol=.8,rot=false;
 const box=(c,x,y,w,h)=>{const e=document.createElement('div');if(c)e.className=c;e.style.cssText='left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px';dev.appendChild(e);return e};
