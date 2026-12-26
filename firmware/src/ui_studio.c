@@ -122,7 +122,6 @@ UI_SMALL static void te_dials(int32_t y0, const char *const lab[4], const char *
         uint16_t c = te_dial_of == 2u ? MIX_COL[k] : TE_COL[te_dial_of ? k : song.sel & 3u];
         te_dial(cx, 14, 11, ratio[k], c, jg_mix(pal_bg, c, 85));
         te_text_c(cx, 26, lab[k], ui.hot_t && ui.hot_col == k ? c : TE_G3);
-        cv_knob(cx - 28, 1, k, ui.hot_t && ui.hot_col == k ? c : jg_mix(pal_bg, c, 170));
     }
     cv_blit(0, (uint32_t)y0);
     cv_begin(240, 16, C_BLACK);                         /* the values: white while turned */
