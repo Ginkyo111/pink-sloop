@@ -66,19 +66,21 @@ body{position:fixed;inset:0}
 #halo{clip-path:inset(43px 0 0);left:167px;top:-21px;width:361px;height:361px;opacity:0;pointer-events:none;-webkit-mask-image:radial-gradient(closest-side,#000 40%,rgba(0,0,0,.35) 62%,transparent);mask-image:radial-gradient(closest-side,#000 40%,rgba(0,0,0,.35) 62%,transparent)}
 .lit i{display:none;position:absolute;inset:-26px -34px;background:radial-gradient(closest-side,rgba(255,255,255,.08),rgba(255,255,255,.025) 45%,transparent)}
 .lit.red i{background:radial-gradient(closest-side,rgba(255,60,40,.13),rgba(255,40,30,.04) 45%,transparent)}
-.dark #night{opacity:1}
-.dark #halo{opacity:.13}
-.dark #glass{opacity:.16}
-.dark .cap{background-image:var(--np)}
-.dark .dial{background-image:url(@KNOBN@)}
-.dark .lit i{display:block}
+#night{opacity:var(--d,0)}
+:root{--d:0}
+#halo{opacity:calc(var(--d)*.13)}
+#glass{opacity:calc(1 - var(--d)*.84)}
+.cap::after,.dial::after{content:'';position:absolute;inset:0;background-size:inherit;background-position:inherit;opacity:var(--d)}
+.cap::after{background-image:var(--np)}
+.dial::after{background-image:url(@KNOBN@)}
+.dark .lit i{display:block;opacity:var(--d)}
 .hit{cursor:pointer;touch-action:none}
 '''
 for k,f in [('BASE','f/b0'),('PRESS','f/p0'),('LIGHT','light'),('KNOB','knob'),('BASEN','f/nb0'),('PRESSN','f/np0'),('KNOBN','nknob')]: css=css.replace('@%s@'%k,'data:image/webp;base64,'+b(D+f+'.webp'))
 s=s[:i]+css+s[j:]
 s=s.replace('lock=false,','').replace('held.forEach(f=>f());held=[];boot()','held.forEach(f=>f());boot()');assert 'held=[];' in s
 s=s.replace('user-scalable=no">','user-scalable=no,viewport-fit=cover">',1)
-s=s.replace('</title>','</title>\n<meta name="claude:search" content="A photorealistic FM-1 synthesizer simulator that runs in the browser: cream plastic body, black rubber keys and buttons, knurled knobs and a glass screen on pure black. Pinch to zoom. Eight case colours, full screen, and a night mode where the backlight glows in the dark. It can also relay a real FM-1 plugged in over USB to a Bluetooth speaker. Press keys, turn knobs, play and record loops with sound. Also known as Pink Sloop, SLOOP firmware emulator, pocket groovebox.">',1)
+s=s.replace('</title>','</title>\n<meta name="claude:search" content="A photorealistic FM-1 synthesizer simulator that runs in the browser: cream plastic body, black rubber keys and buttons, knurled knobs and a glass screen on pure black. Pinch to zoom. Eight case colours, and day and night as outside, the backlight glowing in the dark. It can also relay a real FM-1 plugged in over USB to a Bluetooth speaker. Press keys, turn knobs, play and record loops with sound. Also known as Pink Sloop, SLOOP firmware emulator, pocket groovebox.">',1)
 s=s.replace('<svg id="p" width="904" height="566" viewBox="0 0 904 566"></svg><canvas id="c" width="240" height="240"></canvas>','''<div id="base"><div id="night"></div></div><div id="halo"></div><div id="blk"></div><canvas id="c" width="480" height="480"></canvas><div id="glass"><svg width="201" height="201" viewBox="0 0 201 201"><defs><linearGradient id="g1" x1="0" y1="0" x2=".75" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#e8f0ff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#cfe0ff" stop-opacity=".10"/></linearGradient></defs><path d="M0 0H128Q84 70 0 118Z" fill="url(#g1)"/><path d="M146 0H164Q104 104 0 164V143Q88 92 146 0Z" fill="url(#g1)" opacity=".55"/><path d="M201 120V201H110Q172 176 201 120Z" fill="url(#g2)"/></svg></div>''',1)
 i=s.index("const NS='http"); j=s.index('function fit()')
 js='''const dev=$('dev');let vol=.8,rot=false;
@@ -122,14 +124,15 @@ hits.forEach(([x,y,w,h,cap,set])=>hold(box('hit',x,y,w,h),cap,set));
 knob(-1,95,101);knob(0,186.5,101);knob(2,95,191);knob(1,186.5,191);
 [508,604,701,797].forEach((cx,i)=>knob(3+i,cx,101));
 let nm=false,ht=0;
-function night(n){nm=n;document.documentElement.classList.toggle('dark',n);$('night-b').classList.toggle('on',n);
-  leds.forEach(l=>l.v=-1);try{localStorage.setItem('fm1-nuit',n?1:0)}catch(e){}}
 /* at night the screen lights the case round it: its average colour, a few times a second */
 function glow(){if(!nm||++ht%6)return;const p=new Uint8Array(x.memory.buffer,x.sim_rgba(),230400);let r=0,g=0,b=0,n=0;
   for(let i=0;i<230400;i+=764){r+=p[i];g+=p[i+1];b+=p[i+2];n++}
   const k=2.6/n,c=v=>Math.min(255,v*k|0);$('halo').style.backgroundColor='rgb('+c(r)+','+c(g)+','+c(b)+')'}
-function lights(){glow();leds.forEach((l,i)=>{const v=x.sim_led(i);if(v===l.v)return;l.v=v;
-  const t=!nm&&fin>1&&i!==10&&i!==11,rt=!nm&&fin>1&&!t;l.lit.style.opacity=v===2?1:v===1?(rt?.22:t?.62:l.key?(nm?.42:.66):nm?.5:.76):v===3?(nm?.24:t?.5:.52):v===4?(nm?.6:.85):0})}
+function lights(){glow();leds.forEach((l,i)=>{const v=x.sim_led(i);if(v===l.v)return;l.v=v;lamp(l,i)})}
+/* a light's strength, between its day's and its night's; the backlight as the menu's LIGHTS has it (lv: 1 LOW, 2 MID, 3 HIGH) */
+let lv=2;
+function lamp(l,i){const v=l.v,c=fin>1,red=i===10||i===11,D=[0,.3,.58,.86][lv]||0,N=[0,.24,.46,.74][lv]||0,k=v===3?.68:l.key?.88:1;
+  const n=v===2?1:v===4?.4+.12*lv:v?N*k:0,d=v===2?1:v===4?.6+.1*lv:v?D*k*(c?red?.32:.84:1):0;l.lit.style.opacity=d+(n-d)*dk}
 '''
 s=s[:i]+js+s[j:]
 i0=s.index("function draw(){"); j0=s.index("\n",i0)
@@ -177,7 +180,7 @@ s=s.replace("ac.resume();$('snd').textContent='Son activé';","ac.resume();")
 s=s.replace("if(ac){ac.resume();return}","if(ac){if(!rst&&!document.hidden)ac.resume();return}")
 i=s.index("$('lock').onclick"); j=s.index("$('reboot').onclick")
 s=s[:i]+'''const say=t=>{const m=$('msg');m.textContent=t;m.style.opacity=1;clearTimeout(say.t);say.t=setTimeout(()=>m.style.opacity=0,2600)};
-$('night-b').onclick=()=>night(!nm);
+@SUN@
 /* the finishes: the first is in the page, the others are fetched when chosen */
 const FIN=[['Crème et noir','#dbcfb2','#262628'],['Noir','#4a4a4c','#222224'],['Rose et violet','#d688cd','#9263bc'],['Orange','#e85c26','#a24836'],['Noir et vert','#3b3b3c','#5cc7ae'],['Blanc et bleu','#f3eee3','#4a729d'],['Blanc et violet','#f1ede4','#7a38b4'],['Blanc et vert','#f1ede4','#5cc7ae']];
 let fin=0;const keep=[];
@@ -238,7 +241,7 @@ let first=!APP;
 for(const e of['pointerup','keyup'])addEventListener(e,()=>{if(x)sound();if(first){first=false;whole()}},true);
 document.addEventListener('visibilitychange',()=>{if(ac&&!rst)document.hidden?ac.suspend():ac.resume()});
 for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,fit);
-try{if(localStorage.getItem('fm1-nuit')==='1')night(true);const c=+localStorage.getItem('fm1-couleur');if(c>0&&c<8)finish(c,true)}catch(e){}
+try{const c=+localStorage.getItem('fm1-couleur');if(c>0&&c<8)finish(c,true)}catch(e){}
 '''+s[j:]
 s=s.replace("function fit(){const W=","function fit(){document.documentElement.classList.toggle('wide',innerWidth>innerHeight);const W=",1)
 s=s.replace("$('snd').onclick=sound;\n",'');assert "'snd'" not in s
@@ -268,10 +271,11 @@ one("if(ac){if(!rst&&!document.hidden)ac.resume();return}","if(ac){if(!rst&&!liv
 one("  el.addEventListener('pointerdown',e=>{e.preventDefault();\n    el.setPointerCapture","  el.addEventListener('pointerdown',e=>{e.preventDefault();if(live||grey){say(live?'Ici, tu vois ta vraie FM-1 : joue dessus':\"Touche l'œil pour voir ta FM-1 en direct\");return}\n    el.setPointerCapture")
 one("const leds=[],hits=[];","const leds=[],hits=[],dials={};")
 one("  const turn=d=>{if(enc<0)","  dials[enc]=(d,to)=>{f=to===undefined?f+d:to;show()};\n  const turn=d=>{if(live||grey)return;if(enc<0)")
-one("function lights(){glow();leds.forEach((l,i)=>{const v=x.sim_led(i);","function lights(of=x.sim_led){glow();leds.forEach((l,i)=>{const v=of(i);")
+one("function lights(){glow();leds.forEach((l,i)=>{const v=x.sim_led(i);","function lights(of=x.sim_led,to=x.sim_lights()){glow();if(to!==lv){lv=to;leds.forEach(l=>l.v=-1)}leds.forEach((l,i)=>{const v=of(i);")
 one("new Uint8Array(x.memory.buffer,x.sim_rgba(),230400)","new Uint8Array(live?sim.data.buffer:x.memory.buffer,live?0:x.sim_rgba(),230400)")
 one("addEventListener('visibilitychange',()=>{if(ac&&!rst)document.hidden?ac.suspend():ac.resume()})","addEventListener('visibilitychange',()=>{if(ac&&!rst&&!live&&!grey&&!away(document.hidden))document.hidden?ac.suspend():ac.resume()})")
 one("node.connect(ac.destination);ac.resume();","node.connect(ac.destination);live||grey?ac.suspend():ac.resume();")
 one("let first=!APP;","let away=()=>false,first=!APP;                          /* (away: the app keeps the music going in the background) */")
+one('@SUN@',open(D+'sun.js').read().replace('@TOWNS@',open(D+'towns.txt').read())+'dusk();')
 for f in ['../www/index.html']: open(f,'w').write(s)
 print(len(s))

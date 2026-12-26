@@ -17,6 +17,7 @@ Un firmware modifié et **non officiel** pour le petit synthé **M-VAVE FM-1**, 
 - L'installation du firmware en USB, depuis le téléphone, avec vérification du fichier
 - Le son de la FM-1 sur une enceinte Bluetooth, un casque ou le téléphone, même écran éteint
 - L'écran, les touches et les boutons de la vraie FM-1 en direct
+- Le jour et la nuit comme dehors, selon ton fuseau horaire
 - Elle se met à jour toute seule
 
 ## Télécharger

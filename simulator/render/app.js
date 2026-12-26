@@ -150,13 +150,14 @@ async function calm(){if(!port)return;let t=Date.now();const p=port.i,h=()=>t=Da
 function mirOff(bye){const m=mir;if(!m)return;mir=null;clearInterval(m.t);m.i.removeEventListener('midimessage',m.h);if(bye)tell(0);
   if(live){live=null;hits.forEach(h=>h[4].style.opacity=0);leds.forEach(l=>l.v=-1);$('dev').classList.remove('live')}panel()}
 function liveOn(m){live=m.d.px;$('dev').classList.add('live');panel();say('FM-1 en direct');
-  (function f(){if(mir!==m||!live)return;requestAnimationFrame(f);if(m.fresh){m.fresh=false;draw()}if(m.lit){m.lit=false;lights(i=>m.led[i]|0)}})()}
+  (function f(){if(mir!==m||!live)return;requestAnimationFrame(f);if(m.fresh){m.fresh=false;draw()}if(m.lit){m.lit=false;lights(i=>m.led[i]|0,m.lv)}})()}
 function state(m,s){
   if(s[65]!==m.vol){m.vol=s[65];son('volume',{v:(m.vol/127)**2}).catch(()=>{});if(m.w===1)dials[-1](0,Math.round(m.vol/127*15)-8)}
   if(m.w!==1)return;
   const btn=s.slice(44,58),B=s[66]|s[67]<<7|s[68]<<14|s[69]<<21,K=s[70]|s[71]<<7|s[72]<<14|s[73]<<21;
   for(let i=0;i<41;i++){const id=i<14?btn[i]:i,[p,r]=AT[id]||[0,0],on=o=>s[o+p]>>r&1;m.led[i]=on(0)?2:on(11)?4:on(22)?on(33)?3:1:0;
     const w=(i<14?B>>id:K>>i-14)&1;if(w!==(m.down[i]|0)){m.down[i]=w;hits[i][4].style.opacity=w}}
+  m.lv=s[74]===undefined?2:s[74];
   const k=s.slice(58,65);if(m.knobs)k.forEach((v,i)=>{const d=(v-m.knobs[i]+192)%128-64;if(d)dials[i](d)});m.knobs=k;
   m.lit=true}
 /* the eye, there with the FM-1; without the live picture the machine is greyed and the simulator waits */

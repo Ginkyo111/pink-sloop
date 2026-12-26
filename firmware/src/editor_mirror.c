@@ -27,7 +27,8 @@ UI_SMALL static __attribute__((noinline)) void mr_put(const void *p, uint32_t n)
         mr_b(*b++ & 127u);
 }
 /* once a screen drawn. Message 80: the lights as the scan has them (fm1_input.h: lit, glow, backlight, soft: 11 columns
- * each), the panel's 14 button numbers, the seven knobs' steps so far, MASTER, buttons and keys down (4 x 7 bits each) */
+ * each), the panel's 14 button numbers, the seven knobs' steps so far, MASTER, buttons and keys down (4 x 7 bits each),
+ * menu LIGHTS */
 UI_SMALL static void mr_tick(uint32_t master)
 {
     uint32_t i, k = 0, d[2];
@@ -51,6 +52,7 @@ UI_SMALL static void mr_tick(uint32_t master)
     d[0] = fm1_in.buttons, d[1] = fm1_in.notes;
     for (i = 0; i < 8u; i++)
         mr_b(d[i >> 2] >> 7u * (i & 3u) & 127u);
+    mr_b(lights_lvl);
     for (i = mr_n; i != mr_p; i++)
         k = (k ^ mr_q[i % MRQ]) * 16777619u;
     if (k == mr_sig)
