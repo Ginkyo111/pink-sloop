@@ -119,7 +119,7 @@ function glow(){if(!nm||++ht%6)return;const p=new Uint8Array(x.memory.buffer,x.s
   for(let i=0;i<230400;i+=764){r+=p[i];g+=p[i+1];b+=p[i+2];n++}
   const k=2.6/n,c=v=>Math.min(255,v*k|0);$('halo').style.backgroundColor='rgb('+c(r)+','+c(g)+','+c(b)+')'}
 function lights(){glow();leds.forEach((l,i)=>{const v=x.sim_led(i);if(v===l.v)return;l.v=v;
-  const t=!nm&&fin>1;l.lit.style.opacity=v===2?1:v===1?(t?.62:l.key?(nm?.42:.66):nm?.5:.76):v===3?(nm?.24:t?.5:.52):v===4?(nm?.6:.85):0})}
+  const t=!nm&&fin>1&&i!==10&&i!==11,rt=!nm&&fin>1&&!t;l.lit.style.opacity=v===2?1:v===1?(rt?.22:t?.62:l.key?(nm?.42:.66):nm?.5:.76):v===3?(nm?.24:t?.5:.52):v===4?(nm?.6:.85):0})}
 '''
 s=s[:i]+js+s[j:]
 i0=s.index("function draw(){"); j0=s.index("\n",i0)
