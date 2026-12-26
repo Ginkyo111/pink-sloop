@@ -330,6 +330,8 @@ static void __attribute__((section(".ram_text"), noinline, used)) fm1__pulse_ram
     *pa = a3;
 }
 
+static void (*volatile fm1__pulse)(const fm1_pulse_t *v) = fm1__pulse_ram;        /* (through a pointer: a call from flash does not reach that far) */
+
 /* one column per call, from a timer ISR (see top). The dim pulses of column p come first in the tick of column n: each layer
  * ends when its time is up, and the latch comes with the lines dark. */
 static uint8_t fm1__tick_col;
@@ -350,7 +352,7 @@ static void fm1_input_tick(void)
     on[0] = lit | a | b, on[1] = lit | a | (b & ~(uint32_t)fm1_led_soft[p]), on[2] = a ? lit | a : 0u, on[3] = 0u;
     for (i = 0; i < 4u; i++)
         v.pa[i] = A | fm1__pa(on[i]), v.ph[i] = H | fm1__ph(on[i]);
-    fm1__pulse_ram(&v);
+    fm1__pulse(&v);
     fm1__led_lines(fm1_led[n]);
     fm1__tick_col = (uint8_t)n;
     fm1__keys(p);                                  /* its keys now: no wait for the frame's end */
