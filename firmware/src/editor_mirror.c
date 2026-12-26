@@ -32,10 +32,18 @@ UI_SMALL static void mr_tick(uint32_t master)
     uint32_t i, k = 0, d[2];
     if (fm1_ms - mr_ms > 3000u)
         mr_on = 0;
+    mr_hold = mr_p - mr_r > MR_HOLD;
     if (!mr_on || MRQ - (mr_p - mr_r) < 128u)
         return;
-    if (mr_miss && mr_r == mr_w && !vis_shown_last && (mr_miss > 1u || (uint8_t)((fm1_ms >> 3) - mr_held) > 9u))
-        mr_miss = 0, ui.force = 1;                      /* what found no room, at once; what was held back, once it is quiet: all of it again */
+    if (!(++mr_again & 7u)) {
+        if (mr_wait < 40u)
+            mr_wait += 16u;
+        for (i = 0; i < 240u; i++) {
+            if (mr_e[i] && !vis_shown_last)             /* a piece not sent, and not drawn since: all once more */
+                ui.force = 1;
+            mr_e[i] = mr_d[i];
+        }
+    }
     mr_open(80);
     mr_put(fm1_led, FM1_NCOL), mr_put(fm1_led_dim, FM1_NCOL), mr_put(fm1_led_bg, FM1_NCOL), mr_put(fm1_led_soft, FM1_NCOL);
     mr_put(panel.btn, 14), mr_put(mr_enc, 7), mr_b(master);

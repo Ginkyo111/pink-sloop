@@ -228,7 +228,7 @@ static const param_desc_t ESYNC_DESC[3] = {   /* ATK DEC REL with ENV SYNC on: t
     {"REL", F_INT, 0, 127, 60, ESYNC_NAMES, 0},
 };
 
-static const param_desc_t *track_desc(const track_t *t, uint32_t id)
+UI_SMALL static const param_desc_t *track_desc(const track_t *t, uint32_t id)
 {
     if(is_drum(t) && id==P_E0) return &DRUM_KIT_DESC;
     if (id >= P_IA && id <= P_IC)                     /* the INSERT's values as its TYPE names them */
@@ -255,7 +255,7 @@ static int32_t names_turn(const param_desc_t *d, int32_t v, int32_t steps)
 }
 
 /* value string (<= 5 chars) and unit for a parameter value */
-static void param_format(const param_desc_t *d, int32_t v, char *val, const char **unit)
+UI_SMALL static void param_format(const param_desc_t *d, int32_t v, char *val, const char **unit)
 {
     *unit = "";
     switch (d->fmt) {
@@ -460,7 +460,7 @@ static int page_shown(const page_t *pg)
     return pg->id[0] != P_FTYPE || (!is_drum(TSEL) && TSEL->eng_req % NENGINES == 0u);
 }
 
-static const param_desc_t *page_desc(const page_t *pg, uint32_t slot, int16_t **valp)
+UI_SMALL static const param_desc_t *page_desc(const page_t *pg, uint32_t slot, int16_t **valp)
 {
     uint32_t id = pg->id[slot];
     if (id == 0xFFu || (is_drum(TSEL) && (!page_for_drum(pg) || (pg->scope == SC_GLOBAL && id == G_INITSND)))) {

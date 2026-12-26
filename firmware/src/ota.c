@@ -175,7 +175,7 @@ UI_SMALL static void ota_service(void)
 /* one read request (3 tries x 5 s); data -> dst */
 static uint32_t ota_deadline;                    /* 0 = none; else ota_now_ms() limit of the session */
 
-static int ota_read(uint32_t addr, uint8_t *dst, uint32_t len)
+UI_SMALL static int ota_read(uint32_t addr, uint8_t *dst, uint32_t len)
 {
     uint8_t q[8];
     uint32_t tries, t, d, i;

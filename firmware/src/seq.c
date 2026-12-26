@@ -453,7 +453,7 @@ static struct {
     int8_t micro[NSTEP];                                 /* (2.7) the nudges too (REC QUANT OFF writes them) */
 } undo;
 static uint32_t undo_sess = 1;           /* UI sessions (seq.c: recording passes use the track's pass) */
-static void undo_mark(const track_t *t, uint32_t sess)
+UI_SMALL static void undo_mark(const track_t *t, uint32_t sess)
 {
     uint32_t i = trk_index(t);
     if (undo.valid && !undo.undone && undo.trk == i && undo.sess == sess)
@@ -478,7 +478,7 @@ static uint32_t undo_erase_sess;
 /* the step a note played now goes into (as heard: REC_LAT earlier): the one playing, or the next one
  * when it is past the middle of the playing one; *later: it has not played yet (it must not sound twice) */
 static int8_t rec_m;                     /* (2.7) the last rec_target's note off the grid, as a nudge (rec_micro_set) */
-static uint32_t rec_target(const track_t *t, uint32_t *later)
+UI_SMALL static uint32_t rec_target(const track_t *t, uint32_t *later)
 {
     uint32_t into, slen, abs = trk_grid(t, &into, &slen), half = slen / 2u, lat = REC_LAT * (uint32_t)song.g[G_BPM];
     int32_t off = (int32_t)into - (int32_t)lat, m;  /* where it was heard, from the start of the playing step */
@@ -1193,7 +1193,7 @@ static void locks_clear(track_t *t)          /* no lock, no nudge (an empty patt
     }
 }
 /* the sequencer enters step idx: its locks take hold, the last step's that it does not share let go */
-static void lock_step(track_t *t, uint32_t idx)
+UI_SMALL static void lock_step(track_t *t, uint32_t idx)
 {
     uint32_t i, k, n = 0;
     for (i = 0; i < t->lk_n && i < NLOCK; i++) {      /* in force, no lock here: back to the base (or the knob) */
@@ -1320,7 +1320,7 @@ static uint32_t ft_bpm10(uint32_t T, uint32_t n)
 
 /* the bars a loop of T blocks holds (1, 2 or 4: the tempo the nearest the current one, in
  * 40..240), 0 none; *bpm its tempo */
-static uint32_t ft_fit(uint32_t T, uint32_t *bpm)
+UI_SMALL static uint32_t ft_fit(uint32_t T, uint32_t *bpm)
 {
     static const uint8_t BARS[3] = {1, 2, 4};
     uint32_t i, best = 0, cur = (uint32_t)song.g[G_BPM] * 10u, err = 0xFFFFFFFFu;
@@ -1371,7 +1371,7 @@ static void ft_note_off(uint32_t note)
 }
 
 /* REC on the downbeat: the loop is the time from the first note to now */
-static void ft_close(void)
+UI_SMALL static void ft_close(void)
 {
     track_t *t = &trk[ft_trk % NTRK];
     uint32_t T = ft_t, bars, bpm = 0, len, i, k;
@@ -1474,7 +1474,7 @@ static uint32_t er_notes[4];                  /* synth: notes held (bit per MIDI
 static volatile uint8_t er_flash;             /* something was erased (the UI flashes) */
 
 static int er_has(uint32_t note) { return (er_notes[(note >> 5) & 3u] >> (note & 31u)) & 1u; }
-static void erase_step(track_t *t, uint32_t idx)
+UI_SMALL static void erase_step(track_t *t, uint32_t idx)
 {
     if (is_drum(t)) {
         dstep_t *s = &t->dstep[idx];
@@ -1773,7 +1773,7 @@ static void arp_tick(track_t *t, uint32_t adv)
 /* ------------------------------------------------------- note input --- */
 /* armed and stopped, a note on the selected track: an empty project starts a free take, else the
  * note is the downbeat (the transport starts, recording on) */
-static void arm_start(track_t *t)
+UI_SMALL static void arm_start(track_t *t)
 {
     if (!rec_wait || t != TSEL || song.playing || ci_on)
         return;
@@ -1854,7 +1854,7 @@ static void live_set(const track_t *t, uint32_t note, int on)
     uint32_t *w = &live_held[trk_index(t) % NTRK][(note >> 5) & 3u], bit = 1u << (note & 31u);
     *w = on ? *w | bit : *w & ~bit;
 }
-static int live_has(const track_t *t, uint32_t note)
+UI_SMALL static int live_has(const track_t *t, uint32_t note)
 {
     uint32_t ti = trk_index(t) % NTRK, w = (note >> 5) & 3u, bit = 1u << (note & 31u);
     return ((live_held[ti][w] | sus_wait[ti][w]) & bit) != 0u || (kh_on(t) && kh_has(t, note));
@@ -2499,7 +2499,7 @@ static void srec_add(uint32_t s)
     srec_n++;
 }
 /* STOP (or SONG REC pressed again): the bar playing counts if it had begun */
-static void srec_stop(void)
+UI_SMALL static void srec_stop(void)
 {
     if (srec == 2u && srec_n && srec_e[srec_n - 1u].bars < 64u &&
         ((!(clk_beat & 3u) && (clk_beat >> 2) != live_bar) || (clk_beat & 3u)))
@@ -2553,7 +2553,7 @@ static void live_block(void)                       /* once a block while playing
 
 /* every track from its step 0, together, at pos units into beat 0 (a song section: the arranger's
  * remainder, so the new section starts exactly on its bar) */
-static void seq_reset_tracks(uint32_t pos)
+UI_SMALL static void seq_reset_tracks(uint32_t pos)
 {
     uint32_t i;
     for (i = 0; i < NTRK; i++) {

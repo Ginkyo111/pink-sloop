@@ -1,5 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments */
+#ifndef UI_SMALL
+#define UI_SMALL __attribute__((minsize))
+#endif
 /* USB full-speed device on USB0: a class-compliant USB-MIDI interface.
  * All SIE traffic happens in usb_poll(), called from the TIMER5 ISR at 2 kHz,
  * so INDEX is never shared and no USB IRQ is needed. MIDI in goes to a ring
@@ -338,7 +341,7 @@ static void rate_desc(const uint8_t **d, uint16_t *l, int cfg) { (void)d, (void)
 static int usb_rate_now(void) { return 0; }
 #endif
 
-static int get_desc(uint32_t wvalue, const uint8_t **d, uint16_t *l)
+UI_SMALL static int get_desc(uint32_t wvalue, const uint8_t **d, uint16_t *l)
 {
     switch (wvalue >> 8) {
     case 1:
@@ -465,7 +468,7 @@ static void uac_rate_set(uint32_t hz)
 }
 #endif
 
-static void ep1_config(void)
+UI_SMALL static void ep1_config(void)
 {
     fm1_usb_ep_txbuf(1, ep1tx);
     fm1_usb_ep_rxbuf(1, ep1rx);
@@ -507,7 +510,7 @@ static void ep1_config(void)
 #endif
 }
 
-static void e0_chunk(void)
+UI_SMALL static void e0_chunk(void)
 {
     uint32_t n = usb.e0_left > 64u ? 64u : usb.e0_left, i;
     int last;
