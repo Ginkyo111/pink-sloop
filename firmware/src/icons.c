@@ -16,7 +16,7 @@ _Static_assert(PACK_SIZE - PACK_ICON == FELUCCA_ICONS_N * 36u, "the packed icons
 #error "FELUCCA_ICONS=1 but felucca_icons.h has no icons (assets/icons.png missing?)"
 #endif
 #define ICON_NONE 0xFFu                   /* no icon (empty column) */
-#define ICON_AUTO 0xFEu                   /* draw_column: look the label up */
+#define ICON_AUTO 0xFEu                   /* draw_column: nothing special */
 #define ICON_GAP 2                        /* px between the icon and the label */
 
 #if FELUCCA_ICONS
@@ -27,7 +27,7 @@ typedef struct {
 
 /* label -> icon. Labels shared by several parameters (RATE, WAVE, SET) are
  * told apart by descriptor in param_icon(). Unknown labels get ICON_GENERIC. */
-/* the labels: short, then the name in full where the short one hides it (the big cards: ui_draw.c graph_big); their icons */
+/* the labels: short, then the name in full where the short one hides it (the cards: ui_draw.c) */
 static const char LAB_T[] =
     "LVL LEVEL|ATK ATTACK|DEC DECAY|SUS SUSTAIN|REL RELEASE|FLT TO FILTER|PIT TO PITCH|SHP TO SHAPE|FX|RATE|WAVE|PHS PHASE|FA"
     "DE|AMP TO VOLUME|MODE|OCT OCTAVES|GATE|SWG SWING|PROB CHANCE|HOLD|ORD ORDER|ROOT|SCL SCALE|QNT QUANT|TRN TRANSP|LE"
@@ -45,22 +45,6 @@ static const char LAB_T[] =
 #if FELUCCA_PACK
 #define LAB_T ((const char *)pack_ram2 + PACK2_LAB)
 #endif
-static const uint8_t LAB_ICON[] = {
-    ICON_LEVEL, ICON_ATTACK, ICON_DECAY, ICON_SUSTAIN, ICON_RELEASE, ICON_CUTOFF, ICON_PITCH, ICON_SHAPE, ICON_MOD, ICON_RATE,
-    ICON_WAVE, ICON_PHASE, ICON_FADE, ICON_LEVEL, ICON_ARP, ICON_OCTAVE, ICON_GATE, ICON_SWING, ICON_PROB, ICON_HOLD, ICON_ORDER,
-    ICON_PITCH, ICON_SCALE, ICON_QUANTIZE, ICON_TRANSPOSE, ICON_LENGTH, ICON_DIVISION, ICON_DIST, ICON_CHORUS, ICON_DELAY,
-    ICON_REVERB, ICON_VOICE, ICON_GLIDE, ICON_GLIDE, ICON_ORDER, ICON_VOICE, ICON_DETUNE, ICON_PAN, ICON_MUTE, ICON_TEMPO, ICON_TEMPO,
-    ICON_TUNE, ICON_TIME, ICON_FEEDBACK, ICON_TONE, ICON_MIX, ICON_SIZE, ICON_DAMP, ICON_RATE, ICON_MOD, ICON_MIDI, ICON_TEMPO,
-    ICON_MIX, ICON_CHIP, ICON_SAVE, ICON_SAVE, ICON_LOAD, ICON_SAVE, ICON_WAVE, ICON_CLEAR, ICON_CLEAR, ICON_CLEAR, ICON_MIDI,
-    ICON_LEVEL, ICON_MIDI, ICON_MIDI, ICON_MIDI, ICON_MIDI, ICON_MIDI, ICON_MIDI, ICON_MIDI, ICON_TUNE, ICON_DETUNE, ICON_NOISE,
-    ICON_CUTOFF, ICON_RESO, ICON_DRIVE, ICON_KEYTRACK, ICON_ALGORITHM, ICON_RATIO, ICON_RATIO, ICON_RATIO, ICON_MOD, ICON_DECAY,
-    ICON_FEEDBACK, ICON_CHIP, ICON_PULSE, ICON_BITS, ICON_SWEEP, ICON_VIBRATO, ICON_ARP, ICON_TONE, ICON_SAMPLE, ICON_BITS, ICON_LOOP,
-    ICON_WAVE, ICON_SHAPE, ICON_ENV, ICON_MIX, ICON_SUB, ICON_FOLD, ICON_WAVE, ICON_DECAY, ICON_TRANSPOSE, ICON_TRANSPOSE, ICON_PULSE,
-    ICON_DRAWBAR, ICON_LEVEL, ICON_TONE, ICON_DECAY, ICON_ATTACK, ICON_VIBRATO, ICON_SAMPLE, ICON_STEPS, ICON_PITCH, ICON_DECAY,
-    ICON_PHASE, ICON_GRAIN, ICON_NOISE, ICON_VOICE, ICON_VOICE, ICON_SWEEP, ICON_TRANSPOSE, ICON_PULSE, ICON_NOISE, ICON_RESO,
-    ICON_PROB, ICON_PITCH, ICON_PITCH, ICON_ACCENT, ICON_STEPS, ICON_ACCENT, ICON_ACCENT, ICON_SLIDE, ICON_MIDI, ICON_MIX, ICON_SLICE,
-    ICON_STEPS, ICON_MIX, ICON_TEMPO, ICON_CUTOFF, ICON_DRIVE, ICON_DETUNE, ICON_KEYTRACK, ICON_LEVEL, ICON_RATIO, ICON_ENV,
-    ICON_ACCENT, ICON_VIBRATO, ICON_CUTOFF, ICON_SHAPE, ICON_TONE, ICON_NOISE, ICON_CLEAR, ICON_LEVEL};
 
 /* the values: short, then in full (ui_draw.c draw_column) */
 static const char VAL_T[] =
@@ -84,15 +68,6 @@ UI_SMALL static uint32_t label_find(const char *p, const char *l, const char **n
             ;
     }
     return i;
-}
-UI_SMALL static uint32_t icon_for_label(const char *l)
-{
-    const char *n;
-    uint32_t i;
-    if (!l || !l[0] || l[0] == '-')
-        return ICON_NONE;
-    i = label_find(LAB_T, l, &n);
-    return i < sizeof LAB_ICON ? LAB_ICON[i] : ICON_GENERIC;
 }
 
 /* WAVE / WAVE2 set to a shape: that shape's icon (value names of the engines and the LFO) */
@@ -127,7 +102,7 @@ UI_SMALL static uint32_t param_icon(const param_desc_t *d, int32_t v)
     if (d->names == N_SLC_REV)
         return ICON_ORDER;
 #endif
-    return icon_for_label(d->label);
+    return ICON_GENERIC;
 }
 
 /* engine name (ENGINES[]->name, or "DRUM") -> icon */
@@ -166,7 +141,6 @@ UI_SMALL static void cv_icon(int32_t x, int32_t y, uint32_t id, uint16_t c)
         }
 }
 #else
-UI_SMALL static uint32_t icon_for_label(const char *l) { (void)l; return ICON_NONE; }
 UI_SMALL static uint32_t param_icon(const param_desc_t *d, int32_t v) { (void)d; (void)v; return ICON_NONE; }
 UI_SMALL static uint32_t engine_icon(const char *name) { (void)name; return ICON_NONE; }
 UI_SMALL static void cv_icon(int32_t x, int32_t y, uint32_t id, uint16_t c) { (void)x; (void)y; (void)id; (void)c; }

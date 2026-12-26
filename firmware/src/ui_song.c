@@ -75,9 +75,9 @@ UI_SMALL static void song_screen_draw(void)
     } else {
         static const char *const L[4] = {"entry", "section", "bars", "length"};
         for (i = 0; i < 4u; i++) {
-            cv_panel((int32_t)i * 60 + 1, 4, 58, 25, SC[i], 26);
-            cv_card((int32_t)i * 60 + 9, 5, 42, 3, 1, SC[i]);
-            cv_text((int32_t)i * 60 + 30 - text_w(&FONT_S, L[i]) / 2, 9, &FONT_S, L[i], TE_G4);
+            cv_panel((int32_t)i * 60 + 1, 1, 58, 31, SC[i], 26);
+            cv_knob((int32_t)i * 60 + 1, 1, i, SC[i]);
+            cv_text((int32_t)i * 60 + 30 - text_w(&FONT_S, L[i]) / 2, 14, &FONT_S, L[i], TE_G4);
         }
     }
     cv_text(4, 34, &FONT_S, "rec: store   save: chain", TE_G4);

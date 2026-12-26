@@ -32,7 +32,8 @@ static uint8_t sync_reload;                  /* engine / preset / project / user
 #define ACC C_HI                   /* amber everywhere; white is the only accent */
 /* Pink Sloop: a colour is an instrument: a page is in its track's colour, a page about the whole box in white */
 static uint16_t ui_acc(void);
-#define VAL(c) ((c) == ui.hot_col && ui.hot_t ? C_WHITE : ui_acc())
+static uint16_t card_acc(uint32_t c);                /* ui_draw.c */
+#define VAL(c) ((c) == ui.hot_col && ui.hot_t ? C_WHITE : card_acc(c))
 #define RATIO(d, v) ((d)->max > (d)->min ? ((int32_t)(v) - (d)->min) * 1000 / ((d)->max - (d)->min) : -1)
 /* layout: four 60 px columns, 4 px inset */
 /* Terminus 8x16 (S) and 16x32 (L) */

@@ -95,6 +95,13 @@ UI_SMALL static void cv_panel(int32_t x, int32_t y, int32_t w, int32_t h, uint16
 {
     cv_card(x, y, w, h, h < 12 ? 2 : 4, cv_ground(jg_mix(RGB(20,16,20), c, c == C_HI ? t / 4 : t * 3 / 4)));
 }
+/* the knob a card belongs to: 1..4 on a small key at its top left */
+UI_SMALL static void cv_knob(int32_t x, int32_t y, uint32_t k, uint16_t c)
+{
+    char b[2] = {(char)('1' + k), 0};
+    cv_card(x, y, 12, 13, 2, c);
+    cv_text(x + 2, y - 1, &FONT_S, b, C_BLACK);
+}
 /* a gauge: a thin groove, the fill, a bead; ratio 0..1000 */
 UI_SMALL static void cv_gauge(int32_t x, int32_t y, int32_t w, int32_t ratio, uint16_t c, int live)
 {

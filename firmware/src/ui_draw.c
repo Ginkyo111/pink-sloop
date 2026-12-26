@@ -103,6 +103,11 @@ UI_SMALL static void long_name(char *b, const char *T, const char *l)
         *b = 0;
     }
 }
+/* card c's colour: the track's; on a page about the whole piece one each, from pink to blue as PUNCH's rows, softened */
+UI_SMALL static uint16_t card_acc(uint32_t c)
+{
+    return cur_page()->scope == SC_GLOBAL ? jg_mix(MIX_COL[c & 3u], C_WHITE, 50) : ui_acc();
+}
 /* one column: [icon] LABEL / value unit / gauge, redrawn only when it changed.
  * ratio: 0..1000 for the gauge, -1 = no gauge. icon: ICON_* (icons.c), ICON_AUTO = by label */
 #define LABEL_X (FELUCCA_ICONS ? ICON_CELL + ICON_GAP : 0)
@@ -113,8 +118,6 @@ UI_SMALL static void draw_column(uint32_t c, const char *label, const char *val,
     int32_t x, gw = 52;
     str_cpy(full, val, sizeof full);
     long_name(full, VAL_T, val);
-    if (icon == ICON_AUTO)
-        icon = icon_for_label(label);
     fit(l, label, &FONT_S, 54 - LABEL_X);
     fit(v, val, &FONT_S, is_eng_name(val) ? 56 : 40);   /* engine names whole */
     if (!unit[0] && str_len(full) <= 6u)
@@ -150,18 +153,18 @@ UI_SMALL static void draw_column(uint32_t c, const char *label, const char *val,
     cv_begin(60, Y_SEP_END - COL_Y, C_BLACK);
     if (l[0]) {                                         /* the card: the knob's colour on its left, brighter while turned */
         int hot = vc == C_WHITE;
-        cv_panel(1, 0, 58, 47, ui_acc(), hot ? 96 : 16);
-        cv_card(8, 0, 44, 2, 1, ui_acc());
+        cv_panel(1, 0, 58, 47, card_acc(c), hot ? 96 : 16);
+        cv_knob(1, 0, c, card_acc(c));
     }
     {                                                   /* its name in full, if it fits (the drawing under it says the rest) */
         char name[14];
         full_name(name, l, icon);
-        cv_text(3, 4, &FONT_S, text_w(&FONT_S, name) <= 56 ? name : l, ui_acc());
+        cv_text(3, 12, &FONT_S, text_w(&FONT_S, name) <= 56 ? name : l, card_acc(c));
     }
-    x = cv_text(4, 21, &FONT_S, v, vc);
-    cv_text(x + 3, 21, &FONT_S, u, C_GRAY);
+    x = cv_text(3, 28, &FONT_S, v, vc);
+    cv_text(x + 3, 28, &FONT_S, u, C_GRAY);
     if (ratio >= 0)
-        cv_gauge(5, 39, gw - 2, ratio, vc == C_DIM ? C_DIM : ui_acc(), vc == C_WHITE);
+        cv_gauge(17, 5, gw - 14, ratio, vc == C_DIM ? C_DIM : card_acc(c), vc == C_WHITE);
     cv_blit(c * 60u, COL_Y);
 }
 
@@ -654,7 +657,7 @@ UI_SMALL static void graph_big(uint32_t row)
     for (c = row * 2u; c < row * 2u + 2u; c++) {
         int32_t x0 = c & 1u ? 121 : 1, w = n == 1u ? 238 : 118, x;
         int hot = ui.big_c[c] == C_WHITE;
-        uint16_t k = ui_acc(), vc = ui.big_c[c] == C_DIM ? C_DIM : hot ? C_WHITE : C_HI;
+        uint16_t k = card_acc(c), vc = ui.big_c[c] == C_DIM ? C_DIM : hot ? C_WHITE : C_HI;
         char name[14];
         if (!ui.big_l[c][0])
             continue;
@@ -664,8 +667,10 @@ UI_SMALL static void graph_big(uint32_t row)
             k = jg_mix(pal_bg, k, 140), vc = TE_G3;
         cv_panel(x0, 1, w, 86, k, hot ? 90 : 14);
         cv_tile(x0 + 6, 5, 18, 16, k);
-        if (FELUCCA_ICONS && big_ic[c] != ICON_NONE)
-            cv_icon(x0 + 9, 7, big_ic[c], C_INK);
+        {                                               /* the knob it belongs to */
+            char b[2] = {(char)('1' + c), 0};
+            cv_text(x0 + 11, 5, &FONT_S, b, C_BLACK);
+        }
         full_name(name, ui.big_l[c], big_ic[c]);
         cv_text(x0 + 28, 5, &FONT_S, name, k);
         cv_ink = k;
@@ -887,7 +892,7 @@ UI_SMALL static void draw_columns(void)
     const char *unit;
     if (is_drum(TSEL) && !page_for_drum(cur_page())) {   /* "DRUM TRACK" (the graph says so) */
         for (c = 0; c < 4u; c++)
-            draw_column(c, "", "", "", C_HI, -1, ICON_AUTO);
+            draw_column(c, "", "", "", TE_G4, -1, ICON_AUTO);
         return;
     }
     if (cur_page()->graph == GR_BROWSE) {
@@ -898,7 +903,7 @@ UI_SMALL static void draw_columns(void)
         fmt_int(u + 1, (int32_t)total);
         draw_column(0, "No.", val, u, VAL(0u), -1, ICON_NONE);
         draw_column(1, "ENG", ENGINES[TSEL->eng_req]->name, "", VAL(1u), -1, engine_icon(ENGINES[TSEL->eng_req]->name));
-        draw_column(2, "", "", "", C_HI, -1, ICON_AUTO);
+        draw_column(2, "", "", "", TE_G4, -1, ICON_AUTO);
         draw_column(3, "FAV", fav_has(fav_key()) ? "ON" : "--", "", VAL(3u), -1, ICON_NONE);   /* (2.7) KNOB 4 */
         return;
     }
@@ -906,9 +911,9 @@ UI_SMALL static void draw_columns(void)
         int used = up_used(ui.uslot);
         up_slot_label(val, ui.uslot);
         draw_column(0, "SLOT", val, "", VAL(0u), (int32_t)ui.uslot * 1000 / (int32_t)(UP_SLOTS - 1u), ICON_AUTO);
-        draw_column(1, "LOAD", "--", "", used ? C_HI : C_DIM, -1, ICON_AUTO);
-        draw_column(2, "ERASE", "--", "", used ? C_HI : C_DIM, -1, ICON_AUTO);
-        draw_column(3, "SAVE", "--", "", C_HI, -1, ICON_AUTO);
+        draw_column(1, "LOAD", "--", "", used ? TE_G4 : C_DIM, -1, ICON_AUTO);
+        draw_column(2, "ERASE", "--", "", used ? TE_G4 : C_DIM, -1, ICON_AUTO);
+        draw_column(3, "SAVE", "--", "", TE_G4, -1, ICON_AUTO);
         return;
     }
     if (cur_page()->scope == SC_STEP) {                 /* (2.7.2) NOTES: NOTE PITCH LEN FORCE of the note under edit */
@@ -944,12 +949,12 @@ UI_SMALL static void draw_columns(void)
         int16_t *vp;
         const param_desc_t *d = page_desc(cur_page(), c, &vp);
         if (cur_page()->graph == GR_SLOTS && c == 1u) {   /* 2.6: ERASE, lit while the slot holds a project */
-            draw_column(1, "ERASE", "--", "", project_used((uint32_t)song.g[G_SLOT] - 1u) ? C_HI : C_DIM, -1, ICON_AUTO);
+            draw_column(1, "ERASE", "--", "", project_used((uint32_t)song.g[G_SLOT] - 1u) ? TE_G4 : C_DIM, -1, ICON_AUTO);
             continue;
         }
         if (!d || !d->label || d->label[0] == '-') {
             int st = c == 2u && cur_page()->id[3] == G_NEWPRJ && cur_page()->scope == SC_GLOBAL;   /* (TOOLS) */
-            draw_column(c, st ? "STYLE" : "", !st ? "" : ui.arm == 0xEAu ? "AGAIN" : "TURN", st && ui.arm != 0xEAu ? "TWICE" : "", C_HI, -1, ICON_AUTO);
+            draw_column(c, st ? "STYLE" : "", !st ? "" : ui.arm == 0xEAu ? "AGAIN" : "TURN", st && ui.arm != 0xEAu ? "TWICE" : "", TE_G4, -1, ICON_AUTO);
             big_k[c] = st ? BK_GO : 0;
             continue;
         }
@@ -957,7 +962,7 @@ UI_SMALL static void draw_columns(void)
                                                        * USB status instead of the CPU (2.4: MIDI is MIDI OUT, ROUT is IN) */
             str_cpy(val, !usb.up ? "OFF" : usb.config ? "MIDI" : usb.setups ? "ENUM" : usb.sof_seen ? "BUS" : "WAIT", 12);
             unit = "USB";
-            draw_column(c, "USB", val, unit, C_HI, -1, ICON_AUTO);
+            draw_column(c, "USB", val, unit, TE_G4, -1, ICON_AUTO);
             continue;
         }
         if (cur_page()->id[c] == G_INFO && cur_page()->scope == SC_GLOBAL) {
@@ -968,7 +973,7 @@ UI_SMALL static void draw_columns(void)
         }
         if (big_now() && d->names == N_GO) {             /* TOOLS: what erases says so, and how */
             int again = ui.arm == cur_page()->id[c];
-            draw_column(c, d->label, again ? "AGAIN" : "TURN", again ? "" : "TWICE", C_HI, -1, param_icon(d, *vp));
+            draw_column(c, d->label, again ? "AGAIN" : "TURN", again ? "" : "TWICE", TE_G4, -1, param_icon(d, *vp));
             big_k[c] = BK_GO;
             continue;
         }
