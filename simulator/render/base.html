@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Simulateur FM-1 (SLOOP by Ginkyo)</title>
+<style>
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;background:#0b0b0d;color:#ddd;font:13px system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+#bar{display:flex;gap:6px;padding:6px}
+#bar button{flex:1;background:#26262e;color:#eee;border:1px solid #444;border-radius:7px;padding:8px 0;font:600 12px system-ui}
+#bar button.on{background:#e8a020;color:#000}
+#stage{position:relative;width:100vw;height:calc(100vh - 48px);height:calc(100dvh - 48px)}
+#dev{position:absolute;left:50%;top:50%;width:904px;height:566px}
+#dev svg,#dev canvas{position:absolute;touch-action:none}
+#dev svg{left:0;top:0}
+#dev canvas{left:272px;top:84px;width:150px;height:150px;image-rendering:pixelated;pointer-events:none}
+text{pointer-events:none;font-family:system-ui,sans-serif;font-weight:700}
+.hit{cursor:pointer}
+</style></head><body>
+<div id="bar"><button id="snd">Activer le son</button><button id="lock">Maintenir : non</button><button id="reboot">Redémarrer</button></div>
+<div id="stage"><div id="dev"><svg id="p" width="904" height="566" viewBox="0 0 904 566"></svg><canvas id="c" width="240" height="240"></canvas></div></div>
+<script>
+const W64="@WASM@";
+const bytes=Uint8Array.from(atob(W64),c=>c.charCodeAt(0));
+const $=id=>document.getElementById(id);
+let x,ac=null,lock=false,held=[];
+const ctx=$('c').getContext('2d');
+async function boot(){
+  const m=await WebAssembly.instantiate(bytes,{});
+  x=m.instance.exports; x.sim_init();
+}
+function draw(){ctx.putImageData(new ImageData(new Uint8ClampedArray(x.memory.buffer,x.sim_rgba(),240*240*4).slice(),240,240),0,0)}
+let last=0,silent=0;
+function loop(t){
+  requestAnimationFrame(loop);
+  if(!x||t-last<32)return;
+  const dt=Math.min(100,t-last);last=t;
+  if(!ac||ac.state!=='running'){silent+=dt*x.sim_rate()/1000;while(silent>=x.sim_ctl()){x.sim_audio();silent-=x.sim_ctl()}}
+  x.sim_frame();draw();lights();
+}
+function sound(){
+  if(ac){ac.resume();return}
+  const C=window.AudioContext||window.webkitAudioContext;ac=new C({sampleRate:44100});
+  const node=ac.createScriptProcessor(2048,0,2);let buf=null,pos=0;
+  node.onaudioprocess=e=>{const L=e.outputBuffer.getChannelData(0),R=e.outputBuffer.getChannelData(1),n=x.sim_ctl();
+    for(let i=0;i<L.length;i++){if(!buf||pos>=n){const p=x.sim_audio();buf=new Float32Array(x.memory.buffer,p,n*2).slice();pos=0}
+      L[i]=buf[2*pos]*vol;R[i]=buf[2*pos+1]*vol;pos++}};
+  node.connect(ac.destination);ac.resume();$('snd').textContent='Son activé';
+}
+
+const NS='http://www.w3.org/2000/svg',svg=$('p');
+function mk(t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;svg.appendChild(e);return e}
+let vol=.8,rot=false;
+mk('rect',{x:22,y:22,width:860,height:522,rx:38,fill:'#17171a',stroke:'#3a3a42','stroke-width':2});
+for(const[x,y,w,h,r]of[[52,306,800,198,20],[484,162,338,124,8],[77,243,127,36,6]])mk('rect',{x,y,width:w,height:h,rx:r,fill:'#101013',stroke:'#2a2a30'});
+for(const cx of[262,406,599,743])mk('circle',{cx,cy:404,r:2,fill:'#555'});
+mk('rect',{x:247,y:59,width:201,height:201,rx:10,fill:'#000',stroke:'#2a2a30'});
+const leds=[];
+function hold(el,set){
+  const off=()=>{delete el.dataset.d;el.style.opacity=1;set(0)};
+  el.addEventListener('pointerdown',e=>{e.preventDefault();
+    if(el.dataset.d){off();return}
+    el.setPointerCapture(e.pointerId);el.dataset.d=1;el.style.opacity=.65;set(1);
+    if(lock)held.push(off)});
+  for(const ev of['pointerup','pointercancel'])el.addEventListener(ev,()=>{if(el.dataset.d&&!lock)off()});
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+}
+function button(i,x,y,w,h,label,col){
+  const glow=mk('rect',{x:x-3,y:y-3,width:w+6,height:h+6,rx:8,fill:col,opacity:0});
+  const cap=mk('rect',{x,y,width:w,height:h,rx:6,fill:'#242429',stroke:'#050506',class:'hit'});
+  const t=mk('text',{x:x+w/2,y:y+h/2+4,'text-anchor':'middle','font-size':w>40?10:11,fill:'#77777f'},label);
+  leds[i]={glow,cap,t,col};hold(cap,d=>x_().sim_button(i,d));
+}
+const x_=()=>x;
+const B=['FX','SEL','ENV','LFO','EDIT','GLO','HOME','SAVE','ARP','SEQ','PLAY','REC'];
+B.forEach((n,i)=>button(i,[500,554,608,661,715,768][i%6],i<6?177:231,36,36,n,n==='REC'?'#ff3b3b':n==='PLAY'?'#ff9a1f':'#f4f4ff'));
+button(12,87,250,42,22,'OCT−','#f4f4ff');button(13,153,250,42,22,'OCT+','#f4f4ff');
+const WX=[71,119,167,215,264,312,360,408,456,504,553,601,649,697,745,794],BX=[95,143,191,288,336,432,480,529,625,673,769];
+const STOCK=['OP1','OP2','OP3','OP4','OP5','OP6','PIT','GLO','MONO','POLY',''];
+let w=0,b=0;
+for(let k=0;k<27;k++){const black=(0x54A>>((k+5)%12))&1,px=black?BX[b]:WX[w],py=black?326:408;
+  const cap=mk('rect',{x:px,y:py,width:42,height:76,rx:21,fill:'#26262b',stroke:'#050506',class:'hit'});
+  const glow=mk('rect',{x:px+15,y:py+14,width:12,height:30,rx:6,fill:'#f4f4ff',opacity:0,'pointer-events':'none'});
+  mk('rect',{x:px+17,y:py+16,width:8,height:26,rx:4,fill:'none',stroke:'#47474f','pointer-events':'none'});
+  if(black)mk('text',{x:px+21,y:py+63,'text-anchor':'middle','font-size':10,fill:'#85858d'},STOCK[b]);
+  leds[14+k]={glow,key:1};hold(cap,d=>x.sim_key(k,d));black?b++:w++}
+function local(e){return rot?[e.movementY,-e.movementX]:[e.movementX,e.movementY]}
+function knob(enc,cx,cy,label,ly){
+  const ring=mk('circle',{cx,cy,r:21,fill:'#2b2b31',stroke:'#050506',class:'hit'});
+  mk('circle',{cx,cy,r:18,fill:'none',stroke:'#4a4a53','stroke-width':3,'stroke-dasharray':'2 2.2','pointer-events':'none'});
+  mk('circle',{cx,cy,r:12,fill:'#3a3a42','pointer-events':'none'});
+  const ind=mk('line',{x1:cx,y1:cy-3,x2:cx,y2:cy-12,stroke:'#fff','stroke-width':3,'stroke-linecap':'round','pointer-events':'none'});
+  mk('text',{x:cx,y:ly,'text-anchor':'middle','font-size':10,fill:'#9a9aa2'},label);
+  const hit=mk('circle',{cx,cy,r:34,fill:'transparent',class:'hit'});
+  let ang=enc<0?(vol-.5)*270:0,acc=0,last=null;
+  const show=()=>ind.setAttribute('transform','rotate('+ang+' '+cx+' '+cy+')');show();
+  const turn=d=>{if(enc<0){vol=Math.min(1,Math.max(0,vol+d*.05));ang=(vol-.5)*270}else{ang+=d*18;x.sim_knob(enc,d)}show()};
+  hit.addEventListener('pointerdown',e=>{e.preventDefault();hit.setPointerCapture(e.pointerId);last=[e.clientX,e.clientY];acc=0});
+  hit.addEventListener('pointermove',e=>{if(!last)return;let dx=e.clientX-last[0],dy=e.clientY-last[1];last=[e.clientX,e.clientY];
+    if(rot){const t=dx;dx=dy;dy=-t}
+    acc+=dx-dy;while(acc>=12){turn(1);acc-=12}while(acc<=-12){turn(-1);acc+=12}});
+  for(const ev of['pointerup','pointercancel'])hit.addEventListener(ev,()=>last=null);
+  hit.addEventListener('wheel',e=>{e.preventDefault();turn(e.deltaY<0?1:-1)});
+}
+knob(-1,95,101,'MASTER',66);knob(0,186.5,101,'SELECT',66);knob(2,95,191,'PRESETS',156);knob(1,186.5,191,'ALGORITHM',156);
+[508,604,701,797].forEach((cx,i)=>knob(3+i,cx,101,'KNOB'+(i+1),66));
+function lights(){leds.forEach((l,i)=>{const v=x.sim_led(i);
+  l.glow.setAttribute('opacity',v===2?.95:v===1?(l.key?.16:.13):v===3?.12:v===4?.42:0);
+  if(l.t){l.cap.setAttribute('fill',v===2?'#3a3a42':'#242429');l.t.setAttribute('fill',v===2?'#fff':v===1?'#e4e4ee':'#62626a')}})}
+function fit(){const W=$('stage').clientWidth,H=$('stage').clientHeight;rot=H>W;
+  const s=Math.min((rot?H:W)/866,(rot?W:H)/528);
+  $('dev').style.transform='translate(-50%,-50%) '+(rot?'rotate(90deg) ':'')+'scale('+s+')'}
+addEventListener('resize',fit);fit();
+$('snd').onclick=sound;
+$('lock').onclick=()=>{lock=!lock;$('lock').textContent='Maintenir : '+(lock?'oui':'non');$('lock').classList.toggle('on',lock);if(!lock){held.forEach(f=>f());held=[]}};
+$('reboot').onclick=()=>{held.forEach(f=>f());held=[];boot()};
+boot().catch(e=>{$('bar').textContent='Le simulateur ne démarre pas : '+e.message});
+requestAnimationFrame(loop);
+</script></body></html>

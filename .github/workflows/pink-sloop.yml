@@ -3,6 +3,7 @@ name: Pink Sloop
 on:
   push:
     branches: [main]
+    paths-ignore: ["simulator/**", ".github/workflows/apk.yml"]
   workflow_dispatch:
 permissions:
   contents: write

@@ -1,0 +1,7 @@
+{
+  "appId": "io.github.ginkyo111.pinksloop",
+  "appName": "Pink Sloop",
+  "webDir": "../www",
+  "backgroundColor": "#1d1511",
+  "android": { "allowMixedContent": false }
+}
