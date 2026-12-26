@@ -661,8 +661,10 @@ UI_SMALL static void graph_big(uint32_t row)
         char name[14];
         if (!ui.big_l[c][0])
             continue;
-        if (big_k[c] == BK_GO)                          /* (it erases: red; the first turn is taken: lit) */
-            k = TE_RED, hot = ui.big_u[c][0] == 0;
+        if (big_k[c] == BK_GO) {                        /* it erases: the track's colour if only the track; red once a turn is taken */
+            hot = ui.big_u[c][0] == 0;
+            k = hot ? TE_RED : c < 2u ? TE_COL[song.sel & 3u] : k;
+        }
         else if ((any && !hot) || vc == C_DIM)
             k = jg_mix(pal_bg, k, 140), vc = TE_G3;
         cv_panel(x0, 1, w, 86, k, hot ? 90 : 14);
