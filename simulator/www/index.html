@@ -586,12 +586,13 @@ class MirDec{
     if(this.want0){if(d[5])return 0;this.reset()}           /* (asked from the start: what was still on its way is not) */
     if(d[5]!==(this.seq&127)){this.bad=true;return 0}
     this.seq++;this.want0=false;const P=this.px,T=this.tab,E=d.length-1;let i=6,v=this.prev;
-    while(i<E){const h=d[i+3],y=d[i]|(h&1)<<7,x=d[i+1]|(h&2)<<6,n=d[i+2]|(h&4)<<5;i+=4;const H=h&16,w=H?120:240,Q=H?this.half:P;let o=H?0:y*240+x;const O=o,z=o+n;
+    while(i<E){const h=d[i+3],y=d[i]|(h&1)<<7,x=d[i+1]|(h&2)<<6,n=d[i+2]|(h&4)<<5;i+=4;const H=h&16,w=H?120:240,Q=H?this.half:P;let o=H?0:y*240+x;const z=o+n;
       if(x+n>w||y>239){this.bad=true;return 0}
-      if(h&8){P.copyWithin(o,o-240,z-240);continue}
+      if(h&8){P.copyWithin(o,o-240,z-240);continue}           /* (builds 107 to 109) */
       while(o<z&&i<E){const t=d[i++];let r;
         if(t<64){v=T[t];Q[o++]=v;continue}
-        if(t<112)r=t-63;else if(t<116){v=(t&3)<<14|d[i]<<7|d[i+1];i+=2;T[(v^v>>5^v>>10)&63]=v;Q[o++]=v;continue}
+        if(t<112)r=t-63;else if(t>117){const c=t>119?t-119:(t-118)<<7|d[i++];if(H)for(let k=0;k<c;k++,o++)Q[o]=P[(y-2)*240+2*(x+o)];else{P.copyWithin(o,o-240,o-240+c);o+=c}v=Q[o-1];continue}
+        else if(t<116){v=(t&3)<<14|d[i]<<7|d[i+1];i+=2;T[(v^v>>5^v>>10)&63]=v;Q[o++]=v;continue}
         else r=(t-116)<<7|d[i++];
         Q.fill(v,o,o+r);o+=r}
       if(o!==z){this.bad=true;return 0}
@@ -723,7 +724,7 @@ function mirOn(){
     if(r===1){m.fresh=true;if(m.last-m.asked>1200)m.moved=m.last}else state(m,d.st)};
   m.i.addEventListener('midimessage',m.h);tell(2);
   m.t=setInterval(()=>{const n=Date.now();if(n-m.last>3500){old=!live;mirOff();look2();return}
-    if(m.moved&&(n-m.moved>700||n-m.asked>12000))again(m);else tell(1)},1000)}
+    if(m.moved&&(n-m.moved>700||n-m.asked>30000))again(m);else tell(1)},1000)}
 /* all of it once more: after a lost message, and once it is quiet (a piece in 30000 looks unchanged to it by chance) */
 function again(m){m.asked=Date.now();m.moved=0;m.d.want0=true;m.d.bad=false;tell(2)}
 /* what the machine had still on its way has come in: nothing for 400 ms, 5 s at most */

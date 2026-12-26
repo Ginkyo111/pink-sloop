@@ -128,7 +128,7 @@ function mirOn(){
     if(r===1){m.fresh=true;if(m.last-m.asked>1200)m.moved=m.last}else state(m,d.st)};
   m.i.addEventListener('midimessage',m.h);tell(2);
   m.t=setInterval(()=>{const n=Date.now();if(n-m.last>3500){old=!live;mirOff();look2();return}
-    if(m.moved&&(n-m.moved>700||n-m.asked>12000))again(m);else tell(1)},1000)}
+    if(m.moved&&(n-m.moved>700||n-m.asked>30000))again(m);else tell(1)},1000)}
 /* all of it once more: after a lost message, and once it is quiet (a piece in 30000 looks unchanged to it by chance) */
 function again(m){m.asked=Date.now();m.moved=0;m.d.want0=true;m.d.bad=false;tell(2)}
 /* what the machine had still on its way has come in: nothing for 400 ms, 5 s at most */
