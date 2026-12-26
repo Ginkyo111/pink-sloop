@@ -16,3 +16,8 @@ sleep 5
 adb exec-out screencap -p > try-2.png
 echo "pid: $(adb shell pidof $P)"
 adb logcat -d | grep -E "Capacitor|AndroidRuntime|FATAL|CONSOLE" | tail -40
+adb shell input keyevent KEYCODE_HOME             # the icon, as the phone shows it
+sleep 3
+adb shell input swipe 540 2000 540 600 300
+sleep 4
+adb exec-out screencap -p > try-3.png

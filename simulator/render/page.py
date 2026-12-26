@@ -35,9 +35,8 @@ html,body{margin:0;height:100%;background:#000;color:#eee;font:13px system-ui,sa
 #dev{position:absolute;left:50%;top:50%;width:904px;height:566px}
 #dev>*{position:absolute}
 #base{left:-40px;top:-40px;width:984px;height:646px;background:var(--b) 0 0/100% 100%;clip-path:inset(62.4px round 37.6px)}
-#c{left:272px;top:84px;width:150px;height:150px;image-rendering:pixelated;pointer-events:none;}
-#blk{display:none;left:247px;top:59px;width:201px;height:201px;border-radius:17px;background:#000}
-.dark #blk{display:block}
+#c{left:272px;top:84px;width:150px;height:150px;pointer-events:none;}
+#blk{left:247px;top:59px;width:201px;height:201px;border-radius:17px;background:#000}
 #glass{left:247px;top:59px;width:201px;height:201px;border-radius:17px;pointer-events:none;overflow:hidden;box-shadow:inset 1px 1px 1px rgba(255,255,255,.22),inset -1px -1px 1px rgba(255,255,255,.06)}
 .cap{background:var(--p);background-size:984px 646px;opacity:0;pointer-events:none}
 .lit{background:url(@LIGHT@);background-size:448px 188px;opacity:0;pointer-events:none}
@@ -59,7 +58,7 @@ s=s[:i]+css+s[j:]
 s=s.replace('lock=false,','').replace('held.forEach(f=>f());held=[];boot()','held.forEach(f=>f());boot()');assert 'held=[];' in s
 s=s.replace('user-scalable=no">','user-scalable=no,viewport-fit=cover">',1)
 s=s.replace('</title>','</title>\n<meta name="claude:search" content="A photorealistic FM-1 synthesizer simulator that runs in the browser: cream plastic body, black rubber keys and buttons, knurled knobs and a glass screen on pure black. Eight case colours, full screen, and a night mode where the backlight glows in the dark. It can also relay a real FM-1 plugged in over USB to a Bluetooth speaker. Press keys, turn knobs, play and record loops with sound. Also known as Pink Sloop, SLOOP firmware emulator, pocket groovebox.">',1)
-s=s.replace('<svg id="p" width="904" height="566" viewBox="0 0 904 566"></svg><canvas id="c" width="240" height="240"></canvas>','''<div id="base"><div id="night"></div></div><div id="halo"></div><div id="blk"></div><canvas id="c" width="240" height="240"></canvas><div id="glass"><svg width="201" height="201" viewBox="0 0 201 201"><defs><linearGradient id="g1" x1="0" y1="0" x2=".75" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#e8f0ff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#cfe0ff" stop-opacity=".10"/></linearGradient></defs><path d="M0 0H128Q84 70 0 118Z" fill="url(#g1)"/><path d="M146 0H164Q104 104 0 164V143Q88 92 146 0Z" fill="url(#g1)" opacity=".55"/><path d="M201 120V201H110Q172 176 201 120Z" fill="url(#g2)"/></svg></div>''',1)
+s=s.replace('<svg id="p" width="904" height="566" viewBox="0 0 904 566"></svg><canvas id="c" width="240" height="240"></canvas>','''<div id="base"><div id="night"></div></div><div id="halo"></div><div id="blk"></div><canvas id="c" width="480" height="480"></canvas><div id="glass"><svg width="201" height="201" viewBox="0 0 201 201"><defs><linearGradient id="g1" x1="0" y1="0" x2=".75" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#e8f0ff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#cfe0ff" stop-opacity=".10"/></linearGradient></defs><path d="M0 0H128Q84 70 0 118Z" fill="url(#g1)"/><path d="M146 0H164Q104 104 0 164V143Q88 92 146 0Z" fill="url(#g1)" opacity=".55"/><path d="M201 120V201H110Q172 176 201 120Z" fill="url(#g2)"/></svg></div>''',1)
 i=s.index("const NS='http"); j=s.index('function fit()')
 js='''const dev=$('dev');let vol=.8,rot=false;
 const box=(c,x,y,w,h)=>{const e=document.createElement('div');if(c)e.className=c;e.style.cssText='left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px';dev.appendChild(e);return e};
@@ -112,6 +111,20 @@ function lights(){glow();leds.forEach((l,i)=>{const v=x.sim_led(i);if(v===l.v)re
   const t=!nm&&fin>1;l.lit.style.opacity=v===2?1:v===1?(t?.22:l.key?(nm?.42:.34):.5):v===3?(t?.12:.24):v===4?.6:0})}
 '''
 s=s[:i]+js+s[j:]
+i0=s.index("function draw(){"); j0=s.index("\n",i0)
+s=s[:i0]+'''/* the picture as the machine's small panel gives it, not as a phone's: narrower colours (its green a little yellow, its blue a little light),
+   lighter middle tones, a cooler, slightly dim white. Black stays black: no square in the dark. One table, a word a colour (RGB565) */
+const LCD=new Uint32Array(65536);{
+  const L=v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4,G=v=>Math.round(255*(v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055)),cl=v=>Math.min(1,Math.max(0,v));
+  const M=[[.925,.065,.010],[.027,.948,.025],[.018,.048,.934]],W=[.90,.955,.965],T=[];
+  for(let i=0;i<64;i++)T[i]=L(i/63)*.72+(i/63)**1.75*.28;
+  for(let c=0;c<65536;c++){const r=c>>11,g=c>>5&63,b=c&31,v=[T[Math.round(r*63/31)],T[g],T[Math.round(b*63/31)]];
+    const o=M.map((m,k)=>G(cl((m[0]*v[0]+m[1]*v[1]+m[2]*v[2])*W[k])));LCD[c]=(255<<24|o[2]<<16|o[1]<<8|o[0])>>>0}}
+const small=document.createElement('canvas');small.width=small.height=240;const sc=small.getContext('2d'),sim=sc.createImageData(240,240),spx=new Uint32Array(sim.data.buffer);
+ctx.imageSmoothingEnabled=false;
+function draw(){const q=new Uint32Array(x.memory.buffer,x.sim_rgba(),57600);
+  for(let i=0;i<57600;i++){const c=q[i];spx[i]=LCD[(c&0xF8)<<8|(c>>5&0x7E0)|(c>>19&31)]}
+  sc.putImageData(sim,0,0);ctx.drawImage(small,0,0,480,480)}'''+s[j0:]
 s=s.replace("const s=Math.min((rot?H:W)/866,(rot?W:H)/528);","const s=Math.min((rot?H:W)/884,(rot?W:H)/546);")
 
 ic=lambda id,label,d:'<button id="%s" aria-label="%s" title="%s"><svg viewBox="0 0 24 24">%s</svg></button>'%(id,label,label,d)
