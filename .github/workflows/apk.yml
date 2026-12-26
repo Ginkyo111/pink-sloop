@@ -24,21 +24,29 @@ jobs:
         with: { distribution: temurin, java-version: "21" }
       - run: npm install --no-audit --no-fund
       - run: npx cap add android
-      - run: python3 prepare.py ${{ github.run_number }}
+      - name: The newest firmware, for the make-believe FM-1 of the trial
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          B=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/build-" --jq '.[].ref' | sed 's/.*build-//' | sort -n | tail -1)
+          gh release download "build-$B" -p pink-sloop.fwsc -D /tmp && ls -l /tmp/pink-sloop.fwsc
+      - run: python3 prepare.py ${{ github.run_number }} /tmp/pink-sloop.fwsc
       - run: npx cap sync android
-      - run: ./gradlew --no-daemon assembleDebug
+      - run: for i in 1 2 3; do ./gradlew --no-daemon assembleDebug && exit 0; sleep 60; done; exit 1      # (the tools' site may ask to wait)
         working-directory: simulator/android/android
       - name: Check, name it
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/pink-sloop-simulateur.apk"
-          cd "$GITHUB_WORKSPACE"; sha256sum *.apk; ls -l *.apk
+          cp android/fake/build/outputs/apk/debug/fake-debug.apk "$GITHUB_WORKSPACE/"
+          (cd ../www && zip -qr "$GITHUB_WORKSPACE/www-$(sed -n 's/.*int API = \([0-9]*\);.*/\1/p' ../android/MajPlugin.java).zip" .)      # the pages, for the apps already installed
+          cd "$GITHUB_WORKSPACE"; sha256sum *.apk *.zip; ls -l *.apk
           "$(ls -d $ANDROID_HOME/build-tools/* | tail -1)/aapt" dump badging pink-sloop-simulateur.apk | grep -E "^package|sdkVersion|targetSdk|permission|application-label:|launchable"
       - uses: actions/upload-artifact@v4
-        with: { name: apk, path: pink-sloop-simulateur.apk }
+        with: { name: apk, path: "*.apk\nwww-*.zip" }
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "apk-${{ github.run_number }}" "$GITHUB_WORKSPACE/pink-sloop-simulateur.apk" --target "$GITHUB_SHA" --prerelease --title "Pink Sloop simulator, Android app ${{ github.run_number }}" --notes "The FM-1 simulator as an Android app (GPL-3.0; sources in simulator/). Not affiliated with M-VAVE. Signed with a test key made for this build - remove the older one before installing."
+        run: gh release create "apk-${{ github.run_number }}" "$GITHUB_WORKSPACE/pink-sloop-simulateur.apk" "$GITHUB_WORKSPACE"/www-*.zip --target "$GITHUB_SHA" --prerelease --title "Pink Sloop simulator, Android app ${{ github.run_number }}" --notes "The FM-1 simulator as an Android app (GPL-3.0; sources in simulator/). Not affiliated with M-VAVE. Signed with a test key made for this build - remove the older one before installing."
   try:                                  # in a virtual phone: does it start, what does it show
     needs: apk
     continue-on-error: true
@@ -47,6 +55,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: apk }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
       - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -54,7 +64,7 @@ jobs:
           arch: x86_64
           target: google_apis
           profile: pixel_6
-          script: bash simulator/android/try.sh
+          script: bash simulator/android/try.sh ${{ github.run_number }} $(sha256sum www-*.zip | cut -c1-64)
       - env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "apk-${{ github.run_number }}" try-1.png try-2.png try-3.png try-4.png
+        run: gh release upload "apk-${{ github.run_number }}" try-1.png try-2.png

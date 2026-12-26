@@ -1,0 +1,38 @@
+// the trial, in the app's own page (Chrome's remote debugging): the pages' update, then a whole flash of the make-believe FM-1
+const N = +process.argv[2], sha = process.argv[3], repo = 'https://github.com/Ginkyo111/pink-sloop/releases/download/';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function page() {
+  for (let i = 0; i < 40; i++) {
+    try {
+      const t = (await (await fetch('http://localhost:9222/json')).json()).find((t) => t.type === 'page' && t.url.startsWith('https://localhost'));
+      if (t) {
+        const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no; });
+        let id = 0; const wait = new Map(); ws.onmessage = (m) => { const d = JSON.parse(m.data); if (wait.has(d.id)) wait.get(d.id)(d); };
+        return (e) => new Promise((ok) => { wait.set(++id, (d) => ok(d.result?.exceptionDetails ? 'ERREUR ' + JSON.stringify(d.result.exceptionDetails).slice(0, 400) : d.result?.result?.value));
+          ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression: e, awaitPromise: true, returnByValue: true } })); });
+      }
+    } catch (_) {}
+    await sleep(1000);
+  }
+  throw new Error('no page');
+}
+let ev = await page();
+const info = "Capacitor.nativePromise('Maj','info',{}).then(JSON.stringify)";
+console.log('TRY info', await ev(info), await ev('navigator.userAgent'));
+console.log('TRY refused', await ev("Capacitor.nativePromise('Maj','get',{url:'https://example.com/x',sha256:'" + '0'.repeat(64) + "'}).then(()=>'NO',e=>'yes: '+e.message)"),
+  '|', await ev(`Capacitor.nativePromise('Maj','install',{url:'${repo}apk-${N}/www-1.zip',sha256:'${'0'.repeat(64)}',version:${N + 1}}).then(()=>'NO',e=>'yes: '+e.message)`));
+console.log('TRY newer pages', await ev(`window.OLD=1;Capacitor.nativePromise('Maj','install',{url:'${repo}apk-${N}/www-1.zip',sha256:'${sha}',version:${N + 1}}).then(()=>Capacitor.nativePromise('Maj','apply',{})).then(()=>'applied',e=>e.message)`));
+await sleep(9000); ev = await page();
+console.log('TRY after', await ev(info), 'fresh page:', await ev('!window.OLD'), 'started:', await ev('!!x&&ac.state'), 'finish:', await ev("fetch('f/b3.webp').then(r=>r.status)"));
+console.log('TRY midi', await ev("navigator.requestMIDIAccess({sysex:true}).then(m=>JSON.stringify([...m.inputs.values()].map(i=>i.name+' '+i.state)),e=>String(e))"));
+await ev("$('maj-b').click()"); await sleep(4000);
+console.log('TRY panel', await ev("$('mt').textContent+' / '+$('ms').value"));
+await ev("$('mb').click();$('mb').click()");
+let last = '';
+for (let i = 0; i < 600; i++) {
+  const t = await ev("$('mt').textContent"), k = String(t).replace(/\d+ %/, 'N %');
+  if (k !== last) console.log('TRY flash', last = k);
+  if (!(await ev('flashing'))) break;
+  await sleep(500);
+}
+process.exit(0);

@@ -7,4 +7,6 @@ The firmware's own code (`firmware/src`) built as WebAssembly, in a page that lo
 - `render/` the pictures of the case: a small light simulation in C (`r.c`), and `page.py` that puts the page together. `sh all.sh` does all of it.
 - `android/` the app: [Capacitor](https://github.com/ionic-team/capacitor) (MIT) wraps `www/`. `.github/workflows/apk.yml` builds the APK on every change here and puts it in the releases (`apk-N`).
 
+- The app looks at the releases each time it opens: newer pages (`www-1.zip` of `apk-N`) replace its own, and its firmware panel writes a `build-N` to an FM-1 over USB MIDI, with the web installer's code (`web/fm1ota.js`). `android/fake/` is a make-believe FM-1 for the trial, never released.
+
 GPL-3.0, as the firmware. Not affiliated with M-VAVE; FM-1 and M-VAVE are their owner's marks.

@@ -24,14 +24,19 @@ body{position:fixed;inset:0}
 #cols p,#msg{margin:0;grid-column:1/-1;text-align:center;font:600 14px system-ui}
 #msg{position:absolute;z-index:5;left:50%;bottom:18px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:10px 16px;border-radius:14px;background:#e3e3e3;color:#1f1f1f;opacity:0;transition:opacity .3s;pointer-events:none}
 .wide #bar{right:auto;left:env(safe-area-inset-left,0px);bottom:0;width:60px;height:auto;flex-direction:column;gap:8px}
-.wide #cols,.wide #rel{left:calc(66px + env(safe-area-inset-left,0px));top:50%;transform:translateY(-50%)}
-#rel{position:absolute;z-index:4;left:50%;top:62px;transform:translateX(-50%);width:min(320px,calc(100% - 16px));padding:14px 16px 16px;border-radius:18px;background:#1f1f1f;font:15px/1.4 system-ui}
-#rel[hidden],#rel label[hidden]{display:none!important}
-#rel b{font-size:16px}#rel p{margin:6px 0 10px}#rel label{display:block;margin-bottom:10px}
-#rel select{display:block;width:100%;height:44px;margin-top:4px;border-radius:10px;border:1px solid #8e8e8e;background:#1f1f1f;color:#fff;font:16px system-ui;padding:0 8px}
-#rel button{width:100%;height:44px;border:0;border-radius:22px;font:600 15px system-ui;color:#1f1f1f;background:#e3e3e3}
-#rel button:focus-visible,#rel select:focus-visible{outline:2px solid #fff;outline-offset:2px}
-#lv{height:4px;border-radius:2px;background:#444;overflow:hidden;margin:0 0 12px}#lv i{display:block;height:100%;width:100%;background:#fff;transform:scaleX(0);transform-origin:0 0}
+.wide #cols,.wide .pan{left:calc(66px + env(safe-area-inset-left,0px));top:50%;transform:translateY(-50%)}
+.pan{position:absolute;z-index:4;left:50%;top:62px;transform:translateX(-50%);width:min(320px,calc(100% - 16px));padding:14px 16px 16px;border-radius:18px;background:#1f1f1f;font:15px/1.4 system-ui}
+.pan[hidden],.pan label[hidden]{display:none!important}
+.pan button:disabled{opacity:.4}
+#bar button{position:relative}
+#mdot{position:absolute;right:3px;top:3px;width:11px;height:11px;border-radius:50%;background:#ff4fa3}
+#mdot[hidden]{display:none}
+#maj p{min-height:4.2em}
+.pan b{font-size:16px}.pan p{margin:6px 0 10px}.pan label{display:block;margin-bottom:10px}
+.pan select{display:block;width:100%;height:44px;margin-top:4px;border-radius:10px;border:1px solid #8e8e8e;background:#1f1f1f;color:#fff;font:16px system-ui;padding:0 8px}
+.pan button{width:100%;height:44px;border:0;border-radius:22px;font:600 15px system-ui;color:#1f1f1f;background:#e3e3e3}
+.pan button:focus-visible,.pan select:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.lv{height:4px;border-radius:2px;background:#444;overflow:hidden;margin:0 0 12px}.lv i{display:block;height:100%;width:100%;background:#fff;transform:scaleX(0);transform-origin:0 0}
 @media(max-height:385px){.wide #bar button{width:38px;height:38px}.wide #bar{gap:6px}}
 #stage{position:absolute;inset:60px 0}
 .wide #stage{inset:0 calc(60px + max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px)))}
@@ -153,7 +158,7 @@ function zoom(k,px,py){k=Math.min(3,Math.max(1,k));const r=$('stage').getBoundin
 s=s.replace("const s=Math.min((rot?H:W)/866,(rot?W:H)/528);","const s=Math.min((rot?H:W)/884,(rot?W:H)/546);")
 
 ic=lambda id,label,d:'<button id="%s" aria-label="%s" title="%s"><svg viewBox="0 0 24 24">%s</svg></button>'%(id,label,label,d)
-bar='<div id="bar">'+ic('night-b','Mode nuit','<path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7Z"/>')+ic('col','Couleur de la machine','<path d="M12 3.5s6 6.4 6 10.6a6 6 0 0 1-12 0C6 9.900 12 3.5 12 3.5Z"/><path d="M9.3 14.500a2.800 2.800 0 0 0 2.700 2.700"/>')+ic('reboot','Redémarrer','<path d="M12 4v7.500"/><path d="M7.200 6.800a7.200 7.200 0 1 0 9.600 0"/>')+ic('relay','Écouter la vraie FM-1 (USB) sur une enceinte','<rect x="3" y="8" width="6.500" height="8" rx="1.500"/><path d="M12 12h1.500"/><rect x="15.500" y="4" width="6" height="16" rx="1.800"/><circle cx="18.500" cy="14.300" r="1.700"/><path d="M18.500 8h.010"/>')+'</div><div id="rel" hidden><b>Vraie FM-1 vers enceinte</b><p id="rt"></p><label id="rl" hidden>Entrée audio<select id="rs"></select></label><div id="lv"><i id="lvi"></i></div><button id="rb">Démarrer</button></div><div id="cols" hidden><p id="cn"></p></div><div id="msg" role="status"></div>'
+bar='<div id="bar">'+ic('night-b','Mode nuit','<path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7Z"/>')+ic('col','Couleur de la machine','<path d="M12 3.5s6 6.4 6 10.6a6 6 0 0 1-12 0C6 9.900 12 3.5 12 3.5Z"/><path d="M9.3 14.500a2.800 2.800 0 0 0 2.700 2.700"/>')+ic('reboot','Redémarrer','<path d="M12 4v7.500"/><path d="M7.200 6.800a7.200 7.200 0 1 0 9.600 0"/>')+ic('relay','Écouter la vraie FM-1 (USB) sur une enceinte','<rect x="3" y="8" width="6.500" height="8" rx="1.500"/><path d="M12 12h1.500"/><rect x="15.500" y="4" width="6" height="16" rx="1.800"/><circle cx="18.500" cy="14.300" r="1.700"/><path d="M18.500 8h.010"/>')+'</div><div id="rel" class="pan" hidden><b>Vraie FM-1 vers enceinte</b><p id="rt"></p><label id="rl" hidden>Entrée audio<select id="rs"></select></label><div class="lv"><i id="lvi"></i></div><button id="rb">Démarrer</button></div><div id="cols" hidden><p id="cn"></p></div><div id="msg" role="status"></div>'
 s,n=re.subn(r'<div id="bar">.*?</div>',lambda m:bar,s,count=1,flags=re.S); assert n==1
 s=s.replace("ac.resume();$('snd').textContent='Son activé';","ac.resume();")
 s=s.replace("if(ac){ac.resume();return}","if(ac){if(!rst&&!document.hidden)ac.resume();return}")
@@ -224,7 +229,11 @@ try{if(localStorage.getItem('fm1-nuit')==='1')night(true);const c=+localStorage.
 '''+s[j:]
 s=s.replace("function fit(){const W=","function fit(){document.documentElement.classList.toggle('wide',innerWidth>innerHeight);const W=",1)
 s=s.replace("$('snd').onclick=sound;\n",'');assert "'snd'" not in s
-s=s.replace('boot().catch(','boot().then(sound).catch(')
+O='../../web/'
+js=lambda n:re.sub(r'^export ','',open(O+n).read(),flags=re.M)
+app=open(D+'app.js').read().replace('@OTA@',js('fm1ota.js')).replace('@PKG@',js('fm1pkg.js'));assert '</script' not in app
+s=s.replace('boot().catch(','const booted=boot();booted.then(sound).catch(')
 s=s.replace("$('bar').textContent='Le simulateur ne démarre pas : '+e.message","say('Le simulateur ne démarre pas : '+e.message)")
+k=s.rindex('</script>');s=s[:k]+app+s[k:]
 for f in ['../www/index.html']: open(f,'w').write(s)
 print(len(s))

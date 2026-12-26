@@ -1,7 +1,7 @@
 # After "npx cap add android": the app's own activity, permissions, icon and version.
 import glob, os, re, shutil, sys
 A = 'android/app/src/main/'
-shutil.copy('MainActivity.java', A + 'java/io/github/ginkyo111/pinksloop/MainActivity.java')
+for f in ('MainActivity.java', 'MajPlugin.java'): shutil.copy(f, A + 'java/io/github/ginkyo111/pinksloop/' + f)
 m = open(A + 'AndroidManifest.xml').read()
 m, n = re.subn(r'<activity\b', '<activity android:screenOrientation="sensorLandscape"', m, count=1); assert n == 1
 perm = ''.join('    <uses-permission android:name="android.permission.%s" />\n' % p for p in ('RECORD_AUDIO', 'MODIFY_AUDIO_SETTINGS'))
@@ -19,3 +19,10 @@ g = open('android/app/build.gradle').read()
 g, n = re.subn(r'versionCode \d+', 'versionCode ' + sys.argv[1], g); assert n == 1
 g, n = re.subn(r'versionName "[^"]*"', 'versionName "1.%s"' % sys.argv[1], g); assert n == 1
 open('android/app/build.gradle', 'w').write(g)
+m = open(A + 'AndroidManifest.xml').read(); assert 'android.permission.INTERNET' in m
+m = m.replace('</manifest>', '    <uses-feature android:name="android.software.midi" android:required="false" />\n</manifest>'); open(A + 'AndroidManifest.xml', 'w').write(m)
+# the make-believe FM-1 of the trial (never released): its own little app, with the firmware to compare with
+if len(sys.argv) > 2:
+    shutil.copytree('fake', 'android/fake', dirs_exist_ok=True)
+    os.makedirs('android/fake/src/main/assets', exist_ok=True); shutil.copy(sys.argv[2], 'android/fake/src/main/assets/pink-sloop.fwsc')
+    open('android/settings.gradle', 'a').write("\ninclude ':fake'\n")

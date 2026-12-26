@@ -1,0 +1,6 @@
+apply plugin: 'com.android.application'
+android {
+    namespace "io.github.ginkyo111.fakefm1"
+    compileSdk 35
+    defaultConfig { applicationId "io.github.ginkyo111.fakefm1"; minSdk 24; targetSdk 34; versionCode 1; versionName "1" }
+}
