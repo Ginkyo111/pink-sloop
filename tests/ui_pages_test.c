@@ -36,7 +36,7 @@ static uint32_t fm1_ticks(void) { return fm1_ms * 1000u * 24u; }
 static int32_t enc_late[7];                         /* a detent the timer ISR counts just after a read (as on the FM-1, where the
                                                      * scan runs while a UI pass does): it lands in the same pass */
 static int32_t fm1_enc_take(uint32_t e) { int32_t s = encs[e]; encs[e] = enc_late[e]; enc_late[e] = 0; return s; }
-static uint8_t fm1_led[16], fm1_led_dim[16], fm1_led_bg[16];
+static uint8_t fm1_led[16], fm1_led_dim[16], fm1_led_bg[16], fm1_led_soft[16];
 static volatile uint16_t fm1_led_bg_ns;
 #define FM1_NCOL 16u
 static const int8_t FM1_KEYMAP[5][16];
@@ -1066,6 +1066,9 @@ int main(int argc, char **argv)
         check(lights_lvl == LIGHTS_MID && lights_keys == KEYS_ALL, "LIGHTS: an older SLOOP's settings (never chosen): the glow");
         lights_lvl = LIGHTS_OFF; lights_keys = KEYS_OFF; lights_from_word(lights_word());
         check(lights_lvl == LIGHTS_OFF && lights_keys == KEYS_OFF, "LIGHTS: OFF, chosen, stays OFF");
+        lights_from_word(1u | KEYS_C << 4);
+        check(lights_lvl == LIGHTS_MID && lights_keys == KEYS_ALL, "LIGHTS: another SLOOP's choice: every key glows, once");
+        lights_lvl = LIGHTS_OFF; lights_keys = KEYS_OFF;
         ui.menu = 1; ui.menu_sel = MI_LIGHTS; ui.force = 1; frame();
         encs[panel.enc[EN_K1 + mi_row(ui.menu_sel)]] = 1; frame();
         check(lights_lvl == LIGHTS_LOW && fm1_led_bg_ns == 500u, "LIGHTS: KNOB 1 right: LOW (a 0.5 us pulse a frame)");

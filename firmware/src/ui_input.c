@@ -215,6 +215,8 @@ UI_SMALL static void ui_leds(void)
     static uint8_t ready;
     if (!ready) {
         led_pos_init();
+        for (k = 0; k < 27u; k++)                  /* the black keys glow a little less (key 0 = F3) */
+            led_put(fm1_led_soft, 14u + k, !((0xAB5u >> (53u + k) % 12u) & 1u));
         ready = 1;
     }
     led_put(nl, panel.btn[ui.layer != LY_PLAY ? LAYER_BTN[ui.layer] : cur_btn()],
