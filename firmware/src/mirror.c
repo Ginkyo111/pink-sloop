@@ -10,7 +10,7 @@
 #endif
 #define MR_ROOM 800u                                    /* a row at its worst: 8 runs, 240 new colours */
 static uint8_t mr_q[MRQ] __attribute__((section(".pool")));
-static uint32_t mr_h[240][8] __attribute__((section(".pool")));
+static uint16_t mr_h[240][8] __attribute__((section(".lowram")));
 static uint8_t mr_t[240] __attribute__((section(".pool")));    /* when a row went last (8 ms) */
 static uint16_t mr_tab[64], mr_prev;
 static volatile uint32_t mr_w, mr_r;                    /* published by the main loop; read by the USB poll */
@@ -73,7 +73,7 @@ static void mr_blit(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint16
     for (j = 0; j < h; j++, px += step, y++) {
         uint32_t sent = 0, held = !cv_free && (uint8_t)(now - mr_t[y]) < 8u;
         const uint16_t *p = px;
-        if (mr_from && mr_from != y + 1u || cv_free && y & 1u)
+        if ((mr_from && mr_from != y + 1u) || (cv_free && (y & 1u)))
             continue;
         mr_from = 0;
         if (MRQ - (mr_p - mr_r) < MR_ROOM) {
@@ -98,13 +98,13 @@ static void mr_blit(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint16
                 e = w;
             for (k = 0x811C9DC5u ^ i << 8 ^ e; i < e; i++)
                 k = (k ^ p[i]) * 16777619u;
-            k |= 1u;
+            k = k >> 16 | 1u;                           /* (never 0: nothing known) */
             fresh = mr_h[y][q] != k;
             if (fresh && held) {
                 mr_miss |= 1u, mr_held = (uint8_t)now;
                 break;
             }
-            mr_h[y][q] = k;
+            mr_h[y][q] = (uint16_t)k;
             if (fresh) {
                 if (a == w)
                     a = q * 30u > x ? q * 30u - x : 0u;
