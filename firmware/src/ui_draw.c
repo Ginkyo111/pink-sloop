@@ -675,7 +675,7 @@ UI_SMALL static void graph_big(uint32_t row)
         }
         full_name(name, ui.big_l[c], big_ic[c]);
         cv_text(x0 + 28, 5, &FONT_S, name, k);
-        cv_ink = k;
+        cv_ink = k == C_HI ? 0 : k;                     /* (TOOLS: pink to white to blue, as the BPM) */
         x = text_w(&FONT_L, ui.big_v[c]);
         cv_z = x > w - 14 ? 3 : 0;                      /* (a long one: three quarters of the size) */
         x = cv_text(x0 + 6, cv_z ? 26 : 21, &FONT_L, ui.big_v[c], vc);
