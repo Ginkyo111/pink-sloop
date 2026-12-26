@@ -60,7 +60,7 @@ UI_SMALL static void song_screen_draw(void)
             cv_card(60, 8, w, 9, 3, used ? sc : jg_mix(pal_bg, sc, 36));
             fmt_int(b, e->bars);
             str_cpy(b + str_len(b), e->bars == 1 ? " bar" : " bars", 8);
-            cv_text(60 + w + 6, 5, &FONT_S, used ? b : "empty", selected ? C_WHITE : jg_mix(sc, pal_bg, used ? 0 : 64));
+            cv_text(60 + w + 6, 5, &FONT_S, used ? b : selected ? "empty: rec stores" : "empty", selected ? C_WHITE : jg_mix(sc, pal_bg, used ? 0 : 64));
             if (arrangement_clock.running && arrangement_clock.index == pos) {
                 cv_rect(60, 19, (int32_t)(arrangement_clock.bar + 1u) * w / (e->bars ? e->bars : 1), 2, C_WHITE);
                 jg_dot(226, 12, 64, SC[1]);

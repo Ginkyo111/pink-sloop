@@ -579,7 +579,11 @@ UI_SMALL static void edit_param(uint32_t slot, int32_t steps)
         *vp = 0;
         ui.arm = (uint8_t)id;
         ui.arm_t = 90;
-        ui_say("AGAIN: ", d->label);
+        {
+            char b[14];
+            full_name(b, d->label, ICON_NONE);
+            ui_say("AGAIN: ", b);
+        }
         return;
     }
     ui.arm = 0;

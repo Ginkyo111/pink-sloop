@@ -80,10 +80,11 @@ UI_SMALL static void draw_head(void)
  * the space between them is cleared, then the rules are drawn */
 #define COL_Y 22                                     /* the columns: cards, 60 x 48 with their gaps */
 static int16_t big_r[4];                            /* (graph_big) each column's gauge and icon */
+static int16_t big_d[4];                             /* where it was at first (-1: not shown) */
 static uint8_t big_ic[4], big_k[4];                 /* .. and its drawing (graph_big) */
 static int big_now(void);
 static void full_name(char *b, const char *l, uint32_t icon);
-enum { BK_UP, BK_BI, BK_WAVE, BK_LOW, BK_DJ, BK_LIST };     /* BK_LIST + its last place */
+enum { BK_UP, BK_BI, BK_WAVE, BK_LOW, BK_DJ, BK_GO, BK_LIST };     /* BK_GO: it erases; BK_LIST + its last place */
 UI_SMALL static void draw_frame(void)
 {
     ui_clear(0, H_HEAD, 240, COL_Y - H_HEAD);
@@ -91,18 +92,33 @@ UI_SMALL static void draw_frame(void)
     ui_clear(0, Y_GRAPH + H_GRAPH, 240, Y_FOOT - Y_GRAPH - H_GRAPH);
 }
 
+/* l in full by list T, into b (none: b as it was) */
+UI_SMALL static void long_name(char *b, const char *T, const char *l)
+{
+    const char *n;
+    label_find(T, l, &n);
+    if (n) {
+        while (*n != '|')
+            *b++ = *n++;
+        *b = 0;
+    }
+}
 /* one column: [icon] LABEL / value unit / gauge, redrawn only when it changed.
  * ratio: 0..1000 for the gauge, -1 = no gauge. icon: ICON_* (icons.c), ICON_AUTO = by label */
 #define LABEL_X (FELUCCA_ICONS ? ICON_CELL + ICON_GAP : 0)
 UI_SMALL static void draw_column(uint32_t c, const char *label, const char *val, const char *unit, uint16_t vc,
                         int32_t ratio, uint32_t icon)
 {
-    char l[8], v[8], u[8], key[32];
+    char l[8], v[8], u[8], key[32], full[14];
     int32_t x, gw = 52;
+    str_cpy(full, val, sizeof full);
+    long_name(full, VAL_T, val);
     if (icon == ICON_AUTO)
         icon = icon_for_label(label);
     fit(l, label, &FONT_S, 54 - LABEL_X);
     fit(v, val, &FONT_S, is_eng_name(val) ? 56 : 40);   /* engine names whole */
+    if (!unit[0] && str_len(full) <= 6u)
+        str_cpy(v, full, 8);
     fit(u, unit, &FONT_S, 54 - text_w(&FONT_S, v) - 3);
     str_cpy(key, l, 8);                                 /* cache key: texts + colour + gauge */
     str_cpy(key + str_len(key), "|", 2);
@@ -118,9 +134,9 @@ UI_SMALL static void draw_column(uint32_t c, const char *label, const char *val,
     }
     if (c < 4u) {                                       /* (the big values: their own fit) */
         str_cpy(ui.big_l[c], l, 8);
-        fit(ui.big_v[c], val, &FONT_L, 112 - (unit[0] ? 4 : 0));
+        str_cpy(ui.big_v[c], full, sizeof ui.big_v[c]);
         str_cpy(ui.big_u[c], unit, 8);
-        big_r[c] = (int16_t)ratio, big_ic[c] = (uint8_t)icon, big_k[c] = 0;
+        big_r[c] = (int16_t)ratio, big_ic[c] = (uint8_t)icon, big_k[c] = 0, big_d[c] = -1;
         ui.big_c[c] = vc;
     }
     if (c == ui.hot_col) {
@@ -266,6 +282,8 @@ UI_SMALL static void graph_roll(const track_t *t, uint16_t c)
     str_cpy(b, "ZOOM ", 12);
     fmt_int(b + 5, (int32_t)nv);
     cv_text(238 - text_w(&FONT_S, b), 0, &FONT_S, b, C_DIM);
+    if (!step_on(cs))                                   /* an empty step: how to fill it */
+        cv_text(48, 0, &FONT_S, "KNOB 2: ADD", ui_acc());
     for (i = (uint32_t)lo; i <= (uint32_t)hi; i++) {    /* rows: the scale's notes (none: the black keys' bands), the C's ruled and named */
         int32_t y = bot - ((int32_t)i - lo + 1) * rh;
         uint32_t pc = i % 12u;
@@ -576,15 +594,13 @@ UI_SMALL static int big_now(void)
 /* a short label -> its name in full, into b (none: as it is) */
 UI_SMALL static void full_name(char *b, const char *l, uint32_t icon)
 {
-    const char *n = 0;
     str_cpy(b, l, 8);
     if (l[0] == 'R' && l[1] == 'E' && l[2] == 'V' && icon == ICON_ORDER)      /* (SLICE: the way it plays) */
         str_cpy(b, "REVERSE", 8);
-    else if (label_find(l, &n) < sizeof LAB_ICON && n) {
-        while (*n != '|')
-            *b++ = *n++;
-        *b = 0;
-    }
+    else if (icon == ICON_SLICE && l[0] == 'D')       /* (SLICE: DIV, in how many) */
+        str_cpy(b, "SLICES", 8);
+    else
+        long_name(b, LAB_T, l);
 }
 /* the drawing of a value, 104 (or w) x 28: a wave, a filter's curve, a list's places, else bars rising to it (from the
  * middle for what goes both ways) */
@@ -594,6 +610,11 @@ UI_SMALL static void big_draw(int32_t x0, int32_t y0, int32_t w, uint32_t c, uin
     uint16_t lo = jg_mix(pal_bg, k, 70);
     if (v < 0)
         return;
+    if (big_d[c] >= 0) {                                /* a mark under it: where it was */
+        int32_t n = kind >= BK_LIST ? kind - BK_LIST + 1 : 0, at = big_d[c];
+        x = n ? ((at * (n - 1) + 500) / 1000 * 2 + 1) * w / n / 2 - 2 : at * (w - 4) / 1000;
+        cv_rect(x0 + x, y0 + 30, 3, 2, C_AMB);
+    }
     if (kind >= BK_LIST) {
         int32_t n = kind - BK_LIST + 1, at = (v * (n - 1) + 500) / 1000;
         for (x = 0; x < n; x++)
@@ -637,7 +658,9 @@ UI_SMALL static void graph_big(uint32_t row)
         char name[14];
         if (!ui.big_l[c][0])
             continue;
-        if (any && !hot)
+        if (big_k[c] == BK_GO)                          /* (it erases: red; the first turn is taken: lit) */
+            k = TE_RED, hot = ui.big_u[c][0] == 0;
+        else if ((any && !hot) || vc == C_DIM)
             k = jg_mix(pal_bg, k, 140), vc = TE_G3;
         cv_panel(x0, 1, w, 86, k, hot ? 90 : 14);
         cv_tile(x0 + 6, 5, 18, 16, k);
@@ -646,12 +669,15 @@ UI_SMALL static void graph_big(uint32_t row)
         full_name(name, ui.big_l[c], big_ic[c]);
         cv_text(x0 + 28, 5, &FONT_S, name, k);
         cv_ink = k;
-        x = text_w(&FONT_L, ui.big_v[c]) <= w - 14 ? cv_text(x0 + 6, 21, &FONT_L, ui.big_v[c], vc)
-                                                    : cv_text(x0 + 6, 30, &FONT_S, ui.big_v[c], vc);
-        cv_ink = 0;
+        x = text_w(&FONT_L, ui.big_v[c]);
+        cv_z = x > w - 14 ? 3 : 0;                      /* (a long one: three quarters of the size) */
+        x = cv_text(x0 + 6, cv_z ? 26 : 21, &FONT_L, ui.big_v[c], vc);
+        cv_ink = 0, cv_z = 0;
         if (ui.big_u[c][0])
             cv_text(x + 3, 33, &FONT_S, ui.big_u[c], C_AMB);
         big_draw(x0 + 7, 54, w - 14, c, k);
+        if (big_k[c] == BK_GO)                          /* what goes */
+            cv_text(x0 + 7, 60, &FONT_S, c < 2u ? "THIS TRACK" : c == 2u ? "SECTIONS A-D" : "ALL 4 TRACKS", TE_G4);
     }
 }
 
@@ -838,9 +864,25 @@ UI_SMALL static void draw_foot(void)
         cv_rect(237 - dots + (int32_t)sig * 5 - 3, 26, 3, sig == page ? 5 : 3, sig == page ? C_WHITE : C_DIM);
     cv_blit(0, Y_FOOT);
 }
+/* a page's knob c does nothing for now, 1 (its effect, the arp, the glide is off); 2: the one that turns it on */
+UI_SMALL static int page_idle(const page_t *pg, uint32_t c)
+{
+    const int16_t *p = TSEL->p;
+    uint32_t a = pg->id[0];
+    int first, off;
+    if (pg->scope == SC_GLOBAL)
+        first = a == G_TXSRC, off = (first || a == G_TXRATE) && !song.g[G_TXSRC];
+    else if (pg->scope == SC_TRACK && a == P_VOICE)
+        return c == 2u && !p[P_GLIDE];
+    else
+        first = pg->scope == SC_TRACK && (a == P_AMODE || a == P_ITYPE || a == P_SLCR),
+        off = pg->scope == SC_TRACK && ((first && !p[a]) || (a == P_ASWING && !p[P_AMODE]) || (a == P_IMIX && !p[P_ITYPE]));
+    return !off ? 0 : first && !c ? 2 : 1;
+}
 UI_SMALL static void draw_columns(void)
 {
     uint32_t c;
+    int idle;
     char val[12];
     const char *unit;
     if (is_drum(TSEL) && !page_for_drum(cur_page())) {   /* "DRUM TRACK" (the graph says so) */
@@ -907,7 +949,8 @@ UI_SMALL static void draw_columns(void)
         }
         if (!d || !d->label || d->label[0] == '-') {
             int st = c == 2u && cur_page()->id[3] == G_NEWPRJ && cur_page()->scope == SC_GLOBAL;   /* (TOOLS) */
-            draw_column(c, st ? "STYLE" : "", st ? "--" : "", "", C_HI, -1, ICON_AUTO);
+            draw_column(c, st ? "STYLE" : "", !st ? "" : ui.arm == 0xEAu ? "AGAIN" : "TURN", st && ui.arm != 0xEAu ? "TWICE" : "", C_HI, -1, ICON_AUTO);
+            big_k[c] = st ? BK_GO : 0;
             continue;
         }
         if (cur_page()->id[c] == G_INFO && cur_page()->scope == SC_GLOBAL && !usb.config) {   /* not connected: the
@@ -923,8 +966,25 @@ UI_SMALL static void draw_columns(void)
         } else {
             param_format(d, *vp, val, &unit);
         }
-        draw_column(c, d->label, val, unit, VAL(c), d->fmt == F_ENUM && d->max < 2 ? -1 : RATIO(d, *vp),
+        if (big_now() && d->names == N_GO) {             /* TOOLS: what erases says so, and how */
+            int again = ui.arm == cur_page()->id[c];
+            draw_column(c, d->label, again ? "AGAIN" : "TURN", again ? "" : "TWICE", C_HI, -1, param_icon(d, *vp));
+            big_k[c] = BK_GO;
+            continue;
+        }
+        idle = page_idle(cur_page(), c);
+        if (idle == 2 && big_now())
+            unit = "KNOB 1";                            /* (it is what turns the others on) */
+        draw_column(c, d->label, val, unit, idle == 1 && VAL(c) != C_WHITE ? C_DIM : VAL(c), d->fmt == F_ENUM && d->max < 2 ? -1 : RATIO(d, *vp),
                     param_icon(d, *vp));
+        {                                               /* where it was: in the sound as loaded, on a global page its default */
+            uint32_t id = cur_page()->id[c];
+            const engine_t *e = ENGINES[TSEL->eng_req % NENGINES];
+            if (cur_page()->scope == SC_GLOBAL)
+                big_d[c] = (int16_t)RATIO(d, d->def);
+            else if (id >= P_E0 && id < P_E0 + 8u && !is_drum(TSEL) && e->npresets && user_of(TSEL) >= UP_SLOTS)
+                big_d[c] = (int16_t)RATIO(d, e->presets[TSEL->preset % e->npresets].e[id - P_E0]);
+        }
         big_r[c] = d->names == N_GO || d->names == N_DASH ? -1 : (int16_t)RATIO(d, *vp);
         big_k[c] = big_ic[c] >= ICON_W_SIN && big_ic[c] <= ICON_W_PLS ? BK_WAVE : d->fmt == F_CUTOFF ? BK_LOW : d->fmt == F_FILT ? BK_DJ
                    : d->fmt == F_ENUM && d->max < 24 ? (uint8_t)(BK_LIST + d->max) : d->min < 0 ? BK_BI : BK_UP;

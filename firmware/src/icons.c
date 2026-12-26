@@ -31,7 +31,7 @@ typedef struct {
 static const char LAB_T[] =
     "LVL LEVEL|ATK ATTACK|DEC DECAY|SUS SUSTAIN|REL RELEASE|FLT TO FILTER|PIT TO PITCH|SHP TO SHAPE|FX|RATE|WAVE|PHS PHASE|FA"
     "DE|AMP TO VOLUME|MODE|OCT OCTAVES|GATE|SWG SWING|PROB CHANCE|HOLD|ORD ORDER|ROOT|SCL SCALE|QNT QUANT|TRN TRANSP|LE"
-    "N LENGTH|DIV SLICING|DST DISTORT|CHO CHORUS|DLY DELAY|REV REVERB|VCE VOICE MODE|GLD GLIDE|GLMOD GLIDE MODE|PRIO PRIORITY"
+    "N LENGTH|DIV STEP|DST DISTORT|CHO CHORUS|DLY DELAY|REV REVERB|VCE VOICE MODE|GLD GLIDE|GLMOD GLIDE MODE|PRIO PRIORITY"
     "|ALLOC VOICE ORDER|DTUNE DETUNE|PAN|MUTE|BPM|CLK|TUNE|TIME|FDBK FEEDBACK|COLR COLOR|MIX|SIZE|DAMP|CRT CHO RATE|CDP CHO D"
     "EPTH|MIDI|SYNC CLOCK SYNC|ROUT|CPU|SLOT|SECT|LOAD|SAVE|ENG ENGINE|CLRSQ CLEAR NOTES|INIT RESET SOUND|ERASE|CH|LEVEL|OUT "
     "MIDI OUT|IN MIDI IN|CH1|CH2|CH3|CH4|OTHER|BEND PITCH BEND|DTN DETUNE|NOIS NOISE|CUT CUTOFF|RES RESONANCE|DRV DRIVE|KTR K"
@@ -62,12 +62,18 @@ static const uint8_t LAB_ICON[] = {
     ICON_STEPS, ICON_MIX, ICON_TEMPO, ICON_CUTOFF, ICON_DRIVE, ICON_DETUNE, ICON_KEYTRACK, ICON_LEVEL, ICON_RATIO, ICON_ENV,
     ICON_ACCENT, ICON_VIBRATO, ICON_CUTOFF, ICON_SHAPE, ICON_TONE, ICON_NOISE, ICON_CLEAR, ICON_LEVEL};
 
-/* label l's place in the list (sizeof LAB_ICON: none), *name: its name in full, up to the bar (0: as it is) */
-UI_SMALL static uint32_t label_find(const char *l, const char **name)
+/* the values: short, then in full (ui_draw.c draw_column) */
+static const char VAL_T[] =
+    "LP LOW PASS|BP BANDPASS|HP HIGHPASS|SQR SQUARE|TRI TRIANGLE|SIN SINE|PLS PULSE|NOIS NOISE|RND RANDOM|"
+    "DN DOWN|UPDN UP-DOWN|DNUP DOWN-UP|ORD PLAYED|CONV CONVERGE|DIVG DIVERGE|LEG LEGATO|UNI UNISON|PHASR PHASER|"
+    "FLANG FLANGER|CHOR CHORUS|STUT STUTTER|MELLO MELLOW|HOLLW HOLLOW|SMOOT SMOOTH|GOSPL GOSPEL|ANLG ANALOG|STRNG STRING|"
+    "MEMB MEMBRANE|ROT ROTATE|INT INTERNAL|MIN MINOR|MAJ MAJOR|DOR DORIAN|PEN PENTA|LYD LYDIAN|CHR ALL|";
+/* l's place in a list like these (none: past its end), *name: its name in full, up to the bar (0: as it is) */
+UI_SMALL static uint32_t label_find(const char *p, const char *l, const char **name)
 {
-    const char *p = LAB_T, *q;
+    const char *q;
     uint32_t i;
-    for (i = 0; i < sizeof LAB_ICON; i++) {
+    for (i = 0, *name = 0; *p; i++) {
         for (q = l; *q && *q == *p; q++)
             p++;
         if (!*q && (*p == ' ' || *p == '|')) {
@@ -85,7 +91,7 @@ UI_SMALL static uint32_t icon_for_label(const char *l)
     uint32_t i;
     if (!l || !l[0] || l[0] == '-')
         return ICON_NONE;
-    i = label_find(l, &n);
+    i = label_find(LAB_T, l, &n);
     return i < sizeof LAB_ICON ? LAB_ICON[i] : ICON_GENERIC;
 }
 
