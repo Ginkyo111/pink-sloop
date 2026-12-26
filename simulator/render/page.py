@@ -9,50 +9,7 @@ css='''<style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html,body{margin:0;height:100%;background:#000;color:#eee;font:13px system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:none}
 body{position:fixed;inset:0}
-#bar{position:absolute;z-index:3;left:0;right:0;top:0;height:60px;display:flex;justify-content:center;align-items:center;gap:12px}
-#bar button,#cols button{flex:none;width:44px;height:44px;border-radius:50%;border:0;padding:0;color:#e3e3e3;cursor:pointer;background:#222;transition:background .15s}
-#bar svg{width:21px;height:21px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-#bar{transition:opacity .2s}
-.zoomed #bar{opacity:0;visibility:hidden}
-#bar button:active{background:#4a4a4a}
-#bar button.on{color:#1f1f1f;background:#e3e3e3}
-#bar button.on:active{background:#bdbdbd}
-#bar button:focus-visible,#cols button:focus-visible{outline:2px solid #fff;outline-offset:2px}
-#cols{position:absolute;z-index:4;left:50%;top:62px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 16px);padding:12px;border-radius:18px;background:#1f1f1f;display:grid;grid-template-columns:repeat(4,44px);gap:12px;justify-content:center}
-#cols[hidden]{display:none}
-#cols button.on{outline:3px solid #fff;outline-offset:2px}
-#cols p,#msg{margin:0;grid-column:1/-1;text-align:center;font:600 14px system-ui}
-#msg{position:absolute;z-index:5;left:50%;bottom:18px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:10px 16px;border-radius:14px;background:#e3e3e3;color:#1f1f1f;opacity:0;transition:opacity .3s;pointer-events:none}
-.wide #bar{right:auto;left:env(safe-area-inset-left,0px);bottom:0;width:60px;height:auto;flex-direction:column;gap:8px}
-.wide #cols,.wide .pan{left:calc(66px + env(safe-area-inset-left,0px));top:50%;transform:translateY(-50%)}
-.pan{position:absolute;z-index:4;left:50%;top:62px;transform:translateX(-50%);width:min(320px,calc(100% - 16px));padding:14px 16px 16px;border-radius:18px;background:#1f1f1f;font:15px/1.4 system-ui}
-.pan[hidden],.pan label[hidden]{display:none!important}
-.pan button:disabled{opacity:.4}
-#bar button{position:relative}
-#mdot{position:absolute;right:3px;top:3px;width:11px;height:11px;border-radius:50%;background:#ff4fa3}
-#dev{transition:filter .25s}
-#dev.grey{filter:grayscale(1) brightness(.42)}
-#eye{position:fixed;z-index:4;top:calc(14px + env(safe-area-inset-top,0px));right:calc(16px + env(safe-area-inset-right,0px));width:48px;height:48px;border:0;border-radius:50%;padding:0;background:#232323;color:#e3e3e3;display:grid;place-items:center;touch-action:manipulation;transition:background .2s,color .2s}
-#eye[hidden]{display:none}
-:root:not(.wide) body:not(.wide) #eye{top:calc(55px + env(safe-area-inset-top,0px))}
-#eye svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#eye.on{background:#e3e3e3;color:#161616}
-#eye.on .no{display:none}
-#eye.wait{opacity:.6}
-.zoomed #eye{opacity:0;visibility:hidden}
-#maj-b.there::after{content:'';position:absolute;right:2px;bottom:2px;width:11px;height:11px;border-radius:50%;background:#35d07f;border:2px solid #000}
-#mdot[hidden]{display:none}
-#maj #mt{min-height:3.6em;margin-bottom:6px;font-size:14px}
-.pan button.text{background:none;color:#e3e3e3;height:40px;margin-top:6px;font-weight:500}
-#maj #mc{margin:4px 0;color:#bdbdbd}#mc::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:#6a6a6a}#maj #mc.yes{color:#fff}#mc.yes::before{background:#35d07f}
-.pan b{font-size:16px}.pan p{margin:6px 0 10px}.pan label{display:block;margin-bottom:10px}
-.pan select{display:block;width:100%;height:44px;margin-top:4px;border-radius:10px;border:1px solid #8e8e8e;background:#1f1f1f;color:#fff;font:16px system-ui;padding:0 8px}
-.pan button{width:100%;height:44px;border:0;border-radius:22px;font:600 15px system-ui;color:#1f1f1f;background:#e3e3e3}
-.pan button:focus-visible,.pan select:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.lv{height:4px;border-radius:2px;background:#444;overflow:hidden;margin:0 0 12px}.lv i{display:block;height:100%;width:100%;background:#fff;transform:scaleX(0);transform-origin:0 0}
-@media(max-height:385px){.wide #bar button{width:38px;height:38px}.wide #bar{gap:6px}}
-#stage{position:absolute;inset:60px 0}
-.wide #stage{inset:0 calc(60px + max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px)))}
+@UI@
 #dev{position:absolute;left:50%;top:50%;width:904px;height:566px}
 #dev>*{position:absolute}
 #base{left:-40px;top:-40px;width:984px;height:646px;background:var(--b) 0 0/100% 100%;clip-path:inset(62.4px round 37.6px)}
@@ -76,7 +33,7 @@ body{position:fixed;inset:0}
 .dark .lit i{display:block;opacity:var(--d)}
 .hit{cursor:pointer;touch-action:none}
 '''
-for k,f in [('BASE','f/b0'),('PRESS','f/p0'),('LIGHT','light'),('KNOB','knob'),('BASEN','f/nb0'),('PRESSN','f/np0'),('KNOBN','nknob')]: css=css.replace('@%s@'%k,'data:image/webp;base64,'+b(D+f+'.webp'))
+for k,f in [('BASE','f/b0'),('PRESS','f/p0'),('LIGHT','light'),('KNOB','knob'),('BASEN','f/nb0'),('PRESSN','f/np0'),('KNOBN','nknob')]: css=css.replace('@UI@',open(D+'ui.css').read()).replace('@%s@'%k,'data:image/webp;base64,'+b(D+f+'.webp'))
 s=s[:i]+css+s[j:]
 s=s.replace('lock=false,','').replace('held.forEach(f=>f());held=[];boot()','held.forEach(f=>f());boot()');assert 'held=[];' in s
 s=s.replace('user-scalable=no">','user-scalable=no,viewport-fit=cover">',1)
@@ -173,13 +130,18 @@ function zoom(k,px,py){k=Math.min(3,Math.max(1,k));const r=$('stage').getBoundin
 ''')
 s=s.replace("const s=Math.min((rot?H:W)/866,(rot?W:H)/528);","const s=Math.min((rot?H:W)/884,(rot?W:H)/546);")
 
-ic=lambda id,label,d:'<button id="%s" aria-label="%s" title="%s"><svg viewBox="0 0 24 24">%s</svg></button>'%(id,label,label,d)
-bar='<div id="bar">'+ic('night-b','Mode nuit','<path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7Z"/>')+ic('col','Couleur de la machine','<path d="M12 3.5s6 6.4 6 10.6a6 6 0 0 1-12 0C6 9.900 12 3.5 12 3.5Z"/><path d="M9.3 14.500a2.800 2.800 0 0 0 2.700 2.700"/>')+ic('reboot','Redémarrer','<path d="M12 4v7.500"/><path d="M7.200 6.800a7.200 7.200 0 1 0 9.600 0"/>')+ic('relay','Écouter la vraie FM-1 (USB) sur une enceinte','<rect x="3" y="8" width="6.500" height="8" rx="1.500"/><path d="M12 12h1.500"/><rect x="15.500" y="4" width="6" height="16" rx="1.800"/><circle cx="18.500" cy="14.300" r="1.700"/><path d="M18.500 8h.010"/>')+'</div><div id="rel" class="pan" hidden><b>Vraie FM-1 vers enceinte</b><p id="rt"></p><label id="rl" hidden>Entrée audio<select id="rs"></select></label><div class="lv"><i id="lvi"></i></div><button id="rb">Démarrer</button></div><div id="cols" hidden><p id="cn"></p></div><div id="msg" role="status"></div>'
+X='<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>'
+bar=re.sub(r'@TAB:(\w+):([^:]+):(.*?)@(?=@|<)',lambda m:'<button id="t-%s"%s aria-expanded="false"><svg class="i" viewBox="0 0 24 24">%s</svg><span>%s</span><u hidden></u></button>'%(m[1],'' if m[1] in('son','reg') else ' class="app"',m[3],m[2]),open(D+'ui.html').read())
+GO='<button id="go" class="go app hit" hidden><svg class="i" viewBox="0 0 24 24"><path d="M2 12c2.4-4.4 5.8-6.600 10-6.600s7.600 2.200 10 6.600c-2.400 4.400-5.800 6.600-10 6.600S4.400 16.400 2 12z"/><circle cx="12" cy="12" r="3.200"/></svg>Voir et jouer en direct</button>'
+bar=bar.replace('@CLOSE@','<button class="x" aria-label="Fermer">'+X+'</button>').replace('@X@',X); assert '@' not in bar,bar[bar.index('@'):][:80]
 s,n=re.subn(r'<div id="bar">.*?</div>',lambda m:bar,s,count=1,flags=re.S); assert n==1
 s=s.replace("ac.resume();$('snd').textContent='Son activé';","ac.resume();")
 s=s.replace("if(ac){ac.resume();return}","if(ac){if(!rst&&!document.hidden)ac.resume();return}")
 i=s.index("$('lock').onclick"); j=s.index("$('reboot').onclick")
-s=s[:i]+'''const say=t=>{const m=$('msg');m.textContent=t;m.style.opacity=1;clearTimeout(say.t);say.t=setTimeout(()=>m.style.opacity=0,2600)};
+s=s[:i]+'''const say=t=>{const m=$('msg');m.textContent=t;m.style.opacity=1;clearTimeout(say.t);say.t=setTimeout(()=>m.style.opacity=0,2600+30*t.length)};
+const APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());   /* the Android app: always full screen */
+if(!APP)document.querySelectorAll('.app').forEach(e=>e.remove());
+@PAGES@
 @SUN@
 /* the finishes: the first is in the page, the others are fetched when chosen */
 const FIN=[['Crème et noir','#dbcfb2','#262628'],['Noir','#4a4a4c','#222224'],['Rose et violet','#d688cd','#9263bc'],['Orange','#e85c26','#a24836'],['Noir et vert','#3b3b3c','#5cc7ae'],['Blanc et bleu','#f3eee3','#4a729d'],['Blanc et violet','#f1ede4','#7a38b4'],['Blanc et vert','#f1ede4','#5cc7ae']];
@@ -192,20 +154,17 @@ async function finish(i,quiet){
   document.documentElement.classList.toggle('tint',i>1);fin=i;mark();leds.forEach(l=>l.v=-1);
   try{localStorage.setItem('fm1-couleur',i)}catch(e){}
 }
-FIN.forEach(([n,a,b],i)=>{const e=document.createElement('button');e.setAttribute('aria-label',n);e.style.background='linear-gradient(135deg,'+a+' 50%,'+b+' 50%)';e.onclick=()=>finish(i);$('cols').insertBefore(e,$('cn'))});
+FIN.forEach(([n,a,b],i)=>{const e=document.createElement('button');e.setAttribute('aria-label',n);e.style.setProperty('--g','linear-gradient(135deg,'+a+' 50%,'+b+' 50%)');e.onclick=()=>finish(i);$('cols').insertBefore(e,$('cn'))});
 function mark(){[...$('cols').querySelectorAll('button')].forEach((e,i)=>e.classList.toggle('on',i===fin));$('cn').textContent=FIN[fin][0]}
-mark();$('col').onclick=()=>{$('rel').hidden=true;const c=$('cols');c.hidden=!c.hidden};
-$('stage').addEventListener('pointerdown',()=>{$('cols').hidden=true;$('rel').hidden=true},true);
+mark();
 /* the relay: the real FM-1's USB audio input, played on whatever the phone plays on */
-const APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());   /* the Android app: always full screen */
 const HOW="Branche la FM-1 en USB et connecte l'enceinte au téléphone en Bluetooth, puis démarre.";
 const RAW={echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:{ideal:2}};
 const LOOK='Je cherche la FM-1…';
 const isUsb=l=>/usb|felucca|fm-?1|sloop/i.test(l);
 let rst=null,rac=null,rwk=null,rbusy=false,rgen=0;$('rt').textContent=HOW;
-$('relay').onclick=()=>{$('cols').hidden=true;$('rel').hidden=!$('rel').hidden};
 function rstop(t){rgen++;if(rst)rst.getTracks().forEach(q=>{q.onended=null;q.stop()});if(rac)rac.close();if(rwk)rwk.release().catch(()=>{});rst=rac=rwk=null;if(t!==LOOK)sound();
-  $('relay').classList.remove('on');$('rb').textContent='Démarrer';$('lvi').style.transform='scaleX(0)';$('rt').textContent=t||HOW}
+  $('t-son').classList.remove('on');$('rb').textContent='Démarrer';$('lvi').style.transform='scaleX(0)';$('rt').textContent=t||HOW}
 async function rstart(id){
   if(rbusy)return;rbusy=true;rstop(LOOK);let ctx=null,st=null;
   try{
@@ -224,7 +183,7 @@ async function rstart(id){
     const src=ctx.createMediaStreamSource(st),an=ctx.createAnalyser();an.fftSize=1024;src.connect(ctx.destination);src.connect(an);
     st.getAudioTracks()[0].onended=()=>rstop('La FM-1 a été débranchée.');
     if(ac&&ac.state==='running'){await ac.suspend()}
-    $('relay').classList.add('on');$('rb').textContent='Arrêter';
+    $('t-son').classList.add('on');$('rb').textContent='Arrêter';
     $('rt').textContent="Tu entends la vraie FM-1. Règle USB AUDIO sur FULL dans son menu, et garde cette page ouverte.";
     const b=new Float32Array(1024);let pk=0;(function m(){if(g!==rgen)return;an.getFloatTimeDomainData(b);let v=0;for(const q of b)v=Math.max(v,Math.abs(q));
       pk=Math.max(v,pk*.92);$('lvi').style.transform='scaleX('+Math.max(0,Math.min(1,1+20*Math.log10(pk+1e-6)/48))+')';requestAnimationFrame(m)})();
@@ -243,7 +202,7 @@ document.addEventListener('visibilitychange',()=>{if(ac&&!rst)document.hidden?ac
 for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,fit);
 try{const c=+localStorage.getItem('fm1-couleur');if(c>0&&c<8)finish(c,true)}catch(e){}
 '''+s[j:]
-s=s.replace("function fit(){const W=","function fit(){document.documentElement.classList.toggle('wide',innerWidth>innerHeight);const W=",1)
+s=s.replace("function fit(){const W=","function fit(){{const c=document.documentElement.classList;c.toggle('wide',innerWidth>innerHeight);c.toggle('slim',innerWidth>innerHeight&&innerWidth<innerHeight*1.95)}const W=",1)
 s=s.replace("$('snd').onclick=sound;\n",'');assert "'snd'" not in s
 O='../../web/'
 js=lambda n:re.sub(r'^export ','',open(O+n).read(),flags=re.M)
@@ -256,6 +215,7 @@ def ota():
                   ("await sleep(2000);","await sleep(50);",2),("await sleep(3000);","await sleep(700);",3),("await sleep(1000);","await sleep(250);",1)):
         assert o.count(a)==n,(o.count(a),a); o=o.replace(a,b)
     return o
+assert s.count('<div id="stage">')==1; s=s.replace('<div id="stage">','<div id="stage">'+GO)
 app=open(D+'app.js').read().replace('@OTA@',ota()).replace('@PKG@',js('fm1pkg.js')).replace('@MIR@',open(D+'mirdec.js').read());assert '</script' not in app
 s=s.replace('boot().catch(','const booted=boot();booted.then(sound).catch(')
 s=s.replace("$('bar').textContent='Le simulateur ne démarre pas : '+e.message","say('Le simulateur ne démarre pas : '+e.message)")
@@ -264,18 +224,23 @@ k=s.rindex('</script>');s=s[:k]+app+s[k:]
 def one(a,b,n=1):
     global s
     assert s.count(a)==n,(s.count(a),a[:80]); s=s.replace(a,b)
-one("let last=0,silent=0;","let last=0,silent=0,grey=false;                         /* grey: the real FM-1 is there and not shown live (app.js) */")
+one("let last=0,silent=0;","let far=null,farKnob=null;                             /* (app.js: the keys and knobs here, on the real FM-1) */\nlet last=0,silent=0,grey=false;                         /* grey: the real FM-1 is there and not shown live (app.js) */")
 one("function draw(){const q=new Uint32Array(x.memory.buffer,x.sim_rgba(),57600);\n","let live=null;                                         /* the real FM-1's picture (app.js): its points as the panel gets them */\nfunction draw(){const q=live||new Uint32Array(x.memory.buffer,x.sim_rgba(),57600);\n  if(live)for(let i=0;i<57600;i++){const c=q[i];spx[i]=LCD[c>>8|(c&255)<<8]}else\n")
 one("  const dt=Math.min(100,t-last);last=t;\n","  const dt=Math.min(100,t-last);last=t;if(live||grey)return;\n")
 one("if(ac){if(!rst&&!document.hidden)ac.resume();return}","if(ac){if(!rst&&!live&&!grey&&!document.hidden)ac.resume();return}")
-one("  el.addEventListener('pointerdown',e=>{e.preventDefault();\n    el.setPointerCapture","  el.addEventListener('pointerdown',e=>{e.preventDefault();if(live||grey){say(live?'Ici, tu vois ta vraie FM-1 : joue dessus':\"Touche l'œil pour voir ta FM-1 en direct\");return}\n    el.setPointerCapture")
+one("  el.addEventListener('pointerdown',e=>{e.preventDefault();\n    el.setPointerCapture","  el.addEventListener('pointerdown',e=>{e.preventDefault();if(grey||live&&!far)return;\n    el.setPointerCapture")
 one("const leds=[],hits=[];","const leds=[],hits=[],dials={};")
-one("  const turn=d=>{if(enc<0)","  dials[enc]=(d,to)=>{f=to===undefined?f+d:to;show()};\n  const turn=d=>{if(live||grey)return;if(enc<0)")
+one("cap.style.opacity=1;set(1)})","cap.style.opacity=1;live?far(set.i,1):set(1)})")
+one("delete el.dataset.d;cap.style.opacity=0;set(0)}","delete el.dataset.d;if(live)far(set.i,0);else{cap.style.opacity=0;set(0)}}")
+one("cap,set]);","cap,set]);set.i=i;")
+one("  const turn=d=>{if(enc<0)","  dials[enc]=(d,to)=>{f=to===undefined?f+d:to;show()};\n  const turn=d=>{if(grey)return;if(live){if(far)farKnob(enc,d);return}if(enc<0)")
 one("function lights(){glow();leds.forEach((l,i)=>{const v=x.sim_led(i);","function lights(of=x.sim_led,to=x.sim_lights()){glow();if(to!==lv){lv=to;leds.forEach(l=>l.v=-1)}leds.forEach((l,i)=>{const v=of(i);")
 one("new Uint8Array(x.memory.buffer,x.sim_rgba(),230400)","new Uint8Array(live?sim.data.buffer:x.memory.buffer,live?0:x.sim_rgba(),230400)")
 one("addEventListener('visibilitychange',()=>{if(ac&&!rst)document.hidden?ac.suspend():ac.resume()})","addEventListener('visibilitychange',()=>{if(ac&&!rst&&!live&&!grey&&!away(document.hidden))document.hidden?ac.suspend():ac.resume()})")
 one("node.connect(ac.destination);ac.resume();","node.connect(ac.destination);live||grey?ac.suspend():ac.resume();")
 one("let first=!APP;","let away=()=>false,first=!APP;                          /* (away: the app keeps the music going in the background) */")
+one('rot=H>W;','rot=H>W&&innerHeight>=innerWidth;')
+one('@PAGES@',open(D+'ui.js').read())
 one('@SUN@',open(D+'sun.js').read().replace('@TOWNS@',open(D+'towns.txt').read())+'dusk();')
 for f in ['../www/index.html']: open(f,'w').write(s)
 print(len(s))

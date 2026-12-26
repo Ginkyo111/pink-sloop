@@ -28,7 +28,8 @@ public class MainActivity extends BridgeActivity {
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                if (!MajPlugin.busy) moveTaskToBack(true);      // (never while the FM-1 is being written)
+                if (MajPlugin.busy) return;                     // (never while the FM-1 is being written)
+                getBridge().getWebView().evaluateJavascript("!!(window.back&&back())", done -> { if (!"true".equals(done)) moveTaskToBack(true); });      // an open page closes first
             }
         });
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);

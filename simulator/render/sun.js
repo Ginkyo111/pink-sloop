@@ -16,6 +16,5 @@ function dusk(){const k=forced===null?sky(Date.now()):forced;if(Math.abs(k-dk)<.
 function next(){const now=Date.now(),up=sun(now)>-.83;for(let m=1;m<1440;m++)if(sun(now+m*6e4)>-.83!==up)
   return(up?'coucher':'lever')+' du soleil vers '+new Date(now+m*6e4).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});return up?'le soleil ne se couche pas':'le soleil ne se lève pas'}
 setInterval(dusk,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)dusk()});
-$('night-b').title='Jour et nuit';$('night-b').setAttribute('aria-label','Jour et nuit');
-$('night-b').onclick=()=>{forced=forced===null?(dk>.5?0:1):null;$('night-b').classList.toggle('on',forced!==null);dusk();
-  say(forced===null?'Jour et nuit automatiques : '+next():(forced?'Nuit':'Jour')+' : touche encore pour revenir en automatique')};
+seen.reg=()=>{for(const b of $('sky').children)b.classList.toggle('on',b.dataset.k===(forced===null?'':''+forced));const n=next();$('sky-t').textContent=forced===null?n[0].toUpperCase()+n.slice(1)+", d'après ton fuseau horaire.":'Garde '+(forced?'la nuit':'le jour')+" jusqu'à la prochaine ouverture."};
+for(const b of $('sky').children)b.onclick=()=>{forced=b.dataset.k===''?null:+b.dataset.k;dusk();seen.reg()};

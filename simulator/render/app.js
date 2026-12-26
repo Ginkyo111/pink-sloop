@@ -34,62 +34,212 @@ const SONS={absente:"Je ne trouve pas le son de la FM-1. Vérifie qu'elle est al
   occupee:"Le téléphone ne donne pas le son de la FM-1. Ferme les autres applications audio, puis réessaie.",sortie:"La sortie du téléphone s'est coupée. Redémarre.",debranchee:'La FM-1 a été débranchée.'};
 const TOO='La FM-1 joue aussi sur le téléphone, volume réglé automatiquement. Tu peux quitter cette page : le son continue.';
 const SHOW="Branche la FM-1 en USB, puis démarre : le son passe sur l'enceinte Bluetooth ou le casque du téléphone, sinon sur ses haut-parleurs.";
-function sonEnd(t){sonRun++;rst=null;away2=false;try{mirOn()}catch(e){}$('relay').classList.remove('on');$('rb').textContent='Démarrer';$('lvi').style.transform='scaleX(0)';$('rt').textContent=t||SHOW;if(!document.hidden)sound()}
+function sonEnd(t){sonRun++;rst=null;away2=false;late=0;setTimeout(refresh);try{mirOn()}catch(e){}$('t-son').classList.remove('on');$('rb').textContent='Démarrer';$('rb').classList.remove('stop');$('lvi').style.transform='scaleX(0)';$('rt').textContent=t||SHOW;if(!document.hidden)sound()}
 async function sonStart(auto){
   if(rbusy||flashing)return;rbusy=true;const g=++sonRun;$('rt').textContent=LOOK;
   try{await son('start',{out:$('rs').value});pref('fm1-non','0');rst={getTracks:()=>[]};if(ac&&ac.state==='running')await ac.suspend();
-    $('relay').classList.add('on');$('rb').textContent='Arrêter';$('rt').textContent=TOO;let told=!auto,born=Date.now();
+    $('t-son').classList.add('on');$('rb').textContent='Arrêter';$('rb').classList.add('stop');$('rt').textContent=TOO;let told=!auto,born=Date.now();
     let pk=0,far=null,n=0;(async function m(){let s;try{s=await son('state')}catch(e){s={on:false,why:'erreur'}}if(g!==sonRun)return;
       if(s.on&&!told&&s.far!==undefined){told=true;say(s.far?"Son de la FM-1 sur l'enceinte ou le casque":'Son de la FM-1 sur le téléphone')}
       if(s.on&&s.far&&far===false&&Date.now()-born>3000&&$('rs').value==='auto'){sonStart(true);return}      /* a speaker has come: begun again, at its own pace */
-      if(s.on&&s.far!==undefined&&(s.far!==far||s.far&&!(++n%20))){if(s.far!==far||s.far&&s.late)$('rt').textContent=s.far?"La FM-1 joue sur l'enceinte ou le casque. Son propre son est coupé (firmware 107 ou plus récent)."+(s.late?' Retard : environ '+s.late+' ms.':''):TOO;far=away2=s.far;quiet(far);mirOn()}
+      if(s.on&&s.far!==undefined&&(s.far!==far||s.far&&!(++n%20))){if(s.far!==far||s.far&&s.late)$('rt').textContent=s.far?"La FM-1 joue sur l'enceinte ou le casque. Son propre son est coupé (firmware 107 ou plus récent)."+(s.late?' Retard : environ '+s.late+' ms.':''):TOO;far=away2=s.far;late=s.far&&s.late||0;quiet(far);mirOn();refresh()}
+      if(s.rec!==undefined){if(!recOk){recOk=true;refresh()}taped(s.rec)}
       if(!s.on){sonEnd(SONS[s.why]||"Le son s'est arrêté.");return}
       pk=Math.max(s.peak,pk*.7);$('lvi').style.transform='scaleX('+Math.max(0,Math.min(1,1+20*Math.log10(pk+1e-6)/48))+')';setTimeout(m,$('rel').hidden?700:90)})()}
   catch(e){if(e.message==='refuse')pref('fm1-non','1');sonEnd(SONS[e.message]||"Ça n'a pas marché : "+(e.message||e))}
   rbusy=false}
 /* by itself each time the FM-1 is plugged in (a refused permission is not asked again and again); stopped by hand: until the next time */
-function sonAuto(){if(!due||!sonOk||document.hidden||flashing||rst||was!=='connectée')return;due=false;if(pref('fm1-non')==='1')return;$('rs').value='auto';sonStart(true)}
+function sonAuto(){if(!due||!sonOk||document.hidden||flashing||rst||was!=='connectée')return;due=false;if(pref('fm1-non')==='1'||!wantSon())return;$('rs').value='auto';sonStart(true)}
 async function sonStop(){quiet(false);away2=false;mirOn();son('stop').catch(()=>{});sonEnd()}
+/* the recorder: what the FM-1 plays, as it comes, in a WAV of the phone's Music */
+let taping=false;
+function taped(s){const on=s>=0;if(on===taping&&!on)return;taping=on;$('rec-b').textContent=on?'Arrêter ('+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+')':'Enregistrer';$('rec-b').classList.toggle('bad',on);$('t-son').lastElementChild.hidden=!on;$('t-son').lastElementChild.style.setProperty('--c','var(--bad)')}
+$('rec-b').onclick=()=>{const on=!taping;if(on)$('rec-t').textContent='Enregistrement en cours. Tu peux quitter cette page.';son('record',{on}).then(()=>taped(on?0:-1)).catch(e=>$('rec-t').textContent=e.message==='place'?'Le téléphone manque de place.':"Ça n'a pas marché : lance d'abord le son.")};
+function tape(m){if(!m||!m.name&&!m.error)return;taped(-1);const t=m.error?"L'enregistrement n'a pas pu être gardé ("+m.error+').':'Gardé : '+m.name+' ('+Math.floor(m.seconds/60)+' min '+m.seconds%60+' s), dans '+m.where+'.';$('rec-t').textContent=t;say(m.error?t:'Enregistrement gardé dans '+m.where)}
 /* the simulator's own music goes on in the background if it was playing */
 away=h=>{if(!sonOk||rst||live||grey)return false;if(!h){son('hold',{on:false}).catch(()=>{});return false}
   if(!x.sim_playing())return false;son('hold',{on:true}).catch(()=>{});return true};
-son('state').then(()=>{sonOk=true;const t='Son de la FM-1 sur le téléphone';$('relay').title=t;$('relay').setAttribute('aria-label',t);$('rel').querySelector('b').textContent=t;$('rt').textContent=SHOW;
-  $('rl').firstChild.data='Sortie';$('rl').hidden=false;$('rs').replaceChildren(new Option('Automatique (Bluetooth ou casque, sinon téléphone)','auto'),new Option('Haut-parleurs du téléphone','speaker'));
+son('state').then(()=>{sonOk=true;try{window.Capacitor.nativeCallback('Son','addListener',{eventName:'tape'},tape)}catch(e){}$('sh').textContent='Son de la FM-1';refresh();$('rt').textContent=SHOW;
+  $('rl').firstChild.data='Sortie';$('rl').hidden=false;$('rs').replaceChildren(new Option('Automatique (Bluetooth ou casque)','auto'),new Option('Haut-parleurs du téléphone','speaker'));
   $('rb').onclick=()=>{if(rst)sonStop();else sonStart()};
   $('rs').onchange=()=>{if(rst)sonStart()};sonAuto()}).catch(()=>{});
 let touched=false;addEventListener('pointerdown',()=>touched=true,{capture:true,once:true});
-/* the app's own pages: applied at once if nothing was touched yet, else at the next start */
-async function pages(){
-  const i=await call('info'),n=(await nums('apk-')).find(n=>n!==i.bad);if(!(n>i.web))return;
+/* the app's own pages: applied at once if nothing was touched yet, else at the next start; (asked): by hand, from the settings */
+let ready=false;
+async function pages(asked){
+  const i=await call('info'),name='Version '+i.web,out=t=>$('ap-t').textContent=name+'. '+t;out('');if(asked)out('Je regarde…');
+  const n=(await nums('apk-')).find(n=>n!==i.bad);if(!(n>i.web)){out(tel0?'À jour.':OLDAPK);return}
   const rel=await api('releases/tags/apk-'+n),f=file(rel,'www-'+i.api+'.zip');
-  if(!f){if(rel.assets.some(a=>/^www-/.test(a.name)))say("Une nouvelle application est à installer depuis GitHub");return}
+  if(!f){if(rel.assets.some(a=>/^www-/.test(a.name)))out('Une nouvelle application est à télécharger sur la page GitHub du projet.');else out('À jour.');return}
   if(!touched)say("Mise à jour de l'application…");
   await call('install',{url:f.url,sha256:f.sha256,version:n});
-  if(touched||flashing)say('Mise à jour prête pour la prochaine ouverture');else await call('apply')}
+  if(touched||flashing){ready=true;out('La version '+n+" est prête : elle s'ouvrira au prochain démarrage.");$('ap-b').textContent='Ouvrir la version '+n;dot('reg','var(--pink)')}else await call('apply')}
+$('ap-b').onclick=()=>{if(ready){if(!flashing)call('apply');return}$('ap-b').disabled=true;pages(true).catch(e=>$('ap-t').textContent='Pas de réponse de GitHub : '+(e.message||e)).then(()=>$('ap-b').disabled=false)};
 
-const b=document.createElement('button');b.id='maj-b';b.title='Mettre à jour la FM-1';b.setAttribute('aria-label',b.title);
-b.innerHTML='<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 7V4M14 7V4M10 20v-3M14 20v-3M7 10H4M7 14H4M20 10h-3M20 14h-3"/></svg><i id="mdot" hidden></i>';$('bar').append(b);
-const p=document.createElement('div');p.id='maj';p.className='pan';p.hidden=true;
-p.innerHTML='<b>Mettre à jour la FM-1</b><p id="mc" role="status"></p><p id="mt"></p><label id="ml">Version<select id="ms"></select></label><div class="lv"><i id="mp"></i></div><button id="mb" disabled>Installer</button><button id="mi" class="text">Importer un fichier .fwsc</button><input id="mf" type="file" hidden>';$('rel').after(p);
-const say2=t=>$('mt').textContent=t,bar=v=>$('mp').style.transform='scaleX('+Math.min(1,v)+')';
-const IDLE="Enregistre ton travail avant d'installer.";
-let list=[],asked=false,own=null;
-async function builds(){list=(await nums('build-')).slice(0,8);
-  $('ms').replaceChildren(...list.map((n,i)=>new Option('Build '+n+(i?'':' (le plus récent)'),n)));if(own)$('ms').append(new Option('Fichier : '+own.name,'f'));$('mb').disabled=!list.length;
-  let had=0;try{had=+localStorage.getItem('fm1-build')||0}catch(e){}
-  $('mdot').hidden=!(had&&list[0]>had);say2((had?'Dernier installé par cette application : build '+had+'. ':'')+IDLE)}
-const load=()=>{say2('Je regarde les versions sur GitHub…');return builds().catch(e=>{list=[];$('ms').replaceChildren(...(own?[new Option('Fichier : '+own.name,'f')]:[]));$('mb').disabled=!own;say2('Pas de liste : '+(e instanceof TypeError?'GitHub ne répond pas, vérifie ta connexion Internet':e.message)+'. Tu peux importer un fichier, ou rouvrir ce panneau pour réessayer.')})};
-const plain=()=>{asked=false;$('mb').textContent='Installer'};
-b.onclick=()=>{if(flashing)return;$('cols').hidden=$('rel').hidden=true;p.hidden=!p.hidden;plain();if(!p.hidden){load();look2()}};
-for(const q of['col','relay'])$(q).addEventListener('click',()=>{if(!flashing)p.hidden=true});
-$('stage').addEventListener('pointerdown',()=>{if(!flashing)p.hidden=true},true);
-$('ms').onchange=plain;
-$('mi').onclick=()=>{if(!flashing){plain();$('mf').value='';$('mf').click()}};
+/* ------ the phone itself (TelPlugin; an older app does without) ------ */
+const tel=(m,o={})=>window.Capacitor.nativePromise('Tel',m,o),OLDAPK="Installe la dernière application depuis GitHub pour l'aide OTG, les sauvegardes et l'enregistrement.";
+let T=null,tel0=false,build=0,bat=127,newest=0,no='';           /* T: the phone's state; build, bat: what the FM-1 tells; no: warnings sent away */
+const dot=(k,c)=>{const u=$('t-'+k).lastElementChild;u.hidden=!c;if(c)u.style.setProperty('--c',c)};
+const known=()=>build||+pref('fm1-build')||0,isOn=()=>was==='connectée',isLoader=()=>/attente/.test(was||'');
+const put=(e,t)=>{if(e.textContent!==t)e.textContent=t};
+async function phone(){try{T=await tel('state');tel0=true}catch(e){}refresh()}
+setInterval(()=>{if(!document.hidden&&tel0&&!flashing&&(!isOn()||page==='maj'))phone()},2500);
+async function otg(){if(!tel0)return say('Dans les réglages du téléphone, cherche « OTG »');
+  if(!T||!T.page){say('Dans les réglages, cherche « OTG », puis active « Connexion OTG »');await new Promise(k=>setTimeout(k,1900))}
+  tel('open',{what:'otg'}).catch(()=>say('Ouvre les réglages du téléphone et cherche « OTG »'))}
+$('otg-b').onclick=otg;
+$('bt-b').onclick=()=>tel('open',{what:'bluetooth'}).catch(()=>{});
+/* a line of what is to do: its state (ok, warn, bad or '' to do), its words */
+function line(li,k,t,d){const c=k||'todo';if(li.className!==c)li.className=c;const [m,x]=li.children;put(m,k==='ok'?'✓':k==='bad'?'!':k==='warn'?'?':li.dataset.n||'');put(x.children[0],t);put(x.children[1],d||'')}
+['st-otg','st-usb','st-midi'].forEach((i,n)=>$(i).dataset.n=n+1);
+/* all that tells of the FM-1 and the phone, from what is known now */
+function refresh(){
+  const on=isOn(),ld=isLoader(),u=T?T.usb.length:0,n=known(),bt=bat<=100?bat+' %':'';
+  dot('fm1',on?'var(--ok)':was||T&&T.otg===0?'var(--warn)':'');
+  const fs=$('fs');fs.className='card big'+(on?' ok':was?' warn':'');
+  put($('mc'),on?'FM-1 connectée':ld?'FM-1 à terminer':was?'FM-1 connectée, sans SLOOP':acc===false?'MIDI indisponible':'FM-1 non connectée');
+  put($('fd'),on?[n?'Build '+n:'',bt&&'batterie '+bt].filter(Boolean).join(', ')||'Prête':ld?'Sa mise à jour attend la suite : ouvre Firmware.':was?'Installe SLOOP une première fois avec son propre installateur.':acc===false?'Ce téléphone ne donne pas accès au MIDI.':'Ces étapes se cochent toutes seules.');
+  $('f-on').hidden=!on;$('f-off').hidden=!!was;sw('w-live',eye);sw('w-son',!!rst);$('w-son').hidden=!sonOk;
+  /* the steps */
+  const o=T?T.otg:-1,sure=o===1||u>0||T&&T.host&&!T.maker&&o<0;
+  line($('st-otg'),T&&!T.host?'bad':o===0&&!u?'bad':sure?'ok':T?'warn':'',T&&!T.host?'USB non accepté':o===0&&!u?"L'OTG est désactivé":sure?'OTG prêt':"Active l'OTG",
+    T&&!T.host?"Ce téléphone n'accepte pas les appareils USB.":o===0&&!u?'Sans lui, le téléphone ne voit pas la FM-1.':sure?'':"C'est le réglage qui laisse le téléphone voir un appareil USB.");
+  $('otg-b').hidden=!!(T&&!T.host);
+  line($('st-usb'),u?'ok':'',u?'Câble branché':'Branche le câble',u?'Vu : '+T.usb.join(', ').slice(0,60):'Un câble USB-C qui transmet les données, du téléphone à la FM-1.');
+  line($('st-midi'),u&&!was&&seenUsb>2?'warn':'',u&&!was&&seenUsb>2?'La FM-1 ne répond pas':'Allume la FM-1',u&&!was&&seenUsb>2?'Éteins-la, rallume-la, puis rebranche le câble.':'Elle se connecte en quelques secondes.');
+  /* always in sight */
+  const c=$('c-fm');c.className='chip'+(on?' ok':was?' warn':'');put(c.lastElementChild,on?n?'Build '+n:'FM-1':ld?'À terminer':was?'Sans SLOOP':'Non branchée');c.setAttribute('aria-label',$('mc').textContent);
+  const cb=$('c-bat');cb.hidden=!on||!bt;cb.className='chip'+(bat<20?' low':'');put(cb.lastElementChild,bt);$('batf').setAttribute('d','M6 12.500h'+Math.max(1,bat/10));cb.setAttribute('aria-label','Batterie de la FM-1 : '+bt);
+  const cs=$('c-son');cs.hidden=!rst;put(cs.lastElementChild,(away2?'Enceinte':'Téléphone')+(away2&&late?' '+late+' ms':''));
+  /* the one thing to say first */
+  const al=$('alert'),A=flashing||page||Z.k>1.02?null:!was&&T&&T.host&&T.otg===0&&!u?['','OTG désactivé : sans lui, la FM-1 ne peut pas se connecter.','Activer',otg,'otg0']:
+    !was&&T&&T.host&&T.otg<0&&T.maker&&!u&&pref('fm1-vue')!=='1'?['warn',"Vérifie que l'OTG est activé : il est indispensable pour connecter la FM-1.",'Ouvrir',otg,'otg1']:
+    ld?['warn','La mise à jour de la FM-1 n\'est pas finie.','Terminer',()=>show('maj'),'ld']:
+    on&&newest&&n&&newest>n?['new','Build '+newest+' disponible, tu as le '+n+'.','Voir',()=>show('maj'),'b'+newest]:null;
+  const a=A&&!no.includes(' '+A[4]+' ')&&!(A[4][0]==='b'&&pref('fm1-lu')===A[4])?A:null;
+  if(al.hidden===!!a){al.hidden=!a;document.documentElement.classList.toggle('al',!!a);fit()}
+  if(a){al.className='app '+a[0];put(al.firstElementChild,a[1]);put($('al-b'),a[2]);$('al-b').onclick=a[3];$('al-x').onclick=()=>{no+=' '+a[4]+' ';if(a[4][0]==='b')pref('fm1-lu',a[4]);refresh()}}
+  dot('maj',newest&&n&&newest>n||ld?'var(--pink)':'');
+  $('go').hidden=!grey||flashing;$('s-more').hidden=!sonOk;$('bt-b').hidden=!tel0;$('rec-z').hidden=!sonOk||!recOk;$('rec-b').disabled=!rst;
+  if(page==='maj')checks()}
+let seenUsb=0,late=0,recOk=false;
+setInterval(()=>{seenUsb=T&&T.usb.length&&!was?seenUsb+1:0},2500);
+$('c-fm').onclick=$('c-bat').onclick=()=>show('fm1');$('c-son').onclick=()=>show('son');
+seen.fm1=()=>{phone();look2(0)};seen.son=refresh;
+$('f-look').onclick=()=>{say('Je cherche la FM-1…');phone();look2(0)};
+$('w-live').onclick=()=>eb.onclick();$('go').onclick=()=>{if(!eye)eb.onclick()};
+$('w-son').onclick=()=>{if(rst)sonStop();else sonStart()};
+const opt=(id,k,d)=>{const on=()=>(pref(k)||d)==='1';sw(id,on());$(id).onclick=()=>{pref(k,on()?'0':'1');sw(id,on())};return on};
+const wantSon=opt('w-as','fm1-auto','1'),wantLive=opt('w-ad','fm1-direct','0');
+
+/* ------ the FM-1 answers to a command of the editor's protocol (web/EDITOR_PROTOCOL.md) ------ */
+function ask(cmd,a,same=()=>true,ms=1500,tries=3){return new Promise((ok,no)=>{
+  const p=port;if(!p)return no(new Error('la FM-1 est débranchée'));let t=0;
+  const end=(f,v)=>{clearTimeout(t);p.i.removeEventListener('midimessage',h);f(v)},
+    h=e=>{const v=e.data;if(v[0]===0xF0&&v[1]===0x7D&&v[2]===0x46&&v[3]===0x4C&&v[4]===cmd){const r=v.slice(5,-1);if(same(r))end(ok,r)}},
+    go=()=>{if(!tries--)return end(no,new Error('la FM-1 ne répond pas'));try{p.o.send([0xF0,0x7D,0x46,0x4C,cmd,...a,0xF7])}catch(e){return end(no,new Error('la FM-1 est débranchée'))}t=setTimeout(go,ms)};
+  p.i.addEventListener('midimessage',h);go()})}
+const e35=v=>[0,1,2,3,4].map(k=>Math.floor(v/2**(7*k))&127),d35=(r,i)=>{let v=0;for(let k=0;k<5;k++)v+=r[i+k]*2**(7*k);return v>>>0};
+const p7=b=>{const o=[];for(let i=0;i<b.length;i+=7){let m=0;for(let j=0;j<7&&i+j<b.length;j++)m|=(b[i+j]>>7)<<j;o.push(m);for(let j=0;j<7&&i+j<b.length;j++)o.push(b[i+j]&127)}return o};
+const u7=a=>{const o=[];for(let i=0;i<a.length;i+=8)for(let j=0;j<7&&i+1+j<a.length;j++)o.push(a[i+1+j]|(a[i]>>j&1)<<7);return Uint8Array.from(o)};
+const C32=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^c>>>1:c>>>1;t[n]=c>>>0}return t})(),crc32=b=>{let c=0xFFFFFFFF;for(const v of b)c=C32[(c^v)&255]^c>>>8;return(c^0xFFFFFFFF)>>>0};
+const b64=d=>{let s='';for(let i=0;i<d.length;i+=8192)s+=String.fromCharCode(...d.subarray(i,i+8192));return btoa(s)};
+
+/* ------ the backups: the same files as SLOOP's own editor ------ */
+const ORDER=[6,7,8,9,10,11,2,3,4,5,0,1],SMPS=[32,33,34,35];
+async function capture(bar){
+  const L=await ask(34,[],undefined,5000,1);if(L[0])throw new Error('la FM-1 refuse (code '+L[0]+')');
+  const it=[];for(let i=0,k=2;i<L[1];i++,k+=11)it.push({id:L[k],len:d35(L,k+1),crc:d35(L,k+6)});
+  const all=it.reduce((s,o)=>s+o.len,0)||1,objects=[];let done=0;
+  for(const o of it){const d=new Uint8Array(o.len);
+    for(let f=0;f<o.len;f+=256){const n=Math.min(256,o.len-f),w=e35(f),g=await ask(35,[o.id,...w,n&127,n>>7],r=>r[0]===o.id&&w.every((v,k)=>r[2+k]===v));
+      if(g[1])throw new Error('lecture interrompue, recommence');const b=u7(g.subarray(9));if(b.length!==n)throw new Error('lecture incomplète, recommence');d.set(b,f);done+=n;bar(done/all)}
+    if(crc32(d)!==o.crc)throw new Error('les morceaux ont changé pendant la copie, arrête la musique et recommence');objects.push({id:o.id,len:o.len,crc:o.crc,data:b64(d)})}
+  return{format:'sloop-backup',version:1,firmware:'PINK SLOOP 2.8.5',build:known(),date:new Date().toISOString(),objects}}
+/* a file, checked whole before anything is written */
+function opened(text){let f;try{f=JSON.parse(text)}catch(e){}if(!f||f.format!=='sloop-backup'||!(f.version>=1)||!Array.isArray(f.objects))throw new Error("ce fichier n'est pas une sauvegarde de FM-1");
+  const m=new Map();for(const o of f.objects){let d;try{d=Uint8Array.from(atob(o.data||''),c=>c.charCodeAt(0))}catch(e){d=[]}
+    if(![...ORDER,...SMPS].includes(o.id)||d.length!==o.len||crc32(d)!==o.crc>>>0)throw new Error('cette sauvegarde est abîmée');m.set(o.id,d)}
+  if(!m.has(0)||!m.has(1))throw new Error('cette sauvegarde est incomplète');return{f,m}}
+async function restore({f,m},bar){
+  const I=await ask(1,[],undefined,1000);let z=I.indexOf(0);const dev=I[z+2]>=71?6:I[z+2]>=61?5:4;
+  for(const k of[0,2,3,4,5]){const d=m.get(k);if(d&&d.length>3&&d[1]===0x4E&&d[2]===0x55&&d[3]===0x46&&d[0]-48>dev)throw new Error('cette sauvegarde vient d\'un firmware plus récent, mets la FM-1 à jour')}
+  const v=/(\d+)\.(\d+)(?:\.(\d+))?/.exec(f.firmware||'');if(!m.has(10)&&v&&(v[1]*1e4+v[2]*100+(+v[3]||0)>=20501)){const d=new Uint8Array(40);d.set([1,2,3,10,2],32);m.set(10,d)}
+  const all=[...m.values()].reduce((s,d)=>s+d.length,0)||1;let done=0;const bad=(r,i)=>{if(r)throw new Error(r===3?'arrête la musique sur la FM-1, puis recommence':'écriture refusée (objet '+i+', code '+r+'), recommence')};
+  for(const id of ORDER){const d=m.get(id);if(!d)continue;const same=op=>r=>r[0]===op&&r[1]===id;
+    let r=(await ask(36,[0,id,...e35(d.length),...e35(crc32(d))],same(0),1500,2))[2];if((r===1||r===5)&&id>7&&id<12)continue;bad(r,id);
+    for(let o=0;o<d.length;o+=256){bad((await ask(36,[1,id,...e35(o),...p7(d.subarray(o,o+256))],same(1),1500,2))[2],id);done+=Math.min(256,d.length-o);bar(done/all)}
+    bad((await ask(36,[2,id],same(2),5000,1))[2],id)}
+  for(const id of SMPS){const d=m.get(id),k=id-32,same=r=>r[0]===k;if(!d)continue;
+    if(!d.length){bad((await ask(14,[k],same,2500,1))[1],id);continue}
+    bad((await ask(11,[k],same,1000,1))[1],id);
+    for(let o=512;o<d.length;o+=256){const w=[o&127,o>>7&127,o>>14&127];bad((await ask(12,[k,...w,...p7(d.subarray(o,o+256))],r=>r[0]===k&&w.every((v,j)=>r[1+j]===v),1000,2))[4],id);done+=256;bar(Math.min(1,done/all))}
+    bad((await ask(13,[k,...p7(d.subarray(0,480))],same,2500,1))[1],id)}}
+/* the live picture and the search rest while something long is done with the FM-1 */
+async function hush(f){flashing=true;refresh();call('busy',{on:true}).catch(()=>{});
+  try{try{mirOff(true);await calm()}catch(e){mir=live=null}return await f()}
+  finally{flashing=false;call('busy',{on:false}).catch(()=>{});try{mirOn()}catch(e){mir=null}panel();look2()}}
+const stamp=()=>{const d=new Date(),q=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+q(d.getMonth()+1)+'-'+q(d.getDate())+' '+q(d.getHours())+'h'+q(d.getMinutes())+'m'+q(d.getSeconds())};
+async function keep1(bar,why=''){const t=JSON.stringify(await capture(bar)),name='FM-1 '+stamp()+why+'.json',r=await tel('save',{name,data:t});
+  if((await tel('read',{name})).data!==t)throw new Error("le fichier n'a pas pu être relu");pref('fm1-save',Date.now());return r.shared}
+const svBar=v=>{$('sv-l').hidden=v===null;$('sv-p').style.transform='scaleX('+(v||0)+')'},svSay=t=>$('sv-t').textContent=t;
+let sure=null;                                         /* the backup touched once: a second touch restores it */
+const rows=async()=>{sure=null;const n=tel0?(await tel('saves')).names:[];$('sv-z').hidden=!n.length;
+  $('sv-s').replaceChildren(...n.map(name=>{const r=document.createElement('div'),s=document.createElement('span'),q=document.createElement('button');r.className='row';q.className='alt';
+    const m=/(\d+)-(\d+)-(\d+) (\d+)h(\d+)/.exec(name);s.textContent=(m?m[3]+'/'+m[2]+' à '+m[4]+':'+m[5]:name.replace(/\.json$/,''))+(/avant/.test(name)?' (avant restauration)':'');q.textContent='Restaurer';
+    q.onclick=()=>again2(q,async()=>(await tel('read',{name})).data);r.append(s,q);return r}))};
+function again2(q,get){if(flashing)return;if(!isOn())return svSay("Branche d'abord la FM-1.");
+  if(sure!==q){if(sure&&sure.isConnected)sure.textContent=sure===$('sv-i')?'Restaurer depuis un fichier':'Restaurer';sure=q;q.textContent='Confirmer';svSay('Tout ce qui est dans la FM-1 sera remplacé. Une copie en est faite juste avant.');return}
+  sure=null;putBack(get)}
+async function putBack(get){$('sv-b').disabled=$('sv-i').disabled=true;
+  try{const s=opened(await get());await hush(async()=>{svSay('Copie de ce qui est dans la FM-1…');await keep1(svBar,' avant');svSay('Restauration, ne débranche rien…');svBar(0);await restore(s,svBar)});svSay('Restauré : tes morceaux sont de retour sur la FM-1.')}
+  catch(e){svSay("Ça n'a pas marché : "+(e.message||e)+'.')}
+  svBar(null);$('sv-i').textContent='Restaurer depuis un fichier';seen.sauve(true)}
+$('sv-b').onclick=async()=>{if(flashing)return;$('sv-b').disabled=$('sv-i').disabled=true;svSay('Copie en cours, ne débranche rien…');
+  try{const s=await hush(()=>keep1(svBar));svSay('Sauvegardé dans l\'application'+(s?', et dans Téléchargements/Pink Sloop':'')+'.')}catch(e){svSay("Ça n'a pas marché : "+(e.message||e)+'.')}
+  svBar(null);seen.sauve(true)};
+$('sv-i').onclick=()=>{if(!flashing){$('sv-f').value='';$('sv-f').click()}};
+$('sv-f').onchange=async()=>{const f=$('sv-f').files[0];if(!f||flashing)return;try{const t=await f.text();opened(t);sure=$('sv-i');sure.onclick=()=>{fileAsk();again2(sure,async()=>t)};sure.textContent='Remplacer par '+f.name.slice(0,30);svSay('Fichier vérifié. Tout ce qui est dans la FM-1 sera remplacé ; une copie en est faite juste avant.')}catch(e){svSay('Refusé : '+(e.message||e)+'.')}};
+const fileAsk=()=>$('sv-i').onclick=()=>{if(!flashing){$('sv-f').value='';$('sv-f').click()}};
+seen.sauve=quiet=>{if(quiet!==true){fileAsk();$('sv-i').textContent='Restaurer depuis un fichier';svSay(!tel0?OLDAPK:isOn()?'':"Branche la FM-1 pour sauvegarder ou restaurer.")}
+  $('sv-b').disabled=!tel0||!isOn()||flashing;$('sv-i').disabled=!tel0||!isOn()||flashing;rows().catch(()=>{})};
+
+/* ------ the firmware ------ */
+const p=$('maj'),say2=t=>$('mt').textContent=t,bar=v=>{$('ml2').hidden=v===null;$('mp').style.transform='scaleX('+Math.min(1,v||0)+')'};
+let list=[],asked=null,own=null,net='',saved=0;const news={};
+const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<2?"à l'instant":m<60?'il y a '+m+' min':m<1440?'il y a '+Math.round(m/60)+' h':'il y a '+Math.round(m/1440)+' j'};
+/* what a release says it brings: its lines "- ..." */
+const brings=async t=>news[t]=news[t]||((await api('releases/tags/'+t)).body||'').split('\n---')[0].split('\n').filter(l=>/^- /.test(l)).map(l=>l.slice(2).trim()).slice(0,8);
+async function builds(){list=(await nums('build-')).slice(0,8);newest=list[0]||0;const v=$('ms').value;
+  $('ms').replaceChildren(...list.map((n,i)=>new Option('Build '+n+(i?'':' (le plus récent)'),n)),...(own?[new Option('Fichier : '+own.name,'f')]:[]));if(v&&[...$('ms').options].some(o=>o.value===v))$('ms').value=v}
+async function load(){net='Je regarde les versions…';checks();
+  try{await builds();net=''}catch(e){net=e instanceof TypeError?'GitHub ne répond pas : vérifie ta connexion Internet.':e.message}refresh();head()}
+/* what is chosen, and what is new in it */
+async function head(){const f=$('ms').value==='f',n=+$('ms').value,k=known();
+  put($('mh'),f&&own?'Fichier '+own.name:!n?'Pas de liste des versions':n===k?'Build '+n+', déjà sur ta FM-1':n===newest?'Build '+n+' disponible'+(k?', tu as le '+k:''):'Build '+n+(n<k?', plus ancien que le tien':''));
+  const u=$('mn');let l=[];u.hidden=true;if(!f&&n)try{l=await brings('build-'+n)}catch(e){}if(String(n)===$('ms').value&&l.length){u.replaceChildren(...l.map(t=>{const i=document.createElement('li');i.textContent=t;return i}));u.hidden=false}}
+/* what makes an installation safe: anything red keeps the button shut */
+function checks(){
+  if(flashing)return;const f=$('ms').value==='f'&&own,ld=isLoader(),on=isOn(),L=[];
+  saved=+pref('fm1-save')||0;const fresh=Date.now()-saved<6e5;
+  L.push(on||ld?['ok',ld?'FM-1 prête à reprendre':'FM-1 connectée, le câble répond']:['bad',was?'Cette FM-1 n\'a pas SLOOP':'FM-1 non connectée']);
+  L.push(f?['ok','Fichier vérifié']:list.length?['ok','Internet']:['bad',net||'Pas de version choisie']);
+  if(T&&T.battery>=0)L.push([T.battery>=30||T.charging&&T.battery>=15?'ok':T.battery>=15?'warn':'bad','Téléphone à '+T.battery+' %'+(T.battery<15&&!T.charging?' : charge-le d\'abord':'')]);
+  if(on&&bat<=100)L.push([bat>=25?'ok':bat>=10?'warn':'bad','FM-1 à '+bat+' %'+(bat<10?' : charge-la d\'abord':'')]);
+  if(on&&tel0)L.push(saved&&Date.now()-saved<864e5?['ok','Morceaux sauvegardés '+ago(saved)]:['warn',saved?'Dernière sauvegarde '+ago(saved):'Morceaux jamais sauvegardés']);
+  const u=$('mk');while(u.children.length<L.length){const i=document.createElement('li');i.innerHTML='<span class="m"></span><div><strong></strong><small></small></div>';u.append(i)}while(u.children.length>L.length)u.lastChild.remove();
+  L.forEach((l,i)=>line(u.children[i],...l));
+  const stop=L.some(l=>l[0]==='bad'),save=on&&tel0&&!fresh,what=f?'ce fichier':'le build '+$('ms').value;
+  const m=$('mb'),z=$('mz');m.disabled=stop;z.hidden=stop||!save||!!asked;
+  put(m,asked?'Oui, commencer':ld?'Reprendre l\'installation':stop?'Installer':save?'Sauvegarder, puis installer '+what:'Installer '+what)}
+seen.maj=()=>{asked=null;bar(null);say2('');if(newest)pref('fm1-lu','b'+newest);phone();look2(0);load()};
+$('ms').onchange=()=>{asked=null;say2('');checks();head()};
+$('mi').onclick=()=>{if(!flashing){asked=null;$('mf').value='';$('mf').click()}};
 $('mf').onchange=async()=>{const f=$('mf').files[0];if(!f||flashing)return;
   try{if(f.size>SIZE[1]+300000)throw new Error("ce fichier est trop gros pour être un firmware");
     const c=check(new Uint8Array(await f.arrayBuffer()));own={name:f.name.replace(/\.fwsc$/i,'').slice(0,40),...c};
-    [...$('ms').options].filter(o=>o.value==='f').forEach(o=>o.remove());$('ms').append(new Option('Fichier : '+own.name,'f'));$('ms').value='f';$('mb').disabled=false;
-    say2('Fichier vérifié : '+own.name+' ('+Math.round(f.size/1024)+' Ko). Enregistre ton travail avant de l\'installer.')}
+    [...$('ms').options].filter(o=>o.value==='f').forEach(o=>o.remove());$('ms').append(new Option('Fichier : '+own.name,'f'));$('ms').value='f';checks();head();
+    say2('Fichier vérifié : '+own.name+' ('+Math.round(f.size/1024)+' Ko).')}
   catch(e){say2('Refusé : '+(e.message||e)+'.')}};
 const WHY={notfound:"FM-1 introuvable. Vérifie qu'elle est allumée et que le câble transmet les données.",model:"Cette machine n'utilise pas SLOOP : la première installation se fait avec l'installateur de SLOOP.",
   stopped:"Interrompu. Débranche et rebranche la FM-1, puis appuie encore sur Installer pour reprendre.",lost:"La FM-1 s'est déconnectée. Rebranche-la, puis appuie encore sur Installer pour reprendre.",
@@ -98,12 +248,17 @@ const WHY={notfound:"FM-1 introuvable. Vérifie qu'elle est allumée et que le c
 const step=(k,a)=>{if(k==='start')say2('FM-1 trouvée. Je prépare…');if(k==='verify'){say2('Étape 1 sur 2 : préparation. Ne débranche rien.');bar(a/READS)}
   if(k==='loader')say2('La FM-1 redémarre en mode mise à jour…');if(k==='write'){say2('Étape 2 sur 2 : écriture '+Math.min(99,Math.round(100*(74+a)/READS))+' %. Ne débranche rien.');bar((74+a)/READS)}
   if(k==='reboot')say2('Écrit. La FM-1 redémarre…')};
-$('mb').onclick=async()=>{
-  if(flashing)return;const mine=$('ms').value==='f'&&own,n=+$('ms').value;if(!mine&&!n)return;const what=mine?'fichier '+own.name:'build '+n;
-  if(!asked){asked=true;$('mb').textContent=mine?'Oui, installer ce fichier':'Oui, installer le build '+n;say2("Garde le câble branché et l'application ouverte jusqu'à la fin. La FM-1 et le téléphone doivent être bien chargés.");return}
-  flashing=true;plain();$('mb').disabled=$('ms').disabled=$('mi').disabled=true;eye=false;try{mirOff(true);await calm()}catch(e){mir=live=null}if(rst)sonOk?await sonStop():rstop();bar(0);
+$('mb').onclick=()=>asked?install(asked):(asked=$('mz').hidden?'go':'save',ready2());
+$('mz').onclick=()=>{asked='go';ready2()};
+const ready2=()=>{say2("Garde le câble branché et l'application ouverte jusqu'à la fin, une minute environ. Tes morceaux restent dans la FM-1.");checks()};
+async function install(how){
+  if(flashing)return;const mine=$('ms').value==='f'&&own,n=+$('ms').value;if(!mine&&!n)return;const what=mine?'fichier '+own.name:'build '+n;asked=null;
+  flashing=true;const shut=v=>{for(const i of['mb','mz','ms','mi'])$(i).disabled=v;$('mo').hidden=$('mk').hidden=v;$('mb').hidden=v;if(v)$('mz').hidden=true};shut(true);refresh();
+  eye=false;try{mirOff(true);await calm()}catch(e){mir=live=null}bar(0);call('busy',{on:true}).catch(()=>{});
   try{
-    await call('busy',{on:true});let pack=mine;
+    if(how==='save'){say2('Sauvegarde de tes morceaux…');try{await keep1(bar)}catch(e){throw new Error('la sauvegarde a échoué ('+(e.message||e)+'). Rien n\'a été installé. Réessaie, ou installe sans sauvegarder')}bar(0)}
+    if(rst)sonOk?await sonStop():rstop();
+    let pack=mine;
     if(!pack){say2('Téléchargement du build '+n+'…');
       const f=file(await api('releases/tags/build-'+n),'pink-sloop.fwsc');if(!f||f.size<SIZE[0]||f.size>SIZE[1])throw new Error("ce build n'a pas de firmware utilisable");
       pack=check(Uint8Array.from(atob((await call('get',{url:f.url,sha256:f.sha256})).data),c=>c.charCodeAt(0)))}
@@ -113,20 +268,29 @@ $('mb').onclick=async()=>{
     for(let k=0;k<3&&!await up.find();k++)await new Promise(k=>setTimeout(k,700));                 /* (an answer may be late: nothing is written yet) */
     ota=await up.find(IS_OTA,true);
     if(ota){ota.link.close();if(!await up.resume(image,step))throw fail('stopped','')}else await up.install(image,pack.id,step);
-    bar(1);try{mine?localStorage.removeItem('fm1-build'):localStorage.setItem('fm1-build',n)}catch(e){}$('mdot').hidden=true;say2('Terminé : le '+what+' est installé sur la FM-1.')}
-  catch(e){say2(e.code&&WHY[e.code]?WHY[e.code]+(e.code==='mismatch'?e.detail:e.code==='notfound'?e.detail:''):"Ça n'a pas marché : "+(e.message||e))}
-  flashing=false;was='';call('busy',{on:false}).catch(()=>{});look2();$('mb').disabled=$('ms').disabled=$('mi').disabled=false};
-/* is the FM-1 there: its port appears, it answers with its name; the button lights up while it is */
-let acc=null,was=null,soon=0,seeking=false,due=false,port=null;
+    bar(1);try{mine?localStorage.removeItem('fm1-build'):localStorage.setItem('fm1-build',n)}catch(e){}build=0;say2('Terminé : le '+what+' est installé sur la FM-1.')}
+  catch(e){say2(e.code&&WHY[e.code]?WHY[e.code]+(e.code==='mismatch'?e.detail:e.code==='notfound'?e.detail:''):"Ça n'a pas marché : "+(e.message||e)+'.')}
+  flashing=false;was='';call('busy',{on:false}).catch(()=>{});shut(false);look2();refresh();head()}
+locked=()=>flashing;
+
+/* ------ is the FM-1 there: its port appears, it answers with its name ------ */
+const keys=new Uint8Array(11),since=[];                 /* held from here, a column each; since when */
+let acc=null,was=null,soon=0,seeking=false,due=false,port=null,ear=null;
 const tell=(...a)=>{try{port.o.send([0xF0,0x7D,0x46,0x4C,78,...a,0xF7]);return true}catch(e){return false}};
 function quiet(v){if(port)tell(3,v?1:0)}
+/* what it tells in passing, whatever is asked: its build (from 119 on) and its battery */
+function hear(e){const v=e.data;if(v[0]!==0xF0||v[1]!==0x7D||v[2]!==0x46||v[3]!==0x4C)return;
+  if(v[4]===78&&v.length>=8){const n=v[5]|v[6]<<7;if(n&&n!==build){build=n;pref('fm1-build',n);refresh()}}
+  else if(v[4]===80&&v.length>81&&v[80]!==bat){bat=v[80];refresh()}}
+/* asked once a minute, and when it comes: not in the way of anything */
+async function peek(n=0){if(!isOn()||flashing||mir)return;tell(0);await new Promise(k=>setTimeout(k,500));if(build<119||!isOn()||flashing||mir){if(!build&&isOn()&&n<3)setTimeout(()=>peek(n+1),2500);return}
+  tell(4);await new Promise(k=>setTimeout(k,500));if(!mir&&!flashing&&isOn())tell(0)}
+setInterval(()=>{if(!document.hidden)peek(3)},60000);
 /* the real FM-1 live: it sends what changes on its screen, its lights, keys and knobs (firmware/src/editor_mirror.c), from build 107 on */
 const COL=[[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[5,11,4,10,3,9,2,8,-1,-1,-1],[34,35,36,37,38,40,39,13,7,6,12],[23,24,25,26,27,28,29,30,31,32,33],[0,1,15,14,17,16,19,18,20,21,22]],AT={};
 COL.forEach((r,j)=>r.forEach((id,p)=>{if(id>=0)AT[id]=[p,j]}));
 let mir=null,old=false,blind=false,eye=false,away2=false;             /* eye: shown live, by its button; away2: it plays on a speaker of the phone's */
-const eb=document.createElement('button');eb.id='eye';eb.hidden=true;
-eb.innerHTML='<svg viewBox="0 0 24 24"><path d="M2 12c2.4-4.4 5.8-6.600 10-6.600s7.600 2.200 10 6.600c-2.400 4.400-5.800 6.600-10 6.600S4.400 16.400 2 12z"/><circle cx="12" cy="12" r="3.200"/><path class="no" d="M4 20 20 4"/></svg>';
-document.body.append(eb);
+const eb=$('eye');
 eb.onclick=()=>{if(flashing)return;if(old){say('Mets la FM-1 à jour (firmware 107 ou plus) pour la voir en direct');return}eye=!eye;mirOn();panel()};
 /* what is asked of it: 1 all, 4 its knobs alone (its MASTER is the speaker's volume then), 0 nothing */
 const wish=()=>!port||flashing||was!=='connectée'?0:eye&&!document.hidden?1:away2&&!blind?4:0;
@@ -148,13 +312,13 @@ function again(m){m.asked=Date.now();m.moved=0;m.d.want0=true;m.d.bad=false;tell
 async function calm(){if(!port)return;let t=Date.now();const p=port.i,h=()=>t=Date.now(),end=t+5000;p.addEventListener('midimessage',h);
   while(Date.now()-t<400&&Date.now()<end)await new Promise(k=>setTimeout(k,100));p.removeEventListener('midimessage',h)}
 function mirOff(bye){const m=mir;if(!m)return;mir=null;clearInterval(m.t);m.i.removeEventListener('midimessage',m.h);if(bye)tell(0);
-  if(live){live=null;hits.forEach(h=>h[4].style.opacity=0);leds.forEach(l=>l.v=-1);$('dev').classList.remove('live')}panel()}
-function liveOn(m){live=m.d.px;$('dev').classList.add('live');panel();say('FM-1 en direct');
+  letGo();if(live){live=null;hits.forEach(h=>h[4].style.opacity=0);leds.forEach(l=>l.v=-1);$('dev').classList.remove('live')}panel()}
+function liveOn(m){live=m.d.px;$('dev').classList.add('live');panel();say(build>=119?'En direct : joue ici ou sur la FM-1':'FM-1 en direct');
   (function f(){if(mir!==m||!live)return;requestAnimationFrame(f);if(m.fresh){m.fresh=false;draw()}if(m.lit){m.lit=false;lights(i=>m.led[i]|0,m.lv)}})()}
 function state(m,s){
   if(s[65]!==m.vol){m.vol=s[65];son('volume',{v:(m.vol/127)**2}).catch(()=>{});if(m.w===1)dials[-1](0,Math.round(m.vol/127*15)-8)}
   if(m.w!==1)return;
-  const btn=s.slice(44,58),B=s[66]|s[67]<<7|s[68]<<14|s[69]<<21,K=s[70]|s[71]<<7|s[72]<<14|s[73]<<21;
+  const btn=m.btn=s.slice(44,58),B=s[66]|s[67]<<7|s[68]<<14|s[69]<<21,K=s[70]|s[71]<<7|s[72]<<14|s[73]<<21;
   for(let i=0;i<41;i++){const id=i<14?btn[i]:i,[p,r]=AT[id]||[0,0],on=o=>s[o+p]>>r&1;m.led[i]=on(0)?2:on(11)?4:on(22)?on(33)?3:1:0;
     const w=(i<14?B>>id:K>>i-14)&1;if(w!==(m.down[i]|0)){m.down[i]=w;hits[i][4].style.opacity=w}}
   m.lv=s[74]===undefined?2:s[74];
@@ -163,25 +327,34 @@ function state(m,s){
 /* the eye, there with the FM-1; without the live picture the machine is greyed and the simulator waits */
 function panel(){const there=was==='connectée'||flashing,g=there&&!live;eb.hidden=!there;eb.classList.toggle('on',eye);eb.classList.toggle('wait',eye&&!live);
   const t=eye?'Couper le direct':'Voir la FM-1 en direct';eb.title=t;eb.setAttribute('aria-label',t);eb.setAttribute('aria-pressed',eye);
-  if(there&&!grey&&!live)held.forEach(f=>f());
+  if(there&&!grey&&!live)held.forEach(f=>f());if(!there||!live)letGo();
   if(g!==grey){grey=g;$('dev').classList.toggle('grey',g)}
-  if(there){if(ac&&ac.state==='running')ac.suspend()}else if(ac&&ac.state==='suspended'&&!rst&&!document.hidden)sound()}
+  if(there){if(ac&&ac.state==='running')ac.suspend()}else if(ac&&ac.state==='suspended'&&!rst&&!document.hidden)sound();refresh()}
 panel();
+/* the keys, buttons and knobs here act on the real FM-1 (its command 78, 5 and 6: build 119 on); a touch lasts 60 ms at least, for it to see it */
+const can=()=>{if(build>=119)return true;if(Date.now()-(can.t||0)>4000){can.t=Date.now();say("Pour jouer d'ici sur la FM-1, installe le build 120 ou plus récent")}return false};
+const at=i=>AT[i<14?mir&&mir.btn?mir.btn[i]:-1:i];
+far=(i,d)=>{const q=at(i);if(!q||!live)return;const m=1<<q[1];
+  if(d){if(!can()){hits[i][4].style.opacity=0;return}clearTimeout(since[i]&&since[i].t);since[i]={at:Date.now()};keys[q[0]]|=m;tell(5,...keys);return}
+  const s=since[i];if(!s)return;const w=s.at+60-Date.now(),off=()=>{since[i]=null;keys[q[0]]&=~m;tell(5,...keys);setTimeout(()=>{if(mir&&!mir.down[i]&&!since[i])hits[i][4].style.opacity=0},150)};
+  if(w>0)s.t=setTimeout(off,w);else off()};
+farKnob=(e,d)=>{if(e<0){if(Date.now()-(far.t||0)>4000){far.t=Date.now();say('MASTER se règle sur la FM-1 elle-même')}return}if(can())tell(6,e,64+d)};
+function letGo(){since.forEach(s=>s&&clearTimeout(s.t));since.length=0;if(keys.some(v=>v)){keys.fill(0);tell(5,...keys)}}
+
 async function seek(){
   if(flashing||seeking)return;if(mir&&Date.now()-mir.last<2500){look2(4000);return}
   let id=null;seeking=true;
   if(acc)try{const d=await new Updater(acc).find();if(d){id=d.id;port={i:d.link.input,o:d.link.output};d.link.close()}else port=null}catch(e){}
-  seeking=false;if(!p.hidden)look2(4000);if(flashing)return;       // asked again while the panel is open: a silent machine is not there
+  seeking=false;if(!p.hidden||page==='fm1')look2(4000);if(flashing)return;       // asked again while the panel is open: a silent machine is not there
   const now=id?IS_OTA(id)?"en attente d'une mise à jour":/^FM-1_9\d\d$/.test(id.text)?'connectée':'connectée, sans SLOOP':'';
-  b.classList.toggle('there',!!id);$('mc').classList.toggle('yes',!!id);$('mc').textContent=id?'FM-1 '+now+(old&&now==='connectée'?' (firmware 107 ou plus pour la voir en direct)':''):acc?'FM-1 non détectée : branche-la en USB, allumée':"Ce téléphone ne donne pas accès au MIDI";
   if(now!==was&&(was!==null||id))say(id?'FM-1 '+now:'FM-1 débranchée');
-  if(now!==was)old=blind=eye=false;
+  const came=now!==was;if(came){old=blind=eye=false;build=0;bat=127;if(ear)ear.removeEventListener('midimessage',hear);ear=now==='connectée'?port.i:null;if(ear){ear.addEventListener('midimessage',hear);pref('fm1-vue','1')}}
   if(now==='connectée'){if(now!==was)due=true}else due=false;
 
-  was=now;try{mirOn()}catch(e){mir=null}panel();sonAuto()}
+  was=now;if(came&&now==='connectée'){eye=wantLive();peek()}try{mirOn()}catch(e){mir=null}panel();sonAuto()}
 function look2(ms=700){clearTimeout(soon);soon=setTimeout(seek,ms)}
-(async()=>{try{acc=await navigator.requestMIDIAccess({sysex:true});acc.onstatechange=e=>{if(!e.port||e.port.connection!=='open'||e.port.state==='disconnected')look2()}}catch(e){}look2()})();
-document.addEventListener('visibilitychange',()=>{mirOn();if(!document.hidden)look2(0)});
+(async()=>{try{acc=await navigator.requestMIDIAccess({sysex:true});acc.onstatechange=e=>{if(!e.port||e.port.connection!=='open'||e.port.state==='disconnected')look2()}}catch(e){acc=false}look2()})();phone();
+document.addEventListener('visibilitychange',()=>{mirOn();if(!document.hidden){look2(0);phone()}});
 booted.then(()=>{call('ok').catch(()=>{});return pages()}).catch(()=>{});
-nums('build-').then(l=>{let h=0;try{h=+localStorage.getItem('fm1-build')||0}catch(e){}$('mdot').hidden=!(h&&l[0]>h)}).catch(()=>{});
+nums('build-').then(l=>{newest=l[0]||0;refresh()}).catch(()=>{});
 })();

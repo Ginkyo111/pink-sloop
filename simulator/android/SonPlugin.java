@@ -3,6 +3,8 @@ package io.github.ginkyo111.pinksloop;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
+import android.content.ContentResolver;
+import android.content.ContentValues;
 import android.content.Context;
 import android.media.AudioAttributes;
 import android.media.AudioDeviceInfo;
@@ -12,8 +14,11 @@ import android.media.AudioRecord;
 import android.media.AudioTimestamp;
 import android.media.AudioTrack;
 import android.media.MediaRecorder;
+import android.net.Uri;
 import android.os.Build;
+import android.os.Environment;
 import android.os.Process;
+import android.provider.MediaStore;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
@@ -22,6 +27,15 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 
 /**
  * The real FM-1's sound (its USB audio input) on the phone's speaker, or on what is connected to the phone, while the
@@ -39,6 +53,7 @@ public class SonPlugin extends Plugin {
         volatile int late;                                   // ms from here to the ear, as Android tells it (0: not told)
         volatile boolean fast;
         volatile double step = 1;
+        volatile Bande tape;                                 // being recorded
         Thread thread;
     }
     private Run run;
@@ -126,13 +141,70 @@ public class SonPlugin extends Plugin {
         call.resolve();
     }
 
+    /** {on}: records the FM-1's sound as it comes, while the relay runs; it ends with it */
+    @PluginMethod
+    public void record(PluginCall call) {
+        Run r = run;
+        if (r == null || !r.on) { call.reject("arret"); return; }
+        try {
+            if (Boolean.TRUE.equals(call.getBoolean("on", false))) {
+                if (r.tape == null) {
+                    if (getContext().getCacheDir().getUsableSpace() < 200L << 20) { call.reject("place"); return; }
+                    r.tape = new Bande(new File(getContext().getCacheDir(), "FM-1 " + new SimpleDateFormat("yyyy-MM-dd HH.mm.ss", Locale.ROOT).format(new Date()) + ".wav"), r.rate);
+                }
+            } else { Bande b = r.tape; r.tape = null; if (b != null) keep(b); }
+            call.resolve();
+        } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
+    }
+
+    /** a finished recording goes to the phone's Music, in Pink Sloop; the page is told {name, seconds} or {error} */
+    private void keep(Bande b) {
+        new Thread(() -> {
+            JSObject o = new JSObject();
+            Uri u = null;
+            ContentResolver c = getContext().getContentResolver();
+            try {
+                if (!b.close()) throw new Exception("vide");
+                if (Build.VERSION.SDK_INT >= 29) {
+                    ContentValues v = new ContentValues();
+                    v.put(MediaStore.Audio.Media.DISPLAY_NAME, b.file.getName());
+                    v.put(MediaStore.Audio.Media.MIME_TYPE, "audio/x-wav");
+                    v.put(MediaStore.Audio.Media.RELATIVE_PATH, Environment.DIRECTORY_MUSIC + "/Pink Sloop");
+                    v.put(MediaStore.Audio.Media.IS_PENDING, 1);
+                    u = c.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, v);
+                    try (InputStream i = new FileInputStream(b.file); OutputStream w = c.openOutputStream(u)) { copy(i, w); }
+                    v.clear();
+                    v.put(MediaStore.Audio.Media.IS_PENDING, 0);
+                    c.update(u, v, null, null);
+                    o.put("where", "Musique/Pink Sloop");
+                } else {
+                    File to = new File(getContext().getExternalFilesDir(Environment.DIRECTORY_MUSIC), b.file.getName());
+                    try (InputStream i = new FileInputStream(b.file); OutputStream w = new FileOutputStream(to)) { copy(i, w); }
+                    o.put("where", to.getParent());
+                }
+                o.put("name", b.file.getName()).put("seconds", b.frames / b.rate);
+            } catch (Exception e) {
+                if (u != null) try { c.delete(u, null, null); } catch (Exception x) { /* gone */ }
+                o.put("error", String.valueOf(e.getMessage()));
+            }
+            b.file.delete();
+            notifyListeners("tape", o, true);
+        }, "fm1-garde").start();
+    }
+
+    private static void copy(InputStream i, OutputStream o) throws IOException {
+        byte[] b = new byte[1 << 16];
+        for (int n; (n = i.read(b)) > 0; ) o.write(b, 0, n);
+    }
+
     @PluginMethod
     public void state(PluginCall call) {
         Run r = run;
         JSObject o = new JSObject();
         if (r == null) { call.resolve(o.put("on", false).put("why", "")); return; }
         o.put("on", r.on).put("why", r.why).put("peak", r.peak).put("ms", r.rate == 0 ? 0 : r.waiting * 1000 / r.rate).put("target", r.rate == 0 ? 0 : r.target * 1000 / r.rate)
-            .put("dry", r.dry).put("far", r.far).put("gain", r.gain).put("late", r.late).put("fast", r.fast).put("dropped", r.dropped).put("in", r.in).put("out", r.out).put("step", r.step).put("rate", r.rate);
+            .put("dry", r.dry).put("far", r.far).put("gain", r.gain).put("late", r.late).put("fast", r.fast).put("dropped", r.dropped).put("in", r.in).put("out", r.out).put("step", r.step).put("rate", r.rate)
+            .put("rec", r.tape == null ? -1 : r.tape.frames / r.rate);
         r.peak = 0;
         call.resolve(o);
     }
@@ -206,6 +278,8 @@ public class SonPlugin extends Plugin {
                 int n = rec.read(in, 0, in.length) / 2;
                 if (n <= 0) { r.why = "debranchee"; break; }
                 r.in += n;
+                Bande b = r.tape;
+                if (b != null && sure && !b.add(in, n)) { r.tape = null; keep(b); }
                 if (checks++ % 10 == 0) {                                       // is it still the USB input?
                     AudioDeviceInfo to = play.getRoutedDevice();
                     r.far = to != null && to.getType() != AudioDeviceInfo.TYPE_BUILTIN_SPEAKER && to.getType() != AudioDeviceInfo.TYPE_BUILTIN_EARPIECE;
@@ -256,6 +330,9 @@ public class SonPlugin extends Plugin {
             }
             if (!heard) call.reject(r.why.isEmpty() ? "arret" : r.why);
         } finally {
+            Bande b = r.tape;
+            r.tape = null;
+            if (b != null) keep(b);
             if (rec != null) { try { rec.stop(); } catch (Exception e) { /* gone */ } rec.release(); }
             if (play != null) { try { play.pause(); play.flush(); } catch (Exception e) { /* gone */ } play.release(); }
         }
