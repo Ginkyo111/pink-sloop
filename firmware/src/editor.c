@@ -670,6 +670,9 @@ UI_SMALL static int ed_backup(uint32_t cmd, const uint8_t *a, uint32_t na)   /* 
 
 #include "editor_live.c"                              /* v12: the LIVE page (77) */
 
+#if FELUCCA_MIRROR
+#include "editor_mirror.c"
+#endif
 UI_SMALL static void ed_handle(const uint8_t *f, uint32_t n)   /* f: the bytes between F0 and F7 */
 {
     uint32_t cmd = f[3], i;
@@ -691,6 +694,11 @@ UI_SMALL static void ed_handle(const uint8_t *f, uint32_t n)   /* f: the bytes b
         return;
     }
     switch (cmd) {
+#if FELUCCA_MIRROR
+    case ED_MIRROR:                                        /* Pink Sloop: the app's live picture */
+        ed_mirror(a[0], a[1]);                             /* (f is the frame's own buffer: a[1] may be stale, never outside) */
+        break;
+#endif
     case ED_LIVE:                                          /* v12: the LIVE page */
         if (na < 1u)
             return;

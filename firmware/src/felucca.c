@@ -18,9 +18,15 @@
 #define FELUCCA_PACK 1           /* drum kits and pictures packed in flash, in RAM from power-on (pack.c) */
 #endif
 #include "libc.c"
+#ifndef FELUCCA_MIRROR
+#define FELUCCA_MIRROR 1         /* the screen, keys and lights sent to the app as they change (mirror.c, Pink Sloop) */
+#endif
 #include "lcd.c"
 #include "gfx.c"
 #include "core.h"
+#if FELUCCA_MIRROR
+#include "mirror.c"
+#endif
 #include "cpu1.h"           /* the second core's job API (defined in cpu1.c; the host tests have their own) */
 #include "engines.c"
 #include "drums.c"

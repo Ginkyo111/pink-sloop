@@ -470,6 +470,13 @@ fill bar…) are sent once, never repeated on a timeout. The notes are not SysEx
 the tracks' channels (GLO > MIDI; OTHER = SEL: a free channel on the selected track; DR MAP for the drums). A device
 before 2.7 does not answer `LIVE`: the page keeps its mixer and keys (TRACK_MIX, TRACK_PARAM, SET, notes).
 
+## Mirror (Pink Sloop)
+
+Command **78**, `MIRROR` (`editor_mirror.c`): `0` stop, `1` on (repeat it within 3 s), `2` on from the start, `3 v` the FM-1's own
+output silent (1) while its USB audio is taken; it comes back by itself when the stream ends. The reply is an empty 78. While it is on,
+the FM-1 pushes **79**, the pieces of its screen that changed (`mirror.c` has the format; a counter tells a lost message: ask `2`),
+and **80**, its lights, buttons, keys and knobs. The instrument never waits for either.
+
 ## Notes for the editor
 
 - **One request at a time.** Wait for the reply, about 10–50 ms, before sending the next.

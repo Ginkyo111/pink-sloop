@@ -33,6 +33,10 @@ static void audio_block(int32_t *out, uint32_t n)       /* mix (fx.c), then Q15 
     uac_tap(usb_full_now ? usb_out : out, n);           /* the USB audio input: the master output, or at full level */
 #endif
     for (i = 0; i < n; i++) {
+#if FELUCCA_UAC
+        if (usb_quiet && uac.feed)
+            out[2u * i] = out[2u * i + 1u] = 0;
+#endif
         if (i & 1u)
         {
             scope_bufr[scope_w & (SCOPE_N - 1u)] = vis_tap[2u * i + 1u];   /* (fx.c: MASTER all the way up) */
@@ -65,7 +69,7 @@ void fm1_alnk0_irq(void)                       /* via isr_alnk0 (hal/fm1_isr.S) 
         }
 #if FELUCCA_UAC
         uac_render_start();
-        usb_full_now = (uint8_t)(usb_full && uac.feed);  /* menu USB AUDIO = FULL, while the computer records */
+        usb_full_now = (uint8_t)((usb_full || usb_quiet) && uac.feed);  /* menu USB AUDIO = FULL, while the computer records */
 #endif
         for (b = 0; b < HALF_FRAMES; b += CTL)
             audio_block(o + 2u * b, CTL);

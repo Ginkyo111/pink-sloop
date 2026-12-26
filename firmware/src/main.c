@@ -367,6 +367,9 @@ UI_SMALL static void fm1_main(void)
         felucca_dbg.stage = 2;
         ui_leds();
         ui_draw();
+#if FELUCCA_MIRROR && FELUCCA_OTA
+        mr_tick((uint32_t)clamp(knob / 128, 0, 127));
+#endif
         felucca_dbg.stage = 8;
         autosave_tick();                                /* the working project into flash, when quiet */
 #if FELUCCA_ARRANGER

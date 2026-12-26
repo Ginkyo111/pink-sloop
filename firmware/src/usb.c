@@ -415,6 +415,7 @@ static uint32_t sie_rd(uint32_t r)
 }
 
 #if FELUCCA_UAC
+static volatile uint8_t usb_quiet;                      /* the FM-1's own output is silent while its stream is read (editor_mirror.c) */
 static void uac_ep4_reset(void)                         /* drop a queued packet; isochronous mode */
 {
     sie_wr(S_INDEX, 4);
@@ -432,6 +433,7 @@ static void uac_stream(uint32_t alt)                    /* SET_INTERFACE, config
     uac.wait = 0;
     RING_PUBLISH();
     uac.alt = (uint8_t)alt;
+    usb_quiet = 0;                                      /* asked again with each stream */
     uac.acc = 0;
     uac.last = 0;
     if (alt) {                                          /* (the fill range of the last stream stays readable) */
@@ -930,7 +932,11 @@ static void ep1_tx(void)
 {
     uint32_t csr, n = 0;
 #if FELUCCA_OTA
-    if (mo_w == mo_r && so_w == so_r)
+    if (mo_w == mo_r && so_w == so_r
+#if FELUCCA_MIRROR
+        && mr_w == mr_r
+#endif
+    )
         return;
 #else
     if (mo_w == mo_r)
@@ -943,7 +949,13 @@ static void ep1_tx(void)
     if (csr & 0x80u)
         sie_wr(S_TXCSR1, csr & ~0x80u);
 #if FELUCCA_OTA
-    while (so_r != so_w && n < 64u) {                   /* SysEx first, never split by notes */
+#if FELUCCA_MIRROR
+    if (mr_in)                                          /* a message of the mirror goes to its end first */
+        n = mr_fill(ep1tx, 0);
+#else
+    enum { mr_in };
+#endif
+    while (!mr_in && so_r != so_w && n < 64u) {         /* SysEx first, never split by notes */
         uint32_t pkt = sx_out_q[so_r % SXQ];
         ep1tx[n] = (uint8_t)pkt;
         ep1tx[n + 1] = (uint8_t)(pkt >> 8);
@@ -952,7 +964,7 @@ static void ep1_tx(void)
         n += 4u;
         so_r++;
     }
-    while (!sx_busy && so_r == so_w && mo_r != mo_w && n < 64u) {
+    while (!mr_in && !sx_busy && so_r == so_w && mo_r != mo_w && n < 64u) {
 #else
     while (mo_r != mo_w && n < 64u) {
 #endif
@@ -967,6 +979,10 @@ static void ep1_tx(void)
         RING_PUBLISH();
         mo_r++;
     }
+#if FELUCCA_MIRROR
+    while (!sx_busy && so_r == so_w && mr_r != mr_w && n < 64u)
+        n = mr_fill(ep1tx, n);                          /* the rest of the packet: the screen */
+#endif
     if (!n)
         return;
     fm1_usb_ep_send(1, ep1tx, n);

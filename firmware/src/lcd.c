@@ -65,6 +65,9 @@ static void lcd_window(uint32_t x0, uint32_t y0, uint32_t x1, uint32_t y1)
 }
 
 static uint16_t lcd_fillbuf[240];
+#if FELUCCA_MIRROR
+static void mr_blit(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint16_t *px, uint32_t step);   /* mirror.c */
+#endif
 
 static void lcd_fill(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint16_t c)
 {
@@ -79,6 +82,9 @@ static void lcd_fill(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint16_t c)
     k = 240u / w * w;                       /* whole rows per transfer (narrow fills: one DMA) */
     for (i = 0; i < k; i++)
         lcd_fillbuf[i] = (uint16_t)sw;
+#if FELUCCA_MIRROR
+    mr_blit(x, y, w, h, lcd_fillbuf, 0);
+#endif
     lcd_window(x, y, x + w - 1u, y + h - 1u);
     for (n = w * h; n; n -= k) {
         if (k > n)
@@ -93,6 +99,9 @@ static void lcd_blit(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint1
         return;
     lcd_window(x, y, x + w - 1u, y + h - 1u);
     lcd_data(px, w * h * 2u);
+#if FELUCCA_MIRROR
+    mr_blit(x, y, w, h, px, w);                 /* (while the panel gets it) */
+#endif
 }
 
 /* ST7789V init: reset, then the panel's whole setup as M-VAVE's own firmware sends it (V15: porch, gate, VCOM, the supplies,

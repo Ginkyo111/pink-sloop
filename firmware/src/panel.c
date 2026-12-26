@@ -63,6 +63,9 @@ UI_SMALL static int32_t panel_enc(uint32_t role)
     if ((enc_hold >> role) & 1u)
         return 0;
     s = fm1_enc_take(panel.enc[role]) * panel.dir[role];
+#if FELUCCA_MIRROR
+    mr_enc[role & 7u] = (uint8_t)(mr_enc[role & 7u] + s);
+#endif
     if (s)
         ui_input_ms = fm1_ms;                      /* a knob turning is not idle either: autosave waits */
     return s;
