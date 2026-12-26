@@ -1,5 +1,6 @@
 // the trial, in the app's own page (Chrome's remote debugging): the pages' update, then a whole flash of the make-believe FM-1
 import { execSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 const N = +process.argv[2], sha = process.argv[3], repo = 'https://github.com/Ginkyo111/pink-sloop/releases/download/';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function page() {
@@ -27,6 +28,10 @@ await sleep(9000); ev = await page();
 console.log('TRY after', await ev(info), 'fresh page:', await ev('!window.OLD'), 'started:', await ev('!!x&&ac.state'), 'finish:', await ev("fetch('f/b3.webp').then(r=>r.status)"));
 console.log('TRY midi', await ev("navigator.requestMIDIAccess({sysex:true}).then(m=>JSON.stringify([...m.inputs.values()].map(i=>i.name+' '+i.state)),e=>String(e))"));
 await ev("$('maj-b').click()"); await sleep(4000);
+const hash = "(async()=>live?[...new Uint8Array(await crypto.subtle.digest('SHA-256',live.slice().buffer))].map(b=>b.toString(16).padStart(2,'0')).join(''):'not live')()";
+await sleep(3000); const seen = await ev(hash), due = readFileSync('simulator/android/fake/mirror.sha256', 'utf8').trim();
+console.log('TRY live', seen === due ? 'THE SAME PICTURE' : seen);
+execSync('adb exec-out screencap -p > try-1.png');
 console.log('TRY panel', await ev("$('mt').textContent+' / '+$('ms').value"));
 const there = "$('mc').textContent+' / '+$('maj-b').className";
 console.log('TRY there', await ev(there));
@@ -51,6 +56,13 @@ const son = (m, o) => ev(`Capacitor.nativePromise('Son','${m}',${JSON.stringify(
 console.log('TRY sound, no USB', await son('start', { out: 'speaker' }));
 console.log('TRY sound, trial', await son('start', { out: 'speaker', trial: true }));
 for (let i = 0; i < 4; i++) { await sleep(3000); console.log('TRY sound', await son('state')); }
+const bg = () => sh('dumpsys activity services io.github.ginkyo111.pinksloop | grep -E "isForeground|foregroundId|types" || true').replace(/\s+/g, ' ');
+sh('input keyevent 3'); await sleep(3000); const s1 = JSON.parse(await son('state'));                                  // Home: the app goes behind
+await sleep(20000); const s2 = JSON.parse(await son('state'));
+console.log('TRY behind', await ev('document.hidden'), 'played', ((s2.out - s1.out) / s2.rate).toFixed(1), 's of 20; dry', s2.dry - s1.dry, '|', bg());
+sh('input keyevent 26'); await sleep(15000); const s3 = JSON.parse(await son('state')); sh('input keyevent 224'); sh('wm dismiss-keyguard');
+console.log('TRY screen off, played', ((s3.out - s2.out) / s3.rate).toFixed(1), 's of 15');
+sh('am start -n io.github.ginkyo111.pinksloop/.MainActivity'); await sleep(3000); console.log('TRY in front', await ev('!document.hidden'));
 await son('stop'); console.log('TRY sound, stopped', await son('state'));
 console.log('TRY end', await ev("$('mt').textContent"), '|', await ev(there));
 execSync('adb exec-out screencap -p > try-2.png');

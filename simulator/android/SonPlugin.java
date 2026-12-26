@@ -26,18 +26,32 @@ import com.getcapacitor.annotation.PermissionCallback;
  * The real FM-1's sound (its USB audio input) on the phone's speaker, or on what is connected to the phone, while the
  * FM-1 goes on playing on its own. Never the phone's microphone: silent until the input is known to be the USB one.
  */
-@CapacitorPlugin(name = "Son", permissions = @Permission(strings = {Manifest.permission.RECORD_AUDIO}, alias = "son"))
+@CapacitorPlugin(name = "Son", permissions = {@Permission(strings = {Manifest.permission.RECORD_AUDIO}, alias = "son"),
+    @Permission(strings = {"android.permission.POST_NOTIFICATIONS"}, alias = "avis")})
 public class SonPlugin extends Plugin {
     private static final class Run {
-        volatile boolean go = true, on;
+        volatile boolean go = true, on, far;                 // far: on something other than the phone's own speaker
         volatile String why = "";
-        volatile float peak;
+        volatile float peak, gain = 1;
         volatile int waiting, target, dry, rate;
         volatile long in, out, dropped;
         volatile double step = 1;
         Thread thread;
     }
     private Run run;
+    private volatile float volume = 1;                          // the FM-1's MASTER, when its own output is silent
+    private static SonPlugin here;
+
+    @Override
+    public void load() { here = this; }
+
+    /** the notification's button */
+    static void halt() {
+        SonPlugin p = here;
+        if (p == null) { SonService.want = 0; return; }
+        new Thread(p::end).start();
+        p.getBridge().eval("try{if(!rst)ac.suspend()}catch(e){}", null);
+    }
 
     private static boolean usb(AudioDeviceInfo d) {
         return d != null && (d.getType() == AudioDeviceInfo.TYPE_USB_DEVICE || d.getType() == AudioDeviceInfo.TYPE_USB_HEADSET || d.getType() == AudioDeviceInfo.TYPE_USB_ACCESSORY);
@@ -57,7 +71,8 @@ public class SonPlugin extends Plugin {
     /** {out: "speaker" | "auto"}; {trial: true}: the phone's own input, played silently (the trial in a virtual phone) */
     @PluginMethod
     public void start(PluginCall call) {
-        if (getPermissionState("son") != PermissionState.GRANTED) requestPermissionForAlias("son", call, "asked");
+        boolean tell = Build.VERSION.SDK_INT >= 33 && getPermissionState("avis") == PermissionState.PROMPT;      // (asked once; the sound does without)
+        if (getPermissionState("son") != PermissionState.GRANTED || tell) requestPermissionForAliases(tell ? new String[] {"son", "avis"} : new String[] {"son"}, call, "asked");
         else begin(call);
     }
 
@@ -68,20 +83,24 @@ public class SonPlugin extends Plugin {
     }
 
     private synchronized void begin(PluginCall call) {
-        end();
+        end(false);
         boolean speaker = !"auto".equals(call.getString("out")), trial = Boolean.TRUE.equals(call.getBoolean("trial", false));
         Run r = run = new Run();
+        SonService.set(getContext(), 1);
         r.thread = new Thread(() -> {
             try { relay(r, speaker, trial, call); }
             catch (Exception e) { r.why = "erreur"; if (r.on) r.on = false; else call.reject(String.valueOf(e.getMessage())); }
             r.on = false;
+            if (run == r) SonService.set(getContext(), 0);
         }, "fm1-son");
         r.thread.start();
     }
 
-    private synchronized void end() {
+    private void end() { end(true); }
+    private synchronized void end(boolean all) {
         Run r = run;
         run = null;
+        if (all) SonService.set(getContext(), 0);
         if (r == null) return;
         r.go = false;
         try { r.thread.join(1500); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
@@ -90,13 +109,27 @@ public class SonPlugin extends Plugin {
     @PluginMethod
     public void stop(PluginCall call) { end(); call.resolve(); }
 
+    /** {on}: the simulator's own music goes on in the background */
+    @PluginMethod
+    public void hold(PluginCall call) {
+        if (run == null || !run.on) SonService.set(getContext(), Boolean.TRUE.equals(call.getBoolean("on", false)) ? 2 : 0);
+        call.resolve();
+    }
+
+    /** {v}: 0 .. 1 */
+    @PluginMethod
+    public void volume(PluginCall call) {
+        volume = Math.max(0f, Math.min(1f, call.getFloat("v", 1f)));
+        call.resolve();
+    }
+
     @PluginMethod
     public void state(PluginCall call) {
         Run r = run;
         JSObject o = new JSObject();
         if (r == null) { call.resolve(o.put("on", false).put("why", "")); return; }
         o.put("on", r.on).put("why", r.why).put("peak", r.peak).put("ms", r.rate == 0 ? 0 : r.waiting * 1000 / r.rate).put("target", r.rate == 0 ? 0 : r.target * 1000 / r.rate)
-            .put("dry", r.dry).put("dropped", r.dropped).put("in", r.in).put("out", r.out).put("step", r.step).put("rate", r.rate);
+            .put("dry", r.dry).put("far", r.far).put("gain", r.gain).put("dropped", r.dropped).put("in", r.in).put("out", r.out).put("step", r.step).put("rate", r.rate);
         r.peak = 0;
         call.resolve(o);
     }
@@ -155,6 +188,7 @@ public class SonPlugin extends Plugin {
             r.rate = rate;
             int block = rate / 200, most = rate / 8;                            // 5 ms at a time; at most 125 ms waiting
             Glide g = new Glide(rate * 30 / 1000);
+            Ampli amp = new Ampli(rate);
             short[] in = new short[block * 2], out = new short[2 * (block + block / 100 + 2)], quiet = new short[most * 2];
             long written = play.write(quiet, 0, g.target * 2) / 2, head = 0;
             int lastHead = 0, checks = 0, unknown = 0, still = 0;
@@ -165,6 +199,8 @@ public class SonPlugin extends Plugin {
                 if (n <= 0) { r.why = "debranchee"; break; }
                 r.in += n;
                 if (checks++ % 10 == 0) {                                       // is it still the USB input?
+                    AudioDeviceInfo to = play.getRoutedDevice();
+                    r.far = to != null && to.getType() != AudioDeviceInfo.TYPE_BUILTIN_SPEAKER && to.getType() != AudioDeviceInfo.TYPE_BUILTIN_EARPIECE;
                     AudioDeviceInfo now = rec.getRoutedDevice();
                     if (trial) sure = true;
                     else if (usb(now)) { sure = true; unknown = 0; }
@@ -190,7 +226,11 @@ public class SonPlugin extends Plugin {
                 float pk = r.peak;
                 for (int i = 0; i < 2 * n; i++) pk = Math.max(pk, Math.abs(in[i]) / 32768f);
                 r.peak = pk;
-                int k = g.run(in, n, out), done = play.write(out, 0, 2 * k);
+                int k = g.run(in, n, out);
+                amp.volume = r.far ? volume : 1;
+                amp.run(out, k);
+                r.gain = amp.gain;
+                int done = play.write(out, 0, 2 * k);
                 if (done < 0) { r.why = "sortie"; break; }
                 written += done / 2;
                 r.out += done / 2;

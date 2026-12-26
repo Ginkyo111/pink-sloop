@@ -91,4 +91,4 @@ API(sim_led) int sim_led(int i)
     return 0;
 }
 API(sim_style) void sim_style(int th, int v) { settings.palette = th; palette_set(th); if (v >= 0) { if (!vis_shown()) vis_open(); vis_style = v & 1; } ui.force = 1; }
-
+API(sim_playing) int sim_playing(void) { return song.playing; }

@@ -234,9 +234,23 @@ s=s.replace("function fit(){const W=","function fit(){document.documentElement.c
 s=s.replace("$('snd').onclick=sound;\n",'');assert "'snd'" not in s
 O='../../web/'
 js=lambda n:re.sub(r'^export ','',open(O+n).read(),flags=re.M)
-app=open(D+'app.js').read().replace('@OTA@',js('fm1ota.js')).replace('@PKG@',js('fm1pkg.js'));assert '</script' not in app
+app=open(D+'app.js').read().replace('@OTA@',js('fm1ota.js')).replace('@PKG@',js('fm1pkg.js')).replace('@MIR@',open(D+'mirdec.js').read());assert '</script' not in app
 s=s.replace('boot().catch(','const booted=boot();booted.then(sound).catch(')
 s=s.replace("$('bar').textContent='Le simulateur ne démarre pas : '+e.message","say('Le simulateur ne démarre pas : '+e.message)")
 k=s.rindex('</script>');s=s[:k]+app+s[k:]
+# the app's live picture of the real FM-1 (app.js) in place of the simulator: its screen, lights, keys and knobs
+def one(a,b,n=1):
+    global s
+    assert s.count(a)==n,(s.count(a),a[:80]); s=s.replace(a,b)
+one("function draw(){const q=new Uint32Array(x.memory.buffer,x.sim_rgba(),57600);\n","let live=null;                                         /* the real FM-1's picture (app.js): its points as the panel gets them */\nfunction draw(){const q=live||new Uint32Array(x.memory.buffer,x.sim_rgba(),57600);\n  if(live)for(let i=0;i<57600;i++){const c=q[i];spx[i]=LCD[c>>8|(c&255)<<8]}else\n")
+one("  const dt=Math.min(100,t-last);last=t;\n","  const dt=Math.min(100,t-last);last=t;if(live)return;\n")
+one("if(ac){if(!rst&&!document.hidden)ac.resume();return}","if(ac){if(!rst&&!live&&!document.hidden)ac.resume();return}")
+one("  el.addEventListener('pointerdown',e=>{e.preventDefault();\n    el.setPointerCapture","  el.addEventListener('pointerdown',e=>{e.preventDefault();if(live){say('Ici, tu vois ta vraie FM-1 : joue dessus');return}\n    el.setPointerCapture")
+one("const leds=[],hits=[];","const leds=[],hits=[],dials={};")
+one("  const turn=d=>{if(enc<0)","  dials[enc]=(d,to)=>{f=to===undefined?f+d:to;show()};\n  const turn=d=>{if(live)return;if(enc<0)")
+one("function lights(){glow();leds.forEach((l,i)=>{const v=x.sim_led(i);","function lights(of=x.sim_led){glow();leds.forEach((l,i)=>{const v=of(i);")
+one("new Uint8Array(x.memory.buffer,x.sim_rgba(),230400)","new Uint8Array(live?sim.data.buffer:x.memory.buffer,live?0:x.sim_rgba(),230400)")
+one("addEventListener('visibilitychange',()=>{if(ac&&!rst)document.hidden?ac.suspend():ac.resume()})","addEventListener('visibilitychange',()=>{if(ac&&!rst&&!live&&!away(document.hidden))document.hidden?ac.suspend():ac.resume()})")
+one("let first=!APP;","let away=()=>false,first=!APP;                          /* (away: the app keeps the music going in the background) */")
 for f in ['../www/index.html']: open(f,'w').write(s)
 print(len(s))

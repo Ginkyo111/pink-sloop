@@ -3,6 +3,7 @@ let flashing=false;
 if(APP)(()=>{
 @OTA@
 @PKG@
+@MIR@
 const SIZE=[300000,700000],READS=1253;
 /* what is wrong with a package, or '' (tools/fm1_install.py, package_damage): the machine checks only its loader before it rewrites the rest */
 const crc=(d,c=0)=>{for(const b of d){c^=b<<8;for(let i=0;i<8;i++)c=c&0x8000?(c<<1^0x1021)&65535:c<<1&65535}return c};
@@ -29,17 +30,23 @@ const son=(m,o={})=>window.Capacitor.nativePromise('Son',m,o),pref=(k,v)=>{try{i
 let sonOk=false,sonRun=0;
 const SONS={absente:"Je ne trouve pas le son de la FM-1. Vérifie qu'elle est allumée et que le câble transmet les données.",refuse:"Accès à l'entrée audio refusé. Autorise le micro pour Pink Sloop dans les réglages d'Android : c'est par là que passe le son USB.",
   occupee:"Le téléphone ne donne pas le son de la FM-1. Ferme les autres applications audio, puis réessaie.",sortie:"La sortie du téléphone s'est coupée. Redémarre.",debranchee:'La FM-1 a été débranchée.'};
+const TOO='La FM-1 joue aussi sur le téléphone, volume réglé automatiquement. Tu peux quitter cette page : le son continue.';
 const SHOW="Branche la FM-1 en USB, puis démarre : elle joue sur le téléphone en même temps que sur son propre haut-parleur.";
 function sonEnd(t){sonRun++;rst=null;$('relay').classList.remove('on');$('rb').textContent='Démarrer';$('lvi').style.transform='scaleX(0)';$('rt').textContent=t||SHOW;if(!document.hidden)sound()}
 async function sonStart(auto){
   if(rbusy||flashing)return;rbusy=true;const g=++sonRun;$('rt').textContent=LOOK;
   try{await son('start',{out:$('rs').value});pref('fm1-son','1');rst={getTracks:()=>[]};if(ac&&ac.state==='running')await ac.suspend();
-    $('relay').classList.add('on');$('rb').textContent='Arrêter';$('rt').textContent="La FM-1 joue aussi sur le téléphone. Pas assez fort ? Règle USB AUDIO sur FULL dans son menu.";if(auto)say('Son de la FM-1 sur le téléphone');
-    let pk=0;(async function m(){let s;try{s=await son('state')}catch(e){s={on:false,why:'erreur'}}if(g!==sonRun)return;if(!s.on){sonEnd(SONS[s.why]||"Le son s'est arrêté.");return}
+    $('relay').classList.add('on');$('rb').textContent='Arrêter';$('rt').textContent=TOO;if(auto)say('Son de la FM-1 sur le téléphone');
+    let pk=0,far=null,n=0;(async function m(){let s;try{s=await son('state')}catch(e){s={on:false,why:'erreur'}}if(g!==sonRun)return;
+      if(s.on&&s.far!==undefined&&(s.far!==far||s.far&&!(++n%20))){if(s.far!==far)$('rt').textContent=s.far?"La FM-1 joue sur l'enceinte ou le casque. Son propre son est coupé (firmware 107 ou plus récent).":TOO;far=s.far;quiet(far)}
+      if(!s.on){sonEnd(SONS[s.why]||"Le son s'est arrêté.");return}
       pk=Math.max(s.peak,pk*.7);$('lvi').style.transform='scaleX('+Math.max(0,Math.min(1,1+20*Math.log10(pk+1e-6)/48))+')';setTimeout(m,$('rel').hidden?700:90)})()}
   catch(e){sonEnd(SONS[e.message]||"Ça n'a pas marché : "+(e.message||e))}
   rbusy=false}
-async function sonStop(){son('stop').catch(()=>{});sonEnd()}
+async function sonStop(){quiet(false);son('stop').catch(()=>{});sonEnd()}
+/* the simulator's own music goes on in the background if it was playing */
+away=h=>{if(!sonOk||rst||live)return false;if(!h){son('hold',{on:false}).catch(()=>{});return false}
+  if(!x.sim_playing())return false;son('hold',{on:true}).catch(()=>{});return true};
 son('state').then(()=>{sonOk=true;const t='Son de la FM-1 sur le téléphone';$('relay').title=t;$('relay').setAttribute('aria-label',t);$('rel').querySelector('b').textContent=t;$('rt').textContent=SHOW;
   $('rl').firstChild.data='Sortie';$('rl').hidden=false;$('rs').replaceChildren(new Option('Haut-parleurs du téléphone','speaker'),new Option('Bluetooth ou casque','auto'));$('rs').value=pref('fm1-out')||'speaker';
   $('rb').onclick=()=>{if(rst){pref('fm1-son','0');sonStop()}else sonStart()};
@@ -57,7 +64,7 @@ async function pages(){
 const b=document.createElement('button');b.id='maj-b';b.title='Mettre à jour la FM-1';b.setAttribute('aria-label',b.title);
 b.innerHTML='<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 7V4M14 7V4M10 20v-3M14 20v-3M7 10H4M7 14H4M20 10h-3M20 14h-3"/></svg><i id="mdot" hidden></i>';$('bar').append(b);
 const p=document.createElement('div');p.id='maj';p.className='pan';p.hidden=true;
-p.innerHTML='<b>Mettre à jour la FM-1</b><p id="mc" role="status"></p><p id="mt"></p><label id="ml">Version<select id="ms"></select></label><div class="lv"><i id="mp"></i></div><button id="mb" disabled>Installer</button><button id="mi" class="text">Importer un fichier .fwsc</button><input id="mf" type="file" hidden>';$('rel').after(p);
+p.innerHTML='<b>Mettre à jour la FM-1</b><p id="mc" role="status"></p><p id="mt"></p><label id="ml">Version<select id="ms"></select></label><div class="lv"><i id="mp"></i></div><button id="mb" disabled>Installer</button><button id="mi" class="text">Importer un fichier .fwsc</button><button id="ml2" class="text" hidden></button><input id="mf" type="file" hidden>';$('rel').after(p);
 const say2=t=>$('mt').textContent=t,bar=v=>$('mp').style.transform='scaleX('+Math.min(1,v)+')';
 const IDLE="Enregistre ton travail avant d'installer.";
 let list=[],asked=false,own=null;
@@ -88,7 +95,7 @@ const step=(k,a)=>{if(k==='start')say2('FM-1 trouvée. Je prépare…');if(k==='
 $('mb').onclick=async()=>{
   if(flashing)return;const mine=$('ms').value==='f'&&own,n=+$('ms').value;if(!mine&&!n)return;const what=mine?'fichier '+own.name:'build '+n;
   if(!asked){asked=true;$('mb').textContent=mine?'Oui, installer ce fichier':'Oui, installer le build '+n;say2("Garde le câble branché et l'application ouverte jusqu'à la fin. La FM-1 et le téléphone doivent être bien chargés.");return}
-  flashing=true;plain();$('mb').disabled=$('ms').disabled=$('mi').disabled=true;if(rst)sonOk?await sonStop():rstop();bar(0);
+  flashing=true;plain();$('mb').disabled=$('ms').disabled=$('mi').disabled=true;try{mirOff(true)}catch(e){mir=live=null}if(rst)sonOk?await sonStop():rstop();bar(0);
   try{
     await call('busy',{on:true});let pack=mine;
     if(!pack){say2('Téléchargement du build '+n+'…');
@@ -102,19 +109,54 @@ $('mb').onclick=async()=>{
   catch(e){say2(e.code&&WHY[e.code]?WHY[e.code]+(e.code==='mismatch'?e.detail:e.code==='notfound'?e.detail:''):"Ça n'a pas marché : "+(e.message||e))}
   flashing=false;was='';call('busy',{on:false}).catch(()=>{});look2();$('mb').disabled=$('ms').disabled=$('mi').disabled=false};
 /* is the FM-1 there: its port appears, it answers with its name; the button lights up while it is */
-let acc=null,was=null,soon=0,seeking=false;
+let acc=null,was=null,soon=0,seeking=false,due=false,port=null;
+const tell=(...a)=>{try{port.o.send([0xF0,0x7D,0x46,0x4C,78,...a,0xF7]);return true}catch(e){return false}};
+function quiet(v){if(port)tell(3,v?1:0)}
+/* the real FM-1 live: it sends what changes on its screen, its lights, keys and knobs (firmware/src/editor_mirror.c), from build 107 on */
+const COL=[[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[5,11,4,10,3,9,2,8,-1,-1,-1],[34,35,36,37,38,40,39,13,7,6,12],[23,24,25,26,27,28,29,30,31,32,33],[0,1,15,14,17,16,19,18,20,21,22]],AT={};
+COL.forEach((r,j)=>r.forEach((id,p)=>{if(id>=0)AT[id]=[p,j]}));
+let mir=null,old=false;const wanted=()=>pref('fm1-live')!=='0';
+function mirOn(){
+  if(mir||old||!port||!wanted()||document.hidden||flashing)return;
+  const d=new MirDec(),m=mir={d,i:port.i,last:Date.now(),asked:Date.now(),moved:0,all:0,led:[],down:[],knobs:null,vol:-1};d.want0=true;
+  m.h=e=>{const v=e.data;if(mir!==m||v[0]!==0xF0||v[1]!==0x7D||v[2]!==0x46||v[3]!==0x4C)return;m.last=Date.now();
+    if(v[4]!==79&&v[4]!==80)return;const r=d.msg(v);
+    if(d.bad&&m.last-m.asked>400){again(m);return}
+    if(!r)return;if(!live)liveOn(m);
+    if(r===1){m.fresh=true;if(m.last-m.asked>1200)m.moved=m.last}else state(m,d.st)};
+  m.i.addEventListener('midimessage',m.h);tell(2);
+  m.t=setInterval(()=>{const n=Date.now();if(n-m.last>3500){old=!live;mirOff();look2();return}
+    if(m.moved&&(n-m.moved>700||n-m.asked>12000))again(m);else tell(1)},1000)}
+/* all of it once more: after a lost message, and once it is quiet (a piece in 30000 looks unchanged to it by chance) */
+function again(m){m.asked=Date.now();m.moved=0;m.d.want0=true;m.d.bad=false;tell(2)}
+function mirOff(bye){const m=mir;if(!m)return;mir=null;clearInterval(m.t);m.i.removeEventListener('midimessage',m.h);if(bye)tell(0);
+  if(live){live=null;hits.forEach(h=>h[4].style.opacity=0);leds.forEach(l=>l.v=-1);son('volume',{v:1}).catch(()=>{});if(!rst&&!document.hidden)sound();$('dev').classList.remove('live')}panel()}
+function liveOn(m){live=m.d.px;held.forEach(f=>f());if(ac&&ac.state==='running')ac.suspend();$('dev').classList.add('live');panel();say('FM-1 en direct');
+  (function f(){if(mir!==m||!live)return;requestAnimationFrame(f);if(m.fresh){m.fresh=false;draw()}if(m.lit){m.lit=false;lights(i=>m.led[i]|0)}})()}
+function state(m,s){
+  const btn=s.slice(44,58),B=s[66]|s[67]<<7|s[68]<<14|s[69]<<21,K=s[70]|s[71]<<7|s[72]<<14|s[73]<<21;
+  for(let i=0;i<41;i++){const id=i<14?btn[i]:i,[p,r]=AT[id]||[0,0],on=o=>s[o+p]>>r&1;m.led[i]=on(0)?2:on(11)?4:on(22)?on(33)?3:1:0;
+    const w=(i<14?B>>id:K>>i-14)&1;if(w!==(m.down[i]|0)){m.down[i]=w;hits[i][4].style.opacity=w}}
+  const k=s.slice(58,65);if(m.knobs)k.forEach((v,i)=>{const d=(v-m.knobs[i]+192)%128-64;if(d)dials[i](d)});m.knobs=k;
+  if(s[65]!==m.vol){m.vol=s[65];dials[-1](0,Math.round(m.vol/127*15)-8);son('volume',{v:(m.vol/127)**2}).catch(()=>{})}
+  m.lit=true}
+function panel(){const b=$('ml2');b.hidden=!live&&wanted();b.textContent=live?'Revenir au simulateur':'Voir la FM-1 en direct'}
+$('ml2').onclick=()=>{if(flashing)return;if(live){pref('fm1-live','0');mirOff(true)}else{pref('fm1-live','1');panel();look2(0)}};panel();
 async function seek(){
-  if(flashing||seeking)return;let id=null;seeking=true;
-  if(acc)try{const d=await new Updater(acc).find();if(d){id=d.id;d.link.close()}}catch(e){}
+  if(flashing||seeking)return;if(live&&mir&&Date.now()-mir.last<2500){look2(4000);return}
+  let id=null;seeking=true;
+  if(acc)try{const d=await new Updater(acc).find();if(d){id=d.id;port={i:d.link.input,o:d.link.output};d.link.close()}else port=null}catch(e){}
   seeking=false;if(!p.hidden)look2(4000);if(flashing)return;       // asked again while the panel is open: a silent machine is not there
   const now=id?IS_OTA(id)?"en attente d'une mise à jour":/^FM-1_9\d\d$/.test(id.text)?'connectée':'connectée, sans SLOOP':'';
-  b.classList.toggle('there',!!id);$('mc').classList.toggle('yes',!!id);$('mc').textContent=id?'FM-1 '+now:acc?'FM-1 non détectée : branche-la en USB, allumée':"Ce téléphone ne donne pas accès au MIDI";
+  b.classList.toggle('there',!!id);$('mc').classList.toggle('yes',!!id);$('mc').textContent=id?'FM-1 '+now+(old&&now==='connectée'?' (firmware 107 ou plus : elle s\'affiche ici en direct)':''):acc?'FM-1 non détectée : branche-la en USB, allumée':"Ce téléphone ne donne pas accès au MIDI";
   if(now!==was&&(was!==null||id))say(id?'FM-1 '+now:'FM-1 débranchée');
-  if(now!==was&&now==='connectée'&&sonOk&&!rst&&pref('fm1-son')==='1')sonStart(true);         // used last time: it starts by itself
+  if(now!==was)old=false;
+  if(now==='connectée'){if(now!==was)due=true;try{mirOn()}catch(e){mir=null}if(!document.hidden&&due){due=false;if(sonOk&&!rst&&pref('fm1-son')==='1')sonStart(true)}}
+           // used last time: it starts by itself
   was=now}
 function look2(ms=700){clearTimeout(soon);soon=setTimeout(seek,ms)}
 (async()=>{try{acc=await navigator.requestMIDIAccess({sysex:true});acc.onstatechange=e=>{if(!e.port||e.port.connection!=='open'||e.port.state==='disconnected')look2()}}catch(e){}look2()})();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)look2()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)mirOff(true);else look2(0)});
 booted.then(()=>{call('ok').catch(()=>{});return pages()}).catch(()=>{});
 nums('build-').then(l=>{let h=0;try{h=+localStorage.getItem('fm1-build')||0}catch(e){}$('mdot').hidden=!(h&&l[0]>h)}).catch(()=>{});
 })();

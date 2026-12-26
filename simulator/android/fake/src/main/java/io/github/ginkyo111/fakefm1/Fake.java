@@ -38,7 +38,32 @@ public class Fake extends MidiDeviceService {
         if (away) return;
         if (Arrays.equals(m, HS)) { log("handshake -> " + id); identity(); }
         else if (Arrays.equals(m, UP)) { if (!serving) { serving = true; new Thread(this::update).start(); } }
+        else if (m.length > 6 && m[1] == 0x7D && m[4] == 78) mirror(m[5], m[6]);
         else if (m.length > 20) answers.add(unpack(m));
+    }
+
+    /** the live picture: messages of the firmware's own (mirror.c), recorded, at the pace of the machine */
+    volatile int show;
+    void raw(byte[] a, int from, int n) { try { getOutputPortReceivers()[0].send(a, from, n); } catch (Exception e) { log("send " + e); } }
+    void mirror(int op, int v) {
+        if (op == 3) { log("quiet " + v); return; }
+        raw(b(0xF0, 0x7D, 0x46, 0x4C, 78, 0xF7), 0, 6);
+        if (op == 1) return;
+        int me = ++show;
+        if (op == 2) new Thread(() -> {
+            try (InputStream f = getAssets().open("mirror.bin")) {
+                ByteArrayOutputStream o = new ByteArrayOutputStream();
+                byte[] t = new byte[65536];
+                for (int n; (n = f.read(t)) > 0; ) o.write(t, 0, n);
+                byte[] all = o.toByteArray();
+                for (int i = 0, from = 0, sent = 0; i < all.length && show == me && !away; i++) if (all[i] == (byte) 0xF7) {
+                    raw(all, from, i + 1 - from);
+                    if ((sent += i + 1 - from) > 2200) { sent = 0; Thread.sleep(33); }
+                    from = i + 1;
+                }
+                log("mirror sent " + all.length);
+            } catch (Exception e) { log("mirror " + e); }
+        }).start();
     }
 
     void out(byte[] body) {

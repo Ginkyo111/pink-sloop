@@ -12,3 +12,5 @@ The firmware's own code (`firmware/src`) built as WebAssembly, in a page that lo
 GPL-3.0, as the firmware. Not affiliated with M-VAVE; FM-1 and M-VAVE are their owner's marks.
 
 In the app, `SonPlugin.java` plays the real FM-1 (its USB audio input) on the phone's speaker, or on what is connected to the phone, while the FM-1 goes on playing on its own; `Glide.java` keeps the two clocks together.
+
+With a firmware from build 107 on, the app shows the real FM-1 live (`render/mirdec.js` unpacks what `firmware/src/mirror.c` sends): its screen, lights, keys and knobs. The sound goes on with the app in the background (`SonService.java`), is brought to a steady loudness (`Ampli.java`), and the FM-1's own output is silent while it plays on a Bluetooth speaker or headphones.
