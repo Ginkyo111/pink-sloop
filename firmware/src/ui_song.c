@@ -18,6 +18,7 @@ UI_SMALL static void song_sane(void)                         /* a bad chain (bla
 /* SONG: the chain of sections (A..D in the colours of the mix), bars of each, where the song is */
 static uint32_t head_sig(void);                     /* ui_studio.c */
 static void head_bar(char tile, uint16_t tc);
+static void head_line(int32_t y);
 UI_SMALL static void song_screen_draw(void)
 {
     song_sane();
@@ -30,43 +31,56 @@ UI_SMALL static void song_screen_draw(void)
     char b[30];
     for (i = 0; i < arrangement.count; i++)
         sig = sig * 31u + arrangement.entry[i].scene + 7u * arrangement.entry[i].bars;
+    head_line(38);
     for (i = 0; i < ARR_SCENES; i++) sig = sig * 3u + (uint32_t)project_used(i);
     if (!ui.force && !ui.msg_t && sig == previous) return;
     previous = ui.msg_t ? ~sig : sig;               /* redraw after a message expires */
     /* Draw one small band at a time: never exceed the 124-row canvas. */
-    cv_begin(240, 40, C_BLACK);
+    cv_begin(240, 38, C_BLACK);
     head_bar(0, 0);                              /* (the same bar as on the other screens) */
     fmt_int(b, song.g[G_BPM]);
     cv_text(4, 4, &FONT_L, b, C_WHITE);
     cv_text(236 - 72, 20, &FONT_S, arrangement_enabled ? "song mode" : "loop mode", arrangement_enabled ? SC[3] : TE_G3);
-    cv_rule(38);
     cv_blit(0, 0);
+    {   /* the whole song in a strip: each entry as long as its bars, the chosen one (playing: the one heard) full, the place in white */
+        uint32_t total = 0, at = 0, on = arrangement_clock.running;
+        for (i = 0; i < arrangement.count; i++) total += arrangement.entry[i].bars;
+        cv_begin(240, 12, C_BLACK);
+        for (i = 0; i < arrangement.count; i++) {
+            uint32_t n = arrangement.entry[i].bars, x = at * 238u / total, hot = i == (on ? arrangement_clock.index : song_cursor);
+            cv_rect((int32_t)x + 1, 3, (int32_t)((at + n) * 238u / total - x) - 1, 6, jg_mix(pal_bg, SC[arrangement.entry[i].scene & 3u], hot ? 256 : 110));
+            if (on && hot)
+                cv_rect((int32_t)((at + arrangement_clock.bar) * 238u / total) + 1, 1, 3, 10, C_WHITE);
+            at += n;
+        }
+        cv_blit(0, 40);
+    }
     for (i = 0; i < 5u; i++) {
         uint32_t pos = start + i;
-        cv_begin(240, 26, C_BLACK);
+        cv_begin(240, 24, C_BLACK);
         if (pos < arrangement.count) {
             const arr_entry_t *e = &arrangement.entry[pos];
             int selected = pos == song_cursor, used = project_used(e->scene);
             uint16_t sc = SC[e->scene & 3u];
             int32_t w;
             uint16_t c = jg_mix(sc, pal[1], used ? 0 : 60), lo = jg_mix(pal_bg, sc, used ? 110 : 60);
-            cv_card(1, 0, 238, 25, 6, jg_mix(pal_bg, c, selected ? 104 : used ? 44 : 30));
+            cv_card(1, 0, 238, 23, 6, jg_mix(pal_bg, c, selected ? 104 : used ? 44 : 30));
             fmt_int(b, (int32_t)pos + 1);
-            cv_text(8, 5, &FONT_S, b, selected ? C_WHITE : jg_mix(sc, pal_bg, used ? 30 : 64));
-            if (used) cv_tile(30, 3, 22, 19, sc); else cv_card(30, 3, 22, 19, 4, lo);   /* the section tile */
+            cv_text(8, 4, &FONT_S, b, selected ? C_WHITE : jg_mix(sc, pal_bg, used ? 30 : 64));
+            if (used) cv_tile(30, 2, 22, 19, sc); else cv_card(30, 2, 22, 19, 4, lo);   /* the section tile */
             b[0] = (char)('A' + e->scene); b[1] = 0;
-            cv_text(37, 5, &FONT_S, b, used ? C_BLACK : sc);
+            cv_text(37, 4, &FONT_S, b, used ? C_BLACK : sc);
             w = e->bars * 120 / 64 + 4;                 /* its length as a bar */
-            cv_card(60, 8, w, 9, 3, used ? sc : jg_mix(pal_bg, sc, 36));
+            cv_card(60, 7, w, 9, 3, used ? sc : jg_mix(pal_bg, sc, 36));
             fmt_int(b, e->bars);
             str_cpy(b + str_len(b), e->bars == 1 ? " bar" : " bars", 8);
-            cv_text(60 + w + 6, 5, &FONT_S, used ? b : selected ? "empty: rec stores" : "empty", selected ? C_WHITE : jg_mix(sc, pal_bg, used ? 0 : 64));
+            cv_text(60 + w + 6, 4, &FONT_S, used ? b : selected ? "empty: rec stores" : "empty", selected ? C_WHITE : jg_mix(sc, pal_bg, used ? 0 : 64));
             if (arrangement_clock.running && arrangement_clock.index == pos) {
-                cv_rect(60, 19, (int32_t)(arrangement_clock.bar + 1u) * w / (e->bars ? e->bars : 1), 2, C_WHITE);
-                jg_dot(226, 12, 64, SC[1]);
+                cv_rect(60, 18, (int32_t)(arrangement_clock.bar + 1u) * w / (e->bars ? e->bars : 1), 2, C_WHITE);
+                jg_dot(226, 11, 64, SC[1]);
             }
         }
-        cv_blit(0, 42 + 26u * i);
+        cv_blit(0, 52 + 24u * i);
     }
     cv_begin(240, 68, C_BLACK);
     if (ui.msg_t) {

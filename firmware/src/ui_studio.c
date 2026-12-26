@@ -169,15 +169,45 @@ UI_SMALL static void rec_toggle(void)
         rec_wait = 1;                   /* stopped: the first note starts it */
 }
 
-/* the loop position of track t: "bar.beat" in its pattern (1.1 .. ) */
+/* the rule under the top bar, rows y and y + 1: how far the loop of the selected track is (a song: its section), a gap at each bar */
+UI_SMALL static void head_line(int32_t y)
+{
+    static uint32_t cache;
+    const arr_entry_t *e = &arrangement.entry[arrangement_clock.index % ARR_STEPS];
+    uint32_t song_on = arrangement_clock.running, len = song_on ? e->bars * 16u : (uint32_t)clamp(TSEL->p[P_SLEN], 1, NSTEP), k;
+    uint32_t pos = song_on ? arrangement_clock.bar * 16u + arrangement_clock.phase / (FS * 15u) : TSEL->seq_idx % len;
+    int32_t w = song.playing ? (int32_t)((pos + 1u) * 240u / len) : 0;
+    uint16_t c = song_on ? MIX_COL[e->scene & 3u] : TE_COL[song.sel & 3u];
+    uint32_t sig = ((uint32_t)w * 1031u + len) * 1031u + c * 31u + (uint32_t)y;
+    if (!ui.force && sig == cache)
+        return;
+    cache = sig;
+    cv_begin(240, 2, C_BLACK);
+    cv_rect(0, 0, 240, 2, pal[0]);
+    cv_rect(0, 0, w, 2, c);
+    for (k = 16; k < len && len <= 256u; k += 16u)
+        cv_rect((int32_t)(k * 240u / len) - 1, 0, 2, 2, C_BLACK);
+    if (w)
+        cv_rect(w - 3, 0, 3, 2, C_WHITE);
+    cv_blit(0, y);
+}
+/* the place: "bar.beat/bars" in the loop of track t (1.1 .. ), in a song "bar/bars" of its section */
 UI_SMALL static void loop_pos(const track_t *t, char *b)
 {
+    if (arrangement_clock.running) {
+        fmt_int(b, arrangement_clock.bar + 1);
+        str_cpy(b + str_len(b), "/", 2);
+        fmt_int(b + str_len(b), arrangement.entry[arrangement_clock.index % ARR_STEPS].bars);
+        return;
+    }
     uint32_t len = (uint32_t)clamp(t->p[P_SLEN], 1, NSTEP), s = t->seq_idx % len, k;
     fmt_int(b, (int32_t)(s / 16u + 1u));
     k = str_len(b);
     b[k] = '.';
     b[k + 1] = (char)('1' + (s % 16u) / 4u);
     b[k + 2] = 0;
+    if (len > 16u)
+        b[k + 2] = '/', b[k + 3] = (char)('0' + (len + 15u) / 16u), b[k + 4] = 0;
 }
 
 /* the top bar, one and the same grid on every screen: the BPM (its own type), the selected track's
@@ -187,6 +217,7 @@ static int32_t batt_shown(void);   /* ui_draw.c */
 UI_SMALL static uint32_t head_sig(void)
 {
     return song.playing * 3u + (song.playing ? (TSEL->seq_idx / 4u) * 7919u : 0u) + arrangement_enabled * 5u + song.rec * 1999u +
+           (arrangement_clock.running ? arrangement_clock.index * 641u + arrangement_clock.bar * 10007u + arrangement_clock.phase / (FS * 60u) * 52361u + 1u : 0u) +
            song.sel * 13131u + (uint32_t)batt_shown() * 7777u + (usb.config && !usb.suspended) * 99991u;
 }
 /* the tracks' pictures (TRK_ART), small, a bit a point, 15 x 13: bars, a wave, a record, the drum */
@@ -208,10 +239,22 @@ UI_SMALL static void head_bar(char tile, uint16_t tc)
     if (song.playing)                                   /* bar.beat in the selected track's loop */
         loop_pos(TSEL, b);
     cv_text(122, y + 1, &FONT_S, song.playing ? b : arrangement_enabled ? "song" : "loop", song.playing ? C_WHITE : TE_G3);
+    if (arrangement_clock.running) {                    /* a song: its section > the next (a square: the end), winking in the last bar */
+        uint32_t i = arrangement_clock.index % ARR_STEPS, n = i + 1u < arrangement.count ? i + 1u : arrangement.loop ? 0u : ARR_STEPS;
+        int wink = arrangement_clock.bar + 1u >= arrangement.entry[i].bars && (arrangement_clock.phase / (FS * 60u) & 1u);
+        tile = (char)('A' + arrangement.entry[i].scene), tc = MIX_COL[arrangement.entry[i].scene & 3u];
+        cv_text(185, y + 1, &FONT_S, ">", TE_G3);
+        if (n == ARR_STEPS) {
+            cv_rect(194, y + 5, 7, 7, wink ? TE_G2 : C_WHITE);
+        } else {
+            b[0] = (char)('A' + arrangement.entry[n].scene), b[1] = 0;
+            cv_text(193, y + 1, &FONT_S, b, wink ? TE_G2 : MIX_COL[arrangement.entry[n].scene & 3u]);
+        }
+    }
     if (tile) {
         b[0] = tile, b[1] = 0;
-        cv_tile(166, y, 16, 17, tc);
-        cv_text(170, y + 1, &FONT_S, b, C_BLACK);
+        cv_tile(168, y, 16, 17, tc);
+        cv_text(172, y + 1, &FONT_S, b, C_BLACK);
     }
     /* the battery, as high as the track's tile: how full it is, a point about 4 %, behind its percentage (a bolt while the
      * USB feeds it), in the theme's colours */
@@ -243,12 +286,13 @@ UI_SMALL static void te_header(const char *title, uint16_t tc, uint32_t *cache, 
     uint32_t beat = clk_beat, k, playing = song.playing, click = song.rec && song.g[G_CLOCK] != 0;
     uint32_t sig = studio_hash((uint32_t)song.g[G_BPM] * 7u + (playing ? beat * 131u : 0u) + (uint32_t)song.g[G_CLOCK] * 77u +
                                (ui.bpm_t != 0) * 104729u + song.solo * 37u, title);
+    head_line(38);
     sig = sig * 31u + tc + head_sig();
     sig = sig * 31u + (uint32_t)(sect + 1) * 211u;    /* (2.7.2) the section A..D badge */
     if (!ui.force && sig == *cache)
         return;
     *cache = sig;
-    cv_begin(240, 40, C_BLACK);
+    cv_begin(240, 38, C_BLACK);
     fmt_int(b, song.g[G_BPM]);
     cv_text(4, 4, &FONT_L, b, ui.bpm_t ? C_WHITE : TE_G4);
     head_bar(sect >= 0 ? (char)('A' + (sect & 3)) : 0, jg_mix(pal_bg, MIX_COL[sect & 3], playing ? 256 : 170));
@@ -261,7 +305,6 @@ UI_SMALL static void te_header(const char *title, uint16_t tc, uint32_t *cache, 
     if (click || song.solo)                             /* (the click is on; a track is alone) */
         title = click ? "click" : "solo", tc = C_WHITE;
     cv_text(236 - text_w(&FONT_S, title), 20, &FONT_S, title, tc);
-    cv_rule(38);
     cv_blit(0, 0);
 }
 

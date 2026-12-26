@@ -53,13 +53,14 @@ UI_SMALL static void draw_head(void)
     int32_t x;
     uint32_t sig = head_sig() * 31u + (uint32_t)(song.octave + 8) * 11u + (ui.msg_t ? str_hash(7u, ui.msg) : 0u) +
                    (uint32_t)song.g[G_BPM] * 101u + (ui.bpm_t != 0) * 31u + mlu.on * 7919u;
+    head_line(18);
     if (!ui.force && sig == ui.head_sig)
         return;
     ui.head_sig = sig;
-    cv_begin(240, H_HEAD, C_BLACK);
+    cv_begin(240, 18, C_BLACK);
     if (ui.msg_t) {
-        cv_tile(2, 1, text_w(&FONT_S, ui.msg) + 14, 18, C_HI);      /* a message: a lit label */
-        cv_text(9, 2, &FONT_S, ui.msg, C_BLACK);
+        cv_tile(2, 0, text_w(&FONT_S, ui.msg) + 14, 18, C_HI);      /* a message: a lit label */
+        cv_text(9, 1, &FONT_S, ui.msg, C_BLACK);
         cv_blit(0, Y_HEAD);
         return;
     }
@@ -73,7 +74,6 @@ UI_SMALL static void draw_head(void)
         cv_text(x + 4, 2, &FONT_S, b, C_AMB);
     }
     head_bar(0, 0);
-    cv_rule(19);
     cv_blit(0, Y_HEAD);
 }
 /* full redraw: the strips (head, columns, graph, foot) cover the rest, so only
