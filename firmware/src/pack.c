@@ -8,7 +8,7 @@
 #endif
 #if FELUCCA_PACK
 #include "felucca_packed.h"
-static uint8_t pack_ram[PACK_SIZE], pack_pool[PACK2_SIZE] __attribute__((section(".pool")));      /* (the second: the panther, the labels) */
+static uint8_t pack_ram[PACK_SIZE], pack_ram2[PACK2_SIZE];      /* (the second: the panther, the labels) */
 static void pack_get(const uint8_t *s, uint8_t *d, uint32_t size)
 {
     uint32_t n = 0, c, o;
@@ -24,5 +24,5 @@ static void pack_get(const uint8_t *s, uint8_t *d, uint32_t size)
         }
     }
 }
-static void pack_open(void) { pack_get(PACKED, pack_ram, PACK_SIZE), pack_get(PACKED2, pack_pool, PACK2_SIZE); }
+static void pack_open(void) { pack_get(PACKED, pack_ram, PACK_SIZE), pack_get(PACKED2, pack_ram2, PACK2_SIZE); }
 #endif

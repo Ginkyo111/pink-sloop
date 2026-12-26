@@ -89,7 +89,7 @@ static uint8_t cv_glow;                              /* the cards' ground on the
 UI_SMALL static uint16_t cv_ground(uint16_t c)          /* (brighter in its own hue; they are dark: nothing overflows) */
 {
     uint32_t k = 16u + cv_glow * 7u;
-    return (uint16_t)(((c & 0xF81Fu) * k + 0x400Fu >> 4 & 0xF81Fu) | ((c & 0x07E0u) * k + 0x100u >> 4 & 0x07E0u));
+    return (uint16_t)((((c & 0xF81Fu) * k + 0x400Fu) >> 4 & 0xF81Fu) | (((c & 0x07E0u) * k + 0x100u) >> 4 & 0x07E0u));
 }
 UI_SMALL static void cv_panel(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c, int32_t t)
 {
