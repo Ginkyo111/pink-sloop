@@ -31,8 +31,11 @@ console.log('TRY panel', await ev("$('mt').textContent+' / '+$('ms').value"));
 const there = "$('mc').textContent+' / '+$('maj-b').className";
 console.log('TRY there', await ev(there));
 const sh = (c) => execSync('adb shell ' + c).toString().trim();
-sh('pm disable-user --user 0 io.github.ginkyo111.fakefm1'); await sleep(5000); console.log('TRY unplugged', await ev(there));
-sh('pm enable io.github.ginkyo111.fakefm1'); sh('am start -n io.github.ginkyo111.fakefm1/.Wake'); await sleep(7000); console.log('TRY plugged again', await ev(there));
+const wake = () => sh('am start -n io.github.ginkyo111.fakefm1/.Wake');
+sh('pm disable-user --user 0 io.github.ginkyo111.fakefm1'); await sleep(10000); console.log('TRY silent', await ev(there));   // still listed, answers nothing
+sh('pm enable io.github.ginkyo111.fakefm1'); wake(); await sleep(8000); console.log('TRY speaks again', await ev(there));
+execSync('adb uninstall io.github.ginkyo111.fakefm1'); await sleep(4000); console.log('TRY unplugged', await ev(there));       // its port goes
+execSync('adb install -g fake-debug.apk'); wake(); await sleep(8000); console.log('TRY plugged again', await ev(there));
 await ev("$('mb').click();$('mb').click()");
 let last = '';
 for (let i = 0; i < 600; i++) {
@@ -41,7 +44,7 @@ for (let i = 0; i < 600; i++) {
   if (!(await ev('flashing'))) break;
   await sleep(500);
 }
-await sleep(2500); console.log('TRY end', await ev(there));
+await sleep(4000); console.log('TRY end', await ev("$('mt').textContent"), '|', await ev(there));
 execSync('adb exec-out screencap -p > try-2.png');
 await ev("$('mi').click()"); await sleep(5000);                 // the phone's own file list opens
 console.log('TRY files', sh('dumpsys activity activities | grep -m1 -E "topResumedActivity|ResumedActivity"'));

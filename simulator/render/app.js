@@ -82,15 +82,15 @@ $('mb').onclick=async()=>{
   catch(e){say2(e.code&&WHY[e.code]?WHY[e.code]+(e.code==='mismatch'?e.detail:e.code==='notfound'?e.detail:''):"Ça n'a pas marché : "+(e.message||e))}
   flashing=false;call('busy',{on:false}).catch(()=>{});look2();$('mb').disabled=$('ms').disabled=$('mi').disabled=false};
 /* is the FM-1 there: its port appears, it answers with its name; the button lights up while it is */
-let acc=null,was=null,soon=0;
+let acc=null,was=null,soon=0,seeking=false;
 async function seek(){
-  if(flashing)return;let id=null;
+  if(flashing||seeking)return;let id=null;seeking=true;
   if(acc)try{const d=await new Updater(acc).find();if(d){id=d.id;d.link.close()}}catch(e){}
-  if(flashing)return;
+  seeking=false;if(!p.hidden)look2(4000);if(flashing)return;       // asked again while the panel is open: a silent machine is not there
   const now=id?IS_OTA(id)?"en attente d'une mise à jour":/^FM-1_9\d\d$/.test(id.text)?'connectée':'connectée, sans SLOOP':'';
   b.classList.toggle('there',!!id);$('mc').classList.toggle('yes',!!id);$('mc').textContent=id?'FM-1 '+now:acc?'FM-1 non détectée : branche-la en USB, allumée':"Ce téléphone ne donne pas accès au MIDI";
   if(now!==was&&(was!==null||id))say(id?'FM-1 '+now:'FM-1 débranchée');was=now}
-function look2(){clearTimeout(soon);soon=setTimeout(seek,700)}
+function look2(ms=700){clearTimeout(soon);soon=setTimeout(seek,ms)}
 (async()=>{try{acc=await navigator.requestMIDIAccess({sysex:true});acc.onstatechange=e=>{if(!e.port||e.port.connection!=='open'||e.port.state==='disconnected')look2()}}catch(e){}look2()})();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)look2()});
 booted.then(()=>{call('ok').catch(()=>{});return pages()}).catch(()=>{});
