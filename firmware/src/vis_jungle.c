@@ -3,7 +3,6 @@
  * TE_COL[0..3] the four tracks, pal_bg the night. It draws the whole screen and is called once a band. */
 
 /* ---- the kit ---- */
-UI_SMALL static int32_t vj_sc(void) { return vs.scale > 1600 ? vs.scale : 1600; }
 UI_SMALL static uint32_t vj_hash(uint32_t n) { n = n * 2654435761u; return n ^ (n >> 15); }
 UI_SMALL static int32_t vj_wave(uint32_t a, int32_t amp) { return jg_sin(a) * amp >> 15; }
 UI_SMALL static void vj_grad(int32_t y0, int32_t y1, uint16_t a, uint16_t b)

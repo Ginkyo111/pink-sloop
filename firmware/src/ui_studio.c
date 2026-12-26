@@ -39,7 +39,7 @@ UI_SMALL static void drum_black_pick(uint32_t b)          /* black key b: its so
 }
 UI_SMALL static void drum_hear(uint32_t lane) { if (drum_preview) audition_lane(lane); }   /* (2.7.1) menu DRUM PREVIEW */
 static void trk_short_name(uint32_t c, char *b);
-UI_SMALL static int on_drum_page(void) { return !ui.home && cur_page()->scope == SC_DRUM; }
+UI_SMALL static int on_drum_page(void) { return cur_page()->scope == SC_DRUM; }
 
 /* ---------------------------------------------------------------- style --- */
 /* TE_G1 .. TE_G4: the greys (tiles, empty steps, labels, secondary text), gfx.c (2.7: on a theme's background) */
@@ -141,7 +141,7 @@ UI_SMALL static void studio_open(uint32_t scope)
     if (scope == SC_SONG && rec_wait)
         rec_wait = 0;                                   /* (an arm does not follow into the song page) */
     for (i = 0; i < NPAGES; i++) if (PAGES[i].scope == scope) {
-        ui.page = (uint8_t)i; ui.home = 0; song.seq_mode = 0; ui.force = 1;
+        ui.page = (uint8_t)i; song.seq_mode = 0; ui.force = 1;
         ui.msg_t = 0; ui.entry_open = 0; return;
     }
 }

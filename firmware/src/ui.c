@@ -49,7 +49,7 @@ static uint16_t ui_acc(void);
 #define H_FOOT 38
 
 static struct {
-    uint8_t home;
+    uint8_t home;                /* (no longer a screen: the host tests set it) */
     uint8_t page;                /* index into PAGES */
     uint8_t fam_last[FAM_COUNT]; /* last page used per family */
     uint8_t bank;                /* SEQ: 16-step bank (follows the cursor) */
@@ -98,7 +98,7 @@ static struct {
 } ui;
 
 UI_SMALL static const page_t *cur_page(void) { return &PAGES[ui.page]; }
-UI_SMALL static uint16_t ui_acc(void) { return !ui.home && cur_page()->scope == SC_GLOBAL ? C_HI : TE_COL[song.sel & 3u]; }
+UI_SMALL static uint16_t ui_acc(void) { return cur_page()->scope == SC_GLOBAL ? C_HI : TE_COL[song.sel & 3u]; }
 static int32_t accel(uint32_t role, int32_t s, int32_t range);   /* ui_input.c */
 static void layer_screen_draw(void);                            /* ui_layers.c */
 static void hold_screen_draw(void);
@@ -128,8 +128,8 @@ UI_SMALL static void ui_message(const char *s) { ui_say(s, ""); }
 UI_SMALL static void page_entered(void)
 {
     const page_t *pg = cur_page();
-    song.seq_mode = !ui.home && pg->fam == FAM_SEQ;
-    if (!ui.home && pg->fam == FAM_GLO && pg->id[0] == G_CH1 && song.g[G_ROUTE]) {   /* (2.6) GLO > MIDI while MIDI 2 >
+    song.seq_mode = pg->fam == FAM_SEQ;
+    if (pg->fam == FAM_GLO && pg->id[0] == G_CH1 && song.g[G_ROUTE]) {   /* (2.6) GLO > MIDI while MIDI 2 >
                                                                                    * IN sets the channels aside */
         if (song.g[G_ROUTE] == 1)
             ui_message("IN = CLOCK: NO NOTES");
@@ -504,7 +504,7 @@ UI_SMALL static void note_name(char *b, uint32_t n)
 
 UI_SMALL static void open_family(uint32_t fam)
 {
-    if (!ui.home && cur_page()->fam == fam) {          /* same button again: next page */
+    if (cur_page()->fam == fam) {          /* same button again: next page */
         uint32_t i = ui.page + 1u;
         while (i < NPAGES && PAGES[i].fam == fam && !page_shown(&PAGES[i]))
             i++;                                        /* (not a page of another engine: EDIT > FILTER) */
@@ -516,7 +516,6 @@ UI_SMALL static void open_family(uint32_t fam)
                       ? ui.fam_last[fam] : (uint8_t)page_first(fam);
     }
     ui.fam_last[fam] = ui.page;
-    ui.home = 0;
     page_entered();
 }
 
@@ -529,7 +528,7 @@ UI_SMALL static int page_walk(int32_t s)
     uint32_t i, fam = pg->fam, n = 0;
     int32_t cur = -1, to;
     uint8_t idx[16];                               /* (2.7: GLO has 9 pages with MIDI 3) */
-    if (ui.home || pg->scope == SC_SONG || pg->scope == SC_DRUM)
+    if (pg->scope == SC_SONG || pg->scope == SC_DRUM)
         return 0;
     for (i = 0; i < NPAGES && n < 16u; i++) {
         if (PAGES[i].fam != fam || PAGES[i].scope == SC_SONG || PAGES[i].scope == SC_DRUM || !page_shown(&PAGES[i]))
@@ -554,7 +553,7 @@ UI_SMALL static int page_walk(int32_t s)
 UI_SMALL static void page_fix(void)
 {
     uint32_t i = ui.page, fam = PAGES[i].fam;
-    if (ui.home || page_shown(&PAGES[i]))
+    if (page_shown(&PAGES[i]))
         return;
     while (i > 0u && PAGES[i - 1u].fam == fam && !page_shown(&PAGES[i - 1u]))
         i--;
@@ -565,12 +564,7 @@ UI_SMALL static void page_fix(void)
 
 UI_SMALL static void go_home(void)
 {
-#if FELUCCA_ARRANGER
-    ui.home = 0;
     ui.page = (uint8_t)page_first(FAM_TRK);
-#else
-    ui.home = 1;
-#endif
     ui.entry_open = 0;
     ui.hot_t = 0;
     song.seq_mode = 0;
@@ -1014,26 +1008,6 @@ UI_SMALL static void preset_go(uint32_t n)                    /* load list index
         select_engine(e);
     apply_preset(k);
     ui.force = 1;
-}
-
-/* HOME: what KNOB k edits: the engine's four main parameters; on the drum track
- * LEVEL and REV (GLO > DRUMS), PAN and LEN */
-UI_SMALL static const param_desc_t *home_param(uint32_t k, int16_t **vp)
-{
-    static const uint8_t DRUM_HOME[4][2] = {{1, G_DRLVL}, {1, G_DRREV}, {0, P_PAN}, {0, P_SLEN}};
-    uint32_t id;
-    if (is_drum(TSEL)) {
-        id = DRUM_HOME[k & 3u][1];
-        if (DRUM_HOME[k & 3u][0]) {
-            *vp = &song.g[id];
-            return &GP[id];
-        }
-        *vp = &TSEL->p[id];
-        return &TP[id];
-    }
-    id = ENGINES[TSEL->eng_req % NENGINES]->macro[k & 3u];
-    *vp = &TSEL->p[id];
-    return track_desc(TSEL, id);
 }
 
 /* select track i (KNOB 1 on TRACKS, the editor): its sound, pages and pattern from now on */

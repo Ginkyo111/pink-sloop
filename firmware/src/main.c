@@ -361,7 +361,7 @@ UI_SMALL static void fm1_main(void)
 #endif
         felucca_dbg.ui_frames++;
         felucca_dbg.page = ui.page;
-        felucca_dbg.home = ui.home;
+        felucca_dbg.home = 0;
         felucca_dbg.stage = 1;
         ui_input();
         felucca_dbg.stage = 2;

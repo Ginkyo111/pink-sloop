@@ -41,7 +41,6 @@ UI_SMALL static uint32_t mi_sec(uint32_t i)                 /* the section of it
         k++;
     return k;
 }
-UI_SMALL static uint32_t mi_row(uint32_t i) { return i - MS_FIRST[mi_sec(i)]; }   /* its row: KNOB 1 + row sets it */
 
 /* item i's value as shown, and its colour */
 UI_SMALL static const char *mi_value(uint32_t i, uint16_t *c)
