@@ -181,7 +181,7 @@ UI_SMALL static void loop_pos(const track_t *t, char *b)
     b[k + 2] = 0;
 }
 
-/* the top bar, one and the same grid on every screen: the metronome, the BPM (its own type), the selected track's
+/* the top bar, one and the same grid on every screen: the BPM (its own type), the metronome, the selected track's
  * picture, play / stop (red while recording), the place in the loop, the section's letter (TRACKS), the battery at the right. Its rows
  * never change: nothing in it moves from a screen to the next */
 static int32_t batt_shown(void);   /* ui_draw.c */
@@ -191,13 +191,13 @@ UI_SMALL static uint32_t head_sig(void)
            song.sel * 13131u + (uint32_t)batt_shown() * 7777u + (usb.config && !usb.suspended) * 99991u;
 }
 /* the tracks' pictures (TRK_ART), small, a bit a point, 15 x 13: bars, a wave, notes, the drum; the
- * metronome before the BPM */
+ * metronome after the BPM */
 static const uint16_t HEAD_ART[5][13] = {
     {0x0700, 0x0700, 0x0700, 0x0770, 0x0770, 0x0770, 0x7770, 0x7770, 0x7777, 0x7777, 0x7777, 0x7777, 0x7777},
     {0x0000, 0x1C00, 0x3E00, 0x3600, 0x6300, 0x6303, 0x6303, 0x0303, 0x0186, 0x0186, 0x00DC, 0x00F8, 0x0070},
     {0x07FF, 0x07FF, 0x0603, 0x0603, 0x0603, 0x0603, 0x0603, 0x0603, 0x3E1F, 0x7E3F, 0x7E3F, 0x3C1E, 0x0000},
     {0x6003, 0x3006, 0x180C, 0x0C18, 0x0FF8, 0x3FFE, 0x0FF8, 0x6003, 0x780F, 0x7FFF, 0x7FFF, 0x3FFE, 0x0FF8},
-    {0x03E0, 0x03E2, 0x07F4, 0x07E8, 0x07D8, 0x0FBC, 0x0F7C, 0x0EFC, 0x1DFC, 0x1FFC, 0x3FFE, 0x2002, 0x3FFE}};
+    {0x0383, 0x06C6, 0x044C, 0x0458, 0x0C30, 0x0860, 0x18D8, 0x1188, 0x330C, 0x2304, 0x3FFC, 0x7FFE, 0x7FFE}};
 UI_SMALL static void head_bar(char tile, uint16_t tc)
 {
     enum { y = 1 };
@@ -205,7 +205,7 @@ UI_SMALL static void head_bar(char tile, uint16_t tc)
     int32_t lvl = batt_shown(), k, usb_on = usb.config && !usb.suspended;
     for (k = 0; k < 13 * 15; k++) {                     /* the metronome, the selected track's picture */
         if (HEAD_ART[4][k / 15] >> (14 - k % 15) & 1u)
-            cv_rect(3 + k % 15, y + 2 + k / 15, 1, 1, C_AMB);
+            cv_rect(60 + k % 15, y + 2 + k / 15, 1, 1, C_AMB);
         if (HEAD_ART[song.sel & 3u][k / 15] >> (14 - k % 15) & 1u)
             cv_rect(84 + k % 15, y + 2 + k / 15, 1, 1, TE_COL[song.sel & 3u]);
     }
@@ -255,7 +255,7 @@ UI_SMALL static void te_header(const char *title, uint16_t tc, uint32_t *cache, 
     *cache = sig;
     cv_begin(240, 40, C_BLACK);
     fmt_int(b, song.g[G_BPM]);
-    cv_text(21, 4, &FONT_L, b, ui.bpm_t ? C_WHITE : TE_G4);
+    cv_text(4, 4, &FONT_L, b, ui.bpm_t ? C_WHITE : TE_G4);
     head_bar(sect >= 0 ? (char)('A' + (sect & 3)) : 0, playing ? TE_COL[sect & 3] : TE_MID[sect & 3]);
     for (k = 0; k < 4u; k++)                           /* the four beats of the bar */
         if (playing && beat % 4u == k) {
@@ -396,7 +396,7 @@ UI_SMALL static void studio_tracks_draw(void)
         }
         b[13] = 0;
         h = studio_hash(selected + level * 7u + silent * 997u + rec * 1999u + solo * 4999u + len * 37u +
-                        song.playing * 7u + pos * 71u + bank * 13u + cv_dark * 9001u, b);
+                        song.playing * 7u + pos * 71u + bank * 13u + cv_glow * 9001u, b);
         for (j = 0; j < len; j++) h = h * 31u + step_force(t, j);
         if (!ui.force && h == rows[i]) continue;
         rows[i] = h;
@@ -557,7 +557,7 @@ UI_SMALL static void drum_screen_draw(void)
     sig = drum_page + drum_lane * 7u + drum_cursor * 101u + song.playing * 71u + len * 3u + ui.sheet * 7919u +
           (uint32_t)(TDRUM->micro[drum_cursor] + 64) * 104729u + step_fill(TDRUM, drum_cursor) * 13u;
     for (i = 0; i < DRUM_LANES; i++) sig = sig * 5u + (uint32_t)(drum_tune[i] + 8) * 9u + (uint32_t)(drum_dec[i] + 4);
-    if (song.playing) sig = sig * 31u + TDRUM->seq_idx + (drum_page ? cv_dark * 9001u : 0u);
+    if (song.playing) sig = sig * 31u + TDRUM->seq_idx + (drum_page ? cv_glow * 9001u : 0u);
     for (i = 0; i < DRUM_LANES; i++) sig = sig * 3u + (pad_lit[i] != 0);
     for (i = 0; i < len; i++) {
         const dstep_t *s = &TDRUM->dstep[i];

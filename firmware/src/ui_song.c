@@ -37,7 +37,7 @@ UI_SMALL static void song_screen_draw(void)
     cv_begin(240, 40, C_BLACK);
     head_bar(0, 0);                              /* (the same bar as on the other screens) */
     fmt_int(b, song.g[G_BPM]);
-    cv_text(21, 4, &FONT_L, b, C_WHITE);
+    cv_text(4, 4, &FONT_L, b, C_WHITE);
     cv_text(236 - 72, 20, &FONT_S, arrangement_enabled ? "song mode" : "loop mode", arrangement_enabled ? SC[3] : TE_G3);
     cv_rule(38);
     cv_blit(0, 0);

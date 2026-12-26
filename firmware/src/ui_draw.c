@@ -64,9 +64,9 @@ UI_SMALL static void draw_head(void)
         return;
     }
     fmt_int(b, song.g[G_BPM]);
-    x = cv_text(21, 2, &FONT_S, b, ui.bpm_t ? C_WHITE : C_HI);   /* white while SELECT turns it */
+    x = cv_text(4, 2, &FONT_S, b, ui.bpm_t ? C_WHITE : C_HI);   /* white while SELECT turns it */
     if (mlu.on) {                                     /* MIDI LEARN on (2.6, GLO + F#3) */
-        cv_text(x, 2, &FONT_S, "LEARN", C_AMB);
+        cv_text(x + 4, 2, &FONT_S, "LRN", C_AMB);
     } else if (song.octave) {                         /* the keys moved: an arrow up or down, the octaves */
         int32_t k, up = song.octave > 0;
         for (k = 0; k < 5; k++)
@@ -110,7 +110,7 @@ UI_SMALL static void draw_column(uint32_t c, const char *label, const char *val,
     str_cpy(key + str_len(key), u, 8);
     {
         uint32_t n = str_len(key);
-        key[n] = (char)('A' + (vc == C_WHITE) + (vc == C_DIM) * 2 + cv_dark * 4);
+        key[n] = (char)('A' + (vc == C_WHITE) + (vc == C_DIM) * 2 + cv_glow * 4);
         key[n + 1] = (char)(' ' + (ratio < 0 ? 0 : 1 + ratio / 20));
         key[n + 2] = (char)(icon == ICON_NONE ? '~' : '!' + icon % 90u);   /* same label, other icon */
         key[n + 3] = 0;
@@ -430,7 +430,7 @@ UI_SMALL static uint32_t graph_signature(void)
 {
     const page_t *pg = cur_page();
     const track_t *t = TSEL;
-    uint32_t h = 2166136261u ^ cv_dark, i;
+    uint32_t h = 2166136261u ^ cv_glow, i;
     if (ui.hot_t && settings.zoom)
         h = str_hash(str_hash(str_hash(h ^ 0x5555u, ui.focus_v), ui.focus_l), ui.focus_u);
     if (!ui.home)
@@ -762,7 +762,7 @@ UI_SMALL static void graph_big(void)
 
 UI_SMALL static void draw_graph(void)
 {
-    static uint8_t dark;                              /* the ground as drawn (cv_dark) */
+    static uint8_t dark;                              /* the ground as drawn (cv_glow) */
     const page_t *pg = cur_page();
     const track_t *t = TSEL;
     uint16_t c = TE_COL[song.sel & 3u];               /* LIVE: the curves in the track's colour */
@@ -842,8 +842,8 @@ UI_SMALL static void draw_graph(void)
         cv_text(x + 4, 30, &FONT_S, ui.focus_u, C_DIM);
     }
     /* graphs keep out of the top G_OY rows: skip them unless something is (or was) there */
-    cv_blit_from(0, Y_GRAPH, top || ui.graph_top || ui.force || cv_dark != dark ? 0u : G_OY);
-    dark = cv_dark;
+    cv_blit_from(0, Y_GRAPH, top || ui.graph_top || ui.force || cv_glow != dark ? 0u : G_OY);
+    dark = cv_glow;
     ui.graph_top = (uint8_t)top;
 }
 
@@ -1080,25 +1080,25 @@ UI_SMALL static void ui_timers(void)
 static void vis_draw(void);                     /* ui_vis.c */
 static int vis_shown(void);
 static uint8_t vis_on, vis_shown_last, vis_name_t;   /* the visualiser (ui_vis.c): on, drawn last frame, its name's time */
-/* while it plays the cards' ground goes dark on the bar's first beat and comes back, 95 ms; a little darker on the
+/* while it plays the cards' ground lights up on the bar's first beat and comes back, 95 ms; a little on the
  * beats between, 50 ms */
-UI_SMALL static void beat_dark(void)
+UI_SMALL static void beat_glow(void)
 {
     static uint32_t d0, was;
     uint32_t at = song.playing ? clk_beat : 0xFFFFFFFFu, d;
     if (at != was)
         was = at, d0 = fm1_ms;
     d = fm1_ms - d0;
-    cv_dark = !song.playing || ui.menu || ui.hold_kind || rec_wait || ft_on ? 0u : at & 3u ? d < 50u : d < 60u ? 2u : d < 95u;
+    cv_glow = !song.playing || ui.menu || ui.hold_kind || rec_wait || ft_on ? 0u : at & 3u ? d < 50u : d < 60u ? 2u : d < 95u;
 #if FELUCCA_ARRANGER
     if (on_song_page())
-        cv_dark = 0;
+        cv_glow = 0;
 #endif
 }
 UI_SMALL static void ui_draw(void)
 {
     ui.frame++;
-    beat_dark();
+    beat_glow();
     pads_tick();
     if (rec_go) {                                       /* the take started: say so */
         rec_go = 0;
