@@ -1,13 +1,44 @@
 # PINK SLOOP by Ginkyo
 
-Une version modifiée et **non officielle** du firmware [SLOOP 2.8.5](https://github.com/isod89/sloop-fm1) pour la **M-VAVE FM-1** : interface rose, logos animés, visualiseurs (panthère et route 3D), groove house de départ, touches rétroéclairées.
+![Le simulateur Pink Sloop](docs/images/pink-sloop.png)
 
-**Expérimental** : fais une sauvegarde avant d'installer, à tes risques. Si la FM-1 ne démarre plus, allume-la en tenant **OCT−** seul, puis réinstalle SLOOP 2.8.5.
+Un firmware modifié et **non officiel** pour le petit synthé **M-VAVE FM-1**, avec son application Android. Il est construit sur [SLOOP 2.8.5](https://github.com/isod89/sloop-fm1).
 
-- **Télécharger** : le fichier `pink-sloop.fwsc` dans [Releases](../../releases)
-- **Documentation de SLOOP** : [README-SLOOP.md](README-SLOOP.md)
+## Le firmware
 
-*Unofficial, modified build of SLOOP 2.8.5 (December 2026). The package is built from this source by `.github/workflows/pink-sloop.yml`.*
+- Interface colorée et animée, trois thèmes (ROSE, OCEAN, LAVA)
+- Deux visualiseurs plein écran : PANTHERE et ROUTE
+- Touches rétroéclairées, avec un niveau pour jouer en plein jour
+- Un morceau house de départ, et tous les sons de SLOOP
+
+## L'application Android
+
+- Un simulateur de la FM-1, jouable sans la machine
+- L'installation du firmware en USB, depuis le téléphone, avec vérification du fichier
+- Le son de la FM-1 sur une enceinte Bluetooth, un casque ou le téléphone, même écran éteint
+- L'écran, les touches et les boutons de la vraie FM-1 en direct
+- Elle se met à jour toute seule
+
+## Télécharger
+
+Dans [Releases](../../releases) :
+
+- `pink-sloop-simulateur.apk` : l'application (versions `apk-…`)
+- `pink-sloop.fwsc` : le firmware (versions `build-…`), aussi proposé dans l'application
+
+## Avant d'installer
+
+**Expérimental** : fais une sauvegarde de ton travail, et installe à tes risques. Si la FM-1 ne démarre plus, allume-la en tenant **OCT−** seul, puis réinstalle SLOOP 2.8.5.
+
+Pour revenir au firmware d'origine, utilise le programme de M-VAVE. Ce projet n'est pas lié à M-VAVE.
+
+## En savoir plus
+
+- [Documentation de SLOOP](README-SLOOP.md)
+- [Le simulateur et l'application](simulator/README.md)
+- [Compiler](BUILDING.md)
+
+*Pink Sloop is an unofficial, modified build of SLOOP 2.8.5 for the M-VAVE FM-1 synth, with an Android app (simulator, USB installer, live view, Bluetooth sound). The packages are built from this source by GitHub Actions.*
 
 ## Licence et crédits
 

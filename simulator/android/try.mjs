@@ -30,7 +30,8 @@ console.log('TRY midi', await ev("navigator.requestMIDIAccess({sysex:true}).then
 await ev("$('maj-b').click()"); await sleep(4000);
 const hash = "(async()=>live?[...new Uint8Array(await crypto.subtle.digest('SHA-256',live.slice().buffer))].map(b=>b.toString(16).padStart(2,'0')).join(''):'not live')()";
 console.log('TRY at first', await ev("$('dev').className+' / eye '+(!$('eye').hidden)+' / live '+!!live"));
-await ev("$('eye').click()"); await sleep(6000); const seen = await ev(hash), due = readFileSync('simulator/android/fake/mirror.sha256', 'utf8').trim();
+await ev("$('eye').click()"); await sleep(6000); let seen = ''; const due = readFileSync('simulator/android/fake/mirror.sha256', 'utf8').trim();
+for (let i = 0; i < 40 && seen !== due; i++) { seen = await ev(hash); await sleep(250); }          // (the recording is played again and again: caught at its end)
 console.log('TRY live', seen === due ? 'THE SAME PICTURE' : seen);
 execSync('adb exec-out screencap -p > try-1.png');
 console.log('TRY panel', await ev("$('mt').textContent+' / '+$('ms').value"));

@@ -244,7 +244,16 @@ s=s.replace("function fit(){const W=","function fit(){document.documentElement.c
 s=s.replace("$('snd').onclick=sound;\n",'');assert "'snd'" not in s
 O='../../web/'
 js=lambda n:re.sub(r'^export ','',open(O+n).read(),flags=re.M)
-app=open(D+'app.js').read().replace('@OTA@',js('fm1ota.js')).replace('@PKG@',js('fm1pkg.js')).replace('@MIR@',open(D+'mirdec.js').read());assert '</script' not in app
+def ota():
+    """the installer's own code without its waits: the FM-1 asks for one block, takes it, asks for the next, and asks again for one that was lost
+    (firmware/src/ota.c ota_read); a block asked twice brings the 10 ms back"""
+    o=js('fm1ota.js')
+    for a,b,n in (("let served = 0, last = Date.now();","let served = 0, last = Date.now(), before = -1, pause = 0;",1),
+                  ("await sleep(10);","if (r.addr === before) pause = 10;\n      before = r.addr;\n      if (pause) await sleep(pause);",1),
+                  ("await sleep(2000);","await sleep(50);",2),("await sleep(3000);","await sleep(700);",3),("await sleep(1000);","await sleep(250);",1)):
+        assert o.count(a)==n,(o.count(a),a); o=o.replace(a,b)
+    return o
+app=open(D+'app.js').read().replace('@OTA@',ota()).replace('@PKG@',js('fm1pkg.js')).replace('@MIR@',open(D+'mirdec.js').read());assert '</script' not in app
 s=s.replace('boot().catch(','const booted=boot();booted.then(sound).catch(')
 s=s.replace("$('bar').textContent='Le simulateur ne démarre pas : '+e.message","say('Le simulateur ne démarre pas : '+e.message)")
 k=s.rindex('</script>');s=s[:k]+app+s[k:]
