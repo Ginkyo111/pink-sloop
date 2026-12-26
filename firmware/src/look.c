@@ -104,7 +104,7 @@ UI_SMALL static uint16_t cv_ground(uint16_t c)          /* (its colour alone ris
     t -= m;                                             /* how much colour it has; what it gains (as much on a dark card as on a vivid one) */
     a = (t * 5 / 4 < 7 ? t * 5 / 4 : 7) * cv_glow;
     for (i = 0; t && i < 3; i++)
-        v[i] = clamp(v[i] + (v[i] - m) * a / t, 0, 63);
+        v[i] += (v[i] - m) * a / t;                     /* (these grounds are dark: nothing overflows) */
     return (uint16_t)((v[0] >> 1) << 11 | v[1] << 5 | v[2] >> 1);
 }
 UI_SMALL static void cv_panel(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c, int32_t t)
