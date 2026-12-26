@@ -18,7 +18,7 @@ html,body{margin:0;height:100%;background:#1d1511;color:#eee;font:13px system-ui
 #cols p,#msg{margin:0;grid-column:1/-1;text-align:center;font:600 14px system-ui}
 #msg{position:absolute;z-index:5;left:50%;bottom:18px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:10px 16px;border-radius:14px;background:rgba(10,8,7,.92);color:#fff;opacity:0;transition:opacity .3s;pointer-events:none}
 .wide #bar{right:auto;left:env(safe-area-inset-left,0px);bottom:0;width:60px;height:auto;flex-direction:column;gap:8px}
-.wide #cols,.wide #rel{left:66px;top:50%;transform:translateY(-50%)}
+.wide #cols,.wide #rel{left:calc(66px + env(safe-area-inset-left,0px));top:50%;transform:translateY(-50%)}
 #rel{position:absolute;z-index:4;left:50%;top:62px;transform:translateX(-50%);width:min(320px,calc(100% - 16px));padding:14px 16px 16px;border-radius:18px;background:rgba(24,19,17,.96);box-shadow:0 8px 26px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.12);font:15px/1.4 system-ui}
 #rel[hidden]{display:none}
 #rel b{font-size:16px}#rel p{margin:6px 0 10px}#rel label{display:block;margin-bottom:10px}

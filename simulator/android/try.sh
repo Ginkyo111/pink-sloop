@@ -1,14 +1,18 @@
 P=io.github.ginkyo111.pinksloop
+adb shell settings put secure immersive_mode_confirmations confirmed
 adb install -g pink-sloop-simulateur.apk
 adb logcat -c
 adb shell am start -W -n $P/.MainActivity
 sleep 25
-adb exec-out screencap -p > try-1.png
-adb shell wm size
-adb shell input tap 80 390
+adb shell input tap 206 199                       # sound
 sleep 1
-adb shell input tap 1200 990
-sleep 4
+adb shell input tap 1900 474                      # PLAY
+sleep 3
+adb exec-out screencap -p > try-1.png
+adb shell input tap 206 882                       # the relay
+sleep 1
+adb shell input tap 722 703                       # start it
+sleep 5
 adb exec-out screencap -p > try-2.png
 echo "pid: $(adb shell pidof $P)"
-adb logcat -d | grep -iE "Capacitor|chromium|AndroidRuntime|FATAL" | tail -40
+adb logcat -d | grep -E "Capacitor|AndroidRuntime|FATAL|CONSOLE" | tail -40
