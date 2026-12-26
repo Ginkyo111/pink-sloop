@@ -17,6 +17,11 @@ Un firmware modifié et **non officiel** pour le petit synthé **M-VAVE FM-1**, 
 - L'installation du firmware en USB, depuis le téléphone, avec vérification du fichier
 - Le son de la FM-1 sur une enceinte Bluetooth, un casque ou le téléphone, même écran éteint
 - L'écran, les touches et les boutons de la vraie FM-1 en direct
+- Les touches et les boutons de l'écran jouent sur la vraie FM-1
+- L'aide à la connexion, avec une alerte quand l'OTG est désactivé
+- La sauvegarde et la restauration des morceaux, proposées avant chaque installation
+- L'enregistrement du son de la FM-1 (WAV)
+- Dix langues, choisies d'après le téléphone ou dans les réglages
 - Le jour et la nuit comme dehors, selon ton fuseau horaire
 - Elle se met à jour toute seule
 
