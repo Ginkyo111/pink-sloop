@@ -142,7 +142,7 @@ UI_SMALL static void vj_sun(int32_t cx, int32_t cy, int32_t r, int32_t dim)
 #define RT_W 62                                     /* half the road */
 #define RT_LANE 31                                  /* the middle of a lane: yours on the right, theirs on the left */
 /* the game: KNOB 1 steers, the other cars come in one lane or the other; each one passed is a point, a crash starts the
- * count again. A car every three beats, every two from 8 points on, every beat from 20, and faster point by point (to 64).
+ * count again. A car every three beats, every two from 4 points on, every beat from 12, and faster point by point (to 64).
  * Twenty seconds without the knob, or the other scene: the car drives itself again */
 #define GM_HOME (26 * 16)
 #define GM_CARS 8u
@@ -155,10 +155,10 @@ static struct {
     uint16_t score, best;
     uint8_t on, hit, own;                            /* own: a bit a car, in your lane */
 } gm = {.x = GM_HOME, .to = GM_HOME, .mid = GM_HOME, .d = {1}, .tail = {GM_HOME, GM_HOME, GM_HOME, GM_HOME, GM_HOME, GM_HOME, GM_HOME}};
-UI_SMALL static int32_t gm_speed(void) { return gm.on ? 448 + clamp(gm.score, 0, 64) * 5 : 384; }     /* the traffic's, a beat */
+UI_SMALL static int32_t gm_speed(void) { return gm.on ? 512 + clamp(gm.score, 0, 64) * 7 : 384; }     /* the traffic's, a beat */
 UI_SMALL static void gm_new(uint32_t k, int32_t last)  /* car k: behind the one at last */
 {
-    gm.d[k] = last + gm_speed() * (!gm.on ? 14 : gm.score < 8u ? 3 : gm.score < 20u ? 2 : 1);
+    gm.d[k] = last + gm_speed() * (!gm.on ? 14 : gm.score < 4u ? 3 : gm.score < 12u ? 2 : 1);
     gm.own = (uint8_t)((gm.own & ~(1u << k)) | (gm.on ? vj_hash(++gm.seed + fm1_ms) >> 9 & 1u : 0u) << k);
 }
 UI_SMALL static void gm_fill(void)                    /* the road empty, then all of them again */
@@ -290,10 +290,10 @@ UI_SMALL static void rt_trail(int32_t x, int32_t y, int32_t out)
     int32_t Y, n, h = 240 - y;
     for (Y = y; Y < 240; Y++) {
         int32_t t = (Y - y) * 256 / h, w = 3 + t * 5 / 256, v = 24 + t / 8, a = rt_tail(t - v), b = rt_tail(t + v);      /* (v: its height, seen aslant) */
-        int32_t lo = x + out * t / 256 + (a < b ? a : b) - w, hi = x + out * t / 256 + (a < b ? b : a) + w, m = clamp(400 - t, 0, 256) * gm.go / 256;
+        int32_t lo = x + out * t / 256 + (a < b ? a : b) - w, hi = x + out * t / 256 + (a < b ? b : a) + w, o = x + out * t / 256;
         uint16_t c = RGB(255, 0, 16), c1 = RGB(255, 40, 40);       /* (a plain bright red to the end) */
         for (n = lo; n <= hi; n++) {
-            int32_t e = n - lo < hi - n ? n - lo : hi - n;
+            int32_t e = n - lo < hi - n ? n - lo : hi - n, m = clamp(280 - t - (n < o ? o - n : n - o) * 2, 0, 256) * gm.go / 256;     /* (fainter with its length) */
             jg_blend(n, Y, e >= w - 1 ? c1 : c, e >= w ? m : m * (e + 1) / (w + 1));
         }
     }
