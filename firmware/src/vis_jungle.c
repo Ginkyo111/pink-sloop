@@ -40,7 +40,7 @@ static uint8_t rt_lite;                              /* the sound leaves little 
 #if FELUCCA_PACK
 #define PALM (pack_ram + PACK_PALM)
 #endif
-UI_SMALL static void vj_palm(int32_t x, int32_t y, int32_t h, int32_t lean, uint16_t c)
+static void vj_palm(int32_t x, int32_t y, int32_t h, int32_t lean, uint16_t c)
 {
     static const uint16_t RAMP[16] = {0, RGB(6, 26, 34), RGB(8, 38, 42), RGB(10, 52, 48), RGB(14, 68, 54), RGB(22, 86, 58), RGB(34, 106, 62), RGB(54, 128, 66),
                                       RGB(82, 150, 70), RGB(122, 172, 76), RGB(172, 194, 86), RGB(228, 216, 116), RGB(50, 30, 34), RGB(92, 56, 46), RGB(146, 94, 62), RGB(204, 146, 92)};
@@ -71,24 +71,43 @@ UI_SMALL static void vj_palm(int32_t x, int32_t y, int32_t h, int32_t lean, uint
         int32_t yy = cy + dy, v0 = dy * q + PALM_Y * 256 + qs / 2, stir = vj_wave((uint32_t)(t * 2 + dy * 2048 / (h + 1)), 200) * (dy > 0 ? dy : 0) / (dn + 1);
         if ((uint32_t)(yy + cv_oy) >= cv_h)
             continue;
-        for (dx = -rx < -(cx >> 4) ? -(cx >> 4) : -rx; dx <= rx && (cx >> 4) + dx < 240; dx += 1 + two) {
-            int32_t xx = (cx >> 4) + dx, u0 = dx * q + PALM_X * 256 + stir + qs / 2, a = 0, sum = 0, m, o;
-            if ((uint32_t)xx >= cv_w)
+        if (n == 1) {                               /* a point of the picture a point (the large ones): straight to the canvas */
+            int32_t v = v0 >> 8, x0 = -rx < -(cx >> 4) ? -(cx >> 4) : -rx, u = x0 * q + PALM_X * 256 + stir + qs / 2, X = (cx >> 4) + x0, X1 = (cx >> 4) + rx;
+            const uint8_t *row = PALM + v * PALM_W / 2;
+            uint16_t *p = cv_px + (uint32_t)(yy + cv_oy) * 240u;
+            if ((uint32_t)v >= PALM_H)
                 continue;
-            for (m = 0; m < n; m++)                 /* smaller than the picture: the mean of its points */
-                for (o = 0; o < n; o++) {
-                    int32_t u = (u0 + qs * o) >> 8, v = (v0 + qs * m) >> 8, g;
-                    if ((uint32_t)u >= PALM_W || (uint32_t)v >= PALM_H)
-                        continue;
-                    g = PALM[(v * PALM_W + u) >> 1];
-                    g = u & 1 ? g & 15 : g >> 4;
-                    if (g)
-                        a++, sum += g;
+            for (X1 = X1 > 239 ? 239 : X1; X <= X1; X += 1 + two, u += q * (1 + two)) {
+                uint32_t U = (uint32_t)(u >> 8), g;
+                if (U < PALM_W && (g = U & 1u ? row[U >> 1] & 15u : row[U >> 1] >> 4) != 0u) {
+                    p[X] = swap16(ramp[g]);
+                    if (two && X < 239)
+                        p[X + 1] = p[X];
                 }
-            if (a == 1 && n == 1)
-                cv_rect(xx, yy, 1 + two, 1, ramp[sum]);
-            else if (a)
-                jg_blend(xx, yy, ramp[sum / a], a * 256 / (n * n));
+            }
+            continue;
+        }
+        {                                           /* smaller than the picture: the mean of its points */
+            const uint8_t *row[3];
+            int32_t rows = 0, m, u0;
+            for (m = 0; m < n; m++) {
+                int32_t v = (v0 + qs * m) >> 8;
+                if ((uint32_t)v < PALM_H)
+                    row[rows++] = PALM + v * PALM_W / 2;
+            }
+            dx = -rx < -(cx >> 4) ? -(cx >> 4) : -rx, u0 = dx * q + PALM_X * 256 + stir + qs / 2;
+            for (; rows && dx <= rx && (cx >> 4) + dx < 240; dx++, u0 += q) {
+                int32_t a = 0, sum = 0, o, u = u0;
+                for (o = 0; o < n; o++, u += qs) {
+                    uint32_t U = (uint32_t)(u >> 8), sh = U & 1u ? 0u : 4u, g;
+                    if (U < PALM_W)
+                        for (m = 0; m < rows; m++)
+                            if ((g = (uint32_t)row[m][U >> 1] >> sh & 15u) != 0u)
+                                a++, sum += (int32_t)g;
+                }
+                if (a)
+                    jg_blend((cx >> 4) + dx, yy, ramp[sum / a], a * 256 / (n * n));
+            }
         }
     }
 }
@@ -315,7 +334,7 @@ UI_SMALL static void vj_route(void)
     if (!rt_lite)
         vis_glow(sun, 82, 84, TE_COL[0], 130 + vs.kick / 3);
     vj_sun(sun, 80, 37, 0);
-    for (k = 0; k < 2u; k++)                        /* two ranges sliding as the road turns */
+    for (k = 0; k < 2u && RT_H - 24 + cv_oy < (int32_t)cv_h; k++)      /* two ranges sliding as the road turns */
         for (x = 0; x < 240; x++) {
             uint32_t u = (uint32_t)(x - bx * (int32_t)(k + 1u) / 2 + 2048);
             int32_t h = (k ? 5 : 13) + vj_wave(u * 7u + k * 300u, k ? 5 : 8) + vj_wave(u * 19u, 4) + vj_wave(u * 53u, 1);

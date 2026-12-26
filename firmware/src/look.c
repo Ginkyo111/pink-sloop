@@ -25,13 +25,18 @@ static void vj_row(int32_t x, int32_t y, int32_t w, uint16_t a, uint16_t b, int3
     for (i = 0; i < 4; i++)
         c[i] = swap16(vj_dmix(a, b, k, i, y));
     p = cv_px + (uint32_t)yy * cv_w;
-    for (; x < x1; x++)
-        p[x] = c[x & 3];
+    if ((x & 1) && x < x1)
+        p[x] = c[x & 3], x++;
+    for (p += x; x + 1 < x1; x += 2, p += 2)        /* (two points at a time) */
+        *(uint32_t *)(void *)p = c[x & 3] | (uint32_t)c[(x & 3) + 1] << 16;
+    if (x < x1)
+        *p = c[x & 3];
 }
 /* a soft round glow: full in the middle (k, 0..256), nothing at its edge */
-UI_SMALL static void vis_glow(int32_t cx, int32_t cy, int32_t r, uint16_t c, int32_t k)
+static void vis_glow(int32_t cx, int32_t cy, int32_t r, uint16_t c, int32_t k)
 {
     int32_t x, y, rr = r * r + 1, ik;
+    uint32_t B = (c | (uint32_t)c << 16) & 0x07E0F81Fu;
     if (k <= 0 || cy + r + cv_oy < 0 || cy - r + cv_oy >= (int32_t)cv_h)
         return;
     ik = (k << 14) / rr;
@@ -43,13 +48,18 @@ UI_SMALL static void vis_glow(int32_t cx, int32_t cy, int32_t r, uint16_t c, int
             continue;
         p = cv_px + (uint32_t)yy * cv_w;
         if (cx + x1 >= (int32_t)cv_w) x1 = (int32_t)cv_w - 1 - cx;
-        for (x = cx - r < 0 ? -cx : -r; x <= x1; x++) {
-            int32_t d = x * x + y * y, a;
-            if (d >= rr)
-                continue;
-            a = ((ik * (rr - d) >> 14) + b4[(cx + x) & 3]) >> 3;
-            if (a > 0)
-                p[cx + x] = swap16(jg_fast(swap16(p[cx + x]), c, a > 32 ? 32u : (uint32_t)a));
+        x = cx - r < 0 ? -cx : -r;
+        for (; x <= x1 && x < 0 && x * x + y * y >= rr;)      /* (from edge to edge) */
+            x++;
+        int32_t e = rr - x * x - y * y, g = ik * e;             /* how far inside, and that times ik: by differences */
+        for (p += cx + x; x <= x1 && e > 0; e -= 2 * x + 1, g -= ik * (2 * x + 1), x++, p++) {
+            int32_t a = ((g >> 14) + b4[(cx + x) & 3]) >> 3;
+            if (a > 0) {
+                uint32_t A = swap16(*p);
+                A = (A | A << 16) & 0x07E0F81Fu;
+                A = (A + (((B - A) * (a > 32 ? 32u : (uint32_t)a)) >> 5)) & 0x07E0F81Fu;
+                *p = swap16((uint16_t)(A | A >> 16));
+            }
         }
     }
 }

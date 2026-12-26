@@ -45,7 +45,7 @@ UI_SMALL static void splash_frame(uint32_t t)
         for (y0 = 0; y0 < 6u * PAN_ROWS; y0 += PAN_ROWS) {
             cv_begin(240, PAN_ROWS, 0);
             cv_oy = -(int32_t)(y0 + 43u);               /* (43 rows higher than in the visualiser) */
-            vis_panther(nod);
+            vis_panther(nod, 0);
             cv_oy = 0;
             if (y0 == 150u) {
                 cv_rect(0, 19, 240, 11, 0);

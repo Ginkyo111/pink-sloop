@@ -27,7 +27,7 @@ static void jg_blend(int32_t x, int32_t y, uint16_t c, int32_t k)
         c = jg_fast(swap16(cv_px[(uint32_t)y * cv_w + (uint32_t)x]), c, (uint32_t)(k + 4) >> 3);
     cv_px[(uint32_t)y * cv_w + (uint32_t)x] = swap16(c);
 }
-UI_SMALL static uint32_t jg_isqrt(uint32_t v)
+static uint32_t jg_isqrt(uint32_t v)
 {
     uint32_t r = 0, b = 1u << 30;
     while (b > v) b >>= 2;
@@ -37,7 +37,7 @@ UI_SMALL static uint32_t jg_isqrt(uint32_t v)
     return r;
 }
 /* an ellipse, centre and radii in 1/16 px, turned by ang (1024 a turn); edges blended */
-UI_SMALL static void jg_oval(int32_t cx, int32_t cy, int32_t rx, int32_t ry, uint32_t ang, uint16_t c)
+static void jg_oval(int32_t cx, int32_t cy, int32_t rx, int32_t ry, uint32_t ang, uint16_t c)
 {
     int32_t R = (rx > ry ? rx : ry) / 16 + 1, x, y, cs = jg_cos(ang) >> 7, sn = jg_sin(ang) >> 7;
     int32_t m = rx < ry ? rx : ry;
@@ -84,7 +84,7 @@ UI_SMALL static void jg_oval(int32_t cx, int32_t cy, int32_t rx, int32_t ry, uin
 }
 UI_SMALL static void jg_dot(int32_t x, int32_t y, int32_t r16, uint16_t c) { jg_oval(x * 16, y * 16, r16, r16, 0, c); }
 /* a thick soft line with round ends (1/16 px), in one pass: each point's distance to the segment */
-UI_SMALL static void jg_line(int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t r, uint16_t c)
+static void jg_line(int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t r, uint16_t c)
 {
     int32_t dx = x1 - x0, dy = y1 - y0, n = (int32_t)jg_isqrt((uint32_t)(dx * dx + dy * dy)), ux = 4096, uy = 0, x, y;
     int32_t m = r + 8, bx0 = ((x0 < x1 ? x0 : x1) - m) >> 4, bx1 = ((x0 > x1 ? x0 : x1) + m) >> 4;

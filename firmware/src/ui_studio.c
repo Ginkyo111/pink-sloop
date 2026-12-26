@@ -422,7 +422,7 @@ UI_SMALL static uint32_t step_force(const track_t *t, uint32_t p)
 }
 UI_SMALL static void studio_tracks_draw(void)
 {
-    static uint32_t head, rows[NTRK], footer;
+    static uint32_t head, rows[NTRK], tops[NTRK], footer;
     uint32_t i, j;
     int32_t sect = song.playing && live_sec >= 0 ? live_sec : (int32_t)song.g[G_SLOT] - 1;   /* (2.7.2) the section playing */
     te_header("tracks", TE_G3, &head, sect);
@@ -447,11 +447,18 @@ UI_SMALL static void studio_tracks_draw(void)
         for (j = 0; j < len; j++) h = h * 31u + step_force(t, j);
         if (!ui.force && h == rows[i]) continue;
         rows[i] = h;
+        /* its name's rows: drawn and sent only if they change (a step going by leaves them) */
+        h = studio_hash(selected + silent * 997u + rec * 1999u + solo * 4999u + cv_glow * 9001u, b);
+        h = studio_hash(h, e);
+        uint32_t low = !ui.force && i != TRK_DRUM && h == tops[i] ? 20u : 0u;      /* (the drum sticks reach above their tile) */
+        tops[i] = h;
         cv_begin(240, 36, C_BLACK);
         trk_card(i, 1, 1, selected);
         trk_tile(i, 4, 3, selected);                   /* the track tile */
-        cv_text(36, 3, &FONT_S, b, selected ? C_WHITE : TE_G4);
-        if ((selected || i == TRK_DRUM) && 36 + text_w(&FONT_S, b) + 6 + text_w(&FONT_S, e) < 198)      /* (its engine: the selected one's; the drums say so) */
+        if (!low)
+            cv_text(36, 3, &FONT_S, b, selected ? C_WHITE : TE_G4);
+        if (low) {
+        } else if ((selected || i == TRK_DRUM) && 36 + text_w(&FONT_S, b) + 6 + text_w(&FONT_S, e) < 198)      /* (its engine: the selected one's; the drums say so) */
             cv_text(36 + text_w(&FONT_S, b) + 6, 3, &FONT_S, e, selected ? col : TE_G3);
         if (rec) {
             cv_tile(200, 3, 35, 16, TE_RED);
@@ -482,7 +489,7 @@ UI_SMALL static void studio_tracks_draw(void)
         cv_card(200, 22, 34, 6, 3, TE_G1);     /* the level */
         if (!silent)
             cv_card(200, 22, 6 + (int32_t)level * 28 / 127, 6, 3, selected ? col : TE_G3);
-        cv_blit(0, 40 + i * 36);
+        cv_blit_from(0, 40 + i * 36, low);
     }
     for (i = 0; i < NTRK; i++) {                       /* the pictures: only their tile is drawn again */
         uint32_t hit = (art_hit >> i) & 1u;
