@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* Shared scene application for firmware and host audio integration tests. */
-static uint32_t arrangement_ready(void)
+UI_SMALL static uint32_t arrangement_ready(void)
 {
     uint32_t i, ready = 0;
     for (i = 0; i < ARR_SCENES; i++)
@@ -28,7 +28,7 @@ static uint32_t section_bars(uint32_t s)
 /* Called only at an audio-block boundary, after validation of all slots at
  * start. The song keeps one tempo and global FX across every section (only the drum
  * level and reverb come from it). */
-static void arrangement_apply(uint32_t scene)
+UI_SMALL static void arrangement_apply(uint32_t scene)
 {
     uint32_t k;
     for (k = 0; k < NTRK; k++) {

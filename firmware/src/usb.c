@@ -261,7 +261,7 @@ static const uint8_t DEV_DESC_PLAIN[18] = {18, 1, 0x10, 0x01, 0, 0, 0, 64, 0x09,
                                            0x00 + 0x10 * (FELUCCA_UAC + FELUCCA_UAC_48K) + UAC_BCD_AS, 0x03, 1, 2, 0, 1};
 #define CFG_PLAIN_LEN (CFG_LEN - 74)                    /* without the audio IAD (8) and the CDC block (66) */
 static uint8_t cfg_plain[CFG_PLAIN_LEN];
-static const uint8_t *cfg_plain_get(void)
+UI_SMALL static const uint8_t *cfg_plain_get(void)
 {
     if (!cfg_plain[0]) {
         memcpy(cfg_plain, CFG_DESC, 9);
@@ -299,7 +299,7 @@ static const uint8_t STR2[] = {16, 3, 'F', 0, 'e', 0, 'l', 0, 'u', 0, 'c', 0, 'c
  * The copies are made from the descriptors above (CDC or not) when the host asks for them. */
 static uint8_t usb_rate_mode;
 static uint8_t dev_rate[18], cfg_rate[CFG_LEN];
-static void rate_desc(const uint8_t **d, uint16_t *l, int cfg)
+UI_SMALL static void rate_desc(const uint8_t **d, uint16_t *l, int cfg)
 {
     const uint8_t *src = *d;
     uint32_t n = *l, off, k = 0;
@@ -337,7 +337,7 @@ static void rate_desc(const uint8_t **d, uint16_t *l, int cfg)
 }
 static int usb_rate_now(void) { return usb_rate_mode; }   /* (the menu: what this start offers) */
 #else
-static void rate_desc(const uint8_t **d, uint16_t *l, int cfg) { (void)d, (void)l, (void)cfg; }
+UI_SMALL static void rate_desc(const uint8_t **d, uint16_t *l, int cfg) { (void)d, (void)l, (void)cfg; }
 static int usb_rate_now(void) { return 0; }
 #endif
 
@@ -428,7 +428,7 @@ static void uac_ep4_reset(void)                         /* drop a queued packet;
     sie_wr(S_TXCSR2, 0x40);                             /* ISO */
 }
 
-static void uac_stream(uint32_t alt)                    /* SET_INTERFACE, configuration, bus reset */
+UI_SMALL static void uac_stream(uint32_t alt)                    /* SET_INTERFACE, configuration, bus reset */
 {
     uac.go = 0;                                         /* the next render primes the ring again */
     uac.flowing = 0;                                    /* ... once the host has taken a packet */
@@ -451,7 +451,7 @@ static void uac_stream(uint32_t alt)                    /* SET_INTERFACE, config
 /* SET_CUR sampling frequency (any time: before or after SET_INTERFACE; a bus reset or a new configuration go
  * back to 44.1). 48 kHz when built with it and asked for (the nearer of the two), else 44.1. A change restarts
  * the stream: silence packets until the next render primes the ring at the new rate. */
-static void uac_rate_set(uint32_t hz)
+UI_SMALL static void uac_rate_set(uint32_t hz)
 {
     uint8_t r48 = (uint8_t)(FELUCCA_UAC_48K && hz >= (UAC_RATE + 48000u) / 2u);
 #if FELUCCA_UAC_48K
@@ -541,7 +541,7 @@ static void e0_send(const uint8_t *p, uint16_t len, uint16_t wlen)
     e0_chunk();
 }
 
-static void ep0_service(void)
+UI_SMALL static void ep0_service(void)
 {
     static const uint8_t zero2[2];
     uint32_t csr, i;
@@ -749,7 +749,7 @@ stall:
 }
 
 /* SysEx assembly: only short commands matter here */
-static void sysex_byte(uint8_t b)
+UI_SMALL static void sysex_byte(uint8_t b)
 {
     static const uint8_t UBOOT_KEY[6] = {0xF0, 0x22, 0x24, 0x35, 0x7D, 0xF7};
     if (b >= 0xF8u)
@@ -805,7 +805,7 @@ static void sysex_byte(uint8_t b)
 /* one USB-MIDI event packet: SysEx bytes to sysex_byte, channel voice messages and the clock /
  * transport realtime ones to the MIDI ring; a malformed packet (status not matching its CIN, a data
  * byte with bit 7) is ignored (after Felucca 1.0) */
-static void midi_in_event(uint32_t pkt)
+UI_SMALL static void midi_in_event(uint32_t pkt)
 {
     uint32_t cin = pkt & 15u, st = (pkt >> 8) & 0xFFu;
     if (cin >= 4u && cin <= 7u) {                      /* SysEx */
@@ -1344,7 +1344,7 @@ static void usb_poll(void)                              /* TIMER5 ISR, 2 kHz */
 #endif
 }
 
-static void usb_start(void)                             /* boot, or main-loop retry while usb.up == 0 */
+UI_SMALL static void usb_start(void)                             /* boot, or main-loop retry while usb.up == 0 */
 {
     usb.timeouts = 0;
     fm1_usb_reset();                                    /* reset whatever the ROM left */
@@ -1363,7 +1363,7 @@ static void usb_start(void)                             /* boot, or main-loop re
 /* Powered on without a cable, the SIE does not answer and usb_start leaves
  * USB off: retry once a second from the main loop so a cable plugged in
  * later still enumerates. */
-static void usb_retry(uint32_t now_ms)
+UI_SMALL static void usb_retry(uint32_t now_ms)
 {
     static uint32_t t;
     if (usb.up || usb.detached || now_ms - t < 1000u)
@@ -1373,7 +1373,7 @@ static void usb_retry(uint32_t now_ms)
     usb_start();
 }
 
-static void usb_detach(void)
+UI_SMALL static void usb_detach(void)
 {
     usb.detached = 1;
     usb.up = 0;

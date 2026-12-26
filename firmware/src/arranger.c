@@ -8,7 +8,7 @@ static uint8_t arrangement_enabled;
 static uint32_t arrangement_ready(void);              /* project.c */
 static void arrangement_apply(uint32_t scene);         /* project.c */
 
-static int arrangement_start(void)
+UI_SMALL static int arrangement_start(void)
 {
     int scene;
     if (!arrangement_enabled) return 1;

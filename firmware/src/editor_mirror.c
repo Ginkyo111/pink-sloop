@@ -17,7 +17,7 @@ UI_SMALL static void ed_mirror(const uint8_t *a)
         return;
     }
     if (op == 5u) {                                         /* the keys held from afar, a column each; let go with the picture */
-        for (i = 0; i < FM1_NCOL && mr_on == 1u; i++)
+        for (i = 0; i < FM1_NCOL; i++)
             fm1_far[i] = a[1u + i];
         return;
     }

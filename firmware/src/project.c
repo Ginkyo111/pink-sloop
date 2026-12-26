@@ -780,7 +780,7 @@ _Static_assert(__builtin_offsetof(persist_t, arrangement) == 48u && sizeof(arr_c
 #endif
 #if FELUCCA_FLASH
 static persist_t persist_saved;
-static void dsu_boot(void);
+UI_SMALL static void dsu_boot(void);
 #endif
 
 UI_SMALL static void persist_boot(void)                    /* before settings_init / panel_init */
@@ -985,7 +985,7 @@ UI_SMALL static int settings_write(const persist_t *p)
     memcpy(midi_saved, mp, sizeof midi_saved);
     return 0;
 }
-static void dsu_boot(void)                          /* the SYN kits (and the MIDI part) from the settings object, else */
+UI_SMALL static void dsu_boot(void)                          /* the SYN kits (and the MIDI part) from the settings object, else */
 {                                                   /* the defaults */
     st_hdr_t h;
     uint32_t len = sizeof(persist_t) + sizeof(dsu_bank_t), k;
