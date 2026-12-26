@@ -338,19 +338,19 @@ UI_SMALL static void vis_spots(void)
     for (t = 0; t < 4; t++) {
         int32_t l = vs.lvl[t] > 1000 ? 1000 : vs.lvl[t], reach = 80 + l * 150 / 1000, x0 = 30 + t * 60;
         int32_t lean = 36 - t * 24 + (jg_sin(vis_beat_q8() + (uint32_t)t * 256u) * 16 >> 15);     /* (a sweep in four beats) */
-        uint16_t c = jg_mix(TE_COL[t], VJ_WHITE, 70 + vs.flash[t] * 8);
+        uint16_t c = jg_mix(TE_COL[t], VJ_WHITE, 16 + vs.flash[t] * 5);
         for (y = 0; y < (int32_t)cv_h; y++) {
             int32_t Y = y - cv_oy, m = x0 * 16 + 8 + lean * (Y - 3) / 8, w, k, fall;     /* the middle, 1/16 points: it hangs from row 3 */
             if (Y >= 3 && Y < 19) {                 /* the lamp: its hook, its body lit from the left, its rim, the glass */
                 int32_t h = Y < 6 ? 1 : Y < 8 ? 4 : Y < 15 ? 5 : Y < 17 ? 7 : 6, a = m >> 4;
-                cv_rect(a - h, Y, 2 * h + 1, 1, Y < 17 ? RGB(74, 70, 84) : jg_mix(TE_COL[t], VJ_WHITE, l * 230 / 1000));
+                cv_rect(a - h, Y, 2 * h + 1, 1, Y < 17 ? RGB(74, 70, 84) : jg_mix(TE_COL[t], VJ_WHITE, l * 170 / 1000));
                 if (Y >= 6 && Y < 17)
                     cv_rect(a - h, Y, 2, 1, RGB(150, 146, 160));
             }
             d = Y - 19;                             /* rows under the glass; the beam's half width */
             if (d < 0 || d >= reach || l < 20)
                 continue;
-            w = 112 + d * 10, k = 131072 / w, fall = (reach - d) * (110 + l * 110 / 1000) / reach;
+            w = 112 + d * 10, k = 131072 / w, fall = (reach - d) * (136 + l * 120 / 1000) / reach;
             fall = fall * (fall + 50) >> 8;
             for (x = clamp((m - w) >> 4, 0, 239); x <= clamp((m + w) >> 4, 0, 239); x++) {
                 int32_t q = x * 16 + 8 - m, a = (w - (q < 0 ? -q : q)) * k >> 8;  /* (soft sides) */

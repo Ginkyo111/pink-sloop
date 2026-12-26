@@ -33,8 +33,8 @@ def piano(d):
     for x in (8, 16): box(d, x - .6, 3.5, x + .6, 20.5, 0, 0)
     for x in (8, 16): box(d, x - 2.6, 2, x + 2.6, 13.5, 1.2, 0)
 def notes(d):
-    for x, y in ((6, 19), (18, 17)): d.ellipse(P(x - 4.5, y - 3.3, x + 3, y + 3.3), fill=255)
-    line(d, [(8, 18), (8, 6)]); line(d, [(20, 16), (20, 4)]); poly(d, [(7, 4.5), (21, 2.5), (21, 7.5), (7, 9.5)])
+    for x in (1, 9, 17): box(d, x, 10 + 3 * (x == 9), x + 6, 23, 1.5)      # three keys, the middle one down and shining
+    line(d, [(12, 1.5), (12, 8.5)]); line(d, [(6.5, 3), (8, 6.5)]); line(d, [(17.5, 3), (16, 6.5)])
 def lowcut(d):
     line(d, [(2, 21), (6, 19), (11, 8), (14, 5.5), (22, 5)], 2.6)
 def usb(d):

@@ -189,11 +189,11 @@ UI_SMALL static uint32_t head_sig(void)
     return song.playing * 3u + (song.playing ? (TSEL->seq_idx / 4u) * 7919u : 0u) + arrangement_enabled * 5u + song.rec * 1999u +
            song.sel * 13131u + (uint32_t)batt_shown() * 7777u + (usb.config && !usb.suspended) * 99991u;
 }
-/* the tracks' pictures (TRK_ART), small, a bit a point, 15 x 13: bars, a wave, notes, the drum */
+/* the tracks' pictures (TRK_ART), small, a bit a point, 15 x 13: bars, a wave, a record, the drum */
 static const uint16_t HEAD_ART[4][13] = {
     {0x0700, 0x0700, 0x0700, 0x0770, 0x0770, 0x0770, 0x7770, 0x7770, 0x7777, 0x7777, 0x7777, 0x7777, 0x7777},
     {0x0000, 0x1C00, 0x3E00, 0x3600, 0x6300, 0x6303, 0x6303, 0x0303, 0x0186, 0x0186, 0x00DC, 0x00F8, 0x0070},
-    {0x07FF, 0x07FF, 0x0603, 0x0603, 0x0603, 0x0603, 0x0603, 0x0603, 0x3E1F, 0x7E3F, 0x7E3F, 0x3C1E, 0x0000},
+    {0x03E0, 0x0FF8, 0x1E34, 0x19CC, 0x3BEE, 0x3776, 0x3636, 0x3776, 0x3BEE, 0x19CC, 0x163C, 0x0FF8, 0x03E0},
     {0x6003, 0x3006, 0x180C, 0x0C18, 0x0FF8, 0x3FFE, 0x0FF8, 0x6003, 0x780F, 0x7FFF, 0x7FFF, 0x3FFE, 0x0FF8}};
 UI_SMALL static void head_bar(char tile, uint16_t tc)
 {
@@ -273,11 +273,11 @@ UI_SMALL static void swing_str(char *b, int32_t v)            /* 0 straight .. 1
 }
 
 #include "art.h"
-/* one plain picture a track, whatever its sound: level bars, a wave, notes, and the drum on the drum track */
-static const uint8_t TRK_ART[4] = {ART_PIANO, ART_WAVE, ART_NOTES, ART_DRUM};   /* (track 1: bars, below) */
+/* one plain picture a track, whatever its sound: level bars, a wave, a record, and the drum on the drum track */
+static const uint8_t TRK_ART[4] = {ART_PIANO, ART_WAVE, 0, ART_DRUM};   /* (track 1: bars, track 3: the record, below) */
 
 #define ART_FRAMES 12u                     /* a note's animation, in UI frames */
-static uint8_t art_left[4];
+static uint8_t art_left[4], disc_ang;
 static uint8_t stick_left[2], stick_hand;  /* the drum's two sticks: each one's strike, in UI frames; which one strikes next */
 
 /* the drum: the sticks strike its head in turn, one a hit, bounce up and come back to rest; the head rings */
@@ -304,7 +304,7 @@ UI_SMALL static void trk_drum(int32_t x, int32_t y, uint16_t fg, uint16_t bg)
     }
 }
 /* track i's tile at x, y, moving while a note of it is fresh: the bars rise, the wave runs (more
- * periods for higher notes), the notes jump, the drum is struck */
+ * periods for higher notes), the record turns, the drum is struck */
 UI_SMALL static void trk_tile(uint32_t i, int32_t x, int32_t y, int selected)
 {
     static const int8_t SIN[16] = {0, 3, 6, 7, 8, 7, 6, 3, 0, -3, -6, -7, -8, -7, -6, -3};
@@ -318,6 +318,18 @@ UI_SMALL static void trk_tile(uint32_t i, int32_t x, int32_t y, int selected)
             int32_t h = REST[k] + (top - REST[k]) * (int32_t)a / (int32_t)ART_FRAMES;
             cv_card(x + 3 + (int32_t)k * 5 + (int32_t)k / 2, y + 26 - h, 4, h, 2, fg);
         }
+        return;
+    }
+    if (i == 2u) {                                     /* a record: a note turns it, faster for higher ones, then it slows down */
+        int32_t cx = (x + 13) * 16, cy = (y + 15) * 16, q;
+        uint16_t shine = jg_mix(fg, bg, selected ? 110 : 150);
+        disc_ang = (uint8_t)(disc_ang + a * (3u + note % 12u / 3u) / 3u);
+        jg_oval(cx, cy, 184, 184, 0, fg);
+        for (q = 0; q < 6; q++) {                       /* its shine, two wedges */
+            uint32_t n = (uint32_t)disc_ang * 4u + (uint32_t)(q >> 1) * 40u + (q & 1 ? 512u : 0u);
+            jg_line(cx + (jg_cos(n) * 78 >> 15), cy + (jg_sin(n) * 78 >> 15), cx + (jg_cos(n) * 160 >> 15), cy + (jg_sin(n) * 160 >> 15), 13, shine);
+        }
+        jg_oval(cx, cy, 74 + (int32_t)a, 74 + (int32_t)a, 0, bg), jg_oval(cx, cy, 50 + (int32_t)a, 50 + (int32_t)a, 0, fg), jg_oval(cx, cy, 18, 18, 0, bg);     /* the label swells */
         return;
     }
     if (a && kind == ART_WAVE) {
@@ -336,14 +348,11 @@ UI_SMALL static void trk_tile(uint32_t i, int32_t x, int32_t y, int selected)
         return;
     }
     {
-        int32_t dx = 0, dy = 0, fade = (int32_t)a;
         if (kind == ART_DRUM) {
             trk_drum(x, y, fg, bg);
             return;
         }
-        if (a && kind == ART_NOTES)               /* they jump, higher for higher notes */
-            dy = -(int32_t)((note % 12u) / 3u + 2u) * fade / (int32_t)ART_FRAMES;
-        art_draw(kind, x + 1 + dx, y + 3 + dy, fg, bg);
+        art_draw(kind, x + 1, y + 3, fg, bg);
     }
 }
 
