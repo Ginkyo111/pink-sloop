@@ -874,9 +874,9 @@ int main(int argc, char **argv)
             ui.menu = 0; go_home(); ui.force = 1; frame(); frame(); ppm("tracks-theme");   /* (a page in the theme) */
             open_family(FAM_EDIT); ui.force = 1; frame(); frame(); ppm("edit-theme");
             studio_open(SC_SONG); ui.force = 1; frame(); frame(); ppm("song-theme");
-            check(PAGES[ui.page].scope == SC_SONG && swap16(screen[179 * 240 + 10]) == th.trk[0] &&
-                  swap16(screen[179 * 240 + 190]) == th.trk[3],
-                  "theme (2.7.2): the SONG screen's sections in the theme's track colours");
+            check(PAGES[ui.page].scope == SC_SONG && swap16(screen[179 * 240 + 10]) == MIX_COL[0] &&
+                  swap16(screen[179 * 240 + 190]) == MIX_COL[3],
+                  "theme (2.7.2): the SONG screen's sections in the mix's colours, no track's");
             go_home();
             {   /* a light theme (the editor's Light <-> dark on GREEN: the five the other way, white, a black accent):
                  * the same pages, to look at (build/host/*-light.ppm) */
