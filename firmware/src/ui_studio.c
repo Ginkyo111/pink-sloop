@@ -469,9 +469,10 @@ UI_SMALL static void studio_tracks_draw(void)
                 int32_t sx = 36 + (int32_t)j * 10, at = song.playing && p == pos;
                 if (on)                                 /* (the beats stand out) */
                     cv_card(sx, 21, 8, 9, 2, cv_ground(jg_mix(pal_bg, col, j & 3u ? 40 : 76)));
-                if (on == 2u)                           /* a note: low if soft, whitened if hard */
-                    cv_card(sx, f < 2u ? 25 : 21, 8, f < 2u ? 5 : 9, 2, silent ? TE_G3 : at ? C_WHITE : f > 2u ? jg_mix(col, C_WHITE, 120)
-                                                                              : selected || i == TRK_DRUM ? col : jg_mix(dim, col, 220));
+                if (on == 2u)                           /* a note: low if soft, whitened if hard; all lighter as the loop starts */
+                    cv_card(sx, f < 2u ? 25 : 21, 8, f < 2u ? 5 : 9, 2, jg_mix(silent ? TE_G3 : at ? C_WHITE : f > 2u ? jg_mix(col, C_WHITE, 120)
+                                                                              : selected || i == TRK_DRUM ? col : jg_mix(dim, col, 220),
+                                                                              C_WHITE, song.playing && pos < 3u ? 165 - (int32_t)pos * 55 : 0));
                 if (at)
                     cv_rect(sx, 32, 8, 2, C_WHITE);
             }

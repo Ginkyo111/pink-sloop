@@ -4,6 +4,7 @@
 
   tools/pack_data.py [build/gen/felucca_packed.h]
 """
+import lzma
 import re
 import sys
 from pathlib import Path
@@ -12,46 +13,16 @@ SRC = Path(__file__).resolve().parents[1]
 GEN = SRC / "build" / "gen"
 
 
+FILTERS = [{"id": lzma.FILTER_LZMA1, "preset": 9 | lzma.PRESET_EXTREME, "lc": 0, "lp": 0, "pb": 0, "nice_len": 273}]
+
+
 def pack(d):
-    """the shortest sequence of runs and copies (firmware/src/pack.c has the format)"""
-    n, seen = len(d), {}
-    cost, step, cand = [0] * (n + 1), [None] * n, []
-    for i in range(n):
-        k = bytes(d[i:i + 3])
-        cand.append(seen.setdefault(k, [])[-200:] if len(k) == 3 else [])
-        if len(k) == 3:
-            seen[k].append(i)
-    for i in range(n - 1, -1, -1):
-        cost[i], r = min((1 + r + cost[i + r], r) for r in range(1, min(128, n - i) + 1))
-        step[i] = (r, 0)
-        for p in cand[i]:
-            m = 3
-            while m < 130 and i + m < n and d[p + m] == d[i + m]:
-                m += 1
-            for q in range(3, m + 1):
-                if 3 + cost[i + q] < cost[i]:
-                    cost[i], step[i] = 3 + cost[i + q], (q, i - p)
-    out, i = bytearray(), 0
-    while i < n:
-        r, o = step[i]
-        out += bytes([r - 1]) + d[i:i + r] if not o else bytes([r + 125, (o - 1) & 255, (o - 1) >> 8])
-        i += r
-    return bytes(out)
+    """raw LZMA (firmware/src/pack.c unpacks it)"""
+    return lzma.compress(d, lzma.FORMAT_RAW, filters=FILTERS)
 
 
 def unpack(s):
-    out, i = bytearray(), 0
-    while i < len(s):
-        c = s[i]
-        if c < 128:
-            out += s[i + 1:i + 2 + c]
-            i += c + 2
-        else:
-            o = s[i + 1] + s[i + 2] * 256 + 1
-            for _ in range(c - 125):
-                out.append(out[-o])
-            i += 3
-    return bytes(out)
+    return lzma.decompress(s, lzma.FORMAT_RAW, filters=FILTERS)
 
 
 def numbers(path, name):

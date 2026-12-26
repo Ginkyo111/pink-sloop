@@ -208,7 +208,7 @@ UI_SMALL static void fm1_main(void)
     int32_t knob = 512 * 16;
     uint32_t healthy_since;
 #if FELUCCA_PACK
-    pack_open();                                        /* the drum kits, the pictures (before the settings: SYN kits) */
+    pack_open(cv_px);                                        /* the drum kits, the pictures (before the settings: SYN kits) */
 #endif
     persist_boot();
 #if FELUCCA_OTA
