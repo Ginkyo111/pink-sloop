@@ -1,0 +1,205 @@
+// SPDX-License-Identifier: GPL-3.0-only
+package io.github.ginkyo111.pinksloop;
+
+import android.Manifest;
+import android.annotation.SuppressLint;
+import android.content.Context;
+import android.media.AudioAttributes;
+import android.media.AudioDeviceInfo;
+import android.media.AudioFormat;
+import android.media.AudioManager;
+import android.media.AudioRecord;
+import android.media.AudioTrack;
+import android.media.MediaRecorder;
+import android.os.Build;
+import android.os.Process;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.PermissionState;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
+
+/**
+ * The real FM-1's sound (its USB audio input) on the phone's speaker, or on what is connected to the phone, while the
+ * FM-1 goes on playing on its own. Never the phone's microphone: silent until the input is known to be the USB one.
+ */
+@CapacitorPlugin(name = "Son", permissions = @Permission(strings = {Manifest.permission.RECORD_AUDIO}, alias = "son"))
+public class SonPlugin extends Plugin {
+    private static final class Run {
+        volatile boolean go = true, on;
+        volatile String why = "";
+        volatile float peak;
+        volatile int waiting, target, dry, rate;
+        volatile long in, out;
+        volatile double step = 1;
+        Thread thread;
+    }
+    private Run run;
+
+    private static boolean usb(AudioDeviceInfo d) {
+        return d != null && (d.getType() == AudioDeviceInfo.TYPE_USB_DEVICE || d.getType() == AudioDeviceInfo.TYPE_USB_HEADSET || d.getType() == AudioDeviceInfo.TYPE_USB_ACCESSORY);
+    }
+
+    private static AudioDeviceInfo find(AudioManager m, boolean input) {
+        AudioDeviceInfo best = null;
+        for (AudioDeviceInfo d : m.getDevices(input ? AudioManager.GET_DEVICES_INPUTS : AudioManager.GET_DEVICES_OUTPUTS)) {
+            if (!input) { if (d.getType() == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER) return d; continue; }
+            if (!usb(d)) continue;
+            if (String.valueOf(d.getProductName()).matches("(?i).*(felucca|fm-?1|sloop).*")) return d;
+            best = d;
+        }
+        return best;
+    }
+
+    /** {out: "speaker" | "auto"}; {trial: true}: the phone's own input, played silently (the trial in a virtual phone) */
+    @PluginMethod
+    public void start(PluginCall call) {
+        if (getPermissionState("son") != PermissionState.GRANTED) requestPermissionForAlias("son", call, "asked");
+        else begin(call);
+    }
+
+    @PermissionCallback
+    private void asked(PluginCall call) {
+        if (getPermissionState("son") == PermissionState.GRANTED) begin(call);
+        else call.reject("refuse");
+    }
+
+    private synchronized void begin(PluginCall call) {
+        end();
+        boolean speaker = !"auto".equals(call.getString("out")), trial = Boolean.TRUE.equals(call.getBoolean("trial", false));
+        Run r = run = new Run();
+        r.thread = new Thread(() -> {
+            try { relay(r, speaker, trial, call); }
+            catch (Exception e) { r.why = "erreur"; if (r.on) r.on = false; else call.reject(String.valueOf(e.getMessage())); }
+            r.on = false;
+        }, "fm1-son");
+        r.thread.start();
+    }
+
+    private synchronized void end() {
+        Run r = run;
+        run = null;
+        if (r == null) return;
+        r.go = false;
+        try { r.thread.join(1500); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+    }
+
+    @PluginMethod
+    public void stop(PluginCall call) { end(); call.resolve(); }
+
+    @PluginMethod
+    public void state(PluginCall call) {
+        Run r = run;
+        JSObject o = new JSObject();
+        if (r == null) { call.resolve(o.put("on", false).put("why", "")); return; }
+        o.put("on", r.on).put("why", r.why).put("peak", r.peak).put("ms", r.rate == 0 ? 0 : r.waiting * 1000 / r.rate).put("target", r.rate == 0 ? 0 : r.target * 1000 / r.rate)
+            .put("dry", r.dry).put("in", r.in).put("out", r.out).put("step", r.step).put("rate", r.rate);
+        r.peak = 0;
+        call.resolve(o);
+    }
+
+    @Override
+    protected void handleOnDestroy() { end(); }
+
+    @SuppressLint("MissingPermission")
+    private static AudioRecord input(int rate, AudioDeviceInfo from) {
+        int ch = AudioFormat.CHANNEL_IN_STEREO, min = AudioRecord.getMinBufferSize(rate, ch, AudioFormat.ENCODING_PCM_16BIT);
+        int[] sources = Build.VERSION.SDK_INT >= 24
+            ? new int[] {MediaRecorder.AudioSource.UNPROCESSED, MediaRecorder.AudioSource.VOICE_RECOGNITION, MediaRecorder.AudioSource.MIC}
+            : new int[] {MediaRecorder.AudioSource.VOICE_RECOGNITION, MediaRecorder.AudioSource.MIC};
+        for (int s : sources) {
+            AudioRecord a = null;
+            try {
+                a = new AudioRecord(s, rate, ch, AudioFormat.ENCODING_PCM_16BIT, Math.max(min, rate / 5 * 4));
+                if (a.getState() == AudioRecord.STATE_INITIALIZED && (from == null || a.setPreferredDevice(from))) {
+                    a.startRecording();
+                    if (a.getRecordingState() == AudioRecord.RECORDSTATE_RECORDING) return a;
+                }
+            } catch (Exception e) { /* the next one */ }
+            if (a != null) a.release();
+        }
+        return null;
+    }
+
+    private void relay(Run r, boolean speaker, boolean trial, PluginCall call) throws Exception {
+        Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO);
+        AudioManager m = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
+        AudioDeviceInfo from = null;
+        for (int i = 0; !trial && from == null && i < 15 && r.go; i++) {        // (just plugged: its audio comes after its MIDI)
+            from = find(m, true);
+            if (from == null) Thread.sleep(200);
+        }
+        if (from == null && !trial) { call.reject("absente"); return; }
+        int rate = 48000;
+        try { rate = Integer.parseInt(m.getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE)); } catch (Exception e) { /* 48000 */ }
+        if (rate < 44100 || rate > 48000) rate = 48000;
+        AudioRecord rec = null;
+        AudioTrack play = null;
+        try {
+            rec = input(rate, from);
+            if (rec == null) { call.reject("occupee"); return; }
+            int ch = AudioFormat.CHANNEL_OUT_STEREO, min = AudioTrack.getMinBufferSize(rate, ch, AudioFormat.ENCODING_PCM_16BIT);
+            AudioFormat f = new AudioFormat.Builder().setSampleRate(rate).setChannelMask(ch).setEncoding(AudioFormat.ENCODING_PCM_16BIT).build();
+            AudioAttributes at = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build();
+            int bytes = Math.max(min, rate / 4 * 4);                            // room for a quarter of a second; far less waits
+            if (Build.VERSION.SDK_INT >= 26) play = new AudioTrack.Builder().setAudioAttributes(at).setAudioFormat(f).setBufferSizeInBytes(bytes)
+                .setTransferMode(AudioTrack.MODE_STREAM).setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY).build();
+            else play = new AudioTrack(at, f, bytes, AudioTrack.MODE_STREAM, AudioManager.AUDIO_SESSION_ID_GENERATE);
+            if (play.getState() != AudioTrack.STATE_INITIALIZED) { call.reject("sortie"); return; }
+            if (speaker) play.setPreferredDevice(find(m, false));
+            play.setVolume(0);
+            r.rate = rate;
+            int block = rate / 200, most = rate / 8;                            // 5 ms at a time; at most 125 ms waiting
+            Glide g = new Glide(rate * 30 / 1000);
+            short[] in = new short[block * 2], out = new short[2 * (block + block / 100 + 2)], quiet = new short[most * 2];
+            long written = play.write(quiet, 0, g.target * 2) / 2, head = 0;
+            int lastHead = 0, checks = 0, unknown = 0, calm = 0;
+            boolean heard = false, sure = false;
+            play.play();
+            while (r.go) {
+                int n = rec.read(in, 0, in.length) / 2;
+                if (n <= 0) { r.why = "debranchee"; break; }
+                r.in += n;
+                if (checks++ % 10 == 0) {                                       // is it still the USB input?
+                    AudioDeviceInfo now = rec.getRoutedDevice();
+                    if (trial) sure = true;
+                    else if (usb(now)) { sure = true; unknown = 0; }
+                    else if (sure && now != null || ++unknown > (sure ? 4 : 30)) { play.setVolume(0); r.why = sure ? "debranchee" : "occupee"; break; }
+                }
+                if (sure && !heard) { heard = true; if (!trial) play.setVolume(1); r.on = true; call.resolve(new JSObject().put("name", from == null ? "" : String.valueOf(from.getProductName()))); }
+                int h = play.getPlaybackHeadPosition();
+                head += h - lastHead;                                           // (the 32 bits may wrap)
+                lastHead = h;
+                int waiting = (int) (written - head);
+                if (waiting < block / 2) {                                      // dry: a little more kept from now on
+                    r.dry++;
+                    calm = 0;
+                    g.target = Math.min(most * 3 / 4, g.target + rate / 200);
+                    int add = Math.max(0, g.target - Math.max(0, waiting));
+                    written += Math.max(0, play.write(quiet, 0, add * 2) / 2);
+                    g.level = g.target;
+                } else if (waiting > g.target + rate / 20) {                    // far too much (the phone was busy): this block is dropped
+                    if (++calm > 4) { g.level = g.target; continue; }
+                } else calm = 0;
+                g.steer(waiting);
+                float pk = r.peak;
+                for (int i = 0; i < 2 * n; i++) pk = Math.max(pk, Math.abs(in[i]) / 32768f);
+                r.peak = pk;
+                int k = g.run(in, n, out), done = play.write(out, 0, 2 * k);
+                if (done < 0) { r.why = "sortie"; break; }
+                written += done / 2;
+                r.out += done / 2;
+                r.waiting = waiting;
+                r.target = g.target;
+                r.step = g.step;
+            }
+            if (!heard) call.reject(r.why.isEmpty() ? "arret" : r.why);
+        } finally {
+            if (rec != null) { try { rec.stop(); } catch (Exception e) { /* gone */ } rec.release(); }
+            if (play != null) { try { play.pause(); play.flush(); } catch (Exception e) { /* gone */ } play.release(); }
+        }
+    }
+}

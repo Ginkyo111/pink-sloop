@@ -44,7 +44,13 @@ for (let i = 0; i < 600; i++) {
   if (!(await ev('flashing'))) break;
   await sleep(500);
 }
-await sleep(4000); console.log('TRY end', await ev("$('mt').textContent"), '|', await ev(there));
+await sleep(4000);
+const son = (m, o) => ev(`Capacitor.nativePromise('Son','${m}',${JSON.stringify(o || {})}).then(JSON.stringify,e=>'refused: '+e.message)`);
+console.log('TRY sound, no USB', await son('start', { out: 'speaker' }));
+console.log('TRY sound, trial', await son('start', { out: 'speaker', trial: true }));
+for (let i = 0; i < 4; i++) { await sleep(3000); console.log('TRY sound', await son('state')); }
+await son('stop'); console.log('TRY sound, stopped', await son('state'));
+console.log('TRY end', await ev("$('mt').textContent"), '|', await ev(there));
 execSync('adb exec-out screencap -p > try-2.png');
 await ev("$('mi').click()"); await sleep(5000);                 // the phone's own file list opens
 console.log('TRY files', sh('dumpsys activity activities | grep -m1 -E "topResumedActivity|ResumedActivity"'));

@@ -10,3 +10,5 @@ The firmware's own code (`firmware/src`) built as WebAssembly, in a page that lo
 - The app looks at the releases each time it opens: newer pages (`www-1.zip` of `apk-N`) replace its own, and its firmware panel writes a `build-N` to an FM-1 over USB MIDI, with the web installer's code (`web/fm1ota.js`). `android/fake/` is a make-believe FM-1 for the trial, never released.
 
 GPL-3.0, as the firmware. Not affiliated with M-VAVE; FM-1 and M-VAVE are their owner's marks.
+
+In the app, `SonPlugin.java` plays the real FM-1 (its USB audio input) on the phone's speaker, or on what is connected to the phone, while the FM-1 goes on playing on its own; `Glide.java` keeps the two clocks together.

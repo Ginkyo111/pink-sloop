@@ -17,5 +17,3 @@ P
 python3 cut.py
 python3 lights.py
 python3 page.py
-python3 lights.py
-python3 page.py

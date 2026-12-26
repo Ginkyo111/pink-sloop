@@ -24,6 +24,26 @@ const api=async p=>{const r=await fetch('https://api.github.com/repos/Ginkyo111/
   if(!r.ok)throw new Error(r.status===403||r.status===429?'GitHub demande de patienter une heure':'GitHub répond '+r.status);return r.json()};
 const nums=async pre=>(await api('git/matching-refs/tags/'+pre)).map(q=>+q.ref.slice(10+pre.length)).filter(n=>n>0).sort((a,b)=>b-a);
 const file=(rel,n)=>{const a=rel.assets.find(a=>a.name===n&&/^sha256:[0-9a-f]{64}$/.test(a.digest||''));return a&&{url:a.browser_download_url,sha256:a.digest.slice(7),size:a.size}};
+/* the real FM-1's sound on the phone, by the app itself (SonPlugin; an app without it keeps the page's own relay) */
+const son=(m,o={})=>window.Capacitor.nativePromise('Son',m,o),pref=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null};
+let sonOk=false,sonRun=0;
+const SONS={absente:"Je ne trouve pas le son de la FM-1. Vérifie qu'elle est allumée et que le câble transmet les données.",refuse:"Accès à l'entrée audio refusé. Autorise le micro pour Pink Sloop dans les réglages d'Android : c'est par là que passe le son USB.",
+  occupee:"Le téléphone ne donne pas le son de la FM-1. Ferme les autres applications audio, puis réessaie.",sortie:"La sortie du téléphone s'est coupée. Redémarre.",debranchee:'La FM-1 a été débranchée.'};
+const SHOW="Branche la FM-1 en USB, puis démarre : elle joue sur le téléphone en même temps que sur son propre haut-parleur.";
+function sonEnd(t){sonRun++;rst=null;$('relay').classList.remove('on');$('rb').textContent='Démarrer';$('lvi').style.transform='scaleX(0)';$('rt').textContent=t||SHOW;if(!document.hidden)sound()}
+async function sonStart(auto){
+  if(rbusy||flashing)return;rbusy=true;const g=++sonRun;$('rt').textContent=LOOK;
+  try{await son('start',{out:$('rs').value});pref('fm1-son','1');rst={getTracks:()=>[]};if(ac&&ac.state==='running')await ac.suspend();
+    $('relay').classList.add('on');$('rb').textContent='Arrêter';$('rt').textContent="La FM-1 joue aussi sur le téléphone. Pas assez fort ? Règle USB AUDIO sur FULL dans son menu.";if(auto)say('Son de la FM-1 sur le téléphone');
+    let pk=0;(async function m(){let s;try{s=await son('state')}catch(e){s={on:false,why:'erreur'}}if(g!==sonRun)return;if(!s.on){sonEnd(SONS[s.why]||"Le son s'est arrêté.");return}
+      pk=Math.max(s.peak,pk*.7);$('lvi').style.transform='scaleX('+Math.max(0,Math.min(1,1+20*Math.log10(pk+1e-6)/48))+')';setTimeout(m,$('rel').hidden?700:90)})()}
+  catch(e){sonEnd(SONS[e.message]||"Ça n'a pas marché : "+(e.message||e))}
+  rbusy=false}
+async function sonStop(){son('stop').catch(()=>{});sonEnd()}
+son('state').then(()=>{sonOk=true;const t='Son de la FM-1 sur le téléphone';$('relay').title=t;$('relay').setAttribute('aria-label',t);$('rel').querySelector('b').textContent=t;$('rt').textContent=SHOW;
+  $('rl').firstChild.data='Sortie';$('rl').hidden=false;$('rs').replaceChildren(new Option('Haut-parleurs du téléphone','speaker'),new Option('Bluetooth ou casque','auto'));$('rs').value=pref('fm1-out')||'speaker';
+  $('rb').onclick=()=>{if(rst){pref('fm1-son','0');sonStop()}else sonStart()};
+  $('rs').onchange=()=>{pref('fm1-out',$('rs').value);if(rst)sonStart()}}).catch(()=>{});
 let touched=false;addEventListener('pointerdown',()=>touched=true,{capture:true,once:true});
 /* the app's own pages: applied at once if nothing was touched yet, else at the next start */
 async function pages(){
@@ -68,7 +88,7 @@ const step=(k,a)=>{if(k==='start')say2('FM-1 trouvée. Je prépare…');if(k==='
 $('mb').onclick=async()=>{
   if(flashing)return;const mine=$('ms').value==='f'&&own,n=+$('ms').value;if(!mine&&!n)return;const what=mine?'fichier '+own.name:'build '+n;
   if(!asked){asked=true;$('mb').textContent=mine?'Oui, installer ce fichier':'Oui, installer le build '+n;say2("Garde le câble branché et l'application ouverte jusqu'à la fin. La FM-1 et le téléphone doivent être bien chargés.");return}
-  flashing=true;plain();$('mb').disabled=$('ms').disabled=$('mi').disabled=true;if(rst)rstop();bar(0);
+  flashing=true;plain();$('mb').disabled=$('ms').disabled=$('mi').disabled=true;if(rst)sonOk?await sonStop():rstop();bar(0);
   try{
     await call('busy',{on:true});let pack=mine;
     if(!pack){say2('Téléchargement du build '+n+'…');
@@ -80,7 +100,7 @@ $('mb').onclick=async()=>{
     if(ota){ota.link.close();if(!await up.resume(image,step))throw fail('stopped','')}else await up.install(image,pack.id,step);
     bar(1);try{mine?localStorage.removeItem('fm1-build'):localStorage.setItem('fm1-build',n)}catch(e){}$('mdot').hidden=true;say2('Terminé : le '+what+' est installé sur la FM-1.')}
   catch(e){say2(e.code&&WHY[e.code]?WHY[e.code]+(e.code==='mismatch'?e.detail:e.code==='notfound'?e.detail:''):"Ça n'a pas marché : "+(e.message||e))}
-  flashing=false;call('busy',{on:false}).catch(()=>{});look2();$('mb').disabled=$('ms').disabled=$('mi').disabled=false};
+  flashing=false;was='';call('busy',{on:false}).catch(()=>{});look2();$('mb').disabled=$('ms').disabled=$('mi').disabled=false};
 /* is the FM-1 there: its port appears, it answers with its name; the button lights up while it is */
 let acc=null,was=null,soon=0,seeking=false;
 async function seek(){
@@ -89,7 +109,9 @@ async function seek(){
   seeking=false;if(!p.hidden)look2(4000);if(flashing)return;       // asked again while the panel is open: a silent machine is not there
   const now=id?IS_OTA(id)?"en attente d'une mise à jour":/^FM-1_9\d\d$/.test(id.text)?'connectée':'connectée, sans SLOOP':'';
   b.classList.toggle('there',!!id);$('mc').classList.toggle('yes',!!id);$('mc').textContent=id?'FM-1 '+now:acc?'FM-1 non détectée : branche-la en USB, allumée':"Ce téléphone ne donne pas accès au MIDI";
-  if(now!==was&&(was!==null||id))say(id?'FM-1 '+now:'FM-1 débranchée');was=now}
+  if(now!==was&&(was!==null||id))say(id?'FM-1 '+now:'FM-1 débranchée');
+  if(now!==was&&now==='connectée'&&sonOk&&!rst&&pref('fm1-son')==='1')sonStart(true);         // used last time: it starts by itself
+  was=now}
 function look2(ms=700){clearTimeout(soon);soon=setTimeout(seek,ms)}
 (async()=>{try{acc=await navigator.requestMIDIAccess({sysex:true});acc.onstatechange=e=>{if(!e.port||e.port.connection!=='open'||e.port.state==='disconnected')look2()}}catch(e){}look2()})();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)look2()});
