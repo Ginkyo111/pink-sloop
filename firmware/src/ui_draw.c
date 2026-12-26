@@ -370,18 +370,19 @@ UI_SMALL static void graph_scale(const track_t *t, uint16_t c)    /* an octave o
 {
     static const uint8_t WH[7] = {0, 2, 4, 5, 7, 9, 11}, BL[5] = {1, 3, 6, 8, 10}, BX[5] = {0, 1, 3, 4, 5};
     uint32_t i, mask = scale_mask(t), root = (uint32_t)t->p[P_ROOT];
+    uint16_t soft = jg_mix(c, C_WHITE, 150);         /* the keys: light, a touch of the colour; it is full on their edge */
     cv_panel(1, -22, 238, 120, c, 6);
     for (i = 0; i < 12u; i++) {
         uint32_t k = i < 7u ? WH[i] : BL[i - 7u], deg = (k + 12u - root) % 12u, on = (mask >> deg) & 1u;
         int32_t x = i < 7u ? 9 + (int32_t)i * 32 : 9 + BX[i - 7u] * 32 + 21, w = i < 7u ? 30 : 22, h = i < 7u ? 100 : 60;
-        uint16_t f = on ? (deg ? c : C_WHITE) : i < 7u ? jg_mix(pal_bg, C_AMB, 110) : jg_mix(pal_bg, 0, 120);
+        uint16_t f = on ? (deg ? soft : C_WHITE) : i < 7u ? jg_mix(pal_bg, C_AMB, 110) : jg_mix(pal_bg, 0, 120);
         if (i >= 7u)
             cv_rect(x - 2, -14, w + 4, h + 2, C_INK);
         if (on && i >= 7u) {                         /* a small key: dark, its end lit when it is in the scale */
-            cv_card(x, -14, w, h, 4, jg_mix(c, 0, 160));
-            cv_card(x + 4, h - 21, w - 8, 3, 1, c);
+            cv_card(x, -14, w, h, 4, jg_mix(soft, 0, 150));
+            cv_card(x + 4, h - 21, w - 8, 3, 1, deg ? soft : C_WHITE);
         } else if (on)
-            cv_tile(x, -14, w, h, f);
+            cv_tile(x, -14, w, h, jg_mix(f, c, 130)), cv_card(x, -14, w, h - 5, 4, f);
         else
             cv_card(x, -14, w, h, 4, f);
         if (!deg) {                                  /* the root */
