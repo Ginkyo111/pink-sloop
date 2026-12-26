@@ -9,6 +9,7 @@ import android.media.AudioDeviceInfo;
 import android.media.AudioFormat;
 import android.media.AudioManager;
 import android.media.AudioRecord;
+import android.media.AudioTimestamp;
 import android.media.AudioTrack;
 import android.media.MediaRecorder;
 import android.os.Build;
@@ -35,6 +36,8 @@ public class SonPlugin extends Plugin {
         volatile float peak, gain = 1;
         volatile int waiting, target, dry, rate;
         volatile long in, out, dropped;
+        volatile int late;                                   // ms from here to the ear, as Android tells it (0: not told)
+        volatile boolean fast;
         volatile double step = 1;
         Thread thread;
     }
@@ -129,7 +132,7 @@ public class SonPlugin extends Plugin {
         JSObject o = new JSObject();
         if (r == null) { call.resolve(o.put("on", false).put("why", "")); return; }
         o.put("on", r.on).put("why", r.why).put("peak", r.peak).put("ms", r.rate == 0 ? 0 : r.waiting * 1000 / r.rate).put("target", r.rate == 0 ? 0 : r.target * 1000 / r.rate)
-            .put("dry", r.dry).put("far", r.far).put("gain", r.gain).put("dropped", r.dropped).put("in", r.in).put("out", r.out).put("step", r.step).put("rate", r.rate);
+            .put("dry", r.dry).put("far", r.far).put("gain", r.gain).put("late", r.late).put("fast", r.fast).put("dropped", r.dropped).put("in", r.in).put("out", r.out).put("step", r.step).put("rate", r.rate);
         r.peak = 0;
         call.resolve(o);
     }
@@ -168,6 +171,7 @@ public class SonPlugin extends Plugin {
         if (from == null && !trial) { call.reject("absente"); return; }
         int rate = 48000;
         try { rate = Integer.parseInt(m.getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE)); } catch (Exception e) { /* 48000 */ }
+        if (!speaker) rate = AudioTrack.getNativeOutputSampleRate(AudioManager.STREAM_MUSIC);     // (the Bluetooth's own rate: a fast track needs it)
         if (rate < 44100 || rate > 48000) rate = 48000;
         AudioRecord rec = null;
         AudioTrack play = null;
@@ -176,7 +180,8 @@ public class SonPlugin extends Plugin {
             if (rec == null) { call.reject("occupee"); return; }
             int ch = AudioFormat.CHANNEL_OUT_STEREO, min = AudioTrack.getMinBufferSize(rate, ch, AudioFormat.ENCODING_PCM_16BIT);
             AudioFormat f = new AudioFormat.Builder().setSampleRate(rate).setChannelMask(ch).setEncoding(AudioFormat.ENCODING_PCM_16BIT).build();
-            AudioAttributes at = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build();
+            // a fast track said to be a game's: what makes Android ask a Bluetooth link for its low latency mode, where it has one
+            AudioAttributes at = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build();
             int bytes = Math.max(min, rate / 4 * 4);                            // room for a quarter of a second; far less waits
             if (Build.VERSION.SDK_INT >= 26) play = new AudioTrack.Builder().setAudioAttributes(at).setAudioFormat(f).setBufferSizeInBytes(bytes)
                 .setTransferMode(AudioTrack.MODE_STREAM).setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY).build();
@@ -186,8 +191,11 @@ public class SonPlugin extends Plugin {
             play.setVolume(0);
             if (Build.VERSION.SDK_INT >= 31) play.setStartThresholdInFrames(rate / 100);     // (else it plays once its whole room is full)
             r.rate = rate;
+            r.fast = Build.VERSION.SDK_INT >= 26 && play.getPerformanceMode() == AudioTrack.PERFORMANCE_MODE_LOW_LATENCY;
             int block = rate / 200, most = rate / 8;                            // 5 ms at a time; at most 125 ms waiting
-            Glide g = new Glide(rate * 30 / 1000);
+            Glide g = new Glide(rate * (speaker ? 12 : 16) / 1000);              // as little as goes: more after a gap, less again when it is calm
+            int floor = 0, calm = 0;
+            AudioTimestamp ts = new AudioTimestamp();
             Ampli amp = new Ampli(rate);
             short[] in = new short[block * 2], out = new short[2 * (block + block / 100 + 2)], quiet = new short[most * 2];
             long written = play.write(quiet, 0, g.target * 2) / 2, head = 0;
@@ -216,13 +224,21 @@ public class SonPlugin extends Plugin {
                     r.dry++;
                     drop = false;
                     g.target = Math.min(most * 3 / 4, g.target + rate / 200);
+                    if (r.in > 3L * rate) floor = g.target;                     // (so much was needed: not under it again)
+                    calm = 0;
                     int add = Math.max(0, g.target - Math.max(0, waiting));
                     written += Math.max(0, play.write(quiet, 0, add * 2) / 2);
                     g.level = g.target;
                 } else if (still > 20 || waiting <= g.target + block) drop = false;
-                else if (head > 0 && still <= 20 && waiting > g.target + rate / 20) drop = true;      // far too much (the start, the phone was busy)
+                else if (head > 0 && still <= 20 && waiting > g.target + rate / 33) drop = true;      // far too much (the start, the phone was busy)
                 if (drop) { g.level = g.target; r.dropped += n; continue; }
                 g.steer(waiting);
+                if ((calm += n) > 10 * rate) {
+                    calm = 0;
+                    g.target = Math.max(Math.max(floor, rate / 100), g.target - rate / 500);
+                }
+                if (checks % 100 == 0 && play.getTimestamp(ts) && ts.framePosition > 0)
+                    r.late = (int) Math.max(0, Math.min(2000, (written - ts.framePosition) * 1000 / rate - (System.nanoTime() - ts.nanoTime) / 1000000));
                 float pk = r.peak;
                 for (int i = 0; i < 2 * n; i++) pk = Math.max(pk, Math.abs(in[i]) / 32768f);
                 r.peak = pk;

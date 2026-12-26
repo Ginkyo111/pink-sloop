@@ -634,7 +634,7 @@ async function sonStart(auto){
   try{await son('start',{out:$('rs').value});pref('fm1-son','1');rst={getTracks:()=>[]};if(ac&&ac.state==='running')await ac.suspend();
     $('relay').classList.add('on');$('rb').textContent='Arrêter';$('rt').textContent=TOO;if(auto)say('Son de la FM-1 sur le téléphone');
     let pk=0,far=null,n=0;(async function m(){let s;try{s=await son('state')}catch(e){s={on:false,why:'erreur'}}if(g!==sonRun)return;
-      if(s.on&&s.far!==undefined&&(s.far!==far||s.far&&!(++n%20))){if(s.far!==far)$('rt').textContent=s.far?"La FM-1 joue sur l'enceinte ou le casque. Son propre son est coupé (firmware 107 ou plus récent).":TOO;far=s.far;quiet(far)}
+      if(s.on&&s.far!==undefined&&(s.far!==far||s.far&&!(++n%20))){if(s.far!==far||s.far&&s.late)$('rt').textContent=s.far?"La FM-1 joue sur l'enceinte ou le casque. Son propre son est coupé (firmware 107 ou plus récent)."+(s.late?' Retard : environ '+s.late+' ms.':''):TOO;far=s.far;quiet(far)}
       if(!s.on){sonEnd(SONS[s.why]||"Le son s'est arrêté.");return}
       pk=Math.max(s.peak,pk*.7);$('lvi').style.transform='scaleX('+Math.max(0,Math.min(1,1+20*Math.log10(pk+1e-6)/48))+')';setTimeout(m,$('rel').hidden?700:90)})()}
   catch(e){sonEnd(SONS[e.message]||"Ça n'a pas marché : "+(e.message||e))}
