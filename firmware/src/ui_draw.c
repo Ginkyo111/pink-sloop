@@ -153,7 +153,7 @@ UI_SMALL static void draw_column(uint32_t c, const char *label, const char *val,
     cv_begin(60, Y_SEP_END - COL_Y, C_BLACK);
     if (l[0]) {                                         /* the card: the knob's colour on its left, brighter while turned */
         int hot = vc == C_WHITE;
-        cv_panel(1, 0, 58, 47, card_acc(c), hot ? 96 : 16);
+        cv_panel(1, 0, 58, 47, card_acc(c), hot ? 96 : vc == C_DIM ? 14 : 46);
         cv_knob(1, 0, c, card_acc(c));
     }
     {                                                   /* its name in full, if it fits (the drawing under it says the rest) */
@@ -667,7 +667,7 @@ UI_SMALL static void graph_big(uint32_t row)
         }
         else if ((any && !hot) || vc == C_DIM)
             k = jg_mix(pal_bg, k, 140), vc = TE_G3;
-        cv_panel(x0, 1, w, 86, k, hot ? 90 : 14);
+        cv_panel(x0, 1, w, 86, k, hot ? 90 : any || vc == C_DIM ? 14 : 46);   /* (dark only while another is turned) */
         cv_tile(x0 + 6, 5, 18, 16, k);
         {                                               /* the knob it belongs to */
             char b[2] = {(char)('1' + c), 0};
