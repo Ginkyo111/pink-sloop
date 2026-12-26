@@ -54,9 +54,10 @@ UI_SMALL static void draw_head(void)
     uint32_t sig = head_sig() * 31u + (uint32_t)(song.octave + 8) * 11u + (ui.msg_t ? str_hash(7u, ui.msg) : 0u) +
                    (uint32_t)song.g[G_BPM] * 101u + (ui.bpm_t != 0) * 31u + mlu.on * 7919u;
     head_line(18);
-    if (!ui.force && sig == ui.head_sig)
+    static uint8_t vu_was;
+    if (!ui.force && sig == ui.head_sig && (vu == vu_was || ui.msg_t))
         return;
-    ui.head_sig = sig;
+    ui.head_sig = sig, vu_was = vu;
     cv_begin(240, 18, C_BLACK);
     if (ui.msg_t) {
         cv_tile(2, 0, text_w(&FONT_S, ui.msg) + 14, 18, C_HI);      /* a message: a lit label */
@@ -64,6 +65,7 @@ UI_SMALL static void draw_head(void)
         cv_blit(0, Y_HEAD);
         return;
     }
+    head_vu();
     fmt_int(b, song.g[G_BPM]);
     x = cv_text(4, 2, &FONT_S, b, ui.bpm_t ? C_WHITE : C_HI);   /* white while SELECT turns it */
     if (mlu.on) {                                     /* MIDI LEARN on (2.6, GLO + F#3) */
@@ -780,6 +782,7 @@ UI_SMALL static void draw_graph(void)
             cv_blit(0, COL_Y + top * 88u);
         }
         ui.graph_top = 1;
+        dot_was = dot_x;                             /* (else: all of it again, every frame) */
         return;
     }
     cv_begin(240, H_GRAPH, C_BLACK);
@@ -1155,6 +1158,7 @@ UI_SMALL static void ui_draw(void)
         return;
     }
     beat_glow();
+    vu_tick();
     pads_tick();
     if (rec_go) {                                       /* the take started: say so */
         rec_go = 0;

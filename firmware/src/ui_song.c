@@ -19,6 +19,8 @@ UI_SMALL static void song_sane(void)                         /* a bad chain (bla
 static uint32_t head_sig(void);                     /* ui_studio.c */
 static void head_bar(char tile, uint16_t tc);
 static void head_line(int32_t y);
+static void head_vu(void);
+static uint8_t vu;
 UI_SMALL static void song_screen_draw(void)
 {
     song_sane();
@@ -28,20 +30,28 @@ UI_SMALL static void song_screen_draw(void)
     uint32_t sig = song_cursor + 17u * arrangement_enabled + 37u * song.playing +
                    71u * arrangement_clock.index + 127u * arrangement_clock.bar +
                    257u * arrangement.count + 509u * song.g[G_BPM] + head_sig() * 31u + (saved_t ? 40503u + saved_slot : 0u);
+    static uint8_t vu_was;
     char b[30];
     for (i = 0; i < arrangement.count; i++)
         sig = sig * 31u + arrangement.entry[i].scene + 7u * arrangement.entry[i].bars;
     head_line(38);
     for (i = 0; i < ARR_SCENES; i++) sig = sig * 3u + (uint32_t)project_used(i);
-    if (!ui.force && !ui.msg_t && sig == previous) return;
+    int only = !ui.force && !ui.msg_t && sig == previous;      /* only the level moved: the top rows */
+    if (only && vu == vu_was) return;
+    vu_was = vu;
     previous = ui.msg_t ? ~sig : sig;               /* redraw after a message expires */
     /* Draw one small band at a time: never exceed the 124-row canvas. */
     cv_begin(240, 38, C_BLACK);
+    head_vu();
     head_bar(0, 0);                              /* (the same bar as on the other screens) */
     fmt_int(b, song.g[G_BPM]);
     cv_text(4, 4, &FONT_L, b, C_WHITE);
     cv_text(236 - 72, 20, &FONT_S, arrangement_enabled ? "song mode" : "loop mode", arrangement_enabled ? SC[3] : TE_G3);
+    if (only)
+        cv_h = 18;
     cv_blit(0, 0);
+    if (only)
+        return;
     {   /* the whole song in a strip: each entry as long as its bars, the chosen one (playing: the one heard) full, the place in white */
         uint32_t total = 0, at = 0, on = arrangement_clock.running;
         for (i = 0; i < arrangement.count; i++) total += arrangement.entry[i].bars;
