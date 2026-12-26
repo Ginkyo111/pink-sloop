@@ -696,7 +696,8 @@ UI_SMALL static void ed_handle(const uint8_t *f, uint32_t n)   /* f: the bytes b
     switch (cmd) {
 #if FELUCCA_MIRROR
     case ED_MIRROR:                                        /* Pink Sloop: the app's live picture */
-        ed_mirror(a[0], a[1]);                             /* (f is the frame's own buffer: a[1] may be stale, never outside) */
+        ed_mirror(a);
+        ed_b(FELUCCA_BUILD & 127u), ed_b(FELUCCA_BUILD >> 7);        /* the build's number (f is the frame's own buffer: a[] may be stale, never outside) */
         break;
 #endif
     case ED_LIVE:                                          /* v12: the LIVE page */

@@ -1,0 +1,3 @@
+- Les touches et les boutons de l'application jouent sur la FM-1, quand l'œil est allumé
+- La FM-1 donne son numéro de version et sa batterie à l'application
+- L'application affiche le vrai niveau du rétroéclairage

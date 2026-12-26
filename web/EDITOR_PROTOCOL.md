@@ -473,7 +473,10 @@ before 2.7 does not answer `LIVE`: the page keeps its mixer and keys (TRACK_MIX,
 ## Mirror (Pink Sloop)
 
 Command **78**, `MIRROR` (`editor_mirror.c`): `0` stop, `1` on (repeat it within 3 s), `2` on from the start, `4` on without the screen (build 115 on), `3 v` the FM-1's own
-output silent (1) while its USB audio is taken; it comes back by itself when the stream ends. The reply is an empty 78. While it is on,
+output silent (1) while its USB audio is taken; it comes back by itself when the stream ends. Build 119 on: `5` and 11 bytes, one per column
+of the key matrix (bit r = row r, 1..4), hold those keys and buttons as if by hand, all of them each time, zeros to let go (only while `1` is on;
+let go by itself when it stops); `6 role 64+steps` turns a knob. The reply is 78, from build 119 on with the build's number (2 x 7 bits).
+The state (80) ends with the LIGHTS level (build 118 on) and the battery in % (build 119 on, 127 not known). While it is on,
 the FM-1 pushes **79**, the pieces of its screen that changed (`mirror.c` has the format; a counter tells a lost message: ask `2`),
 and **80**, its lights, buttons, keys and knobs. The instrument never waits for either.
 

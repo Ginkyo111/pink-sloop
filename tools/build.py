@@ -185,6 +185,8 @@ def build_app():
         v = os.environ.get(flag)    # unset: the default in firmware/src/felucca.c
         if v in ("0", "1"):
             flags.append(f"-D{flag}={v}")
+    if os.environ.get("PINK_BUILD", "").isdigit():
+        flags.append(f'-DFELUCCA_BUILD={os.environ["PINK_BUILD"]}u')    # what the app shows as the version
     flags.append(f'-DFELUCCA_ID="{PRODUCT}"')
     if VERSION:
         flags.append(f'-DFELUCCA_VERSION="{VERSION}"')

@@ -35,8 +35,18 @@ jobs:
       - run: for i in 1 2 3; do ./gradlew --no-daemon assembleDebug && exit 0; sleep 60; done; exit 1      # (the tools' site may ask to wait)
         working-directory: simulator/android/android
       - name: Check, name it
+        env:
+          KEY: ${{ secrets.PINK_KEY }}            # the project's own signing key (PKCS12, base64) and its password: without them, a test key made for this build
+          PASS: ${{ secrets.PINK_PASS }}
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/pink-sloop-simulateur.apk"
+          T=$(ls -d $ANDROID_HOME/build-tools/* | tail -1)
+          if [ -n "$KEY" ] && [ -n "$PASS" ]; then
+            echo "$KEY" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/k.p12"
+            "$T/apksigner" sign --ks "$RUNNER_TEMP/k.p12" --ks-type PKCS12 --ks-key-alias pinksloop --ks-pass env:PASS --key-pass env:PASS "$GITHUB_WORKSPACE/pink-sloop-simulateur.apk"
+            rm "$RUNNER_TEMP/k.p12"; rm -f "$GITHUB_WORKSPACE"/*.idsig; echo "Signature fixe : elle s'installe par-dessus la version precedente." > /tmp/key.txt
+          else echo "Signature de test, propre a cette version : desinstalle l'ancienne application avant." > /tmp/key.txt; fi
+          "$T/apksigner" verify --print-certs "$GITHUB_WORKSPACE/pink-sloop-simulateur.apk" | grep SHA-256
           cp android/fake/build/outputs/apk/debug/fake-debug.apk "$GITHUB_WORKSPACE/"
           (cd ../www && zip -qr "$GITHUB_WORKSPACE/www-$(sed -n 's/.*int API = \([0-9]*\);.*/\1/p' ../android/MajPlugin.java).zip" .)      # the pages, for the apps already installed
           cd "$GITHUB_WORKSPACE"; sha256sum *.apk *.zip; ls -l *.apk
@@ -46,7 +56,9 @@ jobs:
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "apk-${{ github.run_number }}" "$GITHUB_WORKSPACE/pink-sloop-simulateur.apk" "$GITHUB_WORKSPACE"/www-*.zip --target "$GITHUB_SHA" --prerelease --title "Pink Sloop simulator, Android app ${{ github.run_number }}" --notes "The FM-1 simulator as an Android app (GPL-3.0; sources in simulator/). Not affiliated with M-VAVE. Signed with a test key made for this build - remove the older one before installing."
+        run: |
+          { cat "$GITHUB_WORKSPACE/nouveautes/application.md"; echo; cat /tmp/key.txt; echo; echo "---"; echo "Pink Sloop, application Android (GPL-3.0). Projet sans lien avec M-VAVE."; } > /tmp/notes.md
+          gh release create "apk-${{ github.run_number }}" "$GITHUB_WORKSPACE/pink-sloop-simulateur.apk" "$GITHUB_WORKSPACE"/www-*.zip --target "$GITHUB_SHA" --prerelease --title "Pink Sloop, application Android ${{ github.run_number }}" --notes-file /tmp/notes.md
   try:                                  # in a virtual phone: does it start, what does it show
     needs: apk
     continue-on-error: true

@@ -20,6 +20,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle state) {
         registerPlugin(MajPlugin.class);
         registerPlugin(SonPlugin.class);
+        registerPlugin(TelPlugin.class);
         String pages = MajPlugin.choose(this);      // newer pages fetched from the project's releases
         if (pages != null) bridgeBuilder.setServerPath(new ServerPath(ServerPath.PathType.BASE_PATH, pages));
         super.onCreate(state);

@@ -214,9 +214,10 @@ static void fm1__key(uint32_t id, uint32_t closed)
     }
 }
 
+static volatile uint8_t fm1_far[FM1_NCOL];         /* keys held from afar (the app, editor_mirror.c), as the matrix has them */
 static void fm1__keys(uint32_t p)                  /* the keys of column p, just read */
 {
-    uint32_t r, raw = fm1_in.raw[p];
+    uint32_t r, raw = fm1_in.raw[p] | fm1_far[p];
     for (r = 1; r < 5u; r++)
         if (FM1_KEYMAP[r][p] >= 0)
             fm1__key((uint32_t)FM1_KEYMAP[r][p], (raw >> r) & 1u);
@@ -390,6 +391,14 @@ static int32_t fm1_enc_take(uint32_t e)
     fm1_in.enc_steps[e] = 0;
     fm1__unlock(k);
     return s;
+}
+
+/* steps from afar, as if turned here */
+static void fm1_enc_add(uint32_t e, int32_t s)
+{
+    uint32_t k = fm1__lock();
+    fm1_in.enc_steps[e] = (int16_t)(fm1_in.enc_steps[e] + s);
+    fm1__unlock(k);
 }
 
 static uint32_t fm1_input_edges(uint32_t *released)

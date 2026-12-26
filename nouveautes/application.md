@@ -1,0 +1,5 @@
+- État toujours visible : FM-1, son, batterie
+- Assistant de connexion, avec l'OTG et le Bluetooth à portée de doigt
+- Vérifications et sauvegarde avant chaque installation
+- Les touches de l'écran jouent sur la vraie FM-1
+- Le jour et la nuit comme dehors

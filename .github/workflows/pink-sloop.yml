@@ -3,7 +3,7 @@ name: Pink Sloop
 on:
   push:
     branches: [main]
-    paths-ignore: ["simulator/**", ".github/workflows/apk.yml"]
+    paths-ignore: ["simulator/**", ".github/workflows/apk.yml", "README.md", "docs/images/**", "nouveautes/application.md"]
   workflow_dispatch:
 permissions:
   contents: write
@@ -32,7 +32,7 @@ jobs:
       - name: SDK files, out of the official SLOOP package
         run: python3 tools/sdk_from_package.py docs/firmware/sloop-2.8.5.fwsc "$HOME/sdk"
       - name: Firmware
-        run: AC79_SDK="$HOME/sdk" sh build.sh
+        run: PINK_BUILD=${{ github.run_number }} AC79_SDK="$HOME/sdk" sh build.sh
       - name: Installer page
         run: python3 web/make_site.py build/felucca.fwsc 2.8.5-pink site --beta
       - uses: actions/upload-artifact@v4
@@ -45,7 +45,8 @@ jobs:
         run: |
           cp build/felucca.fwsc pink-sloop.fwsc
           sha256sum pink-sloop.fwsc
-          gh release create "build-${{ github.run_number }}" pink-sloop.fwsc --target "$GITHUB_SHA" --prerelease --title "Pink Sloop, build ${{ github.run_number }}" --notes "Unofficial build of SLOOP 2.8.5 restyled (GPL-3.0). Untested on hardware: back up first, install at your own risk."
+          { cat nouveautes/firmware.md; printf '\n---\nPink Sloop : version non officielle de SLOOP 2.8.5 (GPL-3.0). Sauvegarde ton travail avant ; installation a tes risques.\nUnofficial build of SLOOP 2.8.5 restyled: back up first, install at your own risk.\n'; } > /tmp/notes.md
+          gh release create "build-${{ github.run_number }}" pink-sloop.fwsc --target "$GITHUB_SHA" --prerelease --title "Pink Sloop, build ${{ github.run_number }}" --notes-file /tmp/notes.md
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
