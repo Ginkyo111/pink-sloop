@@ -141,10 +141,10 @@ UI_SMALL static void draw_menu(void)
         cv_begin(240, pass ? 95u : 124u, C_BLACK);
         cv_oy = pass ? -124 : 0;
         if (ui.menu == 2) {
-            cv_text(4, 4, &FONT_L, "SLOOP", C_WHITE);
-            cv_card(96, 9, 10, 5, 2, TE_COL[0]), cv_card(96, 15, 14, 5, 2, TE_COL[1]);   /* the sail */
-            cv_card(96, 21, 18, 5, 2, TE_COL[2]), cv_card(96, 27, 22, 5, 2, TE_COL[3]);
-            cv_text(4, 36, &FONT_S, "BASED ON FELUCCA", C_AMB);
+            cv_text(4, 4, &FONT_L, "PINK SLOOP", C_WHITE);
+            cv_card(174, 9, 10, 5, 2, TE_COL[0]), cv_card(174, 15, 14, 5, 2, TE_COL[1]);   /* the sail */
+            cv_card(174, 21, 18, 5, 2, TE_COL[2]), cv_card(174, 27, 22, 5, 2, TE_COL[3]);
+            cv_text(4, 36, &FONT_S, "BY GINKYO, ON SLOOP, FELUCCA", C_AMB);
             cv_text(4, 54, &FONT_S, FELUCCA_VERSION, C_HI);
             cv_text(236 - text_w(&FONT_S, __DATE__), 54, &FONT_S, __DATE__, C_GRAY);   /* build date */
             cv_text(cv_text(4, 72, &FONT_S, "LEO KUROSHITA", C_HI) + 8, 72, &FONT_S, "@KUROGEDELIC", C_AMB);
