@@ -77,7 +77,7 @@ struct { uint32_t magic, palette, lowcut, zoom; } settings __attribute__((sectio
  * word keeps SYNC and the REC screen's MODE / START (seq.c rec_tempo, rec_count) */
 enum { LIGHTS_OFF, LIGHTS_LOW, LIGHTS_MID, LIGHTS_HIGH, LIGHTS_N };
 enum { KEYS_OFF, KEYS_C, KEYS_WHITE, KEYS_ALL, KEYS_N };   /* (ALL: SLOOP 2.4; an older SLOOP reads it as OFF) */
-static uint8_t lights_lvl = LIGHTS_MID, lights_keys = KEYS_ALL;   /* every button and key glows, what is on is lit full */
+static uint8_t lights_lvl = LIGHTS_LOW, lights_keys = KEYS_ALL;   /* every button and key glows, what is on is lit full */
 static uint8_t lights_notes;                   /* 1: on a synth track the sounding notes light their keys */
 static uint8_t lights_sync;                    /* GLO > SYSTEM > SYNC (G_SYNC), kept here: 0 INT, 1 USB, 2 TRS */
 static uint8_t lights_mout;                    /* GLO > SYSTEM > MIDI (G_MIDI): 1 = the sequencer goes to MIDI OUT too */
@@ -107,7 +107,7 @@ UI_SMALL static uint32_t lights_word(void)
     return (uint32_t)(lights_lvl ? lights_lvl : LIGHTS_CHOSE_OFF) | (uint32_t)lights_keys << 4 | (uint32_t)(lights_notes != 0u) << 8 |
            (uint32_t)(rec_tempo != 0u) << 9 | (uint32_t)(rec_count != 0u) << 10 | (uint32_t)(usb_full != 0u) << 11 |
            (uint32_t)(lights_sync % 3u) << 12 | (uint32_t)(lights_mout != 0u) << 14 | (uint32_t)(lights_min == 1u) << 15 |
-           (uint32_t)(usb_serial != 0u) << 16 | (uint32_t)(vis_style & 1u) << 17 | 1u << 20 |   /* (20: LIGHTS and KEYS of Pink Sloop) */
+           (uint32_t)(usb_serial != 0u) << 16 | (uint32_t)(vis_style & 1u) << 17 | 1u << 19 |   /* (19: LIGHTS and KEYS of Pink Sloop) */
            (uint32_t)(lights_min >= 2u && lights_min <= 17u ? lights_min - 1u : 0u) << 21 |   /* 2.6: CH n (n 1..16; 0 none) */
            (uint32_t)(cpu1_off != 0u) << 26 |          /* 2ND CORE OFF (2.7: ON by default; 2.6 took 21..25) */
            (uint32_t)(knob_accel_off != 0u) << 27 |    /* KNOB ACCEL OFF (2.7; 0 = ON, as before 2.7) */
@@ -119,8 +119,8 @@ UI_SMALL static void lights_from_word(uint32_t w)
 {
     lights_lvl = (uint8_t)((w & 15u) < LIGHTS_N ? (w & 15u) : LIGHTS_OFF);
     lights_keys = (uint8_t)(((w >> 4) & 15u) < KEYS_N ? ((w >> 4) & 15u) : KEYS_OFF);
-    if (!(w & 15u) || !((w >> 20) & 1u))        /* never chosen here (another SLOOP's, once): every button and key glows */
-        lights_lvl = LIGHTS_MID, lights_keys = KEYS_ALL;
+    if (!(w & 15u) || !((w >> 19) & 1u))        /* never chosen here (another SLOOP's, once): every button and key glows */
+        lights_lvl = LIGHTS_LOW, lights_keys = KEYS_ALL;
     lights_notes = (uint8_t)((w >> 8) & 1u);
     rec_tempo = (uint8_t)((w >> 9) & 1u);       /* the REC screen: MODE, START (seq.c) */
     rec_count = (uint8_t)((w >> 10) & 1u);

@@ -1061,13 +1061,13 @@ int main(int argc, char **argv)
     {   /* menu LIGHTS / KEYS: the backlight for playing in the dark */
         uint32_t m, nbits;
         go_home(); ui.force = 1; frame();
-        check(lights_lvl == LIGHTS_MID && fm1_led_bg_ns == 1000u && lights_keys_mask() == 0x7FFFFFFu, "LIGHTS: every button and key glows by default");
+        check(lights_lvl == LIGHTS_LOW && fm1_led_bg_ns == 500u && lights_keys_mask() == 0x7FFFFFFu, "LIGHTS: every button and key glows by default");
         m = lights_word(); lights_from_word(m & ~0xFFu);
-        check(lights_lvl == LIGHTS_MID && lights_keys == KEYS_ALL, "LIGHTS: an older SLOOP's settings (never chosen): the glow");
+        check(lights_lvl == LIGHTS_LOW && lights_keys == KEYS_ALL, "LIGHTS: an older SLOOP's settings (never chosen): the glow");
         lights_lvl = LIGHTS_OFF; lights_keys = KEYS_OFF; lights_from_word(lights_word());
         check(lights_lvl == LIGHTS_OFF && lights_keys == KEYS_OFF, "LIGHTS: OFF, chosen, stays OFF");
         lights_from_word(1u | KEYS_C << 4);
-        check(lights_lvl == LIGHTS_MID && lights_keys == KEYS_ALL, "LIGHTS: another SLOOP's choice: every key glows, once");
+        check(lights_lvl == LIGHTS_LOW && lights_keys == KEYS_ALL, "LIGHTS: another SLOOP's choice: every key glows, once");
         lights_lvl = LIGHTS_OFF; lights_keys = KEYS_OFF;
         ui.menu = 1; ui.menu_sel = MI_LIGHTS; ui.force = 1; frame();
         encs[panel.enc[EN_K1 + mi_row(ui.menu_sel)]] = 1; frame();

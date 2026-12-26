@@ -105,8 +105,8 @@ static uint8_t fm1_led[FM1_NCOL];
 #define FM1__NS_T(ns) (((uint32_t)(ns) * FM1_TICKS_PER_US + 500u) / 1000u)   /* ns -> TIMER4 ticks */
 static uint8_t fm1_led_dim[FM1_NCOL];   /* same layout as fm1_led: the glow */
 static uint8_t fm1_led_bg[FM1_NCOL];    /* same layout: the backlight (labels readable in the dark) */
-static uint8_t fm1_led_soft[FM1_NCOL];  /* same layout: a backlight a third weaker (the black keys): two frames in three,
-                                         * ~300 Hz, no flicker; a shorter pulse would round to the shift's bits */
+static uint8_t fm1_led_soft[FM1_NCOL];  /* same layout: a backlight a quarter weaker (the black keys): three frames in four,
+                                         * ~230 Hz, no flicker; a shorter pulse would round to the shift's bits */
 static volatile uint16_t fm1_led_bg_ns; /* the backlight pulse a frame (ns), 0 = off (menu LIGHTS) */
 
 static void fm1__led_lines(uint32_t rowmask)
@@ -292,12 +292,12 @@ static void fm1__frame(void)
 /* one column per call, from a timer ISR (see top). The dim pulses of column p ride on the shift of
  * column n: the lines go lit | glow | backlight of p, each layer ends when its time is up (TIMER4,
  * checked after every bit), and the latch comes with the lines dark. */
-static uint8_t fm1__tick_col, fm1__third;
+static uint8_t fm1__tick_col;
 static void fm1_input_tick(void)
 {
     uint32_t p = fm1__tick_col, n = p + 1u == FM1_NCOL ? 0u : p + 1u, i;
     uint32_t w = 0xFFFFu ^ (1u << n) ^ (n < 2u ? 1u << (11u + n) : 0u);
-    uint32_t lit = fm1_led[p], a = fm1_led_dim[p] & ~lit, b = fm1_led_bg[p] & ~lit & ~a & ~(fm1__third ? 0u : (uint32_t)fm1_led_soft[p]);
+    uint32_t lit = fm1_led[p], a = fm1_led_dim[p] & ~lit, b = fm1_led_bg[p] & ~lit & ~a & ~(fm1_in.frames & 3u ? 0u : (uint32_t)fm1_led_soft[p]);
     uint32_t ta = a ? FM1__NS_T(FM1_GLOW_NS) : 0u, tb = b ? FM1__NS_T(fm1_led_bg_ns) : 0u;
     uint32_t tmax = ta > tb ? ta : tb;
     fm1__led_lines(0);
@@ -322,10 +322,8 @@ static void fm1_input_tick(void)
     fm1__led_lines(fm1_led[n]);
     fm1__tick_col = (uint8_t)n;
     fm1__keys(p);                                  /* its keys now: no wait for the frame's end */
-    if (n == 0u) {
-        fm1__third = (uint8_t)(fm1__third == 2u ? 0u : fm1__third + 1u);
+    if (n == 0u)
         fm1__frame();
-    }
 }
 
 /* main-loop critical section against fm1_input_tick (main loop only: it
