@@ -15,7 +15,7 @@ UI_SMALL static void song_sane(void)                         /* a bad chain (bla
         song_cursor = (uint8_t)(arrangement.count - 1u);
 }
 
-/* SONG: the chain of sections (A..D in the track colours), bars of each, where the song is */
+/* SONG: the chain of sections (A..D in the colours of the mix), bars of each, where the song is */
 static uint32_t head_sig(void);                     /* ui_studio.c */
 static void head_bar(char tile, uint16_t tc);
 UI_SMALL static void song_screen_draw(void)
@@ -23,7 +23,7 @@ UI_SMALL static void song_screen_draw(void)
     song_sane();
     uint32_t i, start = song_cursor > 3u ? song_cursor - 3u : 0u;
     static uint32_t previous;
-    const uint16_t *SC = TE_COL;                    /* the tracks' colours (2.7.2: your theme's, when it is on) */
+    const uint16_t *SC = MIX_COL;                   /* (a section is all the tracks: not an instrument's colour) */
     uint32_t sig = song_cursor + 17u * arrangement_enabled + 37u * song.playing +
                    71u * arrangement_clock.index + 127u * arrangement_clock.bar +
                    257u * arrangement.count + 509u * song.g[G_BPM] + head_sig() * 31u;

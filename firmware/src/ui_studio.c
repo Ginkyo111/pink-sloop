@@ -95,8 +95,6 @@ UI_SMALL static void te_text_c(int32_t cx, int32_t y, const char *s, uint16_t c)
 
 /* the dial strip: KNOB 1..4, label + value under each (a dial with no label: an empty column); a
  * message replaces it */
-/* what plays on the whole mix (PUNCH): no track's colour, but the title's, from pink to blue, a row (a knob) each */
-static const uint16_t MIX_COL[4] = {RGB(255, 60, 170), RGB(176, 90, 255), RGB(70, 130, 255), RGB(0, 205, 255)};
 static uint8_t te_dial_of;               /* the four knobs are about: 0 the selected track, 1 a track each, 2 the whole mix */
 UI_SMALL static void te_dials(int32_t y0, const char *const lab[4], const char *const val[4], const int32_t ratio[4],
                      uint32_t sig, uint32_t *cache)
@@ -253,7 +251,7 @@ UI_SMALL static void te_header(const char *title, uint16_t tc, uint32_t *cache, 
     cv_begin(240, 40, C_BLACK);
     fmt_int(b, song.g[G_BPM]);
     cv_text(4, 4, &FONT_L, b, ui.bpm_t ? C_WHITE : TE_G4);
-    head_bar(sect >= 0 ? (char)('A' + (sect & 3)) : 0, playing ? TE_COL[sect & 3] : TE_MID[sect & 3]);
+    head_bar(sect >= 0 ? (char)('A' + (sect & 3)) : 0, jg_mix(pal_bg, MIX_COL[sect & 3], playing ? 256 : 170));
     for (k = 0; k < 4u; k++)                           /* the four beats of the bar */
         if (playing && beat % 4u == k) {
             jg_oval((108 + (int32_t)k * 11) * 16, 28 * 16, 60, 60, 0, k ? C_WHITE : TE_RED);      /* (pink: the loop's last bar) */

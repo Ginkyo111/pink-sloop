@@ -1020,14 +1020,14 @@ UI_SMALL static void layer_screen_draw(void)
             int next = live_req == (int8_t)i ||
                        (chain_n && live_req < 0 && (chain_sec[((chain_i + 1u) % chain_n) % CHAIN_MAX] & 3u) == i);
             str_cpy(tl[i].lab, SL[i], 8);
-            tl[i].bg = used ? (playing ? TE_COL[i] : TE_MID[i]) : TE_G1;
-            tl[i].fg = used ? C_BLACK : TE_COL[i];
+            tl[i].bg = used ? jg_mix(pal_bg, MIX_COL[i], playing ? 256 : 170) : TE_G1;     /* (all the tracks: not an instrument's) */
+            tl[i].fg = used ? C_BLACK : MIX_COL[i];
             tl[i].top = next ? C_WHITE : 0;
             str_cpy(tl[4 + i].lab, "save A", 8);
             tl[4 + i].lab[5] = (char)('A' + i);
             tl[4 + i].bg = sec_armed == i + 1u ? TE_RED : TE_G1;
             tl[4 + i].fg = sec_armed == i + 1u ? C_BLACK : TE_G4;
-            tl[4 + i].top = TE_COL[i];
+            tl[4 + i].top = MIX_COL[i];
         }
         str_cpy(tl[12].lab, arrangement_enabled ? "song" : "loop", 8);
         tl[12].bg = arrangement_enabled ? C_WHITE : TE_G2;

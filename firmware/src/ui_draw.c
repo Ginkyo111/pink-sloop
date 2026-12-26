@@ -106,6 +106,11 @@ UI_SMALL static void long_name(char *b, const char *T, const char *l)
 /* card c's colour: the track's; on a page about the whole piece one each, from pink to blue as PUNCH's rows, softened */
 UI_SMALL static uint16_t card_acc(uint32_t c)
 {
+    uint32_t g = cur_page()->graph;
+    if (g == GR_BROWSE || g == GR_USER)                 /* a sound for the track: its colour */
+        return TE_COL[song.sel & 3u];
+    if (g == GR_SLOTS)                                  /* the section's own */
+        c = (uint32_t)song.g[G_SLOT] - 1u;
     return cur_page()->scope == SC_GLOBAL ? jg_mix(MIX_COL[c & 3u], C_WHITE, 50) : ui_acc();
 }
 /* one column: [icon] LABEL / value unit / gauge, redrawn only when it changed.
@@ -133,7 +138,8 @@ UI_SMALL static void draw_column(uint32_t c, const char *label, const char *val,
         key[n] = (char)('A' + (vc == C_WHITE) + (vc == C_DIM) * 2 + cv_glow * 4);
         key[n + 1] = (char)(' ' + (ratio < 0 ? 0 : 1 + ratio / 20));
         key[n + 2] = (char)(icon == ICON_NONE ? '~' : '!' + icon % 90u);   /* same label, other icon */
-        key[n + 3] = 0;
+        key[n + 3] = (char)('A' + (song.g[G_SLOT] & 7) + (song.sel & 3u) * 8u);      /* its colour (card_acc) */
+        key[n + 4] = 0;
     }
     if (c < 4u) {                                       /* (the big values: their own fit) */
         str_cpy(ui.big_l[c], l, 8);
@@ -551,12 +557,13 @@ UI_SMALL static void graph_slots(void)
         int32_t y = 8 + (int32_t)i * 26;
         char b[4];
         int sel = (int32_t)i + 1 == song.g[G_SLOT];
+        uint16_t k = jg_mix(MIX_COL[i], C_WHITE, 50);  /* (all the tracks: not an instrument's colour) */
         b[0] = (char)('A' + i);
         b[1] = 0;
-        cv_panel(2, y - 4, 236, 24, TE_COL[i], sel ? 90 : 10);
+        cv_panel(2, y - 4, 236, 24, k, sel ? 90 : 22);
         if (project_used(i))
-            cv_tile(7, y - 1, 22, 18, TE_COL[i]);
-        cv_text(14, y, &FONT_S, b, project_used(i) ? C_INK : TE_COL[i]);
+            cv_tile(7, y - 1, 22, 18, k);
+        cv_text(14, y, &FONT_S, b, project_used(i) ? C_INK : k);
         cv_text(40, y, &FONT_S, project_used(i) ? "USED" : "EMPTY", project_used(i) ? (sel ? C_WHITE : C_HI) : C_DIM);
     }
 }
