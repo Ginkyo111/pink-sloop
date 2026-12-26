@@ -8,7 +8,7 @@ css='''<style>
 :root{--b:url(@BASE@);--p:url(@PRESS@);--nb:url(@BASEN@);--np:url(@PRESSN@)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html,body{margin:0;height:100%;background:#000;color:#eee;font:13px system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
-#bar{position:absolute;z-index:3;left:0;right:0;top:0;height:60px;display:flex;justify-content:center;align-items:center;gap:clamp(4px,calc((100vw - 276px)/6),12px)}
+#bar{position:absolute;z-index:3;left:0;right:0;top:0;height:60px;display:flex;justify-content:center;align-items:center;gap:12px}
 #bar button,#cols button{flex:none;width:44px;height:44px;border-radius:50%;border:0;padding:0;color:#e3e3e3;cursor:pointer;background:#222;transition:background .15s}
 #bar svg{width:21px;height:21px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #bar button:active{background:#4a4a4a}
@@ -128,13 +128,12 @@ function draw(){const q=new Uint32Array(x.memory.buffer,x.sim_rgba(),57600);
 s=s.replace("const s=Math.min((rot?H:W)/866,(rot?W:H)/528);","const s=Math.min((rot?H:W)/884,(rot?W:H)/546);")
 
 ic=lambda id,label,d:'<button id="%s" aria-label="%s" title="%s"><svg viewBox="0 0 24 24">%s</svg></button>'%(id,label,label,d)
-bar='<div id="bar">'+ic('snd','Son','<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5Z"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>')+ic('night-b','Mode nuit','<path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7Z"/>')+ic('col','Couleur de la machine','<path d="M12 3.5s6 6.4 6 10.6a6 6 0 0 1-12 0C6 9.900 12 3.5 12 3.5Z"/><path d="M9.3 14.500a2.800 2.800 0 0 0 2.700 2.700"/>')+ic('reboot','Redémarrer','<path d="M12 4v7.500"/><path d="M7.200 6.800a7.200 7.200 0 1 0 9.600 0"/>')+ic('full','Plein écran','<path d="M4.500 9V4.500H9M15 4.500h4.500V9M19.500 15v4.500H15M9 19.500H4.500V15"/>')+ic('relay','Écouter la vraie FM-1 (USB) sur une enceinte','<rect x="3" y="8" width="6.500" height="8" rx="1.500"/><path d="M12 12h1.500"/><rect x="15.500" y="4" width="6" height="16" rx="1.800"/><circle cx="18.500" cy="14.300" r="1.700"/><path d="M18.500 8h.010"/>')+'</div><div id="rel" hidden><b>Vraie FM-1 vers enceinte</b><p id="rt"></p><label id="rl" hidden>Entrée audio<select id="rs"></select></label><div id="lv"><i id="lvi"></i></div><button id="rb">Démarrer</button></div><div id="cols" hidden><p id="cn"></p></div><div id="msg" role="status"></div>'
+bar='<div id="bar">'+ic('night-b','Mode nuit','<path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7Z"/>')+ic('col','Couleur de la machine','<path d="M12 3.5s6 6.4 6 10.6a6 6 0 0 1-12 0C6 9.900 12 3.5 12 3.5Z"/><path d="M9.3 14.500a2.800 2.800 0 0 0 2.700 2.700"/>')+ic('reboot','Redémarrer','<path d="M12 4v7.500"/><path d="M7.200 6.800a7.200 7.200 0 1 0 9.600 0"/>')+ic('relay','Écouter la vraie FM-1 (USB) sur une enceinte','<rect x="3" y="8" width="6.500" height="8" rx="1.500"/><path d="M12 12h1.500"/><rect x="15.500" y="4" width="6" height="16" rx="1.800"/><circle cx="18.500" cy="14.300" r="1.700"/><path d="M18.500 8h.010"/>')+'</div><div id="rel" hidden><b>Vraie FM-1 vers enceinte</b><p id="rt"></p><label id="rl" hidden>Entrée audio<select id="rs"></select></label><div id="lv"><i id="lvi"></i></div><button id="rb">Démarrer</button></div><div id="cols" hidden><p id="cn"></p></div><div id="msg" role="status"></div>'
 s,n=re.subn(r'<div id="bar">.*?</div>',lambda m:bar,s,count=1,flags=re.S); assert n==1
-s=s.replace("ac.resume();$('snd').textContent='Son activé';","ac.resume();sbtn();")
-s=s.replace("if(ac){ac.resume();return}","if(ac){(ac.state==='running'?ac.suspend():ac.resume()).then(sbtn);return}")
+s=s.replace("ac.resume();$('snd').textContent='Son activé';","ac.resume();")
+s=s.replace("if(ac){ac.resume();return}","if(ac){if(!rst&&!document.hidden)ac.resume();return}")
 i=s.index("$('lock').onclick"); j=s.index("$('reboot').onclick")
-s=s[:i]+'''function sbtn(){$('snd').classList.toggle('on',!!ac&&ac.state==='running')}
-const say=t=>{const m=$('msg');m.textContent=t;m.style.opacity=1;clearTimeout(say.t);say.t=setTimeout(()=>m.style.opacity=0,2600)};
+s=s[:i]+'''const say=t=>{const m=$('msg');m.textContent=t;m.style.opacity=1;clearTimeout(say.t);say.t=setTimeout(()=>m.style.opacity=0,2600)};
 $('night-b').onclick=()=>night(!nm);
 /* the finishes: the first is in the page, the others are fetched when chosen */
 const FIN=[['Crème et noir','#dbcfb2','#262628'],['Noir','#4a4a4c','#222224'],['Rose et violet','#d688cd','#9263bc'],['Orange','#e85c26','#a24836'],['Noir et vert','#3b3b3c','#5cc7ae'],['Blanc et bleu','#f3eee3','#4a729d'],['Blanc et violet','#f1ede4','#7a38b4'],['Blanc et vert','#f1ede4','#5cc7ae']];
@@ -153,16 +152,16 @@ mark();$('col').onclick=()=>{$('rel').hidden=true;const c=$('cols');c.hidden=!c.
 $('stage').addEventListener('pointerdown',()=>{$('cols').hidden=true;$('rel').hidden=true},true);
 /* the relay: the real FM-1's USB audio input, played on whatever the phone plays on */
 const APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());   /* the Android app: always full screen */
-if(APP)$('full').hidden=true;
 const HOW="Branche la FM-1 en USB et connecte l'enceinte au téléphone en Bluetooth, puis démarre.";
 const RAW={echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:{ideal:2}};
+const LOOK='Je cherche la FM-1…';
 const isUsb=l=>/usb|felucca|fm-?1|sloop/i.test(l);
 let rst=null,rac=null,rwk=null,rbusy=false,rgen=0;$('rt').textContent=HOW;
 $('relay').onclick=()=>{$('cols').hidden=true;$('rel').hidden=!$('rel').hidden};
-function rstop(t){rgen++;if(rst)rst.getTracks().forEach(q=>{q.onended=null;q.stop()});if(rac)rac.close();if(rwk)rwk.release().catch(()=>{});rst=rac=rwk=null;
+function rstop(t){rgen++;if(rst)rst.getTracks().forEach(q=>{q.onended=null;q.stop()});if(rac)rac.close();if(rwk)rwk.release().catch(()=>{});rst=rac=rwk=null;if(t!==LOOK)sound();
   $('relay').classList.remove('on');$('rb').textContent='Démarrer';$('lvi').style.transform='scaleX(0)';$('rt').textContent=t||HOW}
 async function rstart(id){
-  if(rbusy)return;rbusy=true;rstop('Je cherche la FM-1…');let ctx=null,st=null;
+  if(rbusy)return;rbusy=true;rstop(LOOK);let ctx=null,st=null;
   try{
     if(!navigator.mediaDevices)throw{name:'NotAllowedError'};
     ctx=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});ctx.resume();
@@ -172,33 +171,35 @@ async function rstart(id){
     s.replaceChildren(...ins.map((d,i)=>new Option(d.label||'Entrée '+(i+1),d.deviceId)));$('rl').hidden=ins.length<1;
     let cur=st.getAudioTracks()[0].getSettings().deviceId;
     if(!id){const u=ins.find(d=>isUsb(d.label));
-      if(!u){s.insertBefore(new Option('Choisir…',''),s.firstChild);s.value='';st.getTracks().forEach(t=>t.stop());ctx.close();
+      if(!u){s.insertBefore(new Option('Choisir…',''),s.firstChild);s.value='';st.getTracks().forEach(t=>t.stop());ctx.close();sound();
         $('rt').textContent="Je ne trouve pas la FM-1 en USB. Vérifie le câble, ou choisis l'entrée toi-même (pas le micro du téléphone : ça sifflerait).";rbusy=false;return}
       if(u.deviceId!==cur){st.getTracks().forEach(t=>t.stop());st=await get(u.deviceId);cur=u.deviceId}}
     s.value=cur;rst=st;rac=ctx;const g=++rgen;
     const src=ctx.createMediaStreamSource(st),an=ctx.createAnalyser();an.fftSize=1024;src.connect(ctx.destination);src.connect(an);
     st.getAudioTracks()[0].onended=()=>rstop('La FM-1 a été débranchée.');
-    if(ac&&ac.state==='running'){await ac.suspend();sbtn()}
+    if(ac&&ac.state==='running'){await ac.suspend()}
     $('relay').classList.add('on');$('rb').textContent='Arrêter';
     $('rt').textContent="Tu entends la vraie FM-1. Règle USB AUDIO sur FULL dans son menu, et garde cette page ouverte.";
     const b=new Float32Array(1024);let pk=0;(function m(){if(g!==rgen)return;an.getFloatTimeDomainData(b);let v=0;for(const q of b)v=Math.max(v,Math.abs(q));
       pk=Math.max(v,pk*.92);$('lvi').style.transform='scaleX('+Math.max(0,Math.min(1,1+20*Math.log10(pk+1e-6)/48))+')';requestAnimationFrame(m)})();
     try{rwk=await navigator.wakeLock.request('screen')}catch(e){}
   }catch(e){if(st)st.getTracks().forEach(t=>t.stop());if(ctx&&ctx.state!=='closed')ctx.close();rst=rac=null;
-    $('rt').textContent=e.name==='NotAllowedError'?APP?"Accès à l'entrée audio refusé. Autorise le micro pour Pink Sloop dans les réglages d'Android, puis redémarre.":"Accès à l'entrée audio refusé. Dans l'application Claude ce n'est pas possible : ouvre le lien dans Chrome et autorise le micro, puis redémarre.":e.name==='NotFoundError'||e.name==='OverconstrainedError'?"Aucune entrée audio trouvée. Vérifie que la FM-1 est branchée et allumée.":"Ça n'a pas marché : "+(e.message||e.name)}
+    sound();$('rt').textContent=e.name==='NotAllowedError'?APP?"Accès à l'entrée audio refusé. Autorise le micro pour Pink Sloop dans les réglages d'Android, puis redémarre.":"Accès à l'entrée audio refusé. Dans l'application Claude ce n'est pas possible : ouvre le lien dans Chrome et autorise le micro, puis redémarre.":e.name==='NotFoundError'||e.name==='OverconstrainedError'?"Aucune entrée audio trouvée. Vérifie que la FM-1 est branchée et allumée.":"Ça n'a pas marché : "+(e.message||e.name)}
   rbusy=false}
 $('rb').onclick=()=>rst?rstop():rstart();
 $('rs').onchange=e=>{if(e.target.value)rstart(e.target.value)};
-const fsel=()=>document.fullscreenElement||document.webkitFullscreenElement;
-$('full').onclick=async()=>{const d=document.documentElement;
-  try{if(fsel()){await(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
-    const q=d.requestFullscreen||d.webkitRequestFullscreen;if(!q)throw 0;await q.call(d,{navigationUI:'hide'})}
-  catch(e){say("Plein écran bloqué ici : ouvre le lien dans ton navigateur");return}
-  try{await screen.orientation.lock('landscape')}catch(e){}};
-for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,()=>{$('full').classList.toggle('on',!!fsel());fit()});
+/* sound and full screen by themselves: at once in the app; a browser wants a first touch */
+async function whole(){const d=document.documentElement,q=d.requestFullscreen||d.webkitRequestFullscreen;if(!q||document.fullscreenElement)return;
+  try{await q.call(d,{navigationUI:'hide'});await screen.orientation.lock('landscape')}catch(e){}}
+let first=!APP;
+for(const e of['pointerup','keyup'])addEventListener(e,()=>{if(x)sound();if(first){first=false;whole()}},true);
+document.addEventListener('visibilitychange',()=>{if(ac&&!rst)document.hidden?ac.suspend():ac.resume()});
+for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,fit);
 try{if(localStorage.getItem('fm1-nuit')==='1')night(true);const c=+localStorage.getItem('fm1-couleur');if(c>0&&c<8)finish(c,true)}catch(e){}
 '''+s[j:]
 s=s.replace("function fit(){const W=","function fit(){document.documentElement.classList.toggle('wide',innerWidth>innerHeight);const W=",1)
+s=s.replace("$('snd').onclick=sound;\n",'');assert "'snd'" not in s
+s=s.replace('boot().catch(','boot().then(sound).catch(')
 s=s.replace("$('bar').textContent='Le simulateur ne démarre pas : '+e.message","say('Le simulateur ne démarre pas : '+e.message)")
 for f in ['../www/index.html']: open(f,'w').write(s)
 print(len(s))
