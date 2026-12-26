@@ -82,6 +82,7 @@ UI_SMALL static void draw_head(void)
 static int16_t big_r[4];                            /* (graph_big) each column's gauge and icon */
 static uint8_t big_ic[4], big_k[4];                 /* .. and its drawing (graph_big) */
 static int big_now(void);
+static void full_name(char *b, const char *l, uint32_t icon);
 enum { BK_UP, BK_BI, BK_WAVE, BK_LOW, BK_DJ, BK_LIST };     /* BK_LIST + its last place */
 UI_SMALL static void draw_frame(void)
 {
@@ -136,9 +137,11 @@ UI_SMALL static void draw_column(uint32_t c, const char *label, const char *val,
         cv_panel(1, 0, 58, 47, ui_acc(), hot ? 96 : 16);
         cv_card(8, 0, 44, 2, 1, ui_acc());
     }
-    if (FELUCCA_ICONS && icon != ICON_NONE && l[0])
-        cv_icon(4, 5, icon, ui_acc());            /* icon rows 1..10 = the label's cap height */
-    cv_text(l[0] ? LABEL_X + 4 : 4, 4, &FONT_S, l, C_AMB);
+    {                                                   /* its name in full, if it fits (the drawing under it says the rest) */
+        char name[14];
+        full_name(name, l, icon);
+        cv_text(3, 4, &FONT_S, text_w(&FONT_S, name) <= 56 ? name : l, ui_acc());
+    }
     x = cv_text(4, 21, &FONT_S, v, vc);
     cv_text(x + 3, 21, &FONT_S, u, C_GRAY);
     if (ratio >= 0)

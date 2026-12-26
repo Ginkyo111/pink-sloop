@@ -8,6 +8,9 @@
  * bands of 120 rows (the canvas holds 124): no cost to the audio. */
 #include "jungle.c"
 #include "panther.h"
+#if FELUCCA_PACK
+#define PAN_RLE (pack_pool)
+#endif
 /* the panther's picture f, drawn over the one before, a colour a point */
 UI_SMALL static void pan_step(uint8_t *fb, uint32_t f)
 {
