@@ -6,7 +6,7 @@ adb shell am start -W -n $P/.MainActivity
 sleep 25
 adb shell input tap 206 267                       # sound
 sleep 1
-adb shell input tap 1900 474                      # PLAY
+adb shell input tap 1757 474                      # PLAY
 sleep 3
 adb exec-out screencap -p > try-1.png
 adb shell input tap 206 813                       # the relay
