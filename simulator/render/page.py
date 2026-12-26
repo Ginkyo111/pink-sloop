@@ -7,10 +7,13 @@ i=s.index('<style>'); j=s.index('</style>')
 css='''<style>
 :root{--b:url(@BASE@);--p:url(@PRESS@);--nb:url(@BASEN@);--np:url(@PRESSN@)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-html,body{margin:0;height:100%;background:#000;color:#eee;font:13px system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+html,body{margin:0;height:100%;background:#000;color:#eee;font:13px system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:none}
+body{position:fixed;inset:0}
 #bar{position:absolute;z-index:3;left:0;right:0;top:0;height:60px;display:flex;justify-content:center;align-items:center;gap:12px}
 #bar button,#cols button{flex:none;width:44px;height:44px;border-radius:50%;border:0;padding:0;color:#e3e3e3;cursor:pointer;background:#222;transition:background .15s}
 #bar svg{width:21px;height:21px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#bar{transition:opacity .2s}
+.zoomed #bar{opacity:0;visibility:hidden}
 #bar button:active{background:#4a4a4a}
 #bar button.on{color:#1f1f1f;background:#e3e3e3}
 #bar button.on:active{background:#bdbdbd}
@@ -57,7 +60,7 @@ for k,f in [('BASE','f/b0'),('PRESS','f/p0'),('LIGHT','light'),('KNOB','knob'),(
 s=s[:i]+css+s[j:]
 s=s.replace('lock=false,','').replace('held.forEach(f=>f());held=[];boot()','held.forEach(f=>f());boot()');assert 'held=[];' in s
 s=s.replace('user-scalable=no">','user-scalable=no,viewport-fit=cover">',1)
-s=s.replace('</title>','</title>\n<meta name="claude:search" content="A photorealistic FM-1 synthesizer simulator that runs in the browser: cream plastic body, black rubber keys and buttons, knurled knobs and a glass screen on pure black. Eight case colours, full screen, and a night mode where the backlight glows in the dark. It can also relay a real FM-1 plugged in over USB to a Bluetooth speaker. Press keys, turn knobs, play and record loops with sound. Also known as Pink Sloop, SLOOP firmware emulator, pocket groovebox.">',1)
+s=s.replace('</title>','</title>\n<meta name="claude:search" content="A photorealistic FM-1 synthesizer simulator that runs in the browser: cream plastic body, black rubber keys and buttons, knurled knobs and a glass screen on pure black. Pinch to zoom. Eight case colours, full screen, and a night mode where the backlight glows in the dark. It can also relay a real FM-1 plugged in over USB to a Bluetooth speaker. Press keys, turn knobs, play and record loops with sound. Also known as Pink Sloop, SLOOP firmware emulator, pocket groovebox.">',1)
 s=s.replace('<svg id="p" width="904" height="566" viewBox="0 0 904 566"></svg><canvas id="c" width="240" height="240"></canvas>','''<div id="base"><div id="night"></div></div><div id="halo"></div><div id="blk"></div><canvas id="c" width="480" height="480"></canvas><div id="glass"><svg width="201" height="201" viewBox="0 0 201 201"><defs><linearGradient id="g1" x1="0" y1="0" x2=".75" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#e8f0ff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#cfe0ff" stop-opacity=".10"/></linearGradient></defs><path d="M0 0H128Q84 70 0 118Z" fill="url(#g1)"/><path d="M146 0H164Q104 104 0 164V143Q88 92 146 0Z" fill="url(#g1)" opacity=".55"/><path d="M201 120V201H110Q172 176 201 120Z" fill="url(#g2)"/></svg></div>''',1)
 i=s.index("const NS='http"); j=s.index('function fit()')
 js='''const dev=$('dev');let vol=.8,rot=false;
@@ -120,11 +123,33 @@ const LCD=new Uint32Array(65536);{
   for(let i=0;i<64;i++)T[i]=L(i/63)*.72+(i/63)**1.75*.28;
   for(let c=0;c<65536;c++){const r=c>>11,g=c>>5&63,b=c&31,v=[T[Math.round(r*63/31)],T[g],T[Math.round(b*63/31)]];
     const o=M.map((m,k)=>G(cl((m[0]*v[0]+m[1]*v[1]+m[2]*v[2])*W[k])));LCD[c]=(255<<24|o[2]<<16|o[1]<<8|o[0])>>>0}}
+const Z={k:1,x:0,y:0};                                 /* the zoom, and where it looks */
 const small=document.createElement('canvas');small.width=small.height=240;const sc=small.getContext('2d'),sim=sc.createImageData(240,240),spx=new Uint32Array(sim.data.buffer);
 ctx.imageSmoothingEnabled=false;
 function draw(){const q=new Uint32Array(x.memory.buffer,x.sim_rgba(),57600);
   for(let i=0;i<57600;i++){const c=q[i];spx[i]=LCD[(c&0xF8)<<8|(c>>5&0x7E0)|(c>>19&31)]}
-  sc.putImageData(sim,0,0);ctx.drawImage(small,0,0,480,480)}'''+s[j0:]
+  sc.putImageData(sim,0,0);const w=Z.k>1.4?960:480,c=ctx.canvas;if(c.width!==w){c.width=c.height=w;ctx.imageSmoothingEnabled=false}ctx.drawImage(small,0,0,w,w)}'''+s[j0:]
+o="$('dev').style.transform='translate(-50%,-50%) '+(rot?'rotate(90deg) ':'')+'scale('+s+')'}";assert o in s
+s=s.replace(o,'''Z.s=s;look()}
+function look(){document.documentElement.classList.toggle('zoomed',Z.k>1.02);const k=Z.k,w=(rot?546:884)*Z.s*k,h=(rot?884:546)*Z.s*k,lim=(v,m,W,b)=>{const q=Math.max(0,(m-W)/2+(k>1?b/3:0));return Math.min(q,Math.max(-q,v))};
+  Z.x=lim(Z.x,w,innerWidth,60);Z.y=lim(Z.y,h,innerHeight,60);
+  $('dev').style.transform='translate(calc(-50% + '+Z.x+'px),calc(-50% + '+Z.y+'px)) '+(rot?'rotate(90deg) ':'')+'scale('+Z.s*k+')'}
+function zoom(k,px,py){k=Math.min(3,Math.max(1,k));const r=$('stage').getBoundingClientRect(),x=px-r.left-r.width/2,y=py-r.top-r.height/2,q=k/Z.k;
+  Z.x=x-(x-Z.x)*q;Z.y=y-(y-Z.y)*q;Z.k=k;look()}
+{ /* two fingers, one of them at least on the case or the screen: zoom; one there: move; two quick taps there: in, out */
+  const st=$('stage'),pt=new Map();let tap=0,tx=0,ty=0,moved=0;
+  st.addEventListener('pointerdown',e=>{if(pt.size>1||!pt.size&&e.target.closest('.hit'))return;
+    e.preventDefault();e.stopPropagation();st.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size===1)moved=0;else moved=99},true);
+  st.addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY];
+    if(pt.size===2){const b=[...pt].find(q=>q[0]!==e.pointerId)[1],d=(u,v)=>Math.hypot(u[0]-v[0],u[1]-v[1]);
+      Z.x+=(n[0]-o[0])/2;Z.y+=(n[1]-o[1])/2;zoom(Z.k*d(n,b)/Math.max(20,d(o,b)),(n[0]+b[0])/2,(n[1]+b[1])/2)}
+    else{moved+=Math.abs(n[0]-o[0])+Math.abs(n[1]-o[1]);if(Z.k>1&&moved>6){Z.x+=n[0]-o[0];Z.y+=n[1]-o[1];look()}}
+    pt.set(e.pointerId,n)});
+  for(const ev of['pointerup','pointercancel'])st.addEventListener(ev,e=>{if(!pt.delete(e.pointerId)||ev!=='pointerup'||pt.size||moved>10)return;
+    const t=performance.now();if(t-tap<320&&Math.hypot(e.clientX-tx,e.clientY-ty)<40){zoom(Z.k>1?1:2,e.clientX,e.clientY);tap=0}else tap=t,tx=e.clientX,ty=e.clientY});
+  st.addEventListener('wheel',e=>{if(e.ctrlKey||!e.target.closest('.hit')){e.preventDefault();e.stopPropagation();zoom(Z.k*Math.exp(-e.deltaY*.0022),e.clientX,e.clientY)}},{capture:true,passive:false});
+}
+''')
 s=s.replace("const s=Math.min((rot?H:W)/866,(rot?W:H)/528);","const s=Math.min((rot?H:W)/884,(rot?W:H)/546);")
 
 ic=lambda id,label,d:'<button id="%s" aria-label="%s" title="%s"><svg viewBox="0 0 24 24">%s</svg></button>'%(id,label,label,d)
