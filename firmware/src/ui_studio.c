@@ -226,11 +226,11 @@ static const uint16_t HEAD_ART[4][13] = {
     {0x0000, 0x1C00, 0x3E00, 0x3600, 0x6300, 0x6303, 0x6303, 0x0303, 0x0186, 0x0186, 0x00DC, 0x00F8, 0x0070},
     {0x03E0, 0x0FF8, 0x1E34, 0x19CC, 0x3BEE, 0x3776, 0x3636, 0x3776, 0x3BEE, 0x19CC, 0x163C, 0x0FF8, 0x03E0},
     {0x6003, 0x3006, 0x180C, 0x0C18, 0x0FF8, 0x3FFE, 0x0FF8, 0x6003, 0x780F, 0x7FFF, 0x7FFF, 0x3FFE, 0x0FF8}};
-/* behind it, dark, the level of the mix in decibels, 48 dB from the BPM to the right edge (before the volume knob, as the scope):
- * the theme's colour, amber over -12, red over -3; its end a little brighter. vu: 0..48 */
+/* behind it, the level of the mix in decibels: one bar from the BPM to the battery, its last 30 dB (before the volume knob, as
+ * the scope), in the track's colour, its end full. vu: 0..48 (48: 0 dB) */
 static uint8_t vu;
 static int32_t vis_lvl(int32_t a);                      /* ui_vis.c */
-UI_SMALL static void vu_tick(void)                      /* once a frame: up at once, down 25 dB a second */
+UI_SMALL static void vu_tick(void)                      /* once a frame: up at once, down 33 dB a second */
 {
     static uint32_t t0;
     uint32_t i, w = scope_w;
@@ -243,7 +243,7 @@ UI_SMALL static void vu_tick(void)                      /* once a frame: up at o
     v = vis_lvl(pk) * 48 / 1000;
     if (v >= (int32_t)vu)
         vu = (uint8_t)v, t0 = fm1_ms;
-    else if (fm1_ms - t0 >= 40u)
+    else if (fm1_ms - t0 >= 30u)
         vu--, t0 = fm1_ms;
 }
 UI_SMALL static void head_bar(char tile, uint16_t tc)
@@ -300,18 +300,11 @@ UI_SMALL static void head_bar(char tile, uint16_t tc)
 }
 UI_SMALL static void head_vu(void)
 {
-    static const uint8_t TO[4] = {0, 36, 45, 48};
-    int32_t k, a, b, w = vu * 184 / 48;
-    for (k = 0; k < 3; k++) {
-        uint16_t c = k == 2 ? TE_RED : k ? RGB(255, 170, 0) : TE_COL[song.sel & 3u];
-        a = TO[k] * 184 / 48, b = TO[k + 1] * 184 / 48;
-        if (w <= a)
-            break;
-        b = b < w ? b : w;
-        cv_rect(56 + a, 0, b - a, 18, jg_mix(0, c, 46));
-        if (b == w)
-            cv_rect(54 + w, 0, 2, 18, jg_mix(0, c, 140));
-    }
+    int32_t w = ((int32_t)vu - 18) * 144 / 30;
+    if (w <= 0)
+        return;
+    cv_rect(56, 0, w, 18, jg_mix(0, TE_COL[song.sel & 3u], 100));
+    cv_rect(53 + w, 0, 3, 18, TE_COL[song.sel & 3u]);
 }
 /* the header of the live screens: the bar, the BPM large, the beat lights, the screen's name */
 UI_SMALL static void te_header(const char *title, uint16_t tc, uint32_t *cache, int32_t sect)
