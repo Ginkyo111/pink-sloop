@@ -51,9 +51,9 @@ static const palette_t PALETTES[] = {
      {RGB(0,104,255), RGB(0,240,216), RGB(168,64,255), RGB(168,255,0)}, RGB(0,10,30), RGB(255,255,255),
      {RGB(40,110,255), RGB(0,190,255), RGB(0,240,190), RGB(160,255,60)}, RGB(0,120,255), RGB(0,255,176),
      {RGB(0,8,36), RGB(0,110,255), RGB(0,255,210), RGB(190,250,255), RGB(0,70,170)}},
-    /* hot: orange, gold, the blue of a flame, cream; a burning evening */
+    /* hot: molten red, orange, yellow, the drums in magenta; a burning evening */
     {"LAVA", {RGB(46,36,30), RGB(126,108,98), RGB(188,176,166), RGB(216,206,196), RGB(255,255,255)},
-     {RGB(255,80,0), RGB(255,216,0), RGB(32,136,255), RGB(255,216,176)}, RGB(30,6,0), RGB(255,255,255),
+     {RGB(255,48,0), RGB(255,148,0), RGB(255,236,0), RGB(224,0,150)}, RGB(30,6,0), RGB(255,255,255),
      {RGB(255,64,0), RGB(255,124,0), RGB(255,180,0), RGB(255,236,80)}, RGB(255,56,0), RGB(255,208,0),
      {RGB(34,4,0), RGB(255,48,0), RGB(255,190,0), RGB(255,226,110), RGB(170,24,0)}},
 };
