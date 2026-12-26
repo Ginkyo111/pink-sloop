@@ -226,8 +226,8 @@ static const uint16_t HEAD_ART[4][13] = {
     {0x0000, 0x1C00, 0x3E00, 0x3600, 0x6300, 0x6303, 0x6303, 0x0303, 0x0186, 0x0186, 0x00DC, 0x00F8, 0x0070},
     {0x03E0, 0x0FF8, 0x1E34, 0x19CC, 0x3BEE, 0x3776, 0x3636, 0x3776, 0x3BEE, 0x19CC, 0x163C, 0x0FF8, 0x03E0},
     {0x6003, 0x3006, 0x180C, 0x0C18, 0x0FF8, 0x3FFE, 0x0FF8, 0x6003, 0x780F, 0x7FFF, 0x7FFF, 0x3FFE, 0x0FF8}};
-/* behind it, the level of the mix in decibels: one bar from the left edge, behind the BPM, to the battery, its last 30 dB (before the volume knob, as
- * the scope), in dark grey, its end lighter. vu: 0..48 (48: 0 dB) */
+/* the level of the mix in decibels: a column 3 points wide in the left margin, before the BPM, its last 30 dB (before the
+ * volume knob, as the scope). vu: 0..48 (48: 0 dB) */
 static uint8_t vu;
 static int32_t vis_lvl(int32_t a);                      /* ui_vis.c */
 UI_SMALL static void vu_tick(void)                      /* once a frame: up at once, down 33 dB a second */
@@ -298,13 +298,19 @@ UI_SMALL static void head_bar(char tile, uint16_t tc)
             *q = swap16(jg_mix(0, lvl < 15 && !usb_on ? TE_RED : jg_mix(pal_low, pal_top, x * 11), 170));
     }
 }
-UI_SMALL static void head_vu(void)
+UI_SMALL static void head_vu(int32_t h, int alone)      /* h: the header's rows; alone: the column by itself, when it moved */
 {
-    int32_t w = ((int32_t)vu - 18) * 20 / 3;
-    if (w <= 0)
+    static uint8_t was;
+    int32_t n = clamp(((int32_t)vu - 18) * (h - 2) / 30, 0, h - 2);
+    if (alone && vu == was)
         return;
-    cv_rect(0, 0, w, 18, RGB(56, 56, 56));
-    cv_rect(w - 3, 0, 3, 18, RGB(120, 120, 120));
+    was = vu;
+    if (alone)
+        cv_begin(3, (uint32_t)h, C_BLACK);
+    cv_rect(0, 1, 3, h - 2, RGB(40, 40, 40));
+    cv_rect(0, h - 1 - n, 3, n, RGB(185, 185, 185));
+    if (alone)
+        cv_blit(0, 0);
 }
 /* the header of the live screens: the bar, the BPM large, the beat lights, the screen's name */
 UI_SMALL static void te_header(const char *title, uint16_t tc, uint32_t *cache, int32_t sect)
@@ -317,15 +323,15 @@ UI_SMALL static void te_header(const char *title, uint16_t tc, uint32_t *cache, 
     head_line(38);
     sig = sig * 31u + tc + head_sig();
     sig = sig * 31u + (uint32_t)(sect + 1) * 211u;    /* (2.7.2) the section A..D badge */
-    static uint8_t vu_was;
-    int only = !ui.force && sig == *cache;              /* only the level moved: the top rows */
-    if (only && vu == vu_was)
+    if (!ui.force && sig == *cache) {
+        head_vu(38, 1);
         return;
-    *cache = sig, vu_was = vu;
+    }
+    *cache = sig;
     cv_begin(240, 38, C_BLACK);
-    head_vu();
+    head_vu(38, 0);
     fmt_int(b, song.g[G_BPM]);
-    cv_text(4, 4, &FONT_L, b, ui.bpm_t ? C_WHITE : TE_G4);
+    cv_text(8, 4, &FONT_L, b, ui.bpm_t ? C_WHITE : TE_G4);
     head_bar(sect >= 0 ? (char)('A' + (sect & 3)) : 0, jg_mix(pal_bg, MIX_COL[sect & 3], playing ? 256 : 170));
     for (k = 0; k < 4u; k++)                           /* the four beats of the bar */
         if (playing && beat % 4u == k) {
@@ -336,8 +342,6 @@ UI_SMALL static void te_header(const char *title, uint16_t tc, uint32_t *cache, 
     if (click || song.solo)                             /* (the click is on; a track is alone) */
         title = click ? "click" : "solo", tc = C_WHITE;
     cv_text(236 - text_w(&FONT_S, title), 20, &FONT_S, title, tc);
-    if (only)
-        cv_h = 18;
     cv_blit(0, 0);
 }
 

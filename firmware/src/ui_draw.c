@@ -54,10 +54,12 @@ UI_SMALL static void draw_head(void)
     uint32_t sig = head_sig() * 31u + (uint32_t)(song.octave + 8) * 11u + (ui.msg_t ? str_hash(7u, ui.msg) : 0u) +
                    (uint32_t)song.g[G_BPM] * 101u + (ui.bpm_t != 0) * 31u + mlu.on * 7919u;
     head_line(18);
-    static uint8_t vu_was;
-    if (!ui.force && sig == ui.head_sig && (vu == vu_was || ui.msg_t))
+    if (!ui.force && sig == ui.head_sig) {
+        if (!ui.msg_t)
+            head_vu(18, 1);
         return;
-    ui.head_sig = sig, vu_was = vu;
+    }
+    ui.head_sig = sig;
     cv_begin(240, 18, C_BLACK);
     if (ui.msg_t) {
         cv_tile(2, 0, text_w(&FONT_S, ui.msg) + 14, 18, C_HI);      /* a message: a lit label */
@@ -65,9 +67,9 @@ UI_SMALL static void draw_head(void)
         cv_blit(0, Y_HEAD);
         return;
     }
-    head_vu();
+    head_vu(18, 0);
     fmt_int(b, song.g[G_BPM]);
-    x = cv_text(4, 2, &FONT_S, b, ui.bpm_t ? C_WHITE : C_HI);   /* white while SELECT turns it */
+    x = cv_text(9, 2, &FONT_S, b, ui.bpm_t ? C_WHITE : C_HI);   /* white while SELECT turns it */
     if (mlu.on) {                                     /* MIDI LEARN on (2.6, GLO + F#3) */
         cv_text(x + 4, 2, &FONT_S, "LEARN", C_AMB);
     } else if (song.octave) {                         /* (the keys moved) */
