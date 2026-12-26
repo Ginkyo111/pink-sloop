@@ -189,9 +189,16 @@ UI_SMALL static uint32_t keys_notes_dim(void)
  * 1, 5, 9, 13) while a layer is held, and on the drum track (its 16 sounds, 4 x 4 as on KIT) */
 UI_SMALL static uint32_t keys_guide(void)
 {
-    if (ui.layer == LY_PLAY && !is_drum(TSEL))
+    if (ui.layer == LY_PLAY && (!is_drum(TSEL) || song.playing))      /* (playing: the hits glow as they do, keys_played) */
         return 0u;
     return 1u << key_of_white(0) | 1u << key_of_white(4) | 1u << key_of_white(8) | 1u << key_of_white(12);
+}
+
+/* of the lit keys, those a track plays by itself: they glow (~1/24 of a lit one), a key held stays full */
+UI_SMALL static uint32_t keys_played(uint32_t keys)
+{
+    uint32_t tiles = 1u << LY_FX | 1u << LY_STEP | 1u << LY_SCALE | 1u << LY_MIX | 1u << LY_ERASE;
+    return kb_grid || (tiles >> ui.layer) & 1u ? 0u : keys & ~fm1_in.notes;
 }
 
 /* the keys the backlight lights (menu KEYS): the Cs, every white key, or every key; bit k = key k (0 = F3) */
@@ -236,7 +243,9 @@ UI_SMALL static void ui_leds(void)
         led_put(nl, panel.btn[B_OCTUP], song.octave > 0);
     }
     keys = keys_lit();
-    guide = (keys_guide() | keys_notes_dim()) & ~keys;
+    guide = keys_played(keys);
+    keys &= ~guide;
+    guide |= (keys_guide() | keys_notes_dim()) & ~keys;
     back = lights_keys_mask() & ~keys & ~guide;
     for (k = 0; k < 27u; k++) {
         led_put(nl, 14u + k, (int)((keys >> k) & 1u));
