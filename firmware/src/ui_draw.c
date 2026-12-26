@@ -610,7 +610,7 @@ UI_SMALL static void big_draw(int32_t x0, int32_t y0, int32_t w, uint32_t c, uin
     uint16_t lo = jg_mix(pal_bg, k, 70);
     if (v < 0)
         return;
-    if (big_d[c] >= 0) {                                /* a mark under it: where it was */
+    if (big_d[c] >= 0 && kind != BK_WAVE) {             /* a mark under it: where it was */
         int32_t n = kind >= BK_LIST ? kind - BK_LIST + 1 : 0, at = big_d[c];
         x = n ? ((at * (n - 1) + 500) / 1000 * 2 + 1) * w / n / 2 - 2 : at * (w - 4) / 1000;
         cv_rect(x0 + x, y0 + 30, 3, 2, C_AMB);
@@ -677,7 +677,7 @@ UI_SMALL static void graph_big(uint32_t row)
             cv_text(x + 3, 33, &FONT_S, ui.big_u[c], C_AMB);
         big_draw(x0 + 7, 54, w - 14, c, k);
         if (big_k[c] == BK_GO)                          /* what goes */
-            cv_text(x0 + 7, 60, &FONT_S, c < 2u ? "THIS TRACK" : c == 2u ? "SECTIONS A-D" : "ALL 4 TRACKS", TE_G4);
+            cv_text(x0 + 7, 60, &FONT_S, c < 2u ? "THIS TRACK" : c == 2u ? "TRACKS + A-D" : "ALL 4 TRACKS", TE_G4);
     }
 }
 
