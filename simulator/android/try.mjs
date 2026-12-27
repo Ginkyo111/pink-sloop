@@ -28,7 +28,7 @@ await sleep(9000); ev = await page();
 console.log('TRY after', await ev(info), 'fresh page:', await ev('!window.OLD'), 'started:', await ev('!!x&&ac.state'), 'finish:', await ev("fetch('f/b3.webp').then(r=>r.status)"));
 await ev("localStorage.setItem('fm1-copie','0')");      // (no copy by itself in the middle of the trial)
 console.log('TRY midi', await ev("navigator.requestMIDIAccess({sysex:true}).then(m=>JSON.stringify([...m.inputs.values()].map(i=>i.name+' '+i.state)),e=>String(e))"));
-await ev("$('t-maj').click()"); await sleep(4000);
+await ev("page==='maj'||show('maj')"); await sleep(4000);
 const hash = "(async()=>live?[...new Uint8Array(await crypto.subtle.digest('SHA-256',live.slice().buffer))].map(b=>b.toString(16).padStart(2,'0')).join(''):'not live')()";
 console.log('TRY at first', await ev("$('dev').className+' / eye '+(!$('eye').hidden)+' / live '+!!live"));
 await ev("$('eye').click()"); await sleep(6000); let seen = ''; const due = readFileSync('simulator/android/fake/mirror.sha256', 'utf8').trim();
@@ -64,7 +64,7 @@ console.log('TRY keyboard scan', await clav('scan'), 'connect', await clav('conn
 console.log('TRY save', await tel('save', { name: 'FM-1 essai.json', data: '{"é":1}' }), await tel('saves'), await tel('read', { name: 'FM-1 essai.json' }), await tel('save', { name: '../x.json', data: 'a' }), '|', sh('ls "/sdcard/Download/Pink\\ Sloop/" || true'));
 await ev("$('t-reg').click()"); await sleep(600); const pg = "page"; console.log('TRY page', await ev(pg)); execSync('adb exec-out screencap -p > try-2.png'); sh('input keyevent 4'); await sleep(1200); console.log('TRY back', JSON.stringify(await ev(pg)), 'hidden:', await ev('document.hidden'));
 console.log('TRY settings', await tel('open', { what: 'otg' })); await sleep(3000); console.log('TRY settings there', sh('dumpsys activity activities | grep -m1 -E "topResumedActivity|ResumedActivity"')); sh('am start -n io.github.ginkyo111.pinksloop/.MainActivity'); await sleep(2500);
-await ev("$('t-maj').click()"); await sleep(1500);
+await ev("page==='maj'||show('maj')"); await sleep(1500);
 const wake = () => sh('am start -n io.github.ginkyo111.fakefm1/.Wake');
 sh('pm disable-user --user 0 io.github.ginkyo111.fakefm1'); await sleep(10000); console.log('TRY silent', await ev(there));   // still listed, answers nothing
 sh('pm enable io.github.ginkyo111.fakefm1'); wake(); await sleep(8000); console.log('TRY speaks again', await ev(there));
@@ -96,6 +96,7 @@ await son('stop'); console.log('TRY sound, stopped', await son('state'));
 console.log('TRY end', await ev(there));
 await ev("$('mi').click()"); await sleep(5000);                 // the phone's own file list opens
 console.log('TRY files', sh('dumpsys activity activities | grep -m1 -E "topResumedActivity|ResumedActivity"'));
+console.log('TRY corners', JSON.parse(await tel('state')).corner, await ev("getComputedStyle(document.documentElement).getPropertyValue('--K')"));
 // the studio and the film, on the simulator
 sh('input keyevent 4'); await sleep(1500); await ev("alone(true)"); await sleep(1500); await ev("studio('motif')"); await sleep(4000);
 console.log('TRY studio', await ev("$('st-w').textContent+' / '+S.names.join()+' / '+S.steps[S.tr].filter(Boolean).length+' steps, on '+real()")); execSync('adb exec-out screencap -p > try-3.png');

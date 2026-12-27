@@ -28,7 +28,7 @@ async function choose(t){if(!S||t===S.tr)return;S.tr=t;side();try{await talk(27,
 async function tabTo(k){S.tab=k;mem('fm1-studio',k);stopMic();for(const b of $('st-h').querySelectorAll('[data-k]'))b.classList.toggle('on',b.dataset.k===k);$('st-t').hidden=k==='mix'||k==='smp';cv.hidden=k!=='motif';box2.className=k;box2.replaceChildren();
   if(k==='motif'){tools();await read1()}else await({son:sons,mix:mixer,smp:samples})[k]()}
 for(const b of $('st-h').querySelectorAll('[data-k]'))b.onclick=()=>S&&tabTo(b.dataset.k).catch(cmdErr);
-$('st-x').onclick=studioOff;$('st-b').onclick=()=>studio();$('st-p').onclick=()=>S&&L77(1,S.L&&S.L.on?0:1).then(got).catch(cmdErr);$('st-r').onclick=()=>S&&L77(4).then(got).catch(cmdErr);
+$('st-x').onclick=studioOff;$('st-p').onclick=()=>S&&L77(1,S.L&&S.L.on?0:1).then(got).catch(cmdErr);$('st-r').onclick=()=>S&&L77(4).then(got).catch(cmdErr);
 /* its state, about eight times a second: what plays where, how loud */
 let polling=false;
 const got=r=>{if(!S)return;const o=S.L,l=S.L=liveOf(r);$('st-p').classList.toggle('on',!!l.on);$('st-p').setAttribute('aria-label',l.on?'Arrêter':'Jouer');$('st-r').classList.toggle('on',!!(l.rec||l.recs));
@@ -63,8 +63,9 @@ function tools(){const t=S.tr,b=box2;b.replaceChildren();const n=Math.max(1,Math
   const bt=(txt,f,id)=>{const q=el('button','alt',txt);q.onclick=f;if(id)q.id=id;return q},un=bt('Annuler',undo1,'st-u');un.disabled=!S.back.length;
   const dup=bt('Copier après',()=>{const g=new Map(),a=S.pg*16,to=a+16;if(to>=64)return;const go=()=>{for(let i=0;i<16;i++)set1(t,to+i,copyOf(S.steps[t][a+i]||(t===3?dEmpty():sEmpty())),g);past1(g);S.pg++;tools();grid()};
     if(S.len[t]<to+16){S.len[t]=to+16;talk(31,[t,SL,...v14(to+16)]).then(()=>pageIn(t,S.pg+1,true)).then(go).catch(cmdErr)}else pageIn(t,S.pg+1,true).then(go).catch(cmdErr)});dup.disabled=S.pg>2;
-  const clr=bt('Vider',()=>{const g=new Map(),a=S.pg*16;for(let i=a;i<Math.min(64,a+16);i++)set1(t,i,t===3?dEmpty():sEmpty(),g);past1(g);grid()}),mid=bt('MIDI',()=>midiFile().catch(cmdErr));mid.setAttribute('aria-label','Exporter en MIDI');
-  b.append(pg,lvl,rat,un,dup,clr,len,div,mid)}
+  const clr=bt('Vider',()=>{const g=new Map(),a=S.pg*16;for(let i=a;i<Math.min(64,a+16);i++)set1(t,i,t===3?dEmpty():sEmpty(),g);past1(g);grid()}),mid=bt('Exporter en MIDI',()=>midiFile().catch(cmdErr));mid.setAttribute('aria-label','Exporter en MIDI');
+  const mo=bt(S.more?'Retour':'Plus',()=>{S.more=!S.more;tools()});mo.setAttribute('aria-expanded',!!S.more);const lb=(t,q)=>{const l=el('label','tl',t);l.append(q);return l};
+  if(S.more)b.append(mo,dup,clr,lb('Longueur',len),lb('Vitesse',div),mid);else b.append(pg,lb('Force',lvl),lb('Coups',rat),un,mo);b.scrollLeft=0}
 /* its picture. LB: the names' column; drums: a line a sound; notes: a line a key, 96 at the top */
 const LB=96,g2=cv.getContext('2d');let G={w:0,h:0,rh:34,cw:0};
 function grid(){if(!S||S.tab!=='motif'||cv.hidden)return;const D=Math.min(2,devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;if(cv.width!==Math.round(w*D)||cv.height!==Math.round(h*D)){cv.width=Math.round(w*D);cv.height=Math.round(h*D)}

@@ -1,8 +1,6 @@
-- Studio : motifs, sons, mixage et échantillons au doigt, sur la FM-1 branchée ou sur le simulateur
-- Tes propres sons : un fichier, le micro ou un enregistrement devient un instrument ou une batterie
-- Vidéo à partager : le visualiseur PANTHERE ou ROUTE sur ta musique, en vertical ou en carré
-- Trois nouvelles leçons : une basse, des accords, puis un morceau en deux parties
-- Le morceau du simulateur est gardé quand tu fermes l'application
-- Copie de sécurité toute seule quand la FM-1 est branchée, une fois par jour
-- Export MIDI des motifs, sons gardés et partagés en petits fichiers
-- Moins de batterie quand rien ne bouge
+- L'interface s'écarte des coins arrondis de l'écran, toute seule ou avec le réglage « Bords de l'écran »
+- Le studio a son bouton dans la barre, et la page Partager réunit les enregistrements et la vidéo
+- Page FM-1 : « Vérifier que tout marche » essaie la connexion, les motifs, les sons, le direct, les touches et le son
+- Studio : barre des motifs plus simple, le reste derrière « Plus »
+- L'enregistrement lance lui-même le son de la FM-1
+- Le firmware s'ouvre depuis la page FM-1

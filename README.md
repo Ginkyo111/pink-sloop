@@ -28,6 +28,7 @@ Un firmware modifié et **non officiel** pour le petit synthé **M-VAVE FM-1**, 
 - Un clavier MIDI Bluetooth ou USB joue sur la FM-1
 - Six morceaux à essayer, à mettre dans une section de la FM-1
 - Dix langues, choisies d'après le téléphone ou dans les réglages
+- Une page qui vérifie que tout marche avec ta FM-1, et une interface qui évite les coins arrondis de l'écran
 - Le jour et la nuit comme dehors, selon ton fuseau horaire
 - Elle se met à jour toute seule
 

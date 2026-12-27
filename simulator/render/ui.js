@@ -24,11 +24,17 @@ let spoken=()=>{};$('lg').onchange=()=>{try{localStorage.setItem('fm1-langue',$(
 const LOG=[],log1=t=>{LOG.push(new Date().toTimeString().slice(0,8)+' '+String(t).slice(0,300));if(LOG.length>80)LOG.shift()};
 addEventListener('error',e=>log1('ERREUR '+e.message+' '+(e.filename||'').slice(-20)+':'+e.lineno+':'+e.colno));addEventListener('unhandledrejection',e=>log1('REJET '+(e.reason&&(e.reason.stack||e.reason.message)||e.reason)));
 /* the pages beside the machine: one at a time, the machine keeps the room that is left; seen: what to refresh as each opens */
-const seen={},SHEET={fm1:'s-fm1',jeu:'s-jeu',son:'rel',sauve:'s-sauve',maj:'maj',reg:'s-reg'};let page='',locked=()=>false;
-function show(id){if(page&&locked())return say('Patiente, la FM-1 travaille');page=id===page?'':id;for(const k in SHEET){const s=$(SHEET[k]),b=$('t-'+k);if(!s)continue;s.hidden=k!==page;b.classList.toggle('sel',k===page);b.setAttribute('aria-expanded',k===page)}
+const seen={},SHEET={fm1:'s-fm1',jeu:'s-jeu',son:'rel',sauve:'s-sauve',maj:'maj',reg:'s-reg',part:'s-part',test:'s-test'},UNDER={maj:'fm1',test:'fm1'};let page='',locked=()=>false;
+function show(id){if(page&&locked())return say('Patiente, la FM-1 travaille');page=id===page?'':id;for(const k in SHEET){const s=$(SHEET[k]),b=$('t-'+k);if(!s)continue;s.hidden=k!==page;if(b){const on=k===(UNDER[page]||page);b.classList.toggle('sel',on);b.setAttribute('aria-expanded',on)}}
   document.documentElement.classList.toggle('open',!!page);if(page){$(SHEET[page]).scrollTop=0;(seen[page]||(()=>{}))()}fit()}
-for(const b of $('bar').children)b.onclick=()=>show(b.id.slice(2));
+for(const b of $('bar').children)b.onclick=()=>b.id==='t-stu'?studio():show(b.id.slice(2));
 for(const b of document.querySelectorAll('.sheet header .x'))b.onclick=()=>show(page);
 window.back=()=>{if(Z.k>1.02){zoom(1,innerWidth/2,innerHeight/2);return true}if(!page)return false;show(page);return true};      /* (the phone's own back button) */
 addEventListener('keydown',e=>{if(e.key==='Escape')back()});
 function sw(id,on){$(id).setAttribute('aria-checked',!!on)}
+
+/* the phone's round corners: how far all keeps from the edges, told by the phone (app.js) or by hand */
+const corner=(auto)=>{let k='',a='';try{if(auto!==undefined)localStorage.setItem('fm1-coin-auto',auto);k=localStorage.getItem('fm1-coin')||'';a=localStorage.getItem('fm1-coin-auto')||''}catch(e){}
+  const v=k!==''?+k:a!==''?+a:document.querySelector('.app')?12:0,r=$('co-r');document.documentElement.style.setProperty('--K',v+'px');r.value=v;r.style.setProperty('--p',v/40*100+'%');$('co-a').hidden=k==='';fit()};
+$('co-r').oninput=()=>{try{localStorage.setItem('fm1-coin',$('co-r').value)}catch(e){}corner()};$('co-a').onclick=()=>{try{localStorage.removeItem('fm1-coin')}catch(e){}corner()};
+corner();

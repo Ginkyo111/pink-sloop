@@ -53,8 +53,8 @@ function sonAuto(){if(!due||!sonOk||document.hidden||flashing||rst||was!=='conne
 async function sonStop(){quiet(false);away2=false;mirOn();son('stop').catch(()=>{});sonEnd()}
 /* the recorder: what the FM-1 plays, as it comes, in a WAV of the phone's Music */
 let taping=false;
-function taped(s){const on=s>=0;if(on===taping&&!on)return;taping=on;$('rec-b').textContent=on?'Arrêter ('+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+')':'Enregistrer';$('rec-b').classList.toggle('bad',on);$('t-son').lastElementChild.hidden=!on;$('t-son').lastElementChild.style.setProperty('--c','var(--bad)')}
-$('rec-b').onclick=()=>{const on=!taping;if(on)$('rec-t').textContent='Enregistrement en cours. Tu peux quitter cette page.';son('record',{on}).then(()=>taped(on?0:-1)).catch(e=>$('rec-t').textContent=e.message==='place'?'Le téléphone manque de place.':"Ça n'a pas marché : lance d'abord le son.")};
+function taped(s){const on=s>=0;if(on===taping&&!on)return;taping=on;$('rec-b').textContent=on?'Arrêter ('+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+')':'Enregistrer';$('rec-b').classList.toggle('bad',on);$('t-part').lastElementChild.hidden=!on;$('t-part').lastElementChild.style.setProperty('--c','var(--bad)')}
+$('rec-b').onclick=async()=>{const on=!taping;if(on&&!rst){await sonStart();if(!rst){$('rec-t').textContent=$('rt').textContent;return}await new Promise(k=>setTimeout(k,600))}if(on)$('rec-t').textContent='Enregistrement en cours. Tu peux quitter cette page.';son('record',{on}).then(()=>taped(on?0:-1)).catch(e=>$('rec-t').textContent=e.message==='place'?'Le téléphone manque de place.':"Ça n'a pas marché : lance d'abord le son.")};
 function tape(m){if(!m||!m.name&&!m.error)return;taped(-1);const t=m.error?"L'enregistrement n'a pas pu être gardé ("+m.error+').':'Gardé : '+m.name+' ('+Math.floor(m.seconds/60)+' min '+m.seconds%60+' s), dans '+m.where+'.';$('rec-t').textContent=t;say(m.error?t:'Enregistrement gardé dans '+m.where);takeRows()}
 /* the simulator's own music goes on in the background if it was playing */
 away=h=>{if(!sonOk||rst&&!solo||live||grey)return false;if(!h){son('hold',{on:false}).catch(()=>{});return false}
@@ -83,7 +83,7 @@ let T=null,tel0=false,build=0,bat=127,newest=0,no='';           /* T: the phone'
 const dot=(k,c)=>{const u=$('t-'+k).lastElementChild;u.hidden=!c;if(c)u.style.setProperty('--c',c)};
 const known=()=>build||+pref('fm1-build')||0,isOn=()=>was==='connectée',isLoader=()=>/attente/.test(was||'');
 const put=(e,t)=>{if(e.said!==t){e.said=t;e.textContent=t}};
-async function phone(){try{T=await tel('state');tel0=true}catch(e){}refresh()}
+async function phone(){try{T=await tel('state');tel0=true;if(T.corner>=0&&T.corner!==phone.c){phone.c=T.corner;corner(T.corner?Math.min(30,Math.ceil(T.corner*.3)+3):12)}}catch(e){}refresh()}
 setInterval(()=>{if(!document.hidden&&tel0&&!flashing&&(!isOn()||page==='maj'))phone()},2500);
 async function otg(){if(!tel0)return say('Dans les réglages du téléphone, cherche « OTG »');
   if(!T||!T.page){say('Dans les réglages, cherche « OTG », puis active « Connexion OTG »');await new Promise(k=>setTimeout(k,1900))}
@@ -120,13 +120,13 @@ function refresh(){
   const a=A&&!no.includes(' '+A[4]+' ')&&!(A[4][0]==='b'&&pref('fm1-lu')===A[4])?A:null;
   if(al.hidden===!!a){al.hidden=!a;document.documentElement.classList.toggle('al',!!a);fit()}
   if(a){al.className='app '+a[0];put(al.firstElementChild,a[1]);put($('al-b'),a[2]);$('al-b').onclick=a[3];$('al-x').onclick=()=>{no+=' '+a[4]+' ';if(a[4][0]==='b')pref('fm1-lu',a[4]);refresh()}}
-  dot('maj',newest&&n&&newest>n||ld?'var(--pink)':'');
-  $('go').hidden=!grey||flashing;$('s-more').hidden=!sonOk;$('bt-b').hidden=!tel0;$('rec-z').hidden=!sonOk||!recOk;$('rec-b').disabled=!rst;
+  const fw=newest&&n&&newest>n||ld;if(fw)dot('fm1','var(--pink)');put($('fw-o'),ld?'Firmware : installation à terminer':fw?'Firmware : build '+newest+' disponible':n?'Firmware : build '+n:'Firmware');
+  $('go').hidden=!grey||flashing;$('s-more').hidden=!sonOk;$('bt-b').hidden=!tel0;$('rec-z').hidden=!sonOk||!recOk;$('rec-b').disabled=!rst&&!on;if(!taping)put($('rec-t'),on?"Garde ce que joue la FM-1 dans un fichier audio (WAV), sur le téléphone.":"Branche la FM-1 pour l'enregistrer.");
   if(page==='maj')checks()}
 let seenUsb=0,late=0,recOk=false;
 setInterval(()=>{seenUsb=T&&T.usb.length&&!was?seenUsb+1:0},2500);
 $('c-fm').onclick=$('c-bat').onclick=()=>show('fm1');$('c-son').onclick=()=>show('son');
-seen.fm1=()=>{phone();look2(0)};seen.son=()=>{refresh();takeRows()};
+seen.fm1=()=>{phone();look2(0)};seen.son=refresh;seen.part=()=>{refresh();takeRows()};$('te-o').onclick=()=>show('test');$('fw-o').onclick=()=>show('maj');
 $('f-look').onclick=()=>{say('Je cherche la FM-1…');phone();look2(0)};
 $('w-live').onclick=()=>eb.onclick();$('go').onclick=()=>{if(!eye)eb.onclick()};
 $('w-son').onclick=()=>{if(rst)sonStop();else sonStart()};

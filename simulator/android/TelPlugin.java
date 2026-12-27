@@ -67,7 +67,7 @@ public class TelPlugin extends Plugin {
         } catch (Exception e) { /* no USB host */ }
         call.resolve(new JSObject().put("battery", level < 0 ? -1 : level * 100 / Math.max(1, scale)).put("charging", b != null && b.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0)
             .put("host", c.getPackageManager().hasSystemFeature(PackageManager.FEATURE_USB_HOST)).put("otg", otg(c)).put("maker", maker()).put("usb", usb)
-            .put("v", 2).put("phone", Build.MANUFACTURER + " " + Build.MODEL).put("android", Build.VERSION.RELEASE));
+            .put("v", 2).put("corner", corner()).put("phone", Build.MANUFACTURER + " " + Build.MODEL).put("android", Build.VERSION.RELEASE));
     }
 
     /** the settings' own OTG page, if there is one that another app may open */
@@ -99,6 +99,22 @@ public class TelPlugin extends Plugin {
         else exact = open(otgPage());
         if (!exact && !open(new Intent(Settings.ACTION_SETTINGS))) { call.reject("reglages"); return; }
         call.resolve(new JSObject().put("exact", exact));
+    }
+
+    /** how round the screen's corners are, in the page's pixels; -1: not told */
+    private double corner() {
+        int r = -1;
+        try {
+            if (Build.VERSION.SDK_INT >= 31) {
+                android.view.WindowInsets w = getActivity().getWindow().getDecorView().getRootWindowInsets();
+                if (w != null) for (int p = 0; p < 4; p++) { android.view.RoundedCorner c = w.getRoundedCorner(p); if (c != null) r = Math.max(r, c.getRadius()); }
+            }
+            if (r <= 0) for (String n : new String[] {"rounded_corner_radius", "rounded_corner_radius_top", "rounded_corner_radius_bottom"}) {
+                int id = getContext().getResources().getIdentifier(n, "dimen", "android");
+                if (id != 0) r = Math.max(r, getContext().getResources().getDimensionPixelSize(id));
+            }
+        } catch (Exception e) { Log.w("PinkSloop", "corners: " + e); }
+        return r < 0 ? -1 : r / (double) getContext().getResources().getDisplayMetrics().density;
     }
 
     private File dir() { File d = new File(getContext().getFilesDir(), "sauvegardes"); d.mkdirs(); return d; }
