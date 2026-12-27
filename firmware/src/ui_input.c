@@ -807,6 +807,10 @@ UI_SMALL static void layer_tap(uint32_t layer)
         break;
     case LY_ERASE:
     case LY_STEP:
+        if (on_drum_page() && layer == LY_ERASE && !drum_page) {   /* the GRID: EDIT sets or clears the hit, as in NOTES */
+            grid_toggle();
+            break;
+        }
         if (on_drum_page()) {                             /* DRUMS: GRID -> KIT -> SOUND (2.7) */
             drum_page = (uint8_t)((drum_page + 1u) % 3u);
             ui.force = 1;

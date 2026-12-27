@@ -121,7 +121,7 @@ UI_SMALL static void seq_out_on(const track_t *t, uint32_t note, uint32_t vel)
     mo_any = 1;
     midi_out_note(mo_ch[i], note, (vel ? vel & 127u : 1u));
 }
-static void seq_out_track_off(const track_t *t)      /* every note of the track still on */
+__attribute__((minsize)) static void seq_out_track_off(const track_t *t)      /* every note of the track still on */
 {
     uint32_t i = trk_index(t) % NTRK, w, b;
     for (w = 0; w < 4u; w++)
@@ -1160,7 +1160,7 @@ static int p_lockable(uint32_t id)
            (id >= P_IA && id <= P_IMIX);   /* 2.6: the INSERT's values and MIX */
 }
 /* the range of p[id] on track t (the engine that renders: t->engine; the drum track's P_E0: the kit) */
-static const param_desc_t *lock_desc(const track_t *t, uint32_t id)
+__attribute__((minsize)) static const param_desc_t *lock_desc(const track_t *t, uint32_t id)
 {
     if (is_drum(t) && id == P_E0)
         return &DRUM_KIT_DESC;
@@ -1173,7 +1173,7 @@ UI_SMALL static void lock_write(track_t *t, uint32_t id, int32_t v)
     const param_desc_t *d = lock_desc(t, id);
     t->p[id % P_COUNT] = (int16_t)clamp(v, d->min, d->max);
 }
-static void locks_restore(track_t *t)        /* every lock in force let go (STOP, a load, a cleared pattern) */
+__attribute__((minsize)) static void locks_restore(track_t *t)        /* every lock in force let go (STOP, a load, a cleared pattern) */
 {
     uint32_t i;
     for (i = 0; i < t->lk_n && i < NLOCK; i++)
@@ -1300,7 +1300,7 @@ static uint32_t step_plays(const track_t *t, uint32_t idx)   /* its condition ho
     return c == FC_FILL ? fill_now : c == FC_NOFILL ? !fill_now : 1u;
 }
 
-static void steps_clear(track_t *t)           /* an empty pattern (synth: REST steps, drums: no lane); no lock, no nudge, no condition */
+__attribute__((minsize)) static void steps_clear(track_t *t)           /* an empty pattern (synth: REST steps, drums: no lane); no lock, no nudge, no condition */
 {
     uint32_t k;
     memset(t->step, 0, sizeof t->step);
@@ -1510,7 +1510,7 @@ UI_SMALL static void erase_step(track_t *t, uint32_t idx)
         }
     }
 }
-static void erase_now(track_t *t)             /* a key just went down */
+__attribute__((minsize)) static void erase_now(track_t *t)             /* a key just went down */
 {
     uint32_t i, len = trk_len(t);
     undo_mark(t, undo_erase_sess);
@@ -2172,7 +2172,7 @@ UI_SMALL static void chord_revoice(uint32_t sel)
  * FX held: a note on holds its effect (white keys 1..16, black keys 17..27), its note off lets it go. A key of the
  * FM-1's own (FX + key) takes over at once, and its release ends it; a note off then leaves it alone */
 static uint8_t mfx_key;                          /* the key the FX channel holds, + 1 (0: none) */
-static void midi_fx(uint32_t note, int on)
+__attribute__((minsize)) static void midi_fx(uint32_t note, int on)
 {
     int32_t fx;
     uint32_t k;
@@ -2472,7 +2472,7 @@ static arr_entry_t srec_e[ARR_STEPS];
 static volatile uint8_t srec_n;                    /* entries so far (the last one still growing) */
 static volatile uint8_t srec_done;                 /* the chain was written: n parts (0xFF: nothing played) */
 
-static void srec_finish(void)                      /* (audio ISR, or the UI with the IRQ off) */
+__attribute__((minsize)) static void srec_finish(void)                      /* (audio ISR, or the UI with the IRQ off) */
 {
     uint32_t i, n = 0;
     for (i = 0; i < srec_n; i++)
@@ -2913,7 +2913,7 @@ static track_t *midi_own(uint32_t ch)
     return 0;
 }
 /* the track a channel plays: its own, or (GLO > MIDI > OTHER = SEL) the selected one; 0: none (OTHER = OFF) */
-static track_t *midi_track(uint32_t ch)
+__attribute__((minsize)) static track_t *midi_track(uint32_t ch)
 {
     track_t *t = midi_own(ch);
     return t ? t : song.g[G_CHOTH] ? 0 : TSEL;
@@ -2956,7 +2956,7 @@ static track_t *midi_route(uint32_t ch, uint32_t note, int on)
 static uint8_t ch_sus[16], ch_bend[16];
 static uint8_t ch_bank[16];                 /* (2.7.2) MIDI Bank Select (CC 0) per channel, latched for the next Program Change */
 static void sus_set(track_t *t, int on);
-static void midi_pedal(uint32_t ch, track_t *t, uint32_t value)
+__attribute__((minsize)) static void midi_pedal(uint32_t ch, track_t *t, uint32_t value)
 {
     uint32_t was = ch_sus[ch & 15u];
     if (was && was - 1u != trk_index(t))

@@ -80,7 +80,7 @@ UI_SMALL static void fm6_sanitize(uint8_t *v)
 }
 
 /* 128-byte packed record (the 32-voice bank's) -> 155-byte voice; bits a record does not use are ignored */
-static void fm6_unpack(const uint8_t *b, uint8_t *v)
+__attribute__((minsize)) static void fm6_unpack(const uint8_t *b, uint8_t *v)
 {
     uint32_t k, i;
     for (k = 0; k < 6u; k++) {
@@ -116,7 +116,7 @@ static void fm6_unpack(const uint8_t *b, uint8_t *v)
 }
 
 /* 155-byte voice -> 128-byte packed record (7-bit bytes: it travels in SysEx as it is) */
-static void fm6_pack(const uint8_t *v, uint8_t *b)
+__attribute__((minsize)) static void fm6_pack(const uint8_t *v, uint8_t *b)
 {
     uint32_t k, i;
     for (k = 0; k < 6u; k++) {
@@ -169,7 +169,7 @@ static void fm6_slot_get(uint32_t s, uint8_t *pk)
         memcpy(pk, FM6_INIT, FM6_PACKED);
 }
 
-static void fm6_load_slot(uint32_t tr, uint32_t s)
+__attribute__((minsize)) static void fm6_load_slot(uint32_t tr, uint32_t s)
 {
     uint8_t pk[FM6_PACKED], v[FP_SIZE + 1u];
     if (tr >= NPART)
@@ -182,7 +182,7 @@ static void fm6_load_slot(uint32_t tr, uint32_t s)
 
 /* a sound load put a PTCH value in (a preset, a user preset, a project, an engine change): its patch */
 static uint8_t fm6_pend;                            /* (2.6) bit per part: a preset's patch waiting for the fade */
-static void fm6_track_loaded(const track_t *t)
+__attribute__((minsize)) static void fm6_track_loaded(const track_t *t)
 {
     uint32_t tr = (uint32_t)(t - trk);
     if (tr < NPART && t->eng_req == ENGI_FM6) {

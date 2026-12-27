@@ -155,7 +155,7 @@ static void fm1__wait(uint32_t us)
         FM1_INPUT_IDLE();
 }
 
-static void fm1_input_init(void)
+__attribute__((minsize)) static void fm1_input_init(void)
 {
     static const uint8_t LEDP[4][2] = {{FM1_PH, 6}, {FM1_PH, 9}, {FM1_PA, 9}, {FM1_PA, 10}};
     const uint32_t rows_a = (1u << 0) | (1u << 5) | (1u << 6) | (1u << 7) | (1u << 8);

@@ -1,2 +1,3 @@
-- Remettre la FM-1 à zéro (Ma FM-1, Connexion) : supprimer tes morceaux, réinitialiser les réglages, effacer tes sons, au choix. Une copie complète est gardée juste avant
-- Le simulateur suit le nouveau firmware : mesures 1 à 4 dans le séquenceur, et EDIT pose la note dans le piano roll
+- Studio : changer de son garde les effets de la piste
+- Le simulateur suit le nouveau firmware : dans la grille des drums, KNOB 1 choisit le pas, KNOB 2 le son, et EDIT pose ou efface le coup
+- La leçon de batterie est à jour avec ces nouvelles commandes

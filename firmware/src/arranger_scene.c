@@ -10,7 +10,7 @@ UI_SMALL static uint32_t arrangement_ready(void)
 
 /* the bars a section's loop takes (its longest pattern: ceil(LEN x step / bar), at least 1): the quick
  * chain (seq.c chain_*) plays each of its sections this long */
-static uint32_t section_bars(uint32_t s)
+__attribute__((minsize)) static uint32_t section_bars(uint32_t s)
 {
     const project_t *p = &proj_slot[s & 3u];
     uint32_t k, bars = 1;

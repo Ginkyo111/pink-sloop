@@ -176,7 +176,7 @@ The layers are **FX** (punch-in effects), **EDIT** (erase), **ARP** (note repeat
 | **LFO** | LFO pages (LFO, LFO DEST) | — |
 | **FX** | FX pages (FX, FILTER, SLICER, DLY, REV/CHO) | punch-in layer |
 | **SEL** | SEL pages (SEL, SEL 2) | key / chord layer |
-| **EDIT** | EDIT pages (EDIT 1, EDIT 2, VOICE, VOICE 2) · on TRACKS with the drum track: the **DRUMS** screen · on DRUMS: grid ↔ kit · on the NOTES page: add or delete the note | erase layer |
+| **EDIT** | EDIT pages (EDIT 1, EDIT 2, VOICE, VOICE 2) · on TRACKS with the drum track: the **DRUMS** screen · on the DRUMS grid and the NOTES page: add or delete the note | erase layer |
 | **ARP** | ARP pages (ARP, ARP 2) | note-repeat layer |
 | **SEQ** | SEQ pages (STEP, PATTERN, SONG) · with the drum track: the **DRUMS** screen (2.7.1: from any page; it opened STEP from ARP's) · on DRUMS: grid ↔ kit | step layer |
 | **GLO** | GLO pages (GLOBAL, MASTER, SYSTEM, DRUMS) | mix layer |
@@ -256,14 +256,15 @@ Every kit is level-matched. The kit is saved with projects and song sections. Ch
 
 ### The DRUMS screen
 
-Open it with **EDIT** or **SEQ** tapped on the TRACKS screen while the drum track is selected. It has three pages, grid, kit and (2.7) sound; **EDIT / SEQ tapped** goes to the next one, **SELECT** right / left walks them.
+Open it with **EDIT** or **SEQ** tapped on the TRACKS screen while the drum track is selected. It has three pages, grid, kit and (2.7) sound; **SEQ tapped** goes to the next one, **SELECT** right / left walks them.
 
 **Grid page** — the 16 sounds × 16 steps, levels as shades, ratchets as notches.
 
 | Control | Does |
 | --- | --- |
-| KNOB 1 **sound** | picks the sound (lane); (2.7.1) heard only with MENU → SEQ → **DRUM PREVIEW ON** (OFF by default, quiet for live) |
-| KNOB 2 **step** | moves to a step (DRUM PREVIEW ON: you hear what it holds) |
+| KNOB 1 **step** | moves to a step, as on the NOTES page (DRUM PREVIEW ON: you hear what it holds) |
+| KNOB 2 **sound** | picks the sound (lane); (2.7.1) heard only with MENU → SEQ → **DRUM PREVIEW ON** (OFF by default, quiet for live) |
+| **EDIT** (tap) | sets the hit under the cursor, or clears it |
 | KNOB 3 **hit** | right: a hit of that sound on that step (NORM) · left: clear it |
 | KNOB 4 **level** | the hit's level up / down (GHOST, SOFT, NORM, HARD) |
 | **white keys** | the 16 steps of the sound picked: press to set the step, again to clear it (2.7.1: silent, the pattern plays it); the keys light that sound's steps |
@@ -494,7 +495,7 @@ There are three ways to enter steps:
 
 EDIT + OCT− / OCT+ undo and redo the edits, as before. Not while recording or armed (the keys record live then). On the drum track, the NOTES page shows *DRUM TRACK*: use the DRUMS grid or the SEQ layer.
 
-**The DRUMS grid has the same sheet** (2.7.2): on the grid, **OCT+ held** opens it for the hit of KNOB 1's sound on KNOB 2's step: **RATCHET** (x1 … x4), **NUDGE** and **FILL** (the step's: every sound in it), **MOVE** (KNOB 2), **COPY** (OCT+: to the next step), **DELETE** (OCT+); OCT− closes it. OCT+ tapped still turns the page of steps.
+**The DRUMS grid has the same sheet** (2.7.2): on the grid, **OCT+ held** opens it for the hit of KNOB 2's sound on KNOB 1's step: **RATCHET** (x1 … x4), **NUDGE** and **FILL** (the step's: every sound in it), **MOVE** (KNOB 2), **COPY** (OCT+: to the next step), **DELETE** (OCT+); OCT− closes it. OCT+ tapped still turns the page of steps.
 
 The **PATTERN** page (tap SEQ again) holds the track's **LEN**, **DIV**, **SWG** (swing) and **GATE** (how long each note lasts).
 
@@ -1296,7 +1297,7 @@ If the official firmware comes up with odd settings or a scrambled display, it i
 | hold HOME | menu |
 | tap SAVE | on TRACKS: SONG screen · else SAVE pages |
 | tap ENV, LFO, FX, SEL, EDIT, ARP, SEQ, GLO | their pages (again: next page) |
-| tap EDIT / SEQ on TRACKS, drum track | DRUMS screen (again: grid ↔ kit) |
+| tap EDIT / SEQ on TRACKS, drum track | DRUMS screen (SEQ again: grid ↔ kit) |
 | OCT− / OCT+ | octave (both: 0) · drums: ghost / hard while held |
 | ALGORITHM | track |
 | PRESETS | sound · drum kit |

@@ -50,7 +50,7 @@ static int fm6_bank_get(uint32_t k, uint8_t *pk)
 static int fm6_bank_has(uint32_t k) { return k < FM6_BANK_N && fm6_bank_cur >= 0 && ((fm6_bank_used >> k) & 1u); }
 
 /* which copy holds a valid bank (the payload st_current leaves in st_buf is the one checked) */
-static void fm6_bank_scan(void)
+__attribute__((minsize)) static void fm6_bank_scan(void)
 {
     st_hdr_t h;
     int c = flash_ok ? st_current(OBJ_FM6BANK, &h) : -1;

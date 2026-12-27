@@ -87,7 +87,7 @@ Chaque bouton de fonction a deux vies. **Tapé** (appuyé puis relâché sans ri
 
 Une touche noire joue le son de la touche blanche à sa gauche (deux doigts sur un son pour les roulements rapides). Chaque frappe a un **niveau** — GHOST, SOFT, NORM (comme jouée), HARD — et un **ratchet** x1–x4 (la frappe répétée dans son pas).
 
-**Programmer aux touches (2.4) :** SEQ tapé sur la piste batterie ouvre la page **grid**. KNOB 1 choisit le son (on l'entend). Les touches blanches sont alors les 16 pas de ce son : appuie pour poser un pas (on l'entend), appuie encore pour l'effacer. Les quatre premières touches noires choisissent la page de pas (1–16, 17–32…). KNOB 2 se déplace de pas en pas et fait entendre ce que le pas contient. SELECT passe de grid à kit (sur kit, les touches jouent les pads).
+**Programmer aux touches (2.4) :** SEQ tapé sur la piste batterie ouvre la page **grid**. KNOB 2 choisit le son (on l'entend). Les touches blanches sont alors les 16 pas de ce son : appuie pour poser un pas (on l'entend), appuie encore pour l'effacer. Les quatre premières touches noires choisissent la page de pas (1–16, 17–32…). KNOB 1 se déplace de pas en pas et fait entendre ce que le pas contient. EDIT pose ou efface le coup. SELECT passe de grid à kit (sur kit, les touches jouent les pads).
 
 ## Enregistrer
 

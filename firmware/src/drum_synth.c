@@ -360,7 +360,7 @@ static dsu_bank_t dsu;
 static volatile uint8_t dsu_dirty;                /* RAM differs from flash (an edit not stored yet) */
 static const uint8_t DSU_DEF[DSU_N] = {0, 1, 5, 12};   /* 808, 909, TRAP, TECHNO */
 
-static void dsu_from_factory(uint32_t k, uint32_t src)
+__attribute__((minsize)) static void dsu_from_factory(uint32_t k, uint32_t src)
 {
     dsu_kit_t *u = &dsu.k[k % DSU_N];
     const char *nm = DS_KIT_NAME(src % DS_NKITS);
@@ -382,7 +382,7 @@ static void dsu_defaults(void)
         dsu_from_factory(k, DSU_DEF[k]);
 }
 /* a sound into the ranges the voices expect (ds_on / ds_render index tables with them) */
-static void dsu_fix_sound(dsnd_t *d)
+__attribute__((minsize)) static void dsu_fix_sound(dsnd_t *d)
 {
     if (d->wave > DW_BELL) d->wave = DW_SINE;
     if ((d->src & 15u) > DN_CHIP || (d->src & ~(uint8_t)(15u | DN_CLAP))) d->src = DN_WHITE;

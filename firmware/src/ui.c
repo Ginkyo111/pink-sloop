@@ -996,6 +996,7 @@ UI_SMALL static void pc_poll(void)
         ui.force = 1;
     }
 }
+_Static_assert(P_REV == P_DIST + 3 && P_TFLT == P_SLDEPTH + 2 && P_VLEAD + 1 == P_ITYPE, "preset_go: the effects");
 UI_SMALL static void preset_go(uint32_t n)                    /* load list index n into the selected track */
 {
     uint32_t k, e = preset_at(n, &k), b[FAV_N];
@@ -1006,9 +1007,15 @@ UI_SMALL static void preset_go(uint32_t n)                    /* load list index
         up_load(k);
         return;
     }
-    if (e != TSEL->eng_req)
-        select_engine(e);
-    apply_preset(k);
+    {   /* the track's effects stay: its sends, SLICER and INSERT (between them, what no preset writes; a user preset, above, brings its own) */
+        int16_t p[P_COUNT], *q = TSEL->p;
+        memcpy(p, q, sizeof p);
+        if (e != TSEL->eng_req)
+            select_engine(e);
+        apply_preset(k);
+        memcpy(q + P_DIST, p + P_DIST, 4u * sizeof *p);
+        memcpy(q + P_SLCR, p + P_SLCR, (P_IMIX + 1u - P_SLCR) * sizeof *p);
+    }
     ui.force = 1;
 }
 

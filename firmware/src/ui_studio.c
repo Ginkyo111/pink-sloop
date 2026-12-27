@@ -824,17 +824,17 @@ UI_SMALL static void drum_screen_draw(void)
     {
         static char v[4][12];
         const char *val[4] = {v[0], v[1], v[2], v[3]};
-        static const char *const LG[4] = {"sound", "step", "hit", "level"}, *const LK[4] = {"kit", "level", "reverb", "pan"},
+        static const char *const LG[4] = {"step", "sound", "hit", "level"}, *const LK[4] = {"kit", "level", "reverb", "pan"},
                                  *const LS[4] = {"sound", "tune", "decay", "level"};
         int32_t ratio[4];
         if (!drum_page) {
             const dstep_t *s = &TDRUM->dstep[drum_cursor];
-            str_cpy(v[0], LANE_SHORT[drum_lane], 8);
-            fmt_int(v[1], drum_cursor + 1);
+            str_cpy(v[1], LANE_SHORT[drum_lane], 8);
+            fmt_int(v[0], drum_cursor + 1);
             str_cpy(v[2], dstep_has(s, drum_lane) ? "on" : "--", 4);
             str_cpy(v[3], dstep_has(s, drum_lane) ? LV_NAME[dstep_lvl(s, drum_lane)] : "--", 8);
-            ratio[0] = (int32_t)drum_lane * 1000 / (DRUM_LANES - 1);
-            ratio[1] = (int32_t)drum_cursor * 1000 / (int32_t)(len > 1u ? len - 1u : 1u);
+            ratio[1] = (int32_t)drum_lane * 1000 / (DRUM_LANES - 1);
+            ratio[0] = (int32_t)drum_cursor * 1000 / (int32_t)(len > 1u ? len - 1u : 1u);
             ratio[2] = v[2][0] == 'o' ? 1000 : 0;
             ratio[3] = dstep_has(s, drum_lane) ? (int32_t)lvl_rank(dstep_lvl(s, drum_lane)) * 333 : 0;   /* ghost left ..
                                                                      * hard right (2.5: it followed the stored order) */
@@ -872,28 +872,17 @@ UI_SMALL static uint32_t lvl_rank(uint32_t lvl) { return lvl == LV_GHOST ? 0u : 
 /* the GRID page shown, no layer held: its keys are steps (seq.c kb_grid) */
 UI_SMALL static int grid_keys_on(void) { return on_drum_page() && !drum_page && song.sel == TRK_DRUM && !ui.menu && !ui.sheet; }
 /* a key down on the GRID page: the white keys are the 16 steps of this page of steps for the sound of
- * KNOB 1 — an empty one is set (NORM; 2.7.1: silent, for live), a set one cleared. 2.7.1: the black keys pick the sound
+ * KNOB 2 — an empty one is set (NORM; 2.7.1: silent, for live), a set one cleared. 2.7.1: the black keys pick the sound
  * (drum_black_pick), OCT- / OCT+ the page (steps 1-16, 17-32, 33-48, 49-64), as in the SEQ layer. The cursor follows */
-UI_SMALL static void grid_key(uint32_t k)
+UI_SMALL static void grid_toggle(void)                   /* the hit under the cursor, set or cleared (EDIT tapped, a white key) */
 {
-    uint32_t len = trk_len(TDRUM), idx;
-    int32_t w = punch_key(k), b = drum_black_of(k);
-    dstep_t *st;
-    if (w < 0) {
-        if (b >= 0)
-            drum_black_pick((uint32_t)b);
-        return;
-    }
-    idx = drum_cursor / 16u * 16u + (uint32_t)w;
-    if (idx >= len)
-        return;
-    drum_cursor = (uint8_t)idx;
+    uint32_t idx = drum_cursor;
+    dstep_t *st = &TDRUM->dstep[idx];
     if (song.playing && arrangement_enabled) {
         ui_message("STOP THE SONG FIRST");
         return;
     }
     undo_mark(TDRUM, ui.step_sess ? ui.step_sess : (ui.step_sess = (undo_sess += 4u) | 3u));
-    st = &TDRUM->dstep[idx];
     fm1_irq_off();
     if (dstep_has(st, drum_lane)) {
         dstep_clr(st, drum_lane);
@@ -909,8 +898,23 @@ UI_SMALL static void grid_key(uint32_t k)
     fm1_irq_on();
     sync_reload = 1;                                    /* (2.7.1: not heard: the pattern plays it) */
 }
+UI_SMALL static void grid_key(uint32_t k)
+{
+    uint32_t idx;
+    int32_t w = punch_key(k), b = drum_black_of(k);
+    if (w < 0) {
+        if (b >= 0)
+            drum_black_pick((uint32_t)b);
+        return;
+    }
+    idx = drum_cursor / 16u * 16u + (uint32_t)w;
+    if (idx >= trk_len(TDRUM))
+        return;
+    drum_cursor = (uint8_t)idx;
+    grid_toggle();
+}
 
-/* (2.7.2) the GRID's sheet (OCT+ held), as the NOTES page's: the hit of KNOB 1's sound on KNOB 2's step. RATCHET (its
+/* (2.7.2) the GRID's sheet (OCT+ held), as the NOTES page's: the hit of KNOB 2's sound on KNOB 1's step. RATCHET (its
  * hits in the step), NUDGE and FILL (the step's, every sound in it), MOVE (KNOB 2: a step a detent), COPY (OCT+: to the
  * next step, then MOVE moves the copy), DELETE (OCT+) */
 UI_SMALL static int drum_hit_shift(int32_t dir, int copy)   /* the hit a step on / back (copy: the next step); 0: no room */
@@ -1016,10 +1020,6 @@ UI_SMALL static void drum_screen_input(uint32_t pressed, uint32_t home, uint32_t
             if (ft_owns_press()) ;
             else if (!song.playing && arrangement_enabled && !arr_valid(&arrangement, arrangement_ready())) ui_message("EMPTY SECTION: REC");
             else transport_req = song.playing ? 2 : 1;
-        } else if (b == B_SEQ || b == B_EDIT) {
-            drum_page = (uint8_t)((drum_page + 1u) % 3u);   /* GRID -> KIT -> SOUND (2.7) */
-            ui.msg_t = 0;
-            ui.force = 1;
         } else if (b == B_SAVE) {
             studio_open(SC_SONG);
             return;
@@ -1054,12 +1054,12 @@ UI_SMALL static void drum_screen_input(uint32_t pressed, uint32_t home, uint32_t
             drum_sheet_knob(k, s);
         } else if (!drum_page) {
             dstep_t *st = &TDRUM->dstep[drum_cursor];
-            if (k == 0) {                              /* the sound (heard: DRUM PREVIEW ON, 2.7.1) */
+            if (k == 1) {                              /* the sound (heard: DRUM PREVIEW ON, 2.7.1) */
                 uint8_t l = (uint8_t)clamp(drum_lane + s, 0, DRUM_LANES - 1);
                 if (l != drum_lane) drum_hear(l);
                 drum_lane = l;
             }
-            if (k == 1) {                              /* the step: what it holds, heard (2.7.1: DRUM PREVIEW ON) */
+            if (k == 0) {                              /* the step, as in NOTES: what it holds, heard (2.7.1: DRUM PREVIEW ON) */
                 uint8_t c = (uint8_t)clamp(drum_cursor + s, 0, TDRUM->p[P_SLEN] - 1);
                 if (c != drum_cursor && drum_preview) audition_step(&TDRUM->dstep[c]);
                 drum_cursor = c;

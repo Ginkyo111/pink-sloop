@@ -1338,20 +1338,27 @@ int main(int argc, char **argv)
         tap(B_OCTDN); frame();
         check(drum_cursor / 16u == 1u, "grid: OCT- the page before (round)");
         memset(pad_lit, 0, sizeof pad_lit);
-        encs[panel.enc[EN_K1]] = 3; frames(2);
-        check(drum_lane == 3 && !pad_lit[3], "grid: KNOB 1 picks the sound, unheard (menu DRUM PREVIEW OFF, 2.7.1)");
+        encs[panel.enc[EN_K2]] = 3; frames(2);
+        check(drum_lane == 3 && !pad_lit[3], "grid: KNOB 2 picks the sound, unheard (menu DRUM PREVIEW OFF, 2.7.1)");
         drum_preview = 1;
-        encs[panel.enc[EN_K1]] = 1; frames(2); encs[panel.enc[EN_K1]] = -1; frames(2);
-        check(drum_lane == 3 && pad_lit[3], "grid: DRUM PREVIEW ON: KNOB 1 plays the sound picked");
+        encs[panel.enc[EN_K2]] = 1; frames(2); encs[panel.enc[EN_K2]] = -1; frames(2);
+        check(drum_lane == 3 && pad_lit[3], "grid: DRUM PREVIEW ON: KNOB 2 plays the sound picked");
+        {   /* EDIT tapped on the grid: the hit under the cursor set, then cleared; the page stays */
+            uint32_t c0 = drum_cursor, had = dstep_has(&TDRUM->dstep[c0], drum_lane) != 0;
+            tap(B_EDIT); frames(2);
+            check(!drum_page && (dstep_has(&TDRUM->dstep[c0], drum_lane) != 0) != had, "grid: EDIT sets or clears the hit");
+            tap(B_EDIT); frames(2);
+            check(!drum_page && (dstep_has(&TDRUM->dstep[c0], drum_lane) != 0) == had, "grid: EDIT again: as it was");
+        }
         dstep_set(&TDRUM->dstep[20], 5, LV_NORM, 0);
         dstep_set(&TDRUM->dstep[20], 7, LV_SOFT, 0);
         memset(pad_lit, 0, sizeof pad_lit);
-        drum_cursor = 19; encs[panel.enc[EN_K2]] = 1; frames(2);
-        check(drum_cursor == 20 && pad_lit[5] && pad_lit[7] && !pad_lit[3], "grid: KNOB 2 onto a step plays what it holds (PREVIEW ON)");
+        drum_cursor = 19; encs[panel.enc[EN_K1]] = 1; frames(2);
+        check(drum_cursor == 20 && pad_lit[5] && pad_lit[7] && !pad_lit[3], "grid: KNOB 1 onto a step plays what it holds (PREVIEW ON)");
         drum_preview = 0;
         memset(pad_lit, 0, sizeof pad_lit);
-        drum_cursor = 19; encs[panel.enc[EN_K2]] = 1; frames(2);
-        check(drum_cursor == 20 && !pad_lit[5] && !pad_lit[7], "grid: PREVIEW OFF: KNOB 2 silent");
+        drum_cursor = 19; encs[panel.enc[EN_K1]] = 1; frames(2);
+        check(drum_cursor == 20 && !pad_lit[5] && !pad_lit[7], "grid: PREVIEW OFF: KNOB 1 silent");
         encs[panel.enc[EN_SELECT]] = 1; frame();
         check(drum_page == 1, "DRUMS: SELECT right: kit");
         frame();
