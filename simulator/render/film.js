@@ -18,7 +18,8 @@ async function codecs(w,h,rate){if(!window.VideoEncoder||!window.AudioEncoder)re
   for(const c of['avc1.42E01F','avc1.4D401F','avc1.64001F','avc1.42001F']){const q={codec:c,width:w,height:h,bitrate:5e6,framerate:30,avc:{format:'avc'}};if(await ok(VideoEncoder,q)){v=q;break}}
   if(!v){const q={codec:'vp09.00.31.08',width:w,height:h,bitrate:4e6,framerate:30};if(await ok(VideoEncoder,q))v=q}
   for(const q of[{codec:'mp4a.40.2',sampleRate:rate,numberOfChannels:2,bitrate:160000},{codec:'opus',sampleRate:48000,numberOfChannels:2,bitrate:160000}])if(await ok(AudioEncoder,q)){a=q;break}
-  return v&&a?{v,a}:null}
+  return v&&(a||aacOf)?{v,a}:null}
+let aacOf=null;                                         /* (app.js: AAC by the phone, when the page has none) */
 /* the simulator's song, played from its top by another one like it */
 async function songOf(sec,step){norOut(true);x.sim_keep();const m=(await WebAssembly.instantiate(bytes,{})).instance.exports,a=x.sim_nor(),b=m.sim_nor();new Uint8Array(m.memory.buffer).set(new Uint8Array(x.memory.buffer,a,0x100000),b);m.sim_init();while(!m.sim_frame());
   const bpm=m.sim_info(3),n=m.sim_ctl(),N=Math.ceil(sec*44100),buf=new AudioBuffer({length:N,numberOfChannels:2,sampleRate:44100}),L=buf.getChannelData(0),R=buf.getChannelData(1);m.sim_button(10,1);for(let i=0;i<30&&!m.sim_playing();i++){m.sim_frame();m.sim_audio()}m.sim_button(10,0);
@@ -31,10 +32,12 @@ async function heed(buf,bpm){const fr=Math.ceil(buf.duration*30),B=[];for(const 
   return{fr,B,bpm,rise}}
 async function filmOf(src,o){const c=$('vd-c'),W=720,H=o.f?720:1280,g=c.getContext('2d'),sm=document.createElement('canvas'),sg=sm.getContext('2d'),im=sg.createImageData(240,240);sm.width=sm.height=240;c.width=W;c.height=H;c.hidden=false;
   let buf=src.buf;const cd=await codecs(W,H,buf.sampleRate);if(!cd)throw new Error('ce téléphone ne sait pas écrire de vidéo ici');
-  if(cd.a.sampleRate!==buf.sampleRate||buf.numberOfChannels!==2){const q=new OfflineAudioContext(2,Math.ceil(buf.duration*cd.a.sampleRate),cd.a.sampleRate),s=q.createBufferSource();s.buffer=buf;s.connect(q.destination);s.start();buf=await q.startRendering()}
+  let own=null;if((!cd.a||cd.a.codec==='opus')&&aacOf&&(buf.sampleRate===44100||buf.sampleRate===48000)&&buf.numberOfChannels===2)try{own=await aacOf(buf)}catch(e){log1('aac : '+(e.message||e))}
+  if(!own&&!cd.a)throw new Error('ce téléphone ne sait pas écrire de vidéo ici');
+  if(!own&&(cd.a.sampleRate!==buf.sampleRate||buf.numberOfChannels!==2)){const q=new OfflineAudioContext(2,Math.ceil(buf.duration*cd.a.sampleRate),cd.a.sampleRate),s=q.createBufferSource();s.buffer=buf;s.connect(q.destination);s.start();buf=await q.startRendering()}
   const {fr,B,bpm,rise}=await heed(buf,src.bpm),m=(await WebAssembly.instantiate(bytes,{})).instance.exports;new Uint8Array(m.memory.buffer).fill(255,m.sim_nor(),m.sim_nor()+0x100000);m.sim_init();m.sim_film(o.v,o.theme||0);const wv=new Float32Array(m.memory.buffer,m.sim_wave(),1024),L=buf.getChannelData(0),R=buf.getChannelData(1);
-  const V=[],A=[];let bad=null,vd=null,ad=null;const ve=new VideoEncoder({output:(k,i)=>{const d=new Uint8Array(k.byteLength);k.copyTo(d);V.push({d,key:k.type==='key'});if(i&&i.decoderConfig&&i.decoderConfig.description)vd=i.decoderConfig.description},error:e=>bad=e}),ae=new AudioEncoder({output:(k,i)=>{const d=new Uint8Array(k.byteLength);k.copyTo(d);A.push({d});if(i&&i.decoderConfig&&i.decoderConfig.description)ad=i.decoderConfig.description},error:e=>bad=e});ve.configure(cd.v);ae.configure(cd.a);
-  const n0=buf.length;for(let i=0;i<n0;i+=4800){const n=Math.min(4800,n0-i),d=new Float32Array(2*n),fd=k=>Math.min(1,(i+k)/2000,(n0-i-k)/(buf.sampleRate*.6));for(let k=0;k<n;k++){const q=Math.max(0,fd(k));d[k]=L[i+k]*q;d[n+k]=R[i+k]*q}const q=new AudioData({format:'f32-planar',sampleRate:buf.sampleRate,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round(i/buf.sampleRate*1e6),data:d});ae.encode(q);q.close()}
+  const V=[],A=[];let bad=null,vd=null,ad=null;const ve=new VideoEncoder({output:(k,i)=>{const d=new Uint8Array(k.byteLength);k.copyTo(d);V.push({d,key:k.type==='key'});if(i&&i.decoderConfig&&i.decoderConfig.description)vd=i.decoderConfig.description},error:e=>bad=e}),ae=new AudioEncoder({output:(k,i)=>{const d=new Uint8Array(k.byteLength);k.copyTo(d);A.push({d});if(i&&i.decoderConfig&&i.decoderConfig.description)ad=i.decoderConfig.description},error:e=>bad=e});ve.configure(cd.v);if(!own)ae.configure(cd.a);
+  const n0=buf.length;for(let i=0;!own&&i<n0;i+=4800){const n=Math.min(4800,n0-i),d=new Float32Array(2*n),fd=k=>Math.min(1,(i+k)/2000,(n0-i-k)/(buf.sampleRate*.6));for(let k=0;k<n;k++){const q=Math.max(0,fd(k));d[k]=L[i+k]*q;d[n+k]=R[i+k]*q}const q=new AudioData({format:'f32-planar',sampleRate:buf.sampleRate,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round(i/buf.sampleRate*1e6),data:d});ae.encode(q);q.close()}
   const Y=o.f?0:236,title=o.title||'';
   for(let i=0;i<fr;i++){if(bad)throw bad;if(film.stop)throw 0;const at=Math.min(n0-512,Math.max(0,Math.round((i+1)*buf.sampleRate/30)-512));for(let k=0;k<512;k++){wv[2*k]=L[at+k];wv[2*k+1]=R[at+k]}
     const l=B.map(b=>b[i]*14000|0),h=B.reduce((s,b,k)=>s|(rise(b,i)?1<<k:0),0);m.sim_film_step(33+(i%3===2?1:0),Math.round(i/30*bpm/60*256),l[0],l[1],l[2],l[3],h,(h&1)|(h&4?2:0));
@@ -43,7 +46,7 @@ async function filmOf(src,o){const c=$('vd-c'),W=720,H=o.f?720:1280,g=c.getConte
     else if(title){g.font='600 30px system-ui';g.textAlign='left';const w=Math.min(660,g.measureText(title).width);g.fillStyle='#000a';g.beginPath();g.roundRect(22,644,w+32,54,14);g.fill();g.fillStyle='#fff';g.fillText(title,38,681,660)}
     const dk=Math.min(1,i/8,(fr-1-i)/15);if(dk<1){g.fillStyle='rgba(0,0,0,'+(1-Math.max(0,dk))+')';g.fillRect(0,0,W,H)}
     const f=new VideoFrame(c,{timestamp:Math.round(i*1e6/30),duration:33333});ve.encode(f,{keyFrame:i%60===0});f.close();o.step(i/fr);while(ve.encodeQueueSize>3)await nap(4);if(i%4===0)await nap(0)}
-  await ve.flush();await ae.flush();if(bad)throw bad;ve.close();ae.close();const rt=cd.a.sampleRate,opus=cd.a.codec==='opus',avc=/^avc/.test(cd.v.codec);
+  await ve.flush();if(!own)await ae.flush();else{A.push(...own.s);ad=own.csd}if(bad)throw bad;ve.close();ae.close();const rt=buf.sampleRate,opus=!own&&cd.a.codec==='opus',avc=/^avc/.test(cd.v.codec);
   if(avc&&!vd||!opus&&!ad)throw new Error("le codeur n'a pas tout donné");const by=b=>b instanceof ArrayBuffer?new Uint8Array(b):new Uint8Array(b.buffer,b.byteOffset,b.byteLength);
   return mp4({w:W,h:H,fps:30,s:V,fourcc:avc?'avc1':'vp09',box:avc?mp4.box('avcC',by(vd)):mp4.box('vpcC',[1,0,0,0,0,31,0x82,1,1,1,0,0])},{rate:rt,ch:2,per:opus?960:1024,s:A,fourcc:opus?'Opus':'mp4a',box:opus?mp4.box('dOps',[0,2,1,56,rt>>>24&255,rt>>16&255,rt>>8&255,rt&255,0,0,0]):mp4.esds(by(ad))})}
 /* the page's part */

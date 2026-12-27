@@ -217,6 +217,60 @@ public class TelPlugin extends Plugin {
         }, "fm1-film").start();
     }
 
+    /** the sound of a film in AAC, by the phone's own encoder: after film's "start" and "add" (stereo 16 bit), {rate} -> {csd, data: base64, sizes: of each piece, 1024 samples} */
+    @PluginMethod
+    public void aac(PluginCall call) {
+        new Thread(() -> {
+            File t = new File(getContext().getCacheDir(), "film.tmp");
+            android.media.MediaCodec c = null;
+            try (InputStream in = new java.io.BufferedInputStream(new FileInputStream(t), 1 << 16)) {
+                int rate = call.getInt("rate", 44100);
+                android.media.MediaFormat f = android.media.MediaFormat.createAudioFormat("audio/mp4a-latm", rate, 2);
+                f.setInteger(android.media.MediaFormat.KEY_AAC_PROFILE, android.media.MediaCodecInfo.CodecProfileLevel.AACObjectLC);
+                f.setInteger(android.media.MediaFormat.KEY_BIT_RATE, 192000);
+                f.setInteger(android.media.MediaFormat.KEY_MAX_INPUT_SIZE, 16384);
+                c = android.media.MediaCodec.createEncoderByType("audio/mp4a-latm");
+                c.configure(f, null, null, android.media.MediaCodec.CONFIGURE_FLAG_ENCODE);
+                c.start();
+                java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
+                JSArray sizes = new JSArray();
+                String csd = null;
+                android.media.MediaCodec.BufferInfo i = new android.media.MediaCodec.BufferInfo();
+                long at = 0, end = System.currentTimeMillis() + 60000;
+                for (boolean fed = false; ; ) {
+                    if (System.currentTimeMillis() > end) throw new Exception("trop long");
+                    if (!fed) {
+                        int k = c.dequeueInputBuffer(2000);
+                        if (k >= 0) {
+                            java.nio.ByteBuffer q = c.getInputBuffer(k);
+                            byte[] b = new byte[Math.min(q.remaining(), 8192) & ~3];
+                            int n = PrisesPlugin.fill(in, b, b.length) & ~3;
+                            q.put(b, 0, n);
+                            fed = n == 0;
+                            c.queueInputBuffer(k, 0, n, at * 1000000L / rate, fed ? android.media.MediaCodec.BUFFER_FLAG_END_OF_STREAM : 0);
+                            at += n / 4;
+                        }
+                    }
+                    int k = c.dequeueOutputBuffer(i, fed ? 10000 : 0);
+                    if (k < 0) continue;
+                    if (i.size > 0) {
+                        byte[] b = new byte[i.size];
+                        java.nio.ByteBuffer q = c.getOutputBuffer(k);
+                        q.position(i.offset);
+                        q.get(b);
+                        if ((i.flags & android.media.MediaCodec.BUFFER_FLAG_CODEC_CONFIG) != 0) csd = Base64.encodeToString(b, Base64.NO_WRAP);
+                        else { o.write(b); sizes.put(b.length); }
+                    }
+                    c.releaseOutputBuffer(k, false);
+                    if ((i.flags & android.media.MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) break;
+                }
+                if (csd == null) throw new Exception("codec");
+                call.resolve(new JSObject().put("csd", csd).put("data", Base64.encodeToString(o.toByteArray(), Base64.NO_WRAP)).put("sizes", sizes));
+            } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
+            finally { if (c != null) try { c.release(); } catch (Exception e) { /* done */ } if (!t.delete()) Log.w("PinkSloop", "film.tmp stays"); }
+        }, "fm1-aac").start();
+    }
+
     @PluginMethod
     public void clip(PluginCall call) {
         ((android.content.ClipboardManager) getContext().getSystemService(Context.CLIPBOARD_SERVICE)).setPrimaryClip(android.content.ClipData.newPlainText("Pink Sloop", call.getString("text", "")));

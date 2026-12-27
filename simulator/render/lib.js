@@ -106,3 +106,6 @@ async function autoCopy(n=0){if(!wantCopy()||!tel0||!isOn()||Date.now()-(+pref('
   const free=()=>!flashing&&!page&&!live&&!S&&!taping&&!solo&&!document.hidden;if(!free()){if(n<20)setTimeout(()=>autoCopy(n+1),15000);return}
   try{if(liveOf(await ask(77,[0],r=>r[0]===0,1500,2)).on){if(n<20)setTimeout(()=>autoCopy(n+1),15000);return}if(!free())return;
     say('Copie de sécurité de tes morceaux…');await hush(()=>keep1(()=>{},' auto'));say('Copie de sécurité faite')}catch(e){log1('copie auto : '+(e.message||e))}}
+aacOf=async buf=>{if(!T||!(T.v>=2))throw new Error('ancienne application');const n=buf.length,L=buf.getChannelData(0),R=buf.getChannelData(1);await tel('film',{op:'start'});
+  for(let o=0;o<n;o+=98304){const m=Math.min(98304,n-o),d=new Int16Array(2*m);for(let i=0;i<m;i++){const g=32767*Math.max(0,Math.min(1,(o+i)/2000,(n-o-i)/(buf.sampleRate*.6)));d[2*i]=Math.max(-32768,Math.min(32767,L[o+i]*g));d[2*i+1]=Math.max(-32768,Math.min(32767,R[o+i]*g))}await tel('film',{op:'add',data:b64(new Uint8Array(d.buffer))})}
+  const r=await tel('aac',{rate:buf.sampleRate}),raw=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),D=raw(r.data);let p=0;return{csd:raw(r.csd),s:r.sizes.map(z=>({d:D.subarray(p,p+=z)}))}};
