@@ -1,3 +1,2 @@
-- En portrait : le tempo et les 4 pistes au-dessus de la FM-1, 8 effets à maintenir, PLAY et REC en dessous. Sur la vraie FM-1 si elle est branchée
-- Le tempo se règle en glissant le doigt dessus
-- Mode scène supprimé : l'application démarre avec la vraie FM-1
+- Relais Bluetooth réparé : depuis la version 47, le son restait sur le haut-parleur du téléphone
+- Le choix de la sortie (Bluetooth ou haut-parleurs) est de retour dans Ma FM-1, Son

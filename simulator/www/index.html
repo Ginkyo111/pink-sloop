@@ -1963,7 +1963,7 @@ const SHOW="Branche la FM-1 en USB, puis démarre : le son passe sur l'enceinte 
 function sonEnd(t){if(t)log1(t);sonRun++;rst=null;away2=mute1=false;late=0;setTimeout(refresh);try{mirOn()}catch(e){}$('t-fm1').classList.remove('on');$('rb').textContent='Démarrer';$('rb').classList.remove('stop');$('lvi').style.transform='scaleX(0)';$('rt').textContent=t||SHOW;if(!document.hidden)sound()}
 async function sonStart(auto){
   if(rbusy||flashing)return;rbusy=true;const g=++sonRun;$('rt').textContent=LOOK;
-  try{await son('start',{out:$('rs').value});pref('fm1-non','0');rst={getTracks:()=>[]};if(ac&&ac.state==='running')await ac.suspend();
+  try{await son('start',{out:$('rs').value||'auto'});pref('fm1-non','0');rst={getTracks:()=>[]};if(ac&&ac.state==='running')await ac.suspend();
     $('t-fm1').classList.add('on');$('rb').textContent='Arrêter';$('rb').classList.add('stop');$('rt').textContent=both()?TOO:ONE;told1=null;let told=!auto,born=Date.now();
     let pk=0,far=null,n=0;(async function m(){let s;try{s=await son('state')}catch(e){s={on:false,why:'erreur'}}if(g!==sonRun)return;
       if(s.on&&!told&&s.far!==undefined){told=true;say(s.far?"Son de la FM-1 sur l'enceinte ou le casque":'Son de la FM-1 sur le téléphone')}
@@ -1986,10 +1986,10 @@ function tape(m){if(!m||!m.name&&!m.error)return;taped(-1);const t=m.error?"L'en
 away=h=>{if(!sonOk||rst&&!solo||live||grey)return false;if(!h){son('hold',{on:false}).catch(()=>{});return false}
   if(!x.sim_playing())return false;son('hold',{on:true}).catch(()=>{});return true};
 const wordsOut=()=>son('words',{relay:tr('La FM-1 joue sur le téléphone'),sim:tr('Le simulateur joue'),stop:tr('Arrêter'),channel:tr('Son en arrière-plan')}).catch(()=>{});
-son('state').then(()=>{sonOk=true;wordsOut();try{window.Capacitor.nativeCallback('Son','addListener',{eventName:'tape'},tape)}catch(e){}$('sh').textContent='Son de la FM-1';refresh();$('rt').textContent=SHOW;
+son('state').then(()=>{sonOk=true;wordsOut();try{window.Capacitor.nativeCallback('Son','addListener',{eventName:'tape'},tape)}catch(e){}refresh();$('rt').textContent=SHOW;
   $('rl').firstChild.data='Sortie';$('rl').hidden=false;$('rs').replaceChildren(new Option('Automatique (Bluetooth ou casque)','auto'),new Option('Haut-parleurs du téléphone','speaker'));
   $('rb').onclick=()=>{if(rst)sonStop();else sonStart()};
-  $('rs').onchange=()=>{if(rst)sonStart()};sonAuto()}).catch(()=>{});
+  $('rs').onchange=()=>{if(rst)sonStart()};sonAuto()}).catch(e=>log1('son : '+(e&&e.message||e)));
 let touched=false;addEventListener('pointerdown',()=>touched=true,{capture:true,once:true});
 /* the app's own pages: applied at once if nothing was touched yet, else at the next start; (asked): by hand, from the settings */
 let ready=false;

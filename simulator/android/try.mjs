@@ -76,6 +76,7 @@ for (let i = 0; i < 30 && !/ ok/.test(await ev(there)); i++) await sleep(2000); 
 console.log('TRY plugged again', await ev(there));
 await sleep(4000);
 const son = (m, o) => ev(`Capacitor.nativePromise('Son','${m}',${JSON.stringify(o || {})}).then(JSON.stringify,e=>'refused: '+e.message)`);
+console.log('TRY sound page', await ev("[...$('rs').options].map(o=>o.value).join()+' / '+$('rs').value+' / '+(String($('rb').onclick).includes('sonStart')?'its own button':'THE OLD BUTTON')"));
 console.log('TRY sound, no USB', await son('start', { out: 'speaker' }));
 await ev("window.TAPE='';Capacitor.nativeCallback('Son','addListener',{eventName:'tape'},m=>{TAPE=JSON.stringify(m)})");
 console.log('TRY sound, trial', await son('start', { out: 'speaker', trial: true }));

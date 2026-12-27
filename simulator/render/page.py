@@ -262,5 +262,8 @@ one('@PLAY@',open(D+'play.js').read().replace('@SONGS@',open(D+'songs.json').rea
 one('@LINK@',open(D+'link.js').read())
 one('@STUDIO@',open(D+'smp.js').read()+open(D+'studio.js').read()+open(D+'film.js').read()+open(D+'gen.js').read()+open(D+'make.js').read()+open(D+'home.js').read())
 one('@SUN@',open(D+'sun.js').read().replace('@TOWNS@',open(D+'towns.txt').read())+'dusk();')
+# every element the script reaches for is there (one that was gone once kept the sound off the Bluetooth speaker, silently)
+_i=s.rindex('<script>'); _ids=set(re.findall(r'\bid="([\w-]+)"',s))|set(re.findall(r"\.id='([\w-]+)'",s))|set(re.findall(r"id:'([\w-]+)'",s))
+_no=set(re.findall(r"\$\('([\w-]+)'\)",s[_i:]))-_ids-{'st-u'}; assert not _no,('missing in the page',_no)
 for f in ['../www/index.html']: open(f,'w').write(s)
 print(len(s))
