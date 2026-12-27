@@ -136,7 +136,7 @@ static const uint8_t LCD_SEQ[] = {
     0x13, 0,                     /* NORON */
 };
 
-static void lcd_init(void)
+__attribute__((minsize)) static void lcd_init(void)
 {
     uint32_t r, x;
     fm1_lcd_hw_init();
