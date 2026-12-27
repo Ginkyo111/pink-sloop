@@ -3271,7 +3271,7 @@ static void clkout_block(uint32_t n)
 
 /* everything that happens between two rendered blocks: transport, input, the steps of every
  * track at the clock, the click, the rolls and the arps; then the clock moves on by n samples */
-static void events_block(uint32_t n)
+UI_SMALL static void events_block(uint32_t n)
 {
     uint32_t i, pr, adv;
     if (mo_any && !song.g[G_MIDI]) {            /* MIDI = KEYS again: end what the sequencer had sent */
