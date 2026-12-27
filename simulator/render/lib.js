@@ -17,7 +17,7 @@ function twice(b,ask1,f){const t=b.textContent;let on=0;b.onclick=()=>{if(flashi
 
 /* the backups' names and notes: {file: {t, n}}, kept by the app beside them */
 let NOTES={},rowsN=0;
-const nice=name=>{const m=/(\d+)-(\d+)-(\d+) (\d+)h(\d+)/.exec(name);return(m?m[3]+'/'+m[2]+' à '+m[4]+':'+m[5]:name.replace(/\.json$/,''))+(/avant/.test(name)?' (avant restauration)':'')};
+const nice=name=>{const m=/(\d+)-(\d+)-(\d+) (\d+)h(\d+)/.exec(name);return(m?m[3]+'/'+m[2]+' à '+m[4]+':'+m[5]:name.replace(/\.json$/,''))+(/avant/.test(name)?' (avant restauration)':/auto\./.test(name)?' (automatique)':'')};
 const noteDown=()=>tel('notes',{text:JSON.stringify(NOTES)}).catch(()=>{});
 const named=()=>Object.keys(NOTES).filter(k=>NOTES[k].t||NOTES[k].n).join('\n');
 const rows=async()=>{sure=null;const g=++rowsN;let n=[];if(tel0){n=(await tel('saves')).names;try{NOTES=JSON.parse((await tel('notes')).text)||{}}catch(e){}}if(g!==rowsN)return;$('sv-z').hidden=!n.length;
@@ -43,7 +43,7 @@ async function import1(f){try{const t=await f.text(),{f:o}=opened(t),m=/(\d+)-(\
 songMore=(n,s)=>{const D=more('Mettre sur la FM-1');let filled=false;D.ontoggle=()=>{if(filled||!D.open)return;filled=true;const [l,q]=pick('À mettre dans',Object.entries(PART)),t=mk('p','s');q.value=2;
     D.append(l,twice(mk('button','alt','Mettre sur la FM-1'),'Remplacer ce qui y est ?',async()=>{if(song1>=0){await transport(false);song1=-1;alone(false)}place(async()=>Uint8Array.from(atob(s.data),c=>c.charCodeAt(0)),+q.value,x=>t.textContent=x)}),t)};return D};
 {const r=mk('div','row'),s=mk('span'),m=mk('small','','Ce que tu as créé ici, par exemple ton premier rythme');s.append('Le morceau du simulateur',m);
-  const D=songMore(-1,{get data(){x.sim_take();return b64(new Uint8Array(x.memory.buffer,x.sim_buf(),x.sim_size()))}});r.append(s,D);$('so-s').after(r)}
+  const D=songMore(-1,{get data(){past();return b64(simTake())}});r.append(s,D);$('so-s').after(r)}
 songRows();  /* (another page: the song stops, the FM-1 is back) */
 {const h=show;show=id=>{const was1=page;h(id);if(was1==='sauve'&&page!=='sauve'&&song1>=0){song1=-1;songRows();transport(false).then(()=>alone(false))}}}
 
@@ -92,3 +92,17 @@ async function report(){let n='',w={};try{w=await call('info')}catch(e){}try{n=(
     'FM-1 : '+(was||'non connectée')+', build '+(known()||'?')+', batterie '+(bat<=100?bat+' %':'?')+', direct '+(live?'oui':'non')+', son '+(rst?away2?'enceinte '+late+' ms':'téléphone':'non')+', clavier '+(kbNames().length?'oui':'non'),'','Messages :',...LOG,'','Android :',n.trim()||'(rien)'].join('\n')}
 $('bug-s').onclick=async()=>{const text=await report();tel('share',{text,title:'Pink Sloop, rapport'}).catch(()=>say(OLDAPK))};
 $('bug-c').onclick=async()=>{const text=await report();tel('clip',{text}).then(()=>say('Rapport copié')).catch(()=>say(OLDAPK))};
+
+/* ------ the studio and the film reach the FM-1, the recordings and the other apps from here ------ */
+wire={there:()=>!!port&&isOn()&&!flashing&&!solo||wire.on,ask:(c,a,same,ms,tries)=>ask(c,a,same,ms,tries),on:false,hush:async f=>{wire.on=true;try{return await hush(f)}finally{wire.on=false}}};
+soundsKept={list:async()=>((await takes('list')).list||[]),bytes:async k=>{const r=await fetch(window.Capacitor.convertFileSrc?window.Capacitor.convertFileSrc(k.url):k.url);if(!r.ok)throw new Error('illisible');return r.arrayBuffer()}};
+const NEWAPK="Installe la dernière application depuis GitHub pour partager ce fichier.";
+hand=async(name,bytes,type)=>{if(!T||!(T.v>=2)){try{T=await tel('state')}catch(e){}}if(!T||!(T.v>=2))throw new Error(NEWAPK);
+  if(bytes.length<4e5)return tel('share',{b64:b64(bytes),file:name,type,title:'Pink Sloop'});
+  await tel('film',{op:'start'});for(let o=0;o<bytes.length;o+=393216)await tel('film',{op:'add',data:b64(bytes.subarray(o,o+393216))});return tel('film',{op:'end',file:name,type,title:'Pink Sloop'})};
+/* a quiet copy when the FM-1 comes, if the last is more than a day old: stopped, nothing open, nobody playing */
+const wantCopy=opt('w-ac','fm1-copie','1');
+async function autoCopy(n=0){if(!wantCopy()||!tel0||!isOn()||Date.now()-(+pref('fm1-save')||0)<864e5)return;
+  const free=()=>!flashing&&!page&&!live&&!S&&!taping&&!solo&&!document.hidden;if(!free()){if(n<20)setTimeout(()=>autoCopy(n+1),15000);return}
+  try{if(liveOf(await ask(77,[0],r=>r[0]===0,1500,2)).on){if(n<20)setTimeout(()=>autoCopy(n+1),15000);return}if(!free())return;
+    say('Copie de sécurité de tes morceaux…');await hush(()=>keep1(()=>{},' auto'));say('Copie de sécurité faite')}catch(e){log1('copie auto : '+(e.message||e))}}

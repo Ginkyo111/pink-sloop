@@ -181,7 +181,7 @@ async function hush(f){flashing=true;refresh();call('busy',{on:true}).catch(()=>
   try{try{mirOff(true);await calm()}catch(e){mir=live=null}return await f()}
   finally{flashing=false;call('busy',{on:false}).catch(()=>{});try{mirOn()}catch(e){mir=null}panel();look2()}}
 const stamp=()=>{const d=new Date(),q=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+q(d.getMonth()+1)+'-'+q(d.getDate())+' '+q(d.getHours())+'h'+q(d.getMinutes())+'m'+q(d.getSeconds())};
-async function keep1(bar,why=''){const t=JSON.stringify(await capture(bar)),name='FM-1 '+stamp()+why+'.json',r=await tel('save',{name,data:t,keep:named()+'\n'+name});
+async function keep1(bar,why=''){const t=JSON.stringify(await capture(bar)),name='FM-1 '+stamp()+why+'.json',r=await tel('save',{name,data:t,quiet:/auto/.test(why),keep:named()+'\n'+name});
   if((await tel('read',{name})).data!==t)throw new Error("le fichier n'a pas pu être relu");pref('fm1-save',Date.now());return r.shared}
 const svBar=v=>{$('sv-l').hidden=v===null;$('sv-p').style.transform='scaleX('+(v||0)+')'},svSay=t=>$('sv-t').textContent=t;
 let sure=null;                                         /* the backup touched once: a second touch restores it */
@@ -350,7 +350,7 @@ async function seek(){
   const came=now!==was;if(came){old=blind=eye=false;build=0;bat=127;if(ear)ear.removeEventListener('midimessage',hear);ear=now==='connectée'?port.i:null;if(ear){ear.addEventListener('midimessage',hear);pref('fm1-vue','1')}}
   if(now==='connectée'){if(now!==was)due=true}else due=false;
 
-  was=now;if(came&&now==='connectée'){eye=wantLive();peek()}try{mirOn()}catch(e){mir=null}panel();sonAuto()}
+  was=now;if(came&&now==='connectée'){eye=wantLive();peek();setTimeout(autoCopy,4500)}try{mirOn()}catch(e){mir=null}panel();sonAuto()}
 function look2(ms=700){clearTimeout(soon);soon=setTimeout(seek,ms)}
 (async()=>{try{acc=await navigator.requestMIDIAccess({sysex:true});acc.onstatechange=e=>{if(!e.port||e.port.connection!=='open'||e.port.state==='disconnected')look2()}}catch(e){acc=false}look2()})();phone();
 document.addEventListener('visibilitychange',()=>{mirOn();if(!document.hidden){look2(0);phone()}});

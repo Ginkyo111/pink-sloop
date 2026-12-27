@@ -3,10 +3,8 @@
 set -e
 cd "$(dirname "$0")/../.."
 S=simulator/src
+python3 $S/full.py
 python3 - <<'P'
-s=open('firmware/host/preview.c',encoding='latin-1').read(); s='static volatile unsigned int fm1_remote_btn;\n'+s
-s=s.replace('#include "../src/seq.c"','#define assert(x) ((void)0)\n#include "../src/arranger.c"\nstatic void arrangement_apply(uint32_t s);\n#include "../src/seq.c"')
-open('firmware/host/_sim.c','w',encoding='latin-1').write('#define FELUCCA_ARRANGER 1\n#define FELUCCA_PACK 1\n'+s+'\n#include "sim_harness.h"\n#include "songs.h"\n#include "sim_api.h"\n')
 # the songs' own groove_start: its body, with their tables (songs.h)
 s=open('firmware/src/house.c').read(); i=s.index('UI_SMALL static void groove_start')
 open('build/songs_fn.h','w').write(s[s.index('{',i)+1:s.rindex('}')].replace('g % GV_N','n % GV_N_'))

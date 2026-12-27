@@ -1,7 +1,8 @@
-- Page Jouer : mode scène à grosses touches, gammes éclairées, premier rythme pas à pas, et à quoi sert chaque bouton
-- Clavier MIDI Bluetooth ou USB : il joue sur la FM-1
-- Six morceaux à essayer, à mettre dans une section de la FM-1
-- Sauvegardes : nom, note, partage, et un seul morceau à la fois
-- Enregistrements : écouter, couper, partager en fichier léger
-- Rapport de problème, à partager toi-même
-- Dix langues, choisies d'après le téléphone
+- Studio : motifs, sons, mixage et échantillons au doigt, sur la FM-1 branchée ou sur le simulateur
+- Tes propres sons : un fichier, le micro ou un enregistrement devient un instrument ou une batterie
+- Vidéo à partager : le visualiseur PANTHERE ou ROUTE sur ta musique, en vertical ou en carré
+- Trois nouvelles leçons : une basse, des accords, puis un morceau en deux parties
+- Le morceau du simulateur est gardé quand tu fermes l'application
+- Copie de sécurité toute seule quand la FM-1 est branchée, une fois par jour
+- Export MIDI des motifs, sons gardés et partagés en petits fichiers
+- Moins de batterie quand rien ne bouge

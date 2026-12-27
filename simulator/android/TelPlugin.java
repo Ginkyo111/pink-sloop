@@ -16,6 +16,7 @@ import android.os.Build;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.provider.Settings;
+import android.util.Base64;
 import android.util.Log;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
@@ -66,7 +67,7 @@ public class TelPlugin extends Plugin {
         } catch (Exception e) { /* no USB host */ }
         call.resolve(new JSObject().put("battery", level < 0 ? -1 : level * 100 / Math.max(1, scale)).put("charging", b != null && b.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0)
             .put("host", c.getPackageManager().hasSystemFeature(PackageManager.FEATURE_USB_HOST)).put("otg", otg(c)).put("maker", maker()).put("usb", usb)
-            .put("phone", Build.MANUFACTURER + " " + Build.MODEL).put("android", Build.VERSION.RELEASE));
+            .put("v", 2).put("phone", Build.MANUFACTURER + " " + Build.MODEL).put("android", Build.VERSION.RELEASE));
     }
 
     /** the settings' own OTG page, if there is one that another app may open */
@@ -167,20 +168,53 @@ public class TelPlugin extends Plugin {
         } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
     }
 
-    /** {text} or {file: its name, data}: to another app */
+    /** {text}, or {file: its name, data: text or b64: bytes, type}: to another app */
     @PluginMethod
     public void share(PluginCall call) {
         try {
-            String title = call.getString("title", "Pink Sloop"), data = call.getString("data");
-            if (data != null) {
+            String title = call.getString("title", "Pink Sloop"), data = call.getString("data"), b64 = call.getString("b64");
+            if (data != null || b64 != null) {
                 File f = PrisesPlugin.out(getContext(), call.getString("file", "FM-1.json"));
-                try (FileOutputStream o = new FileOutputStream(f)) { o.write(data.getBytes(StandardCharsets.UTF_8)); }
-                if (!call.getBoolean("dry", false)) PrisesPlugin.send(this, f, "application/json", title);
+                try (FileOutputStream o = new FileOutputStream(f)) { o.write(b64 != null ? Base64.decode(b64, Base64.DEFAULT) : data.getBytes(StandardCharsets.UTF_8)); }
+                if (!call.getBoolean("dry", false)) PrisesPlugin.send(this, f, call.getString("type", "application/json"), title);
             } else if (!call.getBoolean("dry", false))
                 getContext().startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, title).putExtra(Intent.EXTRA_TEXT, call.getString("text", "")), title)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             call.resolve();
         } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
+    }
+
+    /** a film made by the page, in pieces: {op: "start"}, {op: "add", data: base64}…, {op: "end", file, type, title}: kept in the phone's Movies, then to another app -> {kept} */
+    @PluginMethod
+    public void film(PluginCall call) {
+        new Thread(() -> {
+            try {
+                File t = new File(getContext().getCacheDir(), "film.tmp");
+                String op = call.getString("op", "");
+                if (op.equals("start")) { if (t.exists() && !t.delete()) throw new Exception("ecriture"); }
+                else if (op.equals("add")) {
+                    try (FileOutputStream o = new FileOutputStream(t, true)) { o.write(Base64.decode(call.getString("data", ""), Base64.DEFAULT)); }
+                } else {
+                    File f = PrisesPlugin.out(getContext(), call.getString("file", "Pink Sloop.mp4"));
+                    if (t.length() < 1000 || f.exists() && !f.delete() || !t.renameTo(f)) throw new Exception("ecriture");
+                    boolean kept = false;
+                    if (Build.VERSION.SDK_INT >= 29) try {
+                        ContentResolver r = getContext().getContentResolver();
+                        ContentValues v = new ContentValues();
+                        v.put(MediaStore.Video.Media.DISPLAY_NAME, f.getName());
+                        v.put(MediaStore.Video.Media.MIME_TYPE, call.getString("type", "video/mp4"));
+                        v.put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/Pink Sloop");
+                        Uri u = r.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, v);
+                        try (InputStream i = new FileInputStream(f); OutputStream o = r.openOutputStream(u)) { PrisesPlugin.copy(i, o); }
+                        kept = true;
+                    } catch (Exception e) { Log.w("PinkSloop", "movies: " + e); }
+                    if (!call.getBoolean("dry", false)) PrisesPlugin.send(this, f, call.getString("type", "video/mp4"), call.getString("title", "Pink Sloop"));
+                    call.resolve(new JSObject().put("kept", kept).put("size", f.length()));
+                    return;
+                }
+                call.resolve();
+            } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
+        }, "fm1-film").start();
     }
 
     @PluginMethod

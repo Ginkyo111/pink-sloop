@@ -47,7 +47,7 @@ $('he-b').onclick=()=>help(true);
 
 /* a first rhythm, on the simulator: each step waits until it is done */
 const WHITE=[0,2,4,6,7,9,11,12,14,16,18,19,21,23,24,26],stepsOf=(lane,l)=>({lane,need:l,ok:()=>l.every(s=>x.sim_step(lane,s)),ring:()=>x.sim_info(1)===lane?l.filter(s=>!x.sim_step(lane,s)).map(s=>14+WHITE[s]):['k3']});
-const LESSON=[{t:'Choisis la batterie',s:"Tourne ALGORITHM jusqu'à la piste 4 : glisse ton doigt vers la droite.",ok:()=>x.sim_info(0)===3,ring:()=>['k1']},
+const LESSON1=[{t:'Choisis la batterie',s:"Tourne ALGORITHM jusqu'à la piste 4 : glisse ton doigt vers la droite.",ok:()=>x.sim_info(0)===3,ring:()=>['k1']},
   {t:'Ouvre la grille',s:'Appuie sur SEQ : les touches blanches deviennent les 16 pas de la mesure.',ok:()=>x.sim_info(2),ring:()=>[9]},
   {t:'La grosse caisse',s:'Appuie sur les quatre touches entourées.',grid:1,...stepsOf(0,[0,4,8,12])},
   {t:'Change de son',s:'Tourne KNOB 1 de deux crans : voici la caisse claire.',grid:1,ok:()=>x.sim_info(1)===2,ring:()=>['k3']},
@@ -55,16 +55,38 @@ const LESSON=[{t:'Choisis la batterie',s:"Tourne ALGORITHM jusqu'à la piste 4 :
   {t:'Encore un son',s:'Tourne KNOB 1 de deux crans : voici la cymbale charleston.',grid:1,ok:()=>x.sim_info(1)===4,ring:()=>['k3']},
   {t:'La cymbale',s:'Appuie sur les quatre touches entourées.',grid:1,...stepsOf(4,[2,6,10,14])},
   {t:'Écoute',s:'Appuie sur PLAY.',ok:()=>x.sim_playing(),ring:()=>[10]}];
+/* the next ones go on from the song there (or from a rhythm put there) */
+const crcOf=id=>{const L=simAsk(34,[]);for(let i=0,k=2;i<L[1];i++,k+=11)if(L[k]===id)return n35(L,k+6);return 0},liveNow=()=>liveOf(simAsk(77,[0])),wk=n=>14+WHITE[n-1];
+let mark0={};const recLes=(t,n,s2,keys)=>[{t:'Prépare l\'enregistrement',s:'Appuie sur REC : il attend ta première note.',ok:()=>x.sim_info(4)||liveNow().rec,ring:()=>[11]},
+  {t:n,s:s2,ok:()=>x.sim_info(8+t)-mark0['n'+t]>=(t?2:4),ring:()=>keys},{t:'Termine',s:"Appuie encore sur REC : l'enregistrement s'arrête, la boucle continue.",ok:()=>!x.sim_info(4)&&!liveNow().rec,ring:()=>[11]}];
+const LESSONS=[{n:'Créer mon premier rythme',l:LESSON1,end:['Ton premier rythme tourne !','Tourne PRESETS pour changer de batterie. La leçon suivante ajoute une basse.'],fresh:true},
+  {n:'Ajouter une basse',l:[{t:'Choisis la piste 1',s:'Tourne ALGORITHM vers la gauche.',ok:()=>x.sim_info(0)===0,ring:()=>['k1']},
+    {t:'Choisis un son',s:'Tourne PRESETS et essaie les touches. FUNK BASS ou SUB BASS vont bien.',ok:()=>simAsk(27,[])[3]!==mark0.p,ring:()=>['k2'],wait:1},
+    ...recLes(0,'Joue ta basse','Joue quatre notes ou plus, en suivant le rythme. Les touches entourées vont bien ensemble.',[14,17,19,21])],end:['Ta basse est là !','Trop de notes ? Maintiens EDIT et appuie sur OCT- pour annuler. La leçon suivante ajoute des accords.']},
+  {n:'Ajouter des accords',l:[{t:'Choisis la piste 2',s:"Tourne ALGORITHM jusqu'à la piste 2.",ok:()=>x.sim_info(0)===1,ring:()=>['k1']},
+    {t:'Un accord par touche',s:'Maintiens SEL et tourne KNOB 1 : TRIAD apparaît.',ok:()=>x.sim_info(5)>0,ring:()=>[1,'k3']},
+    ...recLes(1,'Joue deux accords','Une seule touche suffit pour chaque accord. Laisse-les durer.',[14,21])],end:['De vrais accords !','Avec SEL et KNOB 1, essaie aussi 7TH et 9TH. La leçon suivante construit un morceau.']},
+  {n:'Construire un morceau',l:[{t:'Garde la boucle dans A',s:"Maintiens SAVE et appuie sur la touche entourée. Si l'écran le demande, appuie une deuxième fois.",ok:()=>crcOf(2)!==mark0.a,ring:()=>[7,wk(5)]},
+    {t:'Change quelque chose',s:'Maintiens GLO et appuie sur la touche entourée : la batterie se tait.',ok:()=>liveNow().mute&8,ring:()=>[5,wk(4)]},
+    {t:'Garde cette version dans B',s:"Maintiens SAVE et appuie sur la touche entourée. Si l'écran le demande, appuie une deuxième fois.",ok:()=>crcOf(3)!==mark0.b,ring:()=>[7,wk(6)]},
+    {t:'Lance la musique',s:'Appuie sur PLAY.',ok:()=>x.sim_playing(),ring:()=>[10]},
+    {t:'Joue la section A',s:'Maintiens SAVE et appuie sur la touche entourée. Elle arrive à la mesure suivante.',ok:()=>liveNow().sec===0,ring:()=>[7,wk(1)]},
+    {t:'Puis la section B',s:'Maintiens SAVE et appuie sur la touche entourée.',ok:()=>liveNow().sec===1,ring:()=>[7,wk(2)]}],end:['Tu as un morceau en deux parties !','Remplis C et D de la même façon. Maintiens SAVE et appuie sur la touche 13 pour les enchaîner toutes seules.']}];
+let LESSON=LESSON1,lesN=0;
 let les=-1,lt=0;
-async function lesson(){if(!x)return;if(page)show(page);helping=false;alone(true);if(!live&&!grey)sound();past();x.sim_new();await nap(200);les=0;clearInterval(lt);lt=setInterval(follow,150);follow()}
+async function lesson(n=0){if(!x)return;if(page)show(page);helping=false;alone(true);if(!live&&!grey)sound();past();const q=LESSONS[lesN=n];LESSON=q.l;
+  if(q.fresh)x.sim_new();else{if(x.sim_info(4)||liveNow().rec){x.sim_button(11,1);await nap(90);x.sim_button(11,0)}
+    if(n<3||!x.sim_playing()){let any=0;for(let l=0;l<16;l++)for(let s=0;s<16;s++)any+=x.sim_step(l,s);if(!any)for(let i=0;i<16;i++){const on=(i%4?0:1)|(i%8===4?4:0)|(i%4===2?16:0);simAsk(33,[i,on&127,0,0,0,0,0,0,0,0,0,0,0,0])}}
+    if(x.sim_playing())await transport(false);if(n===3&&liveNow().mute&8)for(const d of[1,0])simAsk(77,[2,6,3,d])}
+  await nap(200);mark0={p:simAsk(27,[])[3],n0:x.sim_info(8),n1:x.sim_info(9),a:crcOf(2),b:crcOf(3)};les=0;clearInterval(lt);lt=setInterval(follow,150);follow()}
 function endLesson(){if(les<0)return;les=-1;clearInterval(lt);box1();alone(false)}
 function follow(){const l=LESSON[les];if(!l||!pressing())return;
-  if(l.ok()){les++;if(les<LESSON.length){follow.b=0;return follow()}clearInterval(lt);ring(['k2']);
-    box1('Ton premier rythme tourne !','Tourne PRESETS pour changer de batterie. Pour ajouter une basse, choisis la piste 1 avec ALGORITHM, appuie sur REC et joue.',null,['Terminer',endLesson]);return}
+  if(l.ok()&&(!l.wait||performance.now()-(follow.t||(follow.t=performance.now()))>6000)){follow.t=0;les++;if(les<LESSON.length){follow.b=0;return follow()}clearInterval(lt);ring([]);mem('fm1-lecons',(mem('fm1-lecons')||'')+lesN);lesRows();const q=LESSONS[lesN];
+    box1(q.end[0],q.end[1],lesN<3?['Leçon suivante',()=>lesson(lesN+1)]:null,['Terminer',endLesson]);return}
   const lost=l.grid&&!x.sim_info(2),drum=x.sim_info(0)===3;
   if(lost){ring(drum?[9]:['k1']);box1('Reviens à la grille',drum?'Appuie sur SEQ.':"Tourne ALGORITHM jusqu'à la piste 4.",null,['Arrêter',endLesson])}
   else{ring(l.ring());box1(les+1+'/'+LESSON.length+'. '+l.t,l.s,null,['Arrêter',endLesson])}}
-$('le-b').onclick=lesson;
+const lesRows=()=>$('le-s').replaceChildren(...LESSONS.map((q,n)=>{const b=document.createElement('button');b.className='alt les'+((mem('fm1-lecons')||'').includes(n)?' done':'');b.textContent=q.n;b.onclick=()=>lesson(n);return b}));lesRows();
 
 /* the scene: nothing but the screen and big controls; left by holding the lock */
 const sce=$('scene'),pads=[],spin={};let big=null;
@@ -100,7 +122,7 @@ let toFm=()=>false,heard=0;const down1=new Set();
 function midiIn(st,a,b){const k=st&0xF0;if(k<0x80||k>0xE0||k===0xA0||k===0xD0||k===0xC0)return;const on=k===0x90&&b>0,note=k===0x90||k===0x80;
   if(note){if(on){if(shut&&!inScale(a))return;down1.add(a)}else if(!down1.delete(a))return;
     if(on&&!heard){heard=1;kbSay()}const i=14+a-53;if(i>13&&i<41){hits[i][4].style.opacity=on?1:0;if(pads[i])pads[i].parentNode.classList.toggle('in',on)}}
-  if(!toFm([k|15,a,b])&&x&&!live&&!grey){if(on&&(!ac||ac.state!=='running'))sound();x.sim_midi(k|15,a,b)}}
+  if(!toFm([k|15,a,b])&&x&&!live&&!grey){if(on){voiced=performance.now();if(!ac||ac.state!=='running')sound()}x.sim_midi(k|15,a,b)}}
 let kb=null,kbs=new Map(),kbAcc=null;                  /* kb: the Bluetooth one's name; kbs: those the phone gives by USB */
 const kbNames=()=>[...(kb?[kb]:[]),...[...kbs.values()].map(q=>q.name)];
 const kbSay=t=>{const n=kbNames();$('kb-t').textContent=t||(n.length?(heard?'Connecté : ':'Connecté, joue une note : ')+n.join(', '):'Joue sur la FM-1, ou sur le simulateur, avec un clavier MIDI Bluetooth ou USB.');$('kb-x').hidden=!kb;$('kb-b').textContent=n.length?'Chercher un autre clavier':'Chercher un clavier'};
@@ -118,7 +140,7 @@ const SONGS=@SONGS@,MINE={Synthwave:'100 bpm, basses et cuivres des années 80',
 let song1=-1,songMore=null;
 async function songPlay(n){if(!x)return;const b=n===song1;song1=-1;songRows();if(b){await transport(false);alone(false);return}
   if(live){say('Le direct laisse la place au simulateur')}alone(true);sound();past();const d=Uint8Array.from(atob(SONGS[n].data),c=>c.charCodeAt(0));
-  new Uint8Array(x.memory.buffer,x.sim_buf(),d.length).set(d);if(!x.sim_load(d.length))return;song1=n;songRows();await nap(300);if(song1===n)await transport(true)}
+  await transport(false);if(!simPut(d))return;song1=n;songRows();await nap(300);if(song1===n)await transport(true)}
 function songRows(){$('so-s').replaceChildren(...SONGS.map((s,n)=>{const r=document.createElement('div');r.className='row';const t=document.createElement('span'),m=document.createElement('small');t.textContent=s.name;m.textContent=MINE[s.name];t.append(m);
     const q=document.createElement('button');q.className='alt';q.textContent=n===song1?'Arrêter':'Écouter';q.setAttribute('aria-label',(n===song1?'Arrêter':'Écouter')+' '+s.name);q.onclick=()=>songPlay(n);r.append(t,q);if(songMore)r.append(songMore(n,s));return r}))}
 songRows();

@@ -14,7 +14,7 @@ const own1=()=>{for(const l of navigator.languages||[navigator.language||'en']){
 function speak(){let k='';try{k=localStorage.getItem('fm1-langue')||''}catch(e){}lang=LANGS[k]?k:own1();ln=Object.keys(LANGS).indexOf(lang);said.clear();words=new Map();holes=[];
   if(ln)for(const t of TXT){words.set(t[0],t[ln]);if(t[0].includes('{'))holes.push([new RegExp('^'+t[0].replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\{\d\}/g,'(.*?)')+'$','s'),t[ln],t[0].replace(/\{\d\}/g,'').length])}
   holes.sort((a,b)=>b[2]-a[2]);
-  document.documentElement.lang=lang;for(const e of document.querySelectorAll('.sheet,#alert,#msg,#tip'))e.dir=lang==='ar'?'rtl':'ltr';whole1(document.body,true)}
+  document.documentElement.lang=lang;for(const e of document.querySelectorAll('.sheet,#alert,#msg,#tip,#st-in'))e.dir=lang==='ar'?'rtl':'ltr';whole1(document.body,true)}
 new MutationObserver(L=>{for(const m of L){if(m.type==='attributes')mark1(m.target);else if(m.type==='characterData')word(m.target);else m.addedNodes.forEach(n=>whole1(n))}})
   .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:SEEN});
 $('lg').replaceChildren(new Option('Automatique ('+LANGS[own1()]+')',''),...Object.entries(LANGS).map(([k,n])=>new Option(n,k)));

@@ -26,6 +26,7 @@ console.log('TRY refused', await ev("Capacitor.nativePromise('Maj','get',{url:'h
 console.log('TRY newer pages', await ev(`window.OLD=1;Capacitor.nativePromise('Maj','install',{url:'${repo}apk-${N}/www-1.zip',sha256:'${sha}',version:${N + 1}}).then(()=>Capacitor.nativePromise('Maj','apply',{})).then(()=>'applied',e=>e.message)`));
 await sleep(9000); ev = await page();
 console.log('TRY after', await ev(info), 'fresh page:', await ev('!window.OLD'), 'started:', await ev('!!x&&ac.state'), 'finish:', await ev("fetch('f/b3.webp').then(r=>r.status)"));
+await ev("localStorage.setItem('fm1-copie','0')");      // (no copy by itself in the middle of the trial)
 console.log('TRY midi', await ev("navigator.requestMIDIAccess({sysex:true}).then(m=>JSON.stringify([...m.inputs.values()].map(i=>i.name+' '+i.state)),e=>String(e))"));
 await ev("$('t-maj').click()"); await sleep(4000);
 const hash = "(async()=>live?[...new Uint8Array(await crypto.subtle.digest('SHA-256',live.slice().buffer))].map(b=>b.toString(16).padStart(2,'0')).join(''):'not live')()";
@@ -95,6 +96,18 @@ await son('stop'); console.log('TRY sound, stopped', await son('state'));
 console.log('TRY end', await ev(there));
 await ev("$('mi').click()"); await sleep(5000);                 // the phone's own file list opens
 console.log('TRY files', sh('dumpsys activity activities | grep -m1 -E "topResumedActivity|ResumedActivity"'));
+// the studio and the film, on the simulator
+sh('input keyevent 4'); await sleep(1500); await ev("alone(true)"); await sleep(1500); await ev("studio('motif')"); await sleep(4000);
+console.log('TRY studio', await ev("$('st-w').textContent+' / '+S.names.join()+' / '+S.steps[S.tr].filter(Boolean).length+' steps, on '+real()")); execSync('adb exec-out screencap -p > try-3.png');
+console.log('TRY a step written', await ev("(async()=>{const s=await stepIn(3,1);s.on^=8;await stepOut(3,1,s);return (await stepIn(3,1)).on===s.on})()"));
+for (const t of ['son', 'mix', 'smp']) { console.log('TRY studio,', t, await ev(`tabTo('${t}').then(()=>box2.querySelectorAll('button').length+' buttons',e=>'failed: '+e.message)`)); await sleep(800); }
+await ev('studioOff()'); console.log('TRY kept', await ev("norOut(true).then(()=>nap(1500)).then(()=>bank('readonly',s=>s.get(0))).then(d=>d.map(p=>p.length).join(),e=>'failed: '+e)"));
+console.log('TRY codecs', await ev("codecs(720,1280,44100).then(c=>c?c.v.codec+' '+c.a.codec:'none',e=>'failed: '+e)"));
+const t0 = Date.now(); await ev("film.s=0;$('vd-m').value='s';$('vd-t').value='Essai';$('vd-b').click()"); for (let i = 0; i < 150 && await ev('film.busy'); i++) await sleep(2000);
+console.log('TRY film', ((Date.now() - t0) / 1000).toFixed(0), 's', await ev("$('vd-o').textContent"), await ev("film.out?new Promise(k=>{const v=document.createElement('video');v.muted=true;v.onerror=()=>k('does not open: '+(v.error&&v.error.message));v.onloadeddata=()=>k(v.videoWidth+'x'+v.videoHeight+', '+v.duration.toFixed(1)+' s');v.src=URL.createObjectURL(new Blob([film.out],{type:'video/mp4'}));v.load()}):'none'"));
+console.log('TRY film kept', await ev("film.out?(async()=>{const b=film.out;await tel1('film',{op:'start'});for(let o=0;o<b.length;o+=393216){let s='';const q=b.subarray(o,o+393216);for(let i=0;i<q.length;i+=8192)s+=String.fromCharCode(...q.subarray(i,i+8192));await tel1('film',{op:'add',data:btoa(s)})}return JSON.stringify(await tel1('film',{op:'end',file:'Essai é.mp4',type:'video/mp4',dry:true}))+' of '+b.length})().catch(e=>'refused: '+e.message):'none'".replaceAll('tel1(', "Capacitor.nativePromise('Tel',")), sh('ls -l "/sdcard/Movies/Pink\\ Sloop/" || true').replace(/\n/g, ' '));
+console.log('TRY a MIDI file', await tel('share', { b64: 'TVRoZP/+', file: 'a.mid', type: 'audio/midi', dry: true }), sh('run-as io.github.ginkyo111.pinksloop od -An -tx1 cache/partage/a.mid || true').trim());
+await ev('alone(false)');
 // other languages, then night: last, a virtual phone was seen to die of it
 sh('input keyevent 4'); await sleep(1500);
 for (const l of ['fr', 'ar']) { await ev(`$('lg').value='${l}';$('lg').onchange()`); console.log('TRY language', l, await ev("$('t-reg').textContent+' / '+$('mc').textContent")); }
