@@ -79,7 +79,7 @@ static int smp_zone_ok(const smp_zone_t *z, uint32_t data_len)
     return z->off <= data_len && z->n <= 2u * SMP_USER_SIZE && z->off + (z->n + 1u) / 2u <= data_len &&
            z->idx <= 88u && z->rate && z->rate <= 4u << 16 && z->ls <= z->le && z->le < z->n && z->lo <= z->hi;
 }
-static void smp_user_scan(uint32_t k)
+UI_SMALL static void smp_user_scan(uint32_t k)
 {
     const smp_user_hdr_t *h = (const smp_user_hdr_t *)smp_user_xip(k);
     static smp_zone_t zs[16];

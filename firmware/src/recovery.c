@@ -4,7 +4,7 @@
  * settings, samples, projects, editor and normal UI are never started here. */
 static uint32_t recovery_last, recovery_fraction, recovery_usb_last;
 
-static void recovery_poll(void)
+__attribute__((minsize)) static void recovery_poll(void)
 {
     uint32_t now = fm1_ticks(), elapsed = now - recovery_last;
     recovery_last = now;

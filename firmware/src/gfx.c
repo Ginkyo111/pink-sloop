@@ -173,7 +173,7 @@ UI_SMALL static uint16_t te_gray(uint32_t c)
 
 static uint16_t pal_night;                       /* the theme's night: the visualisers' background */
 static uint16_t jg_mix(uint16_t a, uint16_t b, int32_t k);
-static void palette_set(uint32_t i)              /* built-in palette i, or the theme when it is chosen (2.7) */
+UI_SMALL static void palette_set(uint32_t i)              /* built-in palette i, or the theme when it is chosen (2.7) */
 {
     uint32_t k;
     int cu = theme_shown();

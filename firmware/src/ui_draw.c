@@ -329,15 +329,12 @@ UI_SMALL static void graph_roll(const track_t *t, uint16_t c)
     }
     lo = clamp(lo - 1, 0, 127), hi = clamp(hi + 1, 0, 127);
     rh = (bot - top) / (hi - lo + 1);
-    fmt_int(b, (int32_t)v0 + 1);
-    str_cpy(b + str_len(b), "-", 2);
-    fmt_int(b + str_len(b), (int32_t)(v0 + nv > len ? len : v0 + nv));
-    cv_text(2, 0, &FONT_S, b, C_GRAY);
+    bar_tiles(1, 0, ui.cursor / 16u, t);
     str_cpy(b, "ZOOM ", 12);
     fmt_int(b + 5, (int32_t)nv);
     cv_text(238 - text_w(&FONT_S, b), 0, &FONT_S, b, C_DIM);
     if (!step_on(cs))                                   /* an empty step: how to fill it */
-        cv_text(48, 0, &FONT_S, "KNOB 2: ADD", ui_acc());
+        cv_text(88, 0, &FONT_S, "KNOB 2: ADD", ui_acc());
     for (i = (uint32_t)lo; i <= (uint32_t)hi; i++) {    /* rows: the scale's notes (none: the black keys' bands), the C's ruled and named */
         int32_t y = bot - ((int32_t)i - lo + 1) * rh;
         uint32_t pc = i % 12u;

@@ -67,7 +67,7 @@ static uint32_t fm6_max(uint32_t i)
 }
 
 /* every value inside its range (a name byte outside 32..126 becomes a space) */
-static void fm6_sanitize(uint8_t *v)
+UI_SMALL static void fm6_sanitize(uint8_t *v)
 {
     uint32_t i;
     for (i = 0; i < FP_SIZE; i++) {

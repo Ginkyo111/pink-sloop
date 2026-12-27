@@ -40,7 +40,7 @@ static uint8_t rt_lite;                              /* the sound leaves little 
 #if FELUCCA_PACK
 #define PALM (pack_ram + PACK_PALM)
 #endif
-static void vj_palm(int32_t x, int32_t y, int32_t h, int32_t lean, uint16_t c)
+UI_SMALL static void vj_palm(int32_t x, int32_t y, int32_t h, int32_t lean, uint16_t c)
 {
     static const uint16_t RAMP[16] = {0, RGB(6, 26, 34), RGB(8, 38, 42), RGB(10, 52, 48), RGB(14, 68, 54), RGB(22, 86, 58), RGB(34, 106, 62), RGB(54, 128, 66),
                                       RGB(82, 150, 70), RGB(122, 172, 76), RGB(172, 194, 86), RGB(228, 216, 116), RGB(50, 30, 34), RGB(92, 56, 46), RGB(146, 94, 62), RGB(204, 146, 92)};

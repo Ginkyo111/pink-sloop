@@ -1,2 +1,1 @@
-- Relais Bluetooth réparé : depuis la version 47, le son restait sur le haut-parleur du téléphone
-- Le choix de la sortie (Bluetooth ou haut-parleurs) est de retour dans Ma FM-1, Son
+- Le simulateur affiche aussi la mesure en cours dans le séquenceur, comme le nouveau firmware
