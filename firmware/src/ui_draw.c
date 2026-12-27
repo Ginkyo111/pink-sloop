@@ -329,7 +329,7 @@ UI_SMALL static void graph_roll(const track_t *t, uint16_t c)
     }
     lo = clamp(lo - 1, 0, 127), hi = clamp(hi + 1, 0, 127);
     rh = (bot - top) / (hi - lo + 1);
-    bar_tiles(1, 0, ui.cursor / 16u, t);
+    bar_tiles(1, 0, ui.cursor & 48u);
     str_cpy(b, "ZOOM ", 12);
     fmt_int(b + 5, (int32_t)nv);
     cv_text(238 - text_w(&FONT_S, b), 0, &FONT_S, b, C_DIM);

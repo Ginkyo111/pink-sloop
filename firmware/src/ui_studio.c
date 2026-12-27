@@ -700,16 +700,17 @@ UI_SMALL static void pads_tick(void)                             /* once a frame
             }
 }
 
-/* the sequencer: its bars, numbered; the one under edit lit in the track's colour, the one that plays in white */
-UI_SMALL static void bar_tiles(int32_t x, int32_t y, uint32_t at, const track_t *t)
+/* the sequencer: the bars of the selected track, numbered; the one under edit lit in its colour */
+UI_SMALL static void bar_tiles(int32_t x, int32_t y, uint32_t at)
 {
     char b[2] = {'1', 0};
-    uint32_t k;
+    uint32_t k, len = trk_len(TSEL);
     cv_text(x, y - 1, &FONT_S, "bar", TE_G3);
     x += 27;
-    for (k = 0; k * 16u < trk_len(t); k++, x += 14, b[0]++) {
+    for (k = 0; k < len; k += 16u) {
         cv_tile(x, y, 12, 13, k == at ? TE_COL[song.sel & 3u] : TE_G1);
-        cv_text(x + 2, y - 1, &FONT_S, b, k == at ? C_BLACK : song.playing && t->seq_idx / 16u == k ? C_WHITE : TE_G3);
+        cv_text(x + 2, y - 1, &FONT_S, b, k == at ? C_BLACK : TE_G3);
+        x += 14, b[0]++;
     }
 }
 UI_SMALL static void drum_screen_draw(void)
@@ -731,7 +732,7 @@ UI_SMALL static void drum_screen_draw(void)
         st[11] = 0;
         te_header(st, TE_DRUM, &head, -1);
     }
-    sig = kit * 131u + drum_page * 7u + drum_lane * 977u + bank * 31u + len + (uint32_t)drum_tweaked() * 7919u + (song.playing ? TDRUM->seq_idx / 16u + 1u : 0u) * 65537u;   /* title band */
+    sig = kit * 131u + drum_page * 7u + drum_lane * 977u + bank * 31u + len + (uint32_t)drum_tweaked() * 7919u;   /* title band */
     if (ui.force || sig != title_sig) {
         char b[8];
         title_sig = sig;
@@ -740,10 +741,10 @@ UI_SMALL static void drum_screen_draw(void)
         fmt_int(b, (int32_t)kit + 1);
         cv_text(19 - text_w(&FONT_S, b) / 2, 13, &FONT_S, b, C_BLACK);
         cv_ink = TE_DRUM;
-        cv_text(44, drum_page ? 6 : 0, &FONT_L, DRUM_KIT_NAMES[kit], C_WHITE);
+        cv_text(44, 0, &FONT_L, DRUM_KIT_NAMES[kit], C_WHITE);
         cv_ink = 0;
         if (!drum_page)
-            bar_tiles(44, 30, bank, TDRUM);
+            bar_tiles(44, 30, drum_cursor & 48u);
         cv_text(194, 1, &FONT_S, "grid", drum_page == 0 ? C_WHITE : TE_G3);
         cv_text(194, 15, &FONT_S, "kit", drum_page == 1 ? C_WHITE : TE_G3);
         cv_text(194, 29, &FONT_S, "sound", drum_page == 2 ? C_WHITE : TE_G3);

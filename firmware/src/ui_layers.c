@@ -855,13 +855,11 @@ UI_SMALL static void layer_screen_draw(void)
                 tl[i].top = TE_RED;
         }
         if (len > 16u) {
-            char p[4] = {'1', '/', '1', 0};
-            p[0] = (char)('1' + page);
-            p[2] = (char)('0' + (len + 15u) / 16u);
-            str_cpy(sub, "bar ", sizeof sub);
-            str_cpy(sub + 4, p, 4);
-            if (is_drum(t))
-                str_cpy(sub + 7, "  oct: bar", sizeof sub - 7u);   /* (2.7.1: the black keys are the sounds) */
+            str_cpy(sub, "bar 1/1  oct: bar", sizeof sub);
+            sub[4] = (char)('1' + page);
+            sub[6] = (char)('0' + (len + 15u) / 16u);
+            if (!is_drum(t))
+                sub[7] = 0;   /* (2.7.1: the black keys are the sounds) */
         } else if (is_drum(t)) {
             str_cpy(sub, "black keys: sound", sizeof sub);
         }
