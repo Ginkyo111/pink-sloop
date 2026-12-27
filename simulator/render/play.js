@@ -49,11 +49,11 @@ $('he-b').onclick=()=>help(true);
 const WHITE=[0,2,4,6,7,9,11,12,14,16,18,19,21,23,24,26],stepsOf=(lane,l)=>({lane,need:l,ok:()=>l.every(s=>x.sim_step(lane,s)),ring:()=>x.sim_info(1)===lane?l.filter(s=>!x.sim_step(lane,s)).map(s=>14+WHITE[s]):['k3']});
 const LESSON1=[{t:'Choisis la batterie',s:"Tourne ALGORITHM jusqu'à la piste 4 : glisse ton doigt vers la droite.",ok:()=>x.sim_info(0)===3,ring:()=>['k1']},
   {t:'Ouvre la grille',s:'Appuie sur SEQ : les touches blanches deviennent les 16 pas de la mesure.',ok:()=>x.sim_info(2),ring:()=>[9]},
-  {t:'La grosse caisse',s:'Appuie sur les quatre touches entourées.',grid:1,...stepsOf(0,[0,4,8,12])},
-  {t:'Change de son',s:'Tourne KNOB 1 de deux crans : voici la caisse claire.',grid:1,ok:()=>x.sim_info(1)===2,ring:()=>['k3']},
-  {t:'La caisse claire',s:'Appuie sur les deux touches entourées.',grid:1,...stepsOf(2,[4,12])},
-  {t:'Encore un son',s:'Tourne KNOB 1 de deux crans : voici la cymbale charleston.',grid:1,ok:()=>x.sim_info(1)===4,ring:()=>['k3']},
-  {t:'La cymbale',s:'Appuie sur les quatre touches entourées.',grid:1,...stepsOf(4,[2,6,10,14])},
+  {t:'KICK',s:'Appuie sur les quatre touches entourées.',grid:1,...stepsOf(0,[0,4,8,12])},
+  {t:'Change de son',s:'Tourne KNOB 1 de deux crans : voici SNARE.',grid:1,ok:()=>x.sim_info(1)===2,ring:()=>['k3']},
+  {t:'SNARE',s:'Appuie sur les deux touches entourées.',grid:1,...stepsOf(2,[4,12])},
+  {t:'Encore un son',s:'Tourne KNOB 1 de deux crans : voici HAT.',grid:1,ok:()=>x.sim_info(1)===4,ring:()=>['k3']},
+  {t:'HAT',s:'Appuie sur les quatre touches entourées.',grid:1,...stepsOf(4,[2,6,10,14])},
   {t:'Écoute',s:'Appuie sur PLAY.',ok:()=>x.sim_playing(),ring:()=>[10]}];
 /* the next ones go on from the song there (or from a rhythm put there) */
 const crcOf=id=>{const L=simAsk(34,[]);for(let i=0,k=2;i<L[1];i++,k+=11)if(L[k]===id)return n35(L,k+6);return 0},liveNow=()=>liveOf(simAsk(77,[0])),wk=n=>14+WHITE[n-1];
