@@ -93,3 +93,26 @@ API(sim_led) int sim_led(int i)
 API(sim_style) void sim_style(int th, int v) { settings.palette = th; palette_set(th); if (v >= 0) { if (!vis_shown()) vis_open(); vis_style = v & 1; } ui.force = 1; }
 API(sim_playing) int sim_playing(void) { return song.playing; }
 API(sim_lights) int sim_lights(void) { return lights_lvl; }
+/* for the app: notes from a MIDI keyboard; the songs it offers; a project in and out; what the lesson follows */
+API(sim_midi) void sim_midi(int st, int d1, int d2) { if (mi_w - mi_r < MQ) midi_in_q[mi_w++ % MQ] = (uint32_t)st >> 4 | (uint32_t)st << 8 | (uint32_t)d1 << 16 | (uint32_t)d2 << 24; }
+#define PROJ_HOST
+#include "../src/project.c"
+static project_t sim_prj;
+static void sim_stop(void) { transport_req = 2; panic_req = (1u << NTRK) - 1u; }
+static void sim_ready(void) { uint32_t i; for (i = 0; i < NPART; i++) trk[i].engine = trk[i].eng_req; sync_reload = 1; vis_on = 0; go_home(); ui.force = 1; }
+API(sim_buf) uint8_t *sim_buf(void) { return (uint8_t *)&sim_prj; }
+API(sim_size) int sim_size(void) { return sizeof sim_prj; }
+API(sim_take) void sim_take(void) { proj_capture(&sim_prj); }
+API(sim_load) int sim_load(int n)
+{
+    static project_t q;
+    if (!proj_import(&q, &sim_prj, n)) return 0;
+    sim_stop(); proj_apply(&q, 1); song.sel = q.sel < NTRK ? q.sel : 0u; sim_ready();
+    return 1;
+}
+API(sim_new) void sim_new(void) { uint32_t i; sim_stop(); for (i = 0; i < NTRK; i++) track_defaults_steps(&trk[i]); song.sel = 0; drum_lane = 0; sim_ready(); }
+API(sim_info) int sim_info(int k) { return k == 0 ? (int)(song.sel % NTRK) : k == 1 ? (int)drum_lane : k == 2 ? (kb_grid ? 1 : 0) : song.g[G_BPM]; }
+API(sim_step) int sim_step(int lane, int st) { return dstep_has(&TDRUM->dstep[st & 63], (uint32_t)lane) ? 1 : 0; }
+#ifdef SONGS_BUILD
+API(sim_song) int sim_song(int n) { uint32_t i; if ((uint32_t)n >= sizeof SONGS / sizeof SONGS[0]) return 0; sim_new(); song_start((uint32_t)n); for (i = 0; i < NPART; i++) trk[i].engine = trk[i].eng_req; proj_capture(&sim_prj); return sizeof sim_prj; }
+#endif

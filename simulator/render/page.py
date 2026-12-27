@@ -131,7 +131,7 @@ function zoom(k,px,py){k=Math.min(3,Math.max(1,k));const r=$('stage').getBoundin
 s=s.replace("const s=Math.min((rot?H:W)/866,(rot?W:H)/528);","const s=Math.min((rot?H:W)/884,(rot?W:H)/546);")
 
 X='<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>'
-bar=re.sub(r'@TAB:(\w+):([^:]+):(.*?)@(?=@|<)',lambda m:'<button id="t-%s"%s aria-expanded="false"><svg class="i" viewBox="0 0 24 24">%s</svg><span>%s</span><u hidden></u></button>'%(m[1],'' if m[1] in('son','reg') else ' class="app"',m[3],m[2]),open(D+'ui.html').read())
+bar=re.sub(r'@TAB:(\w+):([^:]+):(.*?)@(?=@|<)',lambda m:'<button id="t-%s"%s aria-expanded="false"><svg class="i" viewBox="0 0 24 24">%s</svg><span>%s</span><u hidden></u></button>'%(m[1],'' if m[1] in('son','reg','jeu','sauve') else ' class="app"',m[3],m[2]),open(D+'ui.html').read())
 GO='<button id="go" class="go app hit" hidden><svg class="i" viewBox="0 0 24 24"><path d="M2 12c2.4-4.4 5.8-6.600 10-6.600s7.600 2.200 10 6.600c-2.400 4.400-5.800 6.600-10 6.600S4.400 16.400 2 12z"/><circle cx="12" cy="12" r="3.200"/></svg>Voir et jouer en direct</button>'
 bar=bar.replace('@CLOSE@','<button class="x" aria-label="Fermer">'+X+'</button>').replace('@X@',X); assert '@' not in bar,bar[bar.index('@'):][:80]
 s,n=re.subn(r'<div id="bar">.*?</div>',lambda m:bar,s,count=1,flags=re.S); assert n==1
@@ -216,7 +216,7 @@ def ota():
         assert o.count(a)==n,(o.count(a),a); o=o.replace(a,b)
     return o
 assert s.count('<div id="stage">')==1; s=s.replace('<div id="stage">','<div id="stage">'+GO)
-app=open(D+'app.js').read().replace('@OTA@',ota()).replace('@PKG@',js('fm1pkg.js')).replace('@MIR@',open(D+'mirdec.js').read());assert '</script' not in app
+app=open(D+'app.js').read().replace('@LIB@',open(D+'lib.js').read()).replace('@OTA@',ota()).replace('@PKG@',js('fm1pkg.js')).replace('@MIR@',open(D+'mirdec.js').read());assert '</script' not in app
 s=s.replace('boot().catch(','const booted=boot();booted.then(sound).catch(')
 s=s.replace("$('bar').textContent='Le simulateur ne démarre pas : '+e.message","say('Le simulateur ne démarre pas : '+e.message)")
 k=s.rindex('</script>');s=s[:k]+app+s[k:]
@@ -239,10 +239,18 @@ one("new Uint8Array(x.memory.buffer,x.sim_rgba(),230400)","new Uint8Array(live?s
 one("addEventListener('visibilitychange',()=>{if(ac&&!rst)document.hidden?ac.suspend():ac.resume()})","addEventListener('visibilitychange',()=>{if(ac&&!rst&&!live&&!grey&&!away(document.hidden))document.hidden?ac.suspend():ac.resume()})")
 one("node.connect(ac.destination);ac.resume();","node.connect(ac.destination);live||grey?ac.suspend():ac.resume();")
 one("let first=!APP;","let away=()=>false,first=!APP;                          /* (away: the app keeps the music going in the background) */")
+one("if(grey||live&&!far)return;","if(hook&&hook(set.i))return;if(grey||live&&!far)return;")
+one("let far=null,farKnob=null;","let hook=null;const turns={};                          /* (play.js: what a touch does instead) */\nlet far=null,farKnob=null;")
+one("  hit.addEventListener('pointerdown',e=>{e.preventDefault();hit.setPointer","  turns[enc]=turn;\n  hit.addEventListener('pointerdown',e=>{e.preventDefault();if(helping){hook('k'+enc);return}hit.setPointer")
+one("l.lit.style.opacity=d+(n-d)*dk}","const o=tint(i,v,d+(n-d)*dk);l.lit.style.opacity=o;if(pads[i])pads[i].style.opacity=o}")
+one("if(ac){if(!rst&&!live","if(ac){if((!rst||solo)&&!live")
+one("say=t=>{const m=$('msg');","say=t=>{log1(t);const m=$('msg');")
 one('rot=H>W;','rot=H>W&&innerHeight>=innerWidth;')
+one('@PAGES@','@PAGES@\n@PLAY@')
 TXT=[[c.strip() for c in l.rstrip('\n').split(' | ')] for l in open(D+'lang.txt') if l.strip()]; assert all(len(t)==10 for t in TXT)
 import json
 one('@PAGES@',open(D+'ui.js').read().replace('@LANG@',json.dumps(TXT,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')))
+one('@PLAY@',open(D+'play.js').read().replace('@SONGS@',open(D+'songs.json').read()))
 one('@SUN@',open(D+'sun.js').read().replace('@TOWNS@',open(D+'towns.txt').read())+'dusk();')
 for f in ['../www/index.html']: open(f,'w').write(s)
 print(len(s))

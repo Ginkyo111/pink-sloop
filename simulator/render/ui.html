@@ -1,4 +1,4 @@
-<nav id="bar" aria-label="Pages">@TAB:fm1:FM-1:<rect x="3" y="5" width="18" height="14" rx="2.500"/><path d="M6.500 15.500v-3M10 15.500v-3M13.500 15.500v-3M17 15.500v-3M6.500 8.500h3"/>@@TAB:son:Son:<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500H4Z"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18.200 6.300a8 8 0 0 1 0 11.400"/>@@TAB:sauve:Morceaux:<path d="M4 7a2 2 0 0 1 2-2h3.500l2 2.500H18a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Z"/><path d="M12 16v-4.500M10 13.300l2-2 2 2"/>@@TAB:maj:Firmware:<rect x="7" y="7" width="10" height="10" rx="1.500"/><path d="M10 7V4M14 7V4M10 20v-3M14 20v-3M7 10H4M7 14H4M20 10h-3M20 14h-3"/>@@TAB:reg:Réglages:<path d="M4 7.500h9M17 7.500h3M4 16.500h3M11 16.500h9"/><circle cx="15" cy="7.500" r="2"/><circle cx="9" cy="16.500" r="2"/>@</nav>
+<nav id="bar" aria-label="Pages">@TAB:fm1:FM-1:<rect x="3" y="5" width="18" height="14" rx="2.500"/><path d="M6.500 15.500v-3M10 15.500v-3M13.500 15.500v-3M17 15.500v-3M6.500 8.500h3"/>@@TAB:jeu:Jouer:<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M9 6v7M15 6v7M9 13v5M15 13v5"/><path d="M8 6.800v5.400M10 6.800v5.400M14 6.800v5.400M16 6.800v5.400"/>@@TAB:son:Son:<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500H4Z"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18.200 6.300a8 8 0 0 1 0 11.400"/>@@TAB:sauve:Morceaux:<path d="M4 7a2 2 0 0 1 2-2h3.500l2 2.500H18a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Z"/><path d="M12 16v-4.500M10 13.300l2-2 2 2"/>@@TAB:maj:Firmware:<rect x="7" y="7" width="10" height="10" rx="1.500"/><path d="M10 7V4M14 7V4M10 20v-3M14 20v-3M7 10H4M7 14H4M20 10h-3M20 14h-3"/>@@TAB:reg:Réglages:<path d="M4 7.500h9M17 7.500h3M4 16.500h3M11 16.500h9"/><circle cx="15" cy="7.500" r="2"/><circle cx="9" cy="16.500" r="2"/>@</nav>
 <div id="stat" class="app"><button id="eye" hidden><svg viewBox="0 0 24 24"><path d="M2 12c2.4-4.4 5.8-6.600 10-6.600s7.600 2.200 10 6.600c-2.400 4.400-5.800 6.600-10 6.600S4.400 16.400 2 12z"/><circle cx="12" cy="12" r="3.200"/><path class="no" d="M4 20 20 4"/></svg></button>
 <button class="chip" id="c-fm"><b></b><span></span></button><button class="chip" id="c-bat" hidden><svg class="i" viewBox="0 0 24 24"><rect x="3" y="8" width="16" height="9" rx="2"/><path d="M21.500 11.500v2"/><path id="batf" d="M6 12.500h9" stroke-width="4" stroke-linecap="butt"/></svg><span></span></button><button class="chip" id="c-son" hidden><svg class="i" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500H4Z"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6"/></svg><span></span></button></div>
 <div id="alert" class="app" role="alert" hidden><span></span><button id="al-b"></button><button id="al-x" class="x" aria-label="Fermer">@X@</button></div>
@@ -12,17 +12,24 @@
 <details><summary>Toujours rien ?</summary><ul><li>Essaie un autre câble : certains ne font que charger.</li><li>Branche sans rallonge ni multiprise USB.</li><li>Si le téléphone demande quoi faire de l'appareil USB, choisis le transfert de données ou MIDI, et accepte l'accès.</li><li>Débranche, éteins la FM-1, rallume-la, puis rebranche.</li><li>Ferme les autres applications de musique ou MIDI.</li><li>L'OTG de certains téléphones se coupe tout seul après 10 minutes sans rien : rallume-le.</li></ul></details></div>
 </section>
 
+<section id="s-jeu" class="sheet" hidden><header><h2>Jouer</h2>@CLOSE@</header>
+<button class="go" id="sc-b">Ouvrir le mode scène</button><p class="s">De grosses touches en plein écran, sans menus ni faux appuis.</p>
+<h3>Apprendre</h3><button class="alt" id="le-b">Créer mon premier rythme</button><button class="alt" id="he-b">À quoi sert chaque bouton ?</button>
+<h3>Gamme</h3><label>Gamme sur les touches<select id="ga-s"></select></label><label hidden>Note de départ<select id="ga-r"></select></label><button class="sw" id="w-ga" role="switch" hidden><span>Bloquer les fausses notes<small>Les touches hors de la gamme restent muettes ici</small></span><i></i></button>
+<h3>Clavier MIDI</h3><p class="s" id="kb-t" role="status"></p><div id="kb-l"></div><button class="alt" id="kb-b">Chercher un clavier</button><button class="alt" id="kb-x" hidden>Déconnecter</button></section>
+
 <section id="rel" class="sheet" hidden><header><h2 id="sh">Vraie FM-1 vers enceinte</h2>@CLOSE@</header>
 <p id="rt" role="status"></p><div class="lv"><i id="lvi"></i></div><button id="rb" class="go">Démarrer</button>
 <label id="rl" hidden>Entrée audio<select id="rs"></select></label>
 <div class="app" id="s-more" hidden><button class="alt" id="bt-b">Connecter une enceinte Bluetooth</button>
-<div id="rec-z" hidden><h3>Enregistrer</h3><p class="s" id="rec-t">Garde ce que joue la FM-1 dans un fichier audio (WAV), sur le téléphone.</p><button class="alt" id="rec-b">Enregistrer</button></div></div></section>
+<div id="rec-z" hidden><h3>Enregistrer</h3><p class="s" id="rec-t">Garde ce que joue la FM-1 dans un fichier audio (WAV), sur le téléphone.</p><button class="alt" id="rec-b">Enregistrer</button><div id="pr-z" hidden><h3>Mes enregistrements</h3><p class="s" id="pr-t" role="status"></p><div id="pr-s"></div></div></div></div></section>
 
-<section id="s-sauve" class="sheet app" hidden><header><h2>Morceaux</h2>@CLOSE@</header>
-<p>Garde une copie de tous tes projets, sons et réglages de la FM-1 sur le téléphone.</p>
+<section id="s-sauve" class="sheet" hidden><header><h2>Morceaux</h2>@CLOSE@</header>
+<div class="app"><p>Garde une copie de tous tes projets, sons et réglages de la FM-1 sur le téléphone.</p>
 <button class="go" id="sv-b">Sauvegarder maintenant</button><p class="s" id="sv-t" role="status"></p><div class="lv" id="sv-l" hidden><i id="sv-p"></i></div>
 <div id="sv-z"><h3>Sauvegardes</h3><div id="sv-s"></div></div>
-<button class="alt" id="sv-i">Restaurer depuis un fichier</button><input id="sv-f" type="file" hidden></section>
+<button class="alt" id="sv-i">Importer une sauvegarde</button><input id="sv-f" type="file" hidden></div>
+<h3>Morceaux à essayer</h3><p class="s">Écoute-les ici, dans le simulateur.</p><div id="so-s"></div></section>
 
 <section id="maj" class="sheet app" hidden><header><h2>Firmware</h2>@CLOSE@</header>
 <div class="card"><strong id="mh"></strong><ul id="mn" hidden></ul></div>
@@ -36,5 +43,8 @@
 <h3>Lumière</h3><div class="seg" id="sky" role="group" aria-label="Lumière"><button data-k="">Auto</button><button data-k="0">Jour</button><button data-k="1">Nuit</button></div><p class="s" id="sky-t"></p>
 <div class="app"><h3>Quand je branche la FM-1</h3><button class="sw" id="w-as" role="switch"><span>Envoyer le son sur le téléphone</span><i></i></button><button class="sw" id="w-ad" role="switch"><span>Passer en direct<small>Voir et jouer sans toucher l'œil</small></span><i></i></button></div>
 <h3>Simulateur</h3><button class="alt" id="reboot">Redémarrer le simulateur</button><p class="s">Pince la machine avec deux doigts pour zoomer. Deux petites touches rapides à côté des boutons font la même chose.</p>
-<div class="app"><h3>Application</h3><p id="ap-t" role="status"></p><button class="alt" id="ap-b">Chercher une mise à jour</button></div></section>
+<div class="app"><h3>Application</h3><p id="ap-t" role="status"></p><button class="alt" id="ap-b">Chercher une mise à jour</button>
+<h3>Un problème ?</h3><label>Que s'est-il passé ?<textarea id="bug-t" rows="3" maxlength="600"></textarea></label><p class="s">Le rapport contient les versions, le modèle du téléphone et les derniers messages de l'application. Rien n'est envoyé sans toi.</p><button class="alt" id="bug-s">Partager le rapport</button><button class="alt" id="bug-c">Copier le rapport</button></div></section>
+<div id="tip" role="status" hidden><p><strong></strong><span></span></p><button id="tip-a"></button><button id="tip-b"></button></div>
+<div id="scene" hidden><canvas id="sc-c" width="480" height="480"></canvas><div id="sc-g"></div><div id="sc-d"></div><button id="sc-l" aria-label="Sortir du mode scène"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button><div id="sc-k"></div></div>
 <div id="msg" role="status"></div>

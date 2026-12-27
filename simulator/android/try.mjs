@@ -55,6 +55,11 @@ const tel = (m, o) => ev(`Capacitor.nativePromise('Tel','${m}',${JSON.stringify(
 console.log('TRY phone', await tel('state'));
 for (const v of ['0', '1']) { sh('settings put global persist.sys.oplus.otg_support ' + v); console.log('TRY OTG ' + v, JSON.parse(await tel('state')).otg); }
 sh('settings delete global persist.sys.oplus.otg_support');
+const prises = (m, o) => ev(`Capacitor.nativePromise('Prises','${m}',${JSON.stringify(o || {})}).then(JSON.stringify,e=>'refused: '+e.message)`);
+const clav = (m, o) => ev(`Capacitor.nativePromise('Clavier','${m}',${JSON.stringify(o || {})}).then(JSON.stringify,e=>'refused: '+e.message)`);
+console.log('TRY notes', await tel('notes', { text: '{"a":{"t":"é"}}' }), await tel('notes'), 'share', await tel('share', { data: '{}', file: 'Mon tube - FM-1.json', dry: true }), 'log', (await tel('log')).length);
+sh('pm grant io.github.ginkyo111.pinksloop android.permission.BLUETOOTH_SCAN'); sh('pm grant io.github.ginkyo111.pinksloop android.permission.BLUETOOTH_CONNECT');
+console.log('TRY keyboard scan', await clav('scan'), 'connect', await clav('connect', { id: '00:11:22:33:44:55' }), 'close', await clav('close'));
 console.log('TRY save', await tel('save', { name: 'FM-1 essai.json', data: '{"é":1}' }), await tel('saves'), await tel('read', { name: 'FM-1 essai.json' }), await tel('save', { name: '../x.json', data: 'a' }), '|', sh('ls "/sdcard/Download/Pink\\ Sloop/" || true'));
 await ev("$('t-reg').click()"); await sleep(600); const pg = "page"; console.log('TRY page', await ev(pg)); execSync('adb exec-out screencap -p > try-2.png'); sh('input keyevent 4'); await sleep(1200); console.log('TRY back', JSON.stringify(await ev(pg)), 'hidden:', await ev('document.hidden'));
 console.log('TRY settings', await tel('open', { what: 'otg' })); await sleep(3000); console.log('TRY settings there', sh('dumpsys activity activities | grep -m1 -E "topResumedActivity|ResumedActivity"')); sh('am start -n io.github.ginkyo111.pinksloop/.MainActivity'); await sleep(2500);
@@ -73,7 +78,12 @@ await ev("window.TAPE='';Capacitor.nativeCallback('Son','addListener',{eventName
 console.log('TRY sound, trial', await son('start', { out: 'speaker', trial: true }));
 await sleep(2000); console.log('TRY record', await son('record', { on: true }));
 for (let i = 0; i < 4; i++) { await sleep(3000); console.log('TRY sound', await son('state')); }
-console.log('TRY record, stopped', await son('record', { on: false })); await sleep(2500); console.log('TRY recording', await ev('TAPE'), '|', sh('ls -l "/sdcard/Music/Pink\\ Sloop/" || true').replace(/\n/g, ' '));
+console.log('TRY record, stopped', await son('record', { on: false })); await sleep(2500);
+const L = JSON.parse(await prises('list')).list, id = L[0] && L[0].id; console.log('TRY takes', JSON.stringify(L));
+const pk = JSON.parse(await prises('peaks', { id, n: 40 })); console.log('TRY peaks', pk.peaks && pk.peaks.length, pk.seconds, 'cut', await prises('cut', { id, from: 1, to: 4.5 }), 'light', await prises('share', { id, light: true, dry: true }), 'whole', await prises('share', { id, light: false, dry: true }), 'bad', await prises('peaks', { id: '999999' }));
+console.log('TRY heard', await ev(`new Promise(k=>{const a=new Audio(Capacitor.convertFileSrc(${JSON.stringify(L[0] ? L[0].url : '')}));a.onerror=()=>k('error '+(a.error&&a.error.message));a.muted=true;a.oncanplay=()=>{a.oncanplay=null;a.currentTime=5};a.onseeked=()=>{a.play();setTimeout(()=>k(a.duration.toFixed(2)+' s, at '+a.currentTime.toFixed(2)),1000)}})`));
+const L2 = JSON.parse(await prises('list')).list; console.log('TRY cut one', JSON.stringify(L2[0]), 'removed', await prises('remove', { id: L2[0].id }), JSON.parse(await prises('list')).list.length); console.log('TRY shared files', sh('run-as io.github.ginkyo111.pinksloop ls -l cache/partage || true').replace(/\n/g, ' '));
+console.log('TRY recording', await ev('TAPE'), '|', sh('ls -l "/sdcard/Music/Pink\\ Sloop/" || true').replace(/\n/g, ' '));
 const bg = () => sh('dumpsys activity services io.github.ginkyo111.pinksloop | grep -E "isForeground|foregroundId|types" || true').replace(/\s+/g, ' ');
 sh('input keyevent 3'); await sleep(3000); const s1 = JSON.parse(await son('state'));                                  // Home: the app goes behind
 await sleep(20000); const s2 = JSON.parse(await son('state'));

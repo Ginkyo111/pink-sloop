@@ -21,6 +21,9 @@ Un firmware modifié et **non officiel** pour le petit synthé **M-VAVE FM-1**, 
 - L'aide à la connexion, avec une alerte quand l'OTG est désactivé
 - La sauvegarde et la restauration des morceaux, proposées avant chaque installation
 - L'enregistrement du son de la FM-1 (WAV)
+- Un mode scène à grosses touches, les gammes éclairées, un premier rythme pas à pas et l'aide de chaque bouton
+- Un clavier MIDI Bluetooth ou USB joue sur la FM-1
+- Six morceaux à essayer, à mettre dans une section de la FM-1
 - Dix langues, choisies d'après le téléphone ou dans les réglages
 - Le jour et la nuit comme dehors, selon ton fuseau horaire
 - Elle se met à jour toute seule

@@ -1,0 +1,94 @@
+/* ------ one section of a song alone, onto the FM-1: its objects are 0 (the song in progress) and 2 to 5 (the sections A to D) ------ */
+const PART={0:'Morceau en cours',2:'Section A',3:'Section B',4:'Section C',5:'Section D'};
+async function putPart(id,d,bar){const same=op=>r=>r[0]===op&&r[1]===id,bad=r=>{if(r)throw new Error(r===3?'arrête la musique sur la FM-1, puis recommence':'écriture refusée (objet '+id+', code '+r+'), recommence')};
+  bad((await ask(36,[0,id,...e35(d.length),...e35(crc32(d))],same(0),1500,2))[2]);
+  for(let o=0;o<d.length;o+=256){bad((await ask(36,[1,id,...e35(o),...p7(d.subarray(o,o+256))],same(1),1500,2))[2]);bar(Math.min(1,(o+256)/d.length))}
+  bad((await ask(36,[2,id],same(2),5000,1))[2])}
+/* {d: its bytes, what: its name} into a place chosen there; the whole FM-1 is copied before, unless it just was */
+async function place(get,to,out,done){if(flashing)return;if(!isOn()){out("Branche d'abord la FM-1.");return}
+  try{const d=await get();await hush(async()=>{if(Date.now()-(+pref('fm1-save')||0)>6e5){out('Copie de ce qui est dans la FM-1…');await keep1(svBar,' avant')}out('Envoi vers la FM-1…');svBar(0);await putPart(to,d,svBar)});
+    out(to?'Envoyé. Pour l\'écouter sur la FM-1 : maintiens SAVE et appuie sur la touche blanche '+(to-1)+'.':'Envoyé. Appuie sur PLAY sur la FM-1.')}
+  catch(e){out("Ça n'a pas marché : "+(e.message||e)+'.')}svBar(null);if(done)done()}
+const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const more=(title,...c)=>{const d=mk('details','more');d.append(mk('summary','',title),...c);return d};
+const pick=(label,o)=>{const l=mk('label','',label),s=mk('select');s.append(...o.map(([v,t])=>new Option(t,v)));l.append(s);return[l,s]};
+/* a button asked twice: it says what it will do first */
+function twice(b,ask1,f){const t=b.textContent;let on=0;b.onclick=()=>{if(flashing)return;if(on){clearTimeout(on);on=0;b.textContent=t;f();return}b.textContent=ask1;on=setTimeout(()=>{on=0;b.textContent=t},4000)};return b}
+
+/* the backups' names and notes: {file: {t, n}}, kept by the app beside them */
+let NOTES={},rowsN=0;
+const nice=name=>{const m=/(\d+)-(\d+)-(\d+) (\d+)h(\d+)/.exec(name);return(m?m[3]+'/'+m[2]+' à '+m[4]+':'+m[5]:name.replace(/\.json$/,''))+(/avant/.test(name)?' (avant restauration)':'')};
+const noteDown=()=>tel('notes',{text:JSON.stringify(NOTES)}).catch(()=>{});
+const named=()=>Object.keys(NOTES).filter(k=>NOTES[k].t||NOTES[k].n).join('\n');
+const rows=async()=>{sure=null;const g=++rowsN;let n=[];if(tel0){n=(await tel('saves')).names;try{NOTES=JSON.parse((await tel('notes')).text)||{}}catch(e){}}if(g!==rowsN)return;$('sv-z').hidden=!n.length;
+  $('sv-s').replaceChildren(...n.map(name=>{const r=mk('div','row'),s=mk('span'),q=mk('button','alt','Restaurer'),o=NOTES[name]||{},read=async()=>(await tel('read',{name})).data;
+    s.append(mk('i','',o.t||nice(name)));const sub=[o.t&&nice(name),o.n].filter(Boolean);for(const t of sub)s.append(mk('small','',t));
+    q.onclick=()=>again2(q,read);
+    const D=more('Renommer, partager, un seul morceau');let filled=false;D.ontoggle=()=>{if(filled||!D.open)return;filled=true;
+      const a=mk('label','','Nom'),i=mk('input'),b=mk('label','','Note'),j=mk('input');i.type=j.type='text';i.maxLength=40;j.maxLength=90;i.value=o.t||'';j.value=o.n||'';a.append(i);b.append(j);
+      const sv=mk('button','alt','Enregistrer le nom');sv.onclick=async()=>{NOTES[name]={t:i.value.trim(),n:j.value.trim()};await noteDown();document.activeElement&&document.activeElement.blur();say('Nom enregistré');rows()};
+      const sh=mk('button','alt','Partager');sh.onclick=async()=>{try{const f=JSON.parse(await read());if(o.t)f.title=o.t;if(o.n)f.note=o.n;await tel('share',{data:JSON.stringify(f),file:(o.t?o.t+' - ':'')+name,title:o.t||'Pink Sloop'})}catch(e){svSay("Ça n'a pas marché : "+(e.message||e)+'.')}};
+      const rm=twice(mk('button','alt','Supprimer'),'Supprimer pour de bon ?',async()=>{try{await tel('remove',{name});delete NOTES[name];noteDown()}catch(e){}rows()}),two=mk('div','two');two.append(sh,rm);
+      D.append(a,b,sv,two);
+      read().then(t=>{const {m}=opened(t),has=Object.keys(PART).filter(k=>m.get(+k)&&m.get(+k).length);if(!has.length)return;
+        const [l1,s1]=pick('Un seul morceau de cette sauvegarde',has.map(k=>[k,PART[k]])),[l2,s2]=pick('À mettre dans',Object.entries(PART).map(([k,t])=>[k,t]));s2.value=2;
+        const go=twice(mk('button','alt','Mettre sur la FM-1'),'Remplacer ce qui y est ?',()=>place(async()=>m.get(+s1.value),+s2.value,svSay,()=>seen.sauve(true)));D.append(l1,l2,go)}).catch(e=>D.append(mk('p','s','Refusé : '+(e.message||e)+'.')))};
+    r.append(s,q,D);return r}))};
+/* a file goes into the list, checked; it is put on the FM-1 from there */
+async function import1(f){try{const t=await f.text(),{f:o}=opened(t),m=/(\d+)-(\d+)-(\d+) (\d+)h(\d+)m?(\d*)/.exec(f.name),name='FM-1 '+(m?m[0]+' ':'')+'importe '+Date.now()%1e6+'.json';
+    await tel('save',{name,data:t,quiet:true,keep:named()+'\n'+name});NOTES[name]={t:String(o.title||f.name.replace(/\.json$/i,'')).slice(0,40),n:String(o.note||'').slice(0,90)};await noteDown();svSay('Fichier vérifié et ajouté à tes sauvegardes.');rows()}
+  catch(e){svSay('Refusé : '+(e.message||e)+'.')}}
+
+/* the songs to try, and the simulator's own, onto the FM-1 */
+songMore=(n,s)=>{const D=more('Mettre sur la FM-1');let filled=false;D.ontoggle=()=>{if(filled||!D.open)return;filled=true;const [l,q]=pick('À mettre dans',Object.entries(PART)),t=mk('p','s');q.value=2;
+    D.append(l,twice(mk('button','alt','Mettre sur la FM-1'),'Remplacer ce qui y est ?',async()=>{if(song1>=0){await transport(false);song1=-1;alone(false)}place(async()=>Uint8Array.from(atob(s.data),c=>c.charCodeAt(0)),+q.value,x=>t.textContent=x)}),t)};return D};
+{const r=mk('div','row'),s=mk('span'),m=mk('small','','Ce que tu as créé ici, par exemple ton premier rythme');s.append('Le morceau du simulateur',m);
+  const D=songMore(-1,{get data(){x.sim_take();return b64(new Uint8Array(x.memory.buffer,x.sim_buf(),x.sim_size()))}});r.append(s,D);$('so-s').after(r)}
+songRows();  /* (another page: the song stops, the FM-1 is back) */
+{const h=show;show=id=>{const was1=page;h(id);if(was1==='sauve'&&page!=='sauve'&&song1>=0){song1=-1;songRows();transport(false).then(()=>alone(false))}}}
+
+/* ------ the recordings: heard, cut, shared, deleted (PrisesPlugin) ------ */
+const takes=(m,o={})=>window.Capacitor.nativePromise('Prises',m,o),clock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+let player=null,playing1=null,takesOk=false;
+function hush1(){if(player){player.pause();player.ontimeupdate=player.onended=null}if(playing1){playing1.textContent='Écouter';playing1=null}}
+function hear1(url,b,from=0,to=0,at){if(playing1===b){hush1();return}hush1();if(!player)player=new Audio();playing1=b;b.textContent='Arrêter';player.src=window.Capacitor.convertFileSrc?window.Capacitor.convertFileSrc(url):url;
+  const go=()=>{if(from)player.currentTime=from;player.play().catch(()=>{hush1();$('pr-t').textContent="Ce fichier ne s'ouvre pas."})};player.onended=hush1;player.ontimeupdate=()=>{if(at)at(player.currentTime);if(to&&player.currentTime>=to)hush1()};
+  if(from){player.onloadedmetadata=()=>{player.onloadedmetadata=null;go()};player.load()}else go()}
+async function takeRows(){let L;try{L=(await takes('list')).list||[];takesOk=true}catch(e){return}$('pr-z').hidden=!L.length;hush1();const out=t=>$('pr-t').textContent=t,err=e=>out("Ça n'a pas marché : "+(e.message||e)+'.');
+  $('pr-s').replaceChildren(...L.map(k=>{const r=mk('div','row'),s=mk('span'),b=mk('button','alt','Écouter'),m=/(\d+)-(\d+)-(\d+) (\d+)[.h](\d+)/.exec(k.name);
+    s.append(mk('i','',(m?m[3]+'/'+m[2]+' à '+m[4]+':'+m[5]:k.name.replace(/\.wav$/i,''))),mk('small','',clock(k.seconds)+(/ coupe /.test(k.name)?', extrait':'')));b.onclick=()=>hear1(k.url,b);
+    const D=more('Couper, partager');let filled=false;D.ontoggle=()=>{if(filled||!D.open)return;filled=true;
+      const c=mk('canvas','wave'),w=2*Math.max(200,D.clientWidth),g=c.getContext('2d');c.width=w;c.height=128;let P=[],a=0,z=1,now=-1;
+      const draw1=()=>{g.clearRect(0,0,w,128);const n=P.length||1;P.forEach((v,i)=>{const q=(i+.5)/n,h=Math.max(3,v*1.2);g.fillStyle=q>=a&&q<=z?'#ff86bd':'#57525a';g.fillRect(i*w/n+1,64-h/2,Math.max(1,w/n-2),h)});g.fillStyle='#fff';for(const q of[a,z])g.fillRect(Math.min(w-6,Math.max(0,q*w-3)),0,6,128);if(now>=0)g.fillRect(now*w,0,2,128)};
+      const t=mk('p','s'),tell1=()=>t.textContent='Garde de '+clock(a*k.seconds)+' à '+clock(z*k.seconds)+'. Fais glisser les deux traits.';let grab=0;
+      c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);const q=e.offsetX/c.clientWidth;grab=Math.abs(q-a)<Math.abs(q-z)?1:2;c.onpointermove(e)};
+      c.onpointermove=e=>{if(!grab)return;const q=Math.min(1,Math.max(0,e.offsetX/c.clientWidth)),m=Math.min(.5,.3/k.seconds);if(grab===1)a=Math.min(q,z-m);else z=Math.max(q,a+m);draw1();tell1()};c.onpointerup=c.onpointercancel=()=>grab=0;
+      const h=mk('button','alt',"Écouter"),x1=mk('button','alt','Couper'),two=mk('div','two');h.onclick=()=>hear1(k.url,h,a*k.seconds,z*k.seconds,v=>{now=v/k.seconds;draw1()});
+      x1.onclick=async()=>{x1.disabled=true;out('Je coupe…');try{await takes('cut',{id:k.id,from:a*k.seconds,to:z*k.seconds});out("Coupé : l'extrait est en haut de la liste, l'original est gardé.");takeRows()}catch(e){err(e);x1.disabled=false}};two.append(h,x1);
+      const send=light=>async()=>{out(light?'Je prépare le fichier léger…':'Je prépare le fichier…');try{await takes('share',{id:k.id,light,title:'Pink Sloop'});out('')}catch(e){err(e)}};
+      const s1=mk('button','alt','Partager (léger)'),s2=mk('button','alt','Partager (WAV)'),tw=mk('div','two');s1.onclick=send(true);s2.onclick=send(false);tw.append(s1,s2);
+      D.append(c,t,two,tw,twice(mk('button','alt','Supprimer'),'Supprimer pour de bon ?',async()=>{try{await takes('remove',{id:k.id});out('')}catch(e){err(e)}takeRows()}));draw1();tell1();
+      takes('peaks',{id:k.id,n:Math.min(120,Math.round(w/8))}).then(o=>{P=o.peaks;draw1()}).catch(err)};
+    r.append(s,b,D);return r}))}
+
+/* ------ a Bluetooth keyboard (ClavierPlugin); the FM-1 plays what a keyboard plays ------ */
+const clav=(m,o={})=>window.Capacitor.nativePromise('Clavier',m,o),NOKB={absent:"Ce téléphone n'a pas le MIDI par Bluetooth.",eteint:'Le Bluetooth est éteint. Allume-le, puis recommence.',refuse:"L'accès au Bluetooth est refusé. Autorise les appareils à proximité pour Pink Sloop dans les réglages d'Android.",echec:"Le clavier n'a pas répondu. Éteins-le, rallume-le, puis recommence."};
+notKb=i=>!!(port&&i.id===port.i.id);
+toFm=b=>{if(!port||!isOn()||flashing||solo)return false;try{port.o.send(b);return true}catch(e){return false}};
+let clavOn=false;
+try{const on=(n,f)=>window.Capacitor.nativeCallback('Clavier','addListener',{eventName:n},f);
+  on('midi',m=>{if(m&&m.d)midiIn(...m.d)});on('gone',()=>{kb=null;kbSay('Le clavier est parti.')});on('done',()=>{if(!kbNames().length&&!$('kb-l').children.length)kbSay('Aucun clavier trouvé. Mets-le en mode appairage, près du téléphone, puis recommence.')});
+  on('found',k=>{if(!k||!k.id)return;const b=mk('button','alt',k.name||k.id);b.onclick=()=>join(k);$('kb-l').append(b);kbSay('Touche le nom de ton clavier.')})}catch(e){}
+async function join(k,quiet){kbSay('Connexion à '+(k.name||k.id)+'…');try{const r=await clav('connect',{id:k.id});kb=r.name||k.name||'MIDI';heard=0;$('kb-l').replaceChildren();pref('fm1-clavier',JSON.stringify({id:k.id,name:kb}));kbSay();if(!quiet)say('Clavier connecté')}catch(e){kb=null;kbSay(quiet?'':NOKB[e.message]||NOKB.echec)}}
+kbLook=async()=>{$('kb-l').replaceChildren();if(!kbAcc&&acc){kbAcc=acc;acc.addEventListener&&acc.addEventListener('statechange',inputs)}inputs();if(!kbNames().length)kbSay('Je cherche un clavier…');
+  try{await clav('scan')}catch(e){if(!kbNames().length)kbSay(NOKB[e.message]||'Aucun clavier trouvé. Branche-le, allume-le, puis recommence.')}};
+$('kb-x').onclick=()=>{clav('close').catch(()=>{});kb=null;pref('fm1-clavier','');kbSay()};
+seen.jeu=()=>{if(!kbAcc&&acc){kbAcc=acc;acc.addEventListener&&acc.addEventListener('statechange',inputs)}inputs();const k=pref('fm1-clavier');if(k&&!kb&&!clavOn){clavOn=true;try{join(JSON.parse(k),true).then(()=>clavOn=false)}catch(e){clavOn=false}}};
+
+/* ------ a report, made here, sent by the person alone ------ */
+async function report(){let n='',w={};try{w=await call('info')}catch(e){}try{n=(await tel('log')).text}catch(e){}
+  return['PINK SLOOP, rapport du '+new Date().toLocaleString('fr-FR'),'Message : '+($('bug-t').value.trim()||'(rien)'),'Application : pages '+(w.web||'?')+', API '+(w.api||'?')+', langue '+lang,
+    'Téléphone : '+(T?T.phone+', Android '+T.android+', batterie '+T.battery+' %, USB '+(T.usb.join(', ')||'rien')+', OTG '+T.otg:'?'),'Navigateur : '+navigator.userAgent.replace(/^.*?(Chrome\/\S+).*$/,'$1')+', écran '+innerWidth+'x'+innerHeight+' x'+devicePixelRatio,
+    'FM-1 : '+(was||'non connectée')+', build '+(known()||'?')+', batterie '+(bat<=100?bat+' %':'?')+', direct '+(live?'oui':'non')+', son '+(rst?away2?'enceinte '+late+' ms':'téléphone':'non')+', clavier '+(kbNames().length?'oui':'non'),'','Messages :',...LOG,'','Android :',n.trim()||'(rien)'].join('\n')}
+$('bug-s').onclick=async()=>{const text=await report();tel('share',{text,title:'Pink Sloop, rapport'}).catch(()=>say(OLDAPK))};
+$('bug-c').onclick=async()=>{const text=await report();tel('clip',{text}).then(()=>say('Rapport copié')).catch(()=>say(OLDAPK))};

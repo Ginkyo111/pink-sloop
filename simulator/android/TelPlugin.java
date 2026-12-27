@@ -65,7 +65,8 @@ public class TelPlugin extends Plugin {
             for (UsbDevice d : ((UsbManager) c.getSystemService(Context.USB_SERVICE)).getDeviceList().values()) usb.put(String.valueOf(d.getProductName()));
         } catch (Exception e) { /* no USB host */ }
         call.resolve(new JSObject().put("battery", level < 0 ? -1 : level * 100 / Math.max(1, scale)).put("charging", b != null && b.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0)
-            .put("host", c.getPackageManager().hasSystemFeature(PackageManager.FEATURE_USB_HOST)).put("otg", otg(c)).put("maker", maker()).put("usb", usb));
+            .put("host", c.getPackageManager().hasSystemFeature(PackageManager.FEATURE_USB_HOST)).put("otg", otg(c)).put("maker", maker()).put("usb", usb)
+            .put("phone", Build.MANUFACTURER + " " + Build.MODEL).put("android", Build.VERSION.RELEASE));
     }
 
     /** the settings' own OTG page, if there is one that another app may open */
@@ -113,9 +114,11 @@ public class TelPlugin extends Plugin {
                 try (FileOutputStream o = new FileOutputStream(t)) { o.write(b); o.getFD().sync(); }
                 if (t.length() != b.length || !t.renameTo(f)) throw new Exception("ecriture");
                 File[] all = files();
-                for (int i = 10; i < all.length; i++) all[i].delete();
+                int own = 0;                                    // the newest ten of those without a name (the page tells which have one)
+                String keep = " " + call.getString("keep", "").replace("\n", " \n ") + " ";
+                for (File g : all) if (!keep.contains(" " + g.getName() + " ") && ++own > 10) g.delete();
                 boolean shared = false;
-                if (Build.VERSION.SDK_INT >= 29) try {
+                if (Build.VERSION.SDK_INT >= 29 && !call.getBoolean("quiet", false)) try {
                     ContentResolver r = getContext().getContentResolver();
                     ContentValues v = new ContentValues();
                     v.put(MediaStore.Downloads.DISPLAY_NAME, name);
@@ -130,11 +133,73 @@ public class TelPlugin extends Plugin {
         }).start();
     }
 
+    private static String text(File f) throws Exception {
+        try (InputStream in = new FileInputStream(f)) {
+            byte[] b = new byte[(int) f.length()];
+            return new String(b, 0, PrisesPlugin.fill(in, b, b.length), StandardCharsets.UTF_8);
+        }
+    }
+
     private File[] files() {
         File[] all = dir().listFiles((d, n) -> n.endsWith(".json"));
         if (all == null) return new File[0];
         Arrays.sort(all, (a, b) -> Long.compare(b.lastModified(), a.lastModified()));
         return all;
+    }
+
+    @PluginMethod
+    public void remove(PluginCall call) {
+        for (File f : files()) if (f.getName().equals(call.getString("name"))) { if (f.delete()) call.resolve(); else call.reject("absente"); return; }
+        call.reject("absente");
+    }
+
+    /** {text}: the names and notes given to the backups, one JSON; without text: read -> {text} */
+    @PluginMethod
+    public void notes(PluginCall call) {
+        File f = new File(getContext().getFilesDir(), "notes.json"), t = new File(getContext().getFilesDir(), "notes.tmp");
+        try {
+            String s = call.getString("text");
+            if (s != null) {
+                try (FileOutputStream o = new FileOutputStream(t)) { o.write(s.getBytes(StandardCharsets.UTF_8)); o.getFD().sync(); }
+                if (!t.renameTo(f)) throw new Exception("ecriture");
+            }
+            call.resolve(new JSObject().put("text", f.exists() ? text(f) : "{}"));
+        } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
+    }
+
+    /** {text} or {file: its name, data}: to another app */
+    @PluginMethod
+    public void share(PluginCall call) {
+        try {
+            String title = call.getString("title", "Pink Sloop"), data = call.getString("data");
+            if (data != null) {
+                File f = PrisesPlugin.out(getContext(), call.getString("file", "FM-1.json"));
+                try (FileOutputStream o = new FileOutputStream(f)) { o.write(data.getBytes(StandardCharsets.UTF_8)); }
+                if (!call.getBoolean("dry", false)) PrisesPlugin.send(this, f, "application/json", title);
+            } else if (!call.getBoolean("dry", false))
+                getContext().startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, title).putExtra(Intent.EXTRA_TEXT, call.getString("text", "")), title)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            call.resolve();
+        } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
+    }
+
+    @PluginMethod
+    public void clip(PluginCall call) {
+        ((android.content.ClipboardManager) getContext().getSystemService(Context.CLIPBOARD_SERVICE)).setPrimaryClip(android.content.ClipData.newPlainText("Pink Sloop", call.getString("text", "")));
+        call.resolve();
+    }
+
+    /** this app's own last warnings (an app reads no other's) -> {text} */
+    @PluginMethod
+    public void log(PluginCall call) {
+        new Thread(() -> {
+            StringBuilder s = new StringBuilder();
+            try {
+                Process p = Runtime.getRuntime().exec(new String[] {"logcat", "-d", "-v", "time", "-t", "400", "PinkSloop:V", "AndroidRuntime:E", "*:S"});
+                try (InputStream in = p.getInputStream()) { byte[] b = new byte[8192]; for (int n; (n = in.read(b)) > 0; ) s.append(new String(b, 0, n, StandardCharsets.UTF_8)); }
+            } catch (Exception e) { s.append(e); }
+            call.resolve(new JSObject().put("text", s.substring(Math.max(0, s.length() - 3000))));
+        }).start();
     }
 
     /** the newest first */
@@ -149,11 +214,8 @@ public class TelPlugin extends Plugin {
     public void read(PluginCall call) {
         String want = call.getString("name");
         for (File f : files()) if (f.getName().equals(want)) {
-            try (InputStream in = new FileInputStream(f)) {
-                byte[] b = new byte[(int) f.length()];
-                int n = 0;
-                for (int k; n < b.length && (k = in.read(b, n, b.length - n)) > 0; ) n += k;
-                call.resolve(new JSObject().put("data", new String(b, 0, n, StandardCharsets.UTF_8)));
+            try {
+                call.resolve(new JSObject().put("data", text(f)));
             } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
             return;
         }

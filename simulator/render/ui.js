@@ -14,14 +14,17 @@ const own1=()=>{for(const l of navigator.languages||[navigator.language||'en']){
 function speak(){let k='';try{k=localStorage.getItem('fm1-langue')||''}catch(e){}lang=LANGS[k]?k:own1();ln=Object.keys(LANGS).indexOf(lang);said.clear();words=new Map();holes=[];
   if(ln)for(const t of TXT){words.set(t[0],t[ln]);if(t[0].includes('{'))holes.push([new RegExp('^'+t[0].replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\{\d\}/g,'(.*?)')+'$','s'),t[ln],t[0].replace(/\{\d\}/g,'').length])}
   holes.sort((a,b)=>b[2]-a[2]);
-  document.documentElement.lang=lang;for(const e of document.querySelectorAll('.sheet,#alert,#msg'))e.dir=lang==='ar'?'rtl':'ltr';whole1(document.body,true)}
+  document.documentElement.lang=lang;for(const e of document.querySelectorAll('.sheet,#alert,#msg,#tip'))e.dir=lang==='ar'?'rtl':'ltr';whole1(document.body,true)}
 new MutationObserver(L=>{for(const m of L){if(m.type==='attributes')mark1(m.target);else if(m.type==='characterData')word(m.target);else m.addedNodes.forEach(n=>whole1(n))}})
   .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:SEEN});
 $('lg').replaceChildren(new Option('Automatique ('+LANGS[own1()]+')',''),...Object.entries(LANGS).map(([k,n])=>new Option(n,k)));
 try{$('lg').value=localStorage.getItem('fm1-langue')||''}catch(e){}
 let spoken=()=>{};$('lg').onchange=()=>{try{localStorage.setItem('fm1-langue',$('lg').value)}catch(e){}speak();spoken()};speak();
+/* what happened last, for a report (app.js): the messages shown and the errors */
+const LOG=[],log1=t=>{LOG.push(new Date().toTimeString().slice(0,8)+' '+String(t).slice(0,300));if(LOG.length>80)LOG.shift()};
+addEventListener('error',e=>log1('ERREUR '+e.message+' '+(e.filename||'').slice(-20)+':'+e.lineno+':'+e.colno));addEventListener('unhandledrejection',e=>log1('REJET '+(e.reason&&(e.reason.stack||e.reason.message)||e.reason)));
 /* the pages beside the machine: one at a time, the machine keeps the room that is left; seen: what to refresh as each opens */
-const seen={},SHEET={fm1:'s-fm1',son:'rel',sauve:'s-sauve',maj:'maj',reg:'s-reg'};let page='',locked=()=>false;
+const seen={},SHEET={fm1:'s-fm1',jeu:'s-jeu',son:'rel',sauve:'s-sauve',maj:'maj',reg:'s-reg'};let page='',locked=()=>false;
 function show(id){if(page&&locked())return say('Patiente, la FM-1 travaille');page=id===page?'':id;for(const k in SHEET){const s=$(SHEET[k]),b=$('t-'+k);if(!s)continue;s.hidden=k!==page;b.classList.toggle('sel',k===page);b.setAttribute('aria-expanded',k===page)}
   document.documentElement.classList.toggle('open',!!page);if(page){$(SHEET[page]).scrollTop=0;(seen[page]||(()=>{}))()}fit()}
 for(const b of $('bar').children)b.onclick=()=>show(b.id.slice(2));

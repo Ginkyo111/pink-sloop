@@ -1,7 +1,7 @@
-- Nouvelle interface : cinq pages à côté de la machine, et l'état de la FM-1 toujours visible
-- Dix langues, choisies d'après le téléphone : français, English, español, português, Deutsch, italiano, русский, العربية, 中文, 日本語
-- Les touches de l'écran jouent sur la vraie FM-1
-- Aide à la connexion, avec une alerte quand l'OTG est désactivé
-- Vérifications et sauvegarde des morceaux avant chaque installation
-- Enregistrement du son de la FM-1
-- Le jour et la nuit comme dehors
+- Page Jouer : mode scène à grosses touches, gammes éclairées, premier rythme pas à pas, et à quoi sert chaque bouton
+- Clavier MIDI Bluetooth ou USB : il joue sur la FM-1
+- Six morceaux à essayer, à mettre dans une section de la FM-1
+- Sauvegardes : nom, note, partage, et un seul morceau à la fois
+- Enregistrements : écouter, couper, partager en fichier léger
+- Rapport de problème, à partager toi-même
+- Dix langues, choisies d'après le téléphone

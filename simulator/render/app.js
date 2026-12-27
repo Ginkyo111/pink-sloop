@@ -34,7 +34,7 @@ const SONS={absente:"Je ne trouve pas le son de la FM-1. Vérifie qu'elle est al
   occupee:"Le téléphone ne donne pas le son de la FM-1. Ferme les autres applications audio, puis réessaie.",sortie:"La sortie du téléphone s'est coupée. Redémarre.",debranchee:'La FM-1 a été débranchée.'};
 const TOO='La FM-1 joue aussi sur le téléphone, volume réglé automatiquement. Tu peux quitter cette page : le son continue.';
 const SHOW="Branche la FM-1 en USB, puis démarre : le son passe sur l'enceinte Bluetooth ou le casque du téléphone, sinon sur ses haut-parleurs.";
-function sonEnd(t){sonRun++;rst=null;away2=false;late=0;setTimeout(refresh);try{mirOn()}catch(e){}$('t-son').classList.remove('on');$('rb').textContent='Démarrer';$('rb').classList.remove('stop');$('lvi').style.transform='scaleX(0)';$('rt').textContent=t||SHOW;if(!document.hidden)sound()}
+function sonEnd(t){if(t)log1(t);sonRun++;rst=null;away2=false;late=0;setTimeout(refresh);try{mirOn()}catch(e){}$('t-son').classList.remove('on');$('rb').textContent='Démarrer';$('rb').classList.remove('stop');$('lvi').style.transform='scaleX(0)';$('rt').textContent=t||SHOW;if(!document.hidden)sound()}
 async function sonStart(auto){
   if(rbusy||flashing)return;rbusy=true;const g=++sonRun;$('rt').textContent=LOOK;
   try{await son('start',{out:$('rs').value});pref('fm1-non','0');rst={getTracks:()=>[]};if(ac&&ac.state==='running')await ac.suspend();
@@ -55,9 +55,9 @@ async function sonStop(){quiet(false);away2=false;mirOn();son('stop').catch(()=>
 let taping=false;
 function taped(s){const on=s>=0;if(on===taping&&!on)return;taping=on;$('rec-b').textContent=on?'Arrêter ('+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+')':'Enregistrer';$('rec-b').classList.toggle('bad',on);$('t-son').lastElementChild.hidden=!on;$('t-son').lastElementChild.style.setProperty('--c','var(--bad)')}
 $('rec-b').onclick=()=>{const on=!taping;if(on)$('rec-t').textContent='Enregistrement en cours. Tu peux quitter cette page.';son('record',{on}).then(()=>taped(on?0:-1)).catch(e=>$('rec-t').textContent=e.message==='place'?'Le téléphone manque de place.':"Ça n'a pas marché : lance d'abord le son.")};
-function tape(m){if(!m||!m.name&&!m.error)return;taped(-1);const t=m.error?"L'enregistrement n'a pas pu être gardé ("+m.error+').':'Gardé : '+m.name+' ('+Math.floor(m.seconds/60)+' min '+m.seconds%60+' s), dans '+m.where+'.';$('rec-t').textContent=t;say(m.error?t:'Enregistrement gardé dans '+m.where)}
+function tape(m){if(!m||!m.name&&!m.error)return;taped(-1);const t=m.error?"L'enregistrement n'a pas pu être gardé ("+m.error+').':'Gardé : '+m.name+' ('+Math.floor(m.seconds/60)+' min '+m.seconds%60+' s), dans '+m.where+'.';$('rec-t').textContent=t;say(m.error?t:'Enregistrement gardé dans '+m.where);takeRows()}
 /* the simulator's own music goes on in the background if it was playing */
-away=h=>{if(!sonOk||rst||live||grey)return false;if(!h){son('hold',{on:false}).catch(()=>{});return false}
+away=h=>{if(!sonOk||rst&&!solo||live||grey)return false;if(!h){son('hold',{on:false}).catch(()=>{});return false}
   if(!x.sim_playing())return false;son('hold',{on:true}).catch(()=>{});return true};
 const wordsOut=()=>son('words',{relay:tr('La FM-1 joue sur le téléphone'),sim:tr('Le simulateur joue'),stop:tr('Arrêter'),channel:tr('Son en arrière-plan')}).catch(()=>{});
 son('state').then(()=>{sonOk=true;wordsOut();try{window.Capacitor.nativeCallback('Son','addListener',{eventName:'tape'},tape)}catch(e){}$('sh').textContent='Son de la FM-1';refresh();$('rt').textContent=SHOW;
@@ -126,7 +126,7 @@ function refresh(){
 let seenUsb=0,late=0,recOk=false;
 setInterval(()=>{seenUsb=T&&T.usb.length&&!was?seenUsb+1:0},2500);
 $('c-fm').onclick=$('c-bat').onclick=()=>show('fm1');$('c-son').onclick=()=>show('son');
-seen.fm1=()=>{phone();look2(0)};seen.son=refresh;
+seen.fm1=()=>{phone();look2(0)};seen.son=()=>{refresh();takeRows()};
 $('f-look').onclick=()=>{say('Je cherche la FM-1…');phone();look2(0)};
 $('w-live').onclick=()=>eb.onclick();$('go').onclick=()=>{if(!eye)eb.onclick()};
 $('w-son').onclick=()=>{if(rst)sonStop();else sonStart()};
@@ -181,29 +181,24 @@ async function hush(f){flashing=true;refresh();call('busy',{on:true}).catch(()=>
   try{try{mirOff(true);await calm()}catch(e){mir=live=null}return await f()}
   finally{flashing=false;call('busy',{on:false}).catch(()=>{});try{mirOn()}catch(e){mir=null}panel();look2()}}
 const stamp=()=>{const d=new Date(),q=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+q(d.getMonth()+1)+'-'+q(d.getDate())+' '+q(d.getHours())+'h'+q(d.getMinutes())+'m'+q(d.getSeconds())};
-async function keep1(bar,why=''){const t=JSON.stringify(await capture(bar)),name='FM-1 '+stamp()+why+'.json',r=await tel('save',{name,data:t});
+async function keep1(bar,why=''){const t=JSON.stringify(await capture(bar)),name='FM-1 '+stamp()+why+'.json',r=await tel('save',{name,data:t,keep:named()+'\n'+name});
   if((await tel('read',{name})).data!==t)throw new Error("le fichier n'a pas pu être relu");pref('fm1-save',Date.now());return r.shared}
 const svBar=v=>{$('sv-l').hidden=v===null;$('sv-p').style.transform='scaleX('+(v||0)+')'},svSay=t=>$('sv-t').textContent=t;
 let sure=null;                                         /* the backup touched once: a second touch restores it */
-const rows=async()=>{sure=null;const n=tel0?(await tel('saves')).names:[];$('sv-z').hidden=!n.length;
-  $('sv-s').replaceChildren(...n.map(name=>{const r=document.createElement('div'),s=document.createElement('span'),q=document.createElement('button');r.className='row';q.className='alt';
-    const m=/(\d+)-(\d+)-(\d+) (\d+)h(\d+)/.exec(name);s.textContent=(m?m[3]+'/'+m[2]+' à '+m[4]+':'+m[5]:name.replace(/\.json$/,''))+(/avant/.test(name)?' (avant restauration)':'');q.textContent='Restaurer';
-    q.onclick=()=>again2(q,async()=>(await tel('read',{name})).data);r.append(s,q);return r}))};
 function again2(q,get){if(flashing)return;if(!isOn())return svSay("Branche d'abord la FM-1.");
-  if(sure!==q){if(sure&&sure.isConnected)sure.textContent=sure===$('sv-i')?'Restaurer depuis un fichier':'Restaurer';sure=q;q.textContent='Confirmer';svSay('Tout ce qui est dans la FM-1 sera remplacé. Une copie en est faite juste avant.');return}
+  if(sure!==q){if(sure&&sure.isConnected)sure.textContent='Restaurer';sure=q;q.textContent='Confirmer';svSay('Tout ce qui est dans la FM-1 sera remplacé. Une copie en est faite juste avant.');return}
   sure=null;putBack(get)}
 async function putBack(get){$('sv-b').disabled=$('sv-i').disabled=true;
   try{const s=opened(await get());await hush(async()=>{svSay('Copie de ce qui est dans la FM-1…');await keep1(svBar,' avant');svSay('Restauration, ne débranche rien…');svBar(0);await restore(s,svBar)});svSay('Restauré : tes morceaux sont de retour sur la FM-1.')}
   catch(e){svSay("Ça n'a pas marché : "+(e.message||e)+'.')}
-  svBar(null);$('sv-i').textContent='Restaurer depuis un fichier';seen.sauve(true)}
+  svBar(null);seen.sauve(true)}
 $('sv-b').onclick=async()=>{if(flashing)return;$('sv-b').disabled=$('sv-i').disabled=true;svSay('Copie en cours, ne débranche rien…');
   try{const s=await hush(()=>keep1(svBar));svSay('Sauvegardé dans l\'application'+(s?', et dans Téléchargements/Pink Sloop':'')+'.')}catch(e){svSay("Ça n'a pas marché : "+(e.message||e)+'.')}
   svBar(null);seen.sauve(true)};
 $('sv-i').onclick=()=>{if(!flashing){$('sv-f').value='';$('sv-f').click()}};
-$('sv-f').onchange=async()=>{const f=$('sv-f').files[0];if(!f||flashing)return;try{const t=await f.text();opened(t);sure=$('sv-i');sure.onclick=()=>{fileAsk();again2(sure,async()=>t)};sure.textContent='Remplacer par '+f.name.slice(0,30);svSay('Fichier vérifié. Tout ce qui est dans la FM-1 sera remplacé ; une copie en est faite juste avant.')}catch(e){svSay('Refusé : '+(e.message||e)+'.')}};
-const fileAsk=()=>$('sv-i').onclick=()=>{if(!flashing){$('sv-f').value='';$('sv-f').click()}};
-seen.sauve=quiet=>{if(quiet!==true){fileAsk();$('sv-i').textContent='Restaurer depuis un fichier';svSay(!tel0?OLDAPK:isOn()?'':"Branche la FM-1 pour sauvegarder ou restaurer.")}
-  $('sv-b').disabled=!tel0||!isOn()||flashing;$('sv-i').disabled=!tel0||!isOn()||flashing;rows().catch(()=>{})};
+$('sv-f').onchange=()=>{const f=$('sv-f').files[0];if(f&&!flashing)import1(f)};
+seen.sauve=quiet=>{if(quiet!==true){svSay(!tel0?OLDAPK:isOn()?'':"Branche la FM-1 pour sauvegarder ou restaurer.")}
+  $('sv-b').disabled=!tel0||!isOn()||flashing;$('sv-i').disabled=!tel0||flashing;rows().catch(()=>{})};
 
 /* ------ the firmware ------ */
 const p=$('maj'),say2=t=>$('mt').textContent=t,bar=v=>{$('ml2').hidden=v===null;$('mp').style.transform='scaleX('+Math.min(1,v||0)+')'};
@@ -247,7 +242,7 @@ const WHY={notfound:"FM-1 introuvable. Vérifie qu'elle est allumée et que le c
   stopped:"Interrompu. Débranche et rebranche la FM-1, puis appuie encore sur Installer pour reprendre.",lost:"La FM-1 s'est déconnectée. Rebranche-la, puis appuie encore sur Installer pour reprendre.",
   noloader:"La FM-1 n'est pas revenue en mode mise à jour. Débranche et rebranche-la, puis appuie encore sur Installer : elle attend la suite.",
   noreturn:"Écrit, mais la FM-1 n'est pas revenue. Éteins-la et rallume-la.",mismatch:"Écrit, mais la FM-1 annonce un autre firmware : ",foreign:"La FM-1 est en mode mise à jour d'un autre firmware : termine-la avec son propre installateur.",badreq:"La FM-1 a demandé quelque chose d'inattendu. Rebranche-la et recommence."};
-const step=(k,a)=>{if(k==='start')say2('FM-1 trouvée. Je prépare…');if(k==='verify'){say2('Étape 1 sur 2 : préparation. Ne débranche rien.');bar(a/READS)}
+const step=(k,a)=>{if(k!=='write'&&k!=='verify')log1('install '+k);if(k==='start')say2('FM-1 trouvée. Je prépare…');if(k==='verify'){say2('Étape 1 sur 2 : préparation. Ne débranche rien.');bar(a/READS)}
   if(k==='loader')say2('La FM-1 redémarre en mode mise à jour…');if(k==='write'){say2('Étape 2 sur 2 : écriture '+Math.min(99,Math.round(100*(74+a)/READS))+' %. Ne débranche rien.');bar((74+a)/READS)}
   if(k==='reboot')say2('Écrit. La FM-1 redémarre…')};
 $('mb').onclick=()=>asked?install(asked):(asked=$('mz').hidden?'go':'save',ready2());
@@ -271,7 +266,7 @@ async function install(how){
     ota=await up.find(IS_OTA,true);
     if(ota){ota.link.close();if(!await up.resume(image,step))throw fail('stopped','')}else await up.install(image,pack.id,step);
     bar(1);try{mine?localStorage.removeItem('fm1-build'):localStorage.setItem('fm1-build',n)}catch(e){}build=0;say2('Terminé : le '+what+' est installé sur la FM-1.')}
-  catch(e){say2(e.code&&WHY[e.code]?WHY[e.code]+(e.code==='mismatch'?e.detail:e.code==='notfound'?e.detail:''):"Ça n'a pas marché : "+(e.message||e)+'.')}
+  catch(e){log1('install : '+(e.code||'')+' '+(e.message||e)+' '+(e.detail||''));say2(e.code&&WHY[e.code]?WHY[e.code]+(e.code==='mismatch'?e.detail:e.code==='notfound'?e.detail:''):"Ça n'a pas marché : "+(e.message||e)+'.')}
   flashing=false;was='';call('busy',{on:false}).catch(()=>{});shut(false);look2();refresh();head()}
 locked=()=>flashing;
 
@@ -295,7 +290,7 @@ let mir=null,old=false,blind=false,eye=false,away2=false;             /* eye: sh
 const eb=$('eye');
 eb.onclick=()=>{if(flashing)return;if(old){say('Mets la FM-1 à jour (firmware 107 ou plus) pour la voir en direct');return}eye=!eye;mirOn();panel()};
 /* what is asked of it: 1 all, 4 its knobs alone (its MASTER is the speaker's volume then), 0 nothing */
-const wish=()=>!port||flashing||was!=='connectée'?0:eye&&!document.hidden?1:away2&&!blind?4:0;
+const wish=()=>!port||flashing||solo||was!=='connectée'?0:eye&&!document.hidden?1:away2&&!blind?4:0;
 function mirOn(){
   const w=wish();if(mir?mir.w===w:!w||old)return;if(mir)mirOff(!w);if(!w||old)return;
   const d=new MirDec(),m=mir={w,d,i:port.i,last:Date.now(),asked:Date.now(),moved:0,all:0,led:[],down:[],knobs:null,vol:-1};d.want0=true;
@@ -327,11 +322,12 @@ function state(m,s){
   const k=s.slice(58,65);if(m.knobs)k.forEach((v,i)=>{const d=(v-m.knobs[i]+192)%128-64;if(d)dials[i](d)});m.knobs=k;
   m.lit=true}
 /* the eye, there with the FM-1; without the live picture the machine is greyed and the simulator waits */
-function panel(){const there=was==='connectée'||flashing,g=there&&!live;eb.hidden=!there;eb.classList.toggle('on',eye);eb.classList.toggle('wait',eye&&!live);
+function panel(){const there=was==='connectée'||flashing,g=there&&!live&&!solo;eb.hidden=!there||solo;eb.classList.toggle('on',eye);eb.classList.toggle('wait',eye&&!live);
   const t=eye?'Couper le direct':'Voir la FM-1 en direct';eb.title=t;eb.setAttribute('aria-label',t);eb.setAttribute('aria-pressed',eye);
   if(there&&!grey&&!live)held.forEach(f=>f());if(!there||!live)letGo();
   if(g!==grey){grey=g;$('dev').classList.toggle('grey',g)}
-  if(there){if(ac&&ac.state==='running')ac.suspend()}else if(ac&&ac.state==='suspended'&&!rst&&!document.hidden)sound();refresh()}
+  if(there&&!solo){if(ac&&ac.state==='running')ac.suspend()}else if(ac&&ac.state==='suspended'&&!rst&&!document.hidden)sound();refresh()}
+resolo=()=>{try{mirOn()}catch(e){mir=null}panel()};
 panel();
 /* the keys, buttons and knobs here act on the real FM-1 (its command 78, 5 and 6: build 119 on); a touch lasts 60 ms at least, for it to see it */
 const can=()=>{if(build>=119)return true;if(Date.now()-(can.t||0)>4000){can.t=Date.now();say("Pour jouer d'ici sur la FM-1, installe le build 120 ou plus récent")}return false};
@@ -343,6 +339,7 @@ far=(i,d)=>{const q=at(i);if(!q||!live)return;const m=1<<q[1];
 farKnob=(e,d)=>{if(e<0){if(Date.now()-(far.t||0)>4000){far.t=Date.now();say('MASTER se règle sur la FM-1 elle-même')}return}if(can())tell(6,e,64+d)};
 function letGo(){since.forEach(s=>s&&clearTimeout(s.t));since.length=0;if(keys.some(v=>v)){keys.fill(0);tell(5,...keys)}}
 
+@LIB@
 async function seek(){
   if(flashing||seeking)return;if(mir&&Date.now()-mir.last<2500){look2(4000);return}
   let id=null;seeking=true;

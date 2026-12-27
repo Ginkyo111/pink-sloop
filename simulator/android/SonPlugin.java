@@ -3,8 +3,6 @@ package io.github.ginkyo111.pinksloop;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
-import android.content.ContentResolver;
-import android.content.ContentValues;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.media.AudioAttributes;
@@ -15,11 +13,9 @@ import android.media.AudioRecord;
 import android.media.AudioTimestamp;
 import android.media.AudioTrack;
 import android.media.MediaRecorder;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
 import android.os.Process;
-import android.provider.MediaStore;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
@@ -31,7 +27,6 @@ import com.getcapacitor.annotation.PermissionCallback;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
-import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.text.SimpleDateFormat;
@@ -171,40 +166,23 @@ public class SonPlugin extends Plugin {
     private void keep(Bande b) {
         new Thread(() -> {
             JSObject o = new JSObject();
-            Uri u = null;
-            ContentResolver c = getContext().getContentResolver();
             try {
                 if (!b.close()) throw new Exception("vide");
                 if (Build.VERSION.SDK_INT >= 29) {
-                    ContentValues v = new ContentValues();
-                    v.put(MediaStore.Audio.Media.DISPLAY_NAME, b.file.getName());
-                    v.put(MediaStore.Audio.Media.MIME_TYPE, "audio/x-wav");
-                    v.put(MediaStore.Audio.Media.RELATIVE_PATH, Environment.DIRECTORY_MUSIC + "/Pink Sloop");
-                    v.put(MediaStore.Audio.Media.IS_PENDING, 1);
-                    u = c.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, v);
-                    try (InputStream i = new FileInputStream(b.file); OutputStream w = c.openOutputStream(u)) { copy(i, w); }
-                    v.clear();
-                    v.put(MediaStore.Audio.Media.IS_PENDING, 0);
-                    c.update(u, v, null, null);
+                    PrisesPlugin.add(getContext(), b.file, b.file.getName());
                     o.put("where", "Musique/Pink Sloop");
                 } else {
                     File to = new File(getContext().getExternalFilesDir(Environment.DIRECTORY_MUSIC), b.file.getName());
-                    try (InputStream i = new FileInputStream(b.file); OutputStream w = new FileOutputStream(to)) { copy(i, w); }
+                    try (InputStream i = new FileInputStream(b.file); OutputStream w = new FileOutputStream(to)) { PrisesPlugin.copy(i, w); }
                     o.put("where", to.getParent());
                 }
                 o.put("name", b.file.getName()).put("seconds", b.frames / b.rate);
             } catch (Exception e) {
-                if (u != null) try { c.delete(u, null, null); } catch (Exception x) { /* gone */ }
                 o.put("error", String.valueOf(e.getMessage()));
             }
             b.file.delete();
             notifyListeners("tape", o, true);
         }, "fm1-garde").start();
-    }
-
-    private static void copy(InputStream i, OutputStream o) throws IOException {
-        byte[] b = new byte[1 << 16];
-        for (int n; (n = i.read(b)) > 0; ) o.write(b, 0, n);
     }
 
     @PluginMethod

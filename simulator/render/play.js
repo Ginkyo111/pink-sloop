@@ -1,0 +1,124 @@
+/* ------ the page to play: the scene, a scale, a MIDI keyboard, what each button does, a first rhythm; and songs to try ------ */
+const mem=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null};
+let solo=false,resolo=()=>{};                           /* solo: the simulator has the sound though the FM-1 is there (app.js) */
+function alone(v){if(solo===v)return;solo=v;resolo();if(v&&ac&&ac.state!=='running')ac.resume()}
+const pressing=()=>x&&!live&&!grey;
+/* the simulator's PLAY, until it plays, or not */
+async function transport(on){for(let k=0;k<4&&!!x.sim_playing()!==on;k++){x.sim_button(10,1);await nap(120);x.sim_button(10,0);for(let i=0;i<12&&!!x.sim_playing()!==on;i++)await nap(60)}}
+/* past its first pictures, if it has not run yet (the FM-1 was there from the start) */
+const past=()=>{for(let i=0;i<130&&!x.sim_frame();i++);};
+const nap=ms=>new Promise(k=>setTimeout(k,ms));
+/* a scale on the keys: those of the scale alone are lit; the others silent, if asked. Key 0 is F */
+const SCALES=[['Majeure',[0,2,4,5,7,9,11]],['Mineure',[0,2,3,5,7,8,10]],['Pentatonique mineure',[0,3,5,7,10]],['Pentatonique majeure',[0,2,4,7,9]],['Blues',[0,3,5,6,7,10]],['Dorienne',[0,2,3,5,7,9,10]],['Mineure harmonique',[0,2,3,5,7,8,11]],['Orientale',[0,1,4,5,7,8,11]]];
+const ROOTS=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+let gam=null,shut=false;                                /* gam: [is it in, is it the root], by pitch class; shut: the others do not sound */
+const inScale=pc=>!gam||gam[0][(pc%12+12)%12];
+function scale(){const s=$('ga-s').value,r=+$('ga-r').value;mem('fm1-gamme',s+' '+r);gam=null;if(s!==''){const g=[Array(12).fill(false),Array(12).fill(false)];SCALES[+s][1].forEach(k=>g[0][(k+r)%12]=true);g[1][r]=true;gam=g}
+  $("ga-r").parentNode.hidden=$("w-ga").hidden=!gam;if(x)leds.forEach(lamp)}
+/* a key's light in a scale (called by lamp) */
+const tint=(i,v,o)=>{if(!gam||i<14)return o;const pc=i-14+5;return inScale(pc)?gam[1][pc%12]?1:Math.max(o,.55):v===2?o:0};
+$('ga-s').append(new Option('Aucune',''),...SCALES.map((s,i)=>new Option(s[0],i)));$('ga-r').append(...ROOTS.map((n,i)=>new Option(n,i)));
+{const [s,r]=(mem('fm1-gamme')||' 0').split(' ');$('ga-s').value=s;$('ga-r').value=r||0;$('ga-s').onchange=$('ga-r').onchange=scale;scale();
+  const l=()=>{shut=mem('fm1-verrou')==='1';sw('w-ga',shut)};l();$('w-ga').onclick=()=>{mem('fm1-verrou',shut?'0':'1');l()}}
+/* what stands between a touch and the machine: the help takes them all, a closed scale the keys outside it */
+let helping=false;
+hook=i=>{if(helping){explain(i);return true}return typeof i==='number'&&i>13&&shut&&!inScale(i-14+5)};
+
+/* the box above the machine, for the help and the lesson; the controls it speaks of are circled */
+const tip=$('tip'),rings=[];
+function box1(t,s,a,b){if(!t){tip.hidden=true;document.documentElement.classList.remove('tp');ring([]);fit();return}
+  tip.children[0].children[0].textContent=t;tip.children[0].children[1].textContent=s||'';const [p,q]=[$('tip-a'),$('tip-b')];p.hidden=!a;q.hidden=!b;if(a){p.textContent=a[0];p.onclick=a[1]}if(b){q.textContent=b[0];q.onclick=b[1]}
+  if(tip.hidden){tip.hidden=false;document.documentElement.classList.add('tp');fit()}}
+/* i: 0..13 the buttons, 14..40 the keys, 'k-1'..'k6' the knobs */
+const spot=i=>typeof i==='string'?[...KX[i.slice(1)],68,68]:hits[i];
+function ring(l){const s=l.join();if(ring.s===s)return;ring.s=s;rings.splice(0).forEach(e=>e.remove());for(const i of l){const [x,y,w,h]=spot(i),e=box('ring',x-3,y-3,w+6,h+6);e.style.borderRadius=typeof i==='string'?'50%':i>13?'24px':'11px';rings.push(e)}}
+const KX={'-1':[61,67],0:[152.5,67],2:[61,157],1:[152.5,157],3:[474,67],4:[570,67],5:[667,67],6:[763,67]};
+const WHAT={0:['FX','Les effets. Un appui ouvre leurs pages. Maintenu avec une touche : un effet en direct, comme une boucle, un filtre ou un arrêt de bande.'],1:['SEL','La tonalité et les accords. Maintenu avec une touche : la tonalité du morceau. Avec KNOB 1 : un accord par touche.'],
+  2:['ENV',"L'enveloppe : comment le son commence, dure et s'éteint."],3:['LFO','Le mouvement : il fait bouger le son tout seul, en rythme ou librement.'],4:['EDIT','Les réglages du son choisi. Maintenu avec OCT- : annuler. Avec une touche : effacer cette note ou ce son.'],
+  5:['GLO','Les réglages du morceau entier. Maintenu avec les touches 1 à 4 : couper une piste. Avec les KNOB : le volume de chaque piste.'],6:['HOME',"L'écran des pistes. Un autre appui : le visualiseur en plein écran. Maintenu : le menu."],
+  7:['SAVE','Les morceaux. Maintenu avec les touches 1 à 4 : jouer la section A, B, C ou D. Avec les touches 5 à 8 : y garder la boucle.'],8:['ARP',"L'arpège : tes accords joués note par note. Maintenu avec une touche : la note se répète en rythme."],
+  9:['SEQ','Les pas du motif. Sur la batterie, un appui ouvre la grille : chaque touche blanche est un pas.'],10:['PLAY','Lance ou arrête les quatre pistes.'],11:['REC',"Enregistre ce que tu joues. À l'arrêt, il attend ta première note. Maintenu deux secondes : efface la piste."],
+  12:['OCT-','Une octave plus bas. Sur la batterie, maintenu : frappes douces.'],13:['OCT+','Une octave plus haut. Sur la batterie, maintenu : frappes fortes.'],key:['Les touches','Sur les pistes 1 à 3, elles jouent des notes. Sur la piste 4, les blanches jouent 16 sons de batterie.'],
+  'k-1':['MASTER','Le volume général.'],k0:['SELECT',"Le tempo, sur l'écran des pistes. Ailleurs : passe d'une page à l'autre."],k2:['PRESETS','Le son de la piste, ou le kit de batterie.'],k1:['ALGORITHM','Choisit la piste : 1, 2 et 3 pour les sons, 4 pour la batterie.'],
+  k3:['KNOB 1',"Le premier cadran en bas de l'écran."],k4:['KNOB 2',"Le deuxième cadran en bas de l'écran."],k5:['KNOB 3',"Le troisième cadran en bas de l'écran."],k6:['KNOB 4',"Le quatrième cadran en bas de l'écran."]};
+function help(on){helping=on;if(on){if(page)show(page);endLesson();box1('À quoi sert chaque bouton ?','Touche un bouton, une molette ou une touche.',null,['Terminer',()=>help(false)])}else box1()}
+function explain(i){const w=WHAT[typeof i==='number'&&i>13?'key':i];ring([i]);box1(w[0],w[1],null,['Terminer',()=>help(false)])}
+$('he-b').onclick=()=>help(true);
+
+/* a first rhythm, on the simulator: each step waits until it is done */
+const WHITE=[0,2,4,6,7,9,11,12,14,16,18,19,21,23,24,26],stepsOf=(lane,l)=>({lane,need:l,ok:()=>l.every(s=>x.sim_step(lane,s)),ring:()=>x.sim_info(1)===lane?l.filter(s=>!x.sim_step(lane,s)).map(s=>14+WHITE[s]):['k3']});
+const LESSON=[{t:'Choisis la batterie',s:"Tourne ALGORITHM jusqu'à la piste 4 : glisse ton doigt vers la droite.",ok:()=>x.sim_info(0)===3,ring:()=>['k1']},
+  {t:'Ouvre la grille',s:'Appuie sur SEQ : les touches blanches deviennent les 16 pas de la mesure.',ok:()=>x.sim_info(2),ring:()=>[9]},
+  {t:'La grosse caisse',s:'Appuie sur les quatre touches entourées.',grid:1,...stepsOf(0,[0,4,8,12])},
+  {t:'Change de son',s:'Tourne KNOB 1 de deux crans : voici la caisse claire.',grid:1,ok:()=>x.sim_info(1)===2,ring:()=>['k3']},
+  {t:'La caisse claire',s:'Appuie sur les deux touches entourées.',grid:1,...stepsOf(2,[4,12])},
+  {t:'Encore un son',s:'Tourne KNOB 1 de deux crans : voici la cymbale charleston.',grid:1,ok:()=>x.sim_info(1)===4,ring:()=>['k3']},
+  {t:'La cymbale',s:'Appuie sur les quatre touches entourées.',grid:1,...stepsOf(4,[2,6,10,14])},
+  {t:'Écoute',s:'Appuie sur PLAY.',ok:()=>x.sim_playing(),ring:()=>[10]}];
+let les=-1,lt=0;
+async function lesson(){if(!x)return;if(page)show(page);helping=false;alone(true);if(!live&&!grey)sound();past();x.sim_new();await nap(200);les=0;clearInterval(lt);lt=setInterval(follow,150);follow()}
+function endLesson(){if(les<0)return;les=-1;clearInterval(lt);box1();alone(false)}
+function follow(){const l=LESSON[les];if(!l||!pressing())return;
+  if(l.ok()){les++;if(les<LESSON.length){follow.b=0;return follow()}clearInterval(lt);ring(['k2']);
+    box1('Ton premier rythme tourne !','Tourne PRESETS pour changer de batterie. Pour ajouter une basse, choisis la piste 1 avec ALGORITHM, appuie sur REC et joue.',null,['Terminer',endLesson]);return}
+  const lost=l.grid&&!x.sim_info(2),drum=x.sim_info(0)===3;
+  if(lost){ring(drum?[9]:['k1']);box1('Reviens à la grille',drum?'Appuie sur SEQ.':"Tourne ALGORITHM jusqu'à la piste 4.",null,['Arrêter',endLesson])}
+  else{ring(l.ring());box1(les+1+'/'+LESSON.length+'. '+l.t,l.s,null,['Arrêter',endLesson])}}
+$('le-b').onclick=lesson;
+
+/* the scene: nothing but the screen and big controls; left by holding the lock */
+const sce=$('scene'),pads=[],spin={};let big=null;
+function scene(){
+  if(!big){big=$('sc-c').getContext('2d');const g=$('sc-g'),k=$('sc-k'),d=$('sc-d');
+    const pad=(i,p,t)=>{const e=document.createElement('div'),l=document.createElement('i');e.className='pad';e.dataset.i=i;e.append(l);if(t){const s=document.createElement('b');s.textContent=t;s.translate=false;e.append(s)}p.append(e);pads[i]=l;return e};
+    ['FX','SEL','ENV','LFO','EDIT','GLO','HOME','SAVE','ARP','SEQ','PLAY','REC'].forEach((n,i)=>pad(i,g,n));
+    [['SELECT',0],['PRESETS',2],['TRACK',1],['1',3],['2',4],['3',5],['4',6]].forEach(([n,e])=>{const q=document.createElement('div'),b=document.createElement('b'),o=document.createElement('i');q.className='dial2';q.dataset.k=e;b.textContent=n;q.append(o,b);d.append(q);spin[e]=[o,0]});
+    pad(12,d,'OCT-');pad(13,d,'OCT+');
+    let w=0,b=0;const W=WX,B=BX,lo=68,hi=839;for(let n=0;n<27;n++){const black=(0x54A>>((n+5)%12))&1,x=black?B[b++]:W[w++],e=pad(14+n,k);e.classList.add(black?'bk':'wh');e.style.left=(x-3-lo)/(hi-lo)*100+'%'}
+    touchy()}
+  if(page)show(page);if(grey&&$('go'))$('go').click();sce.hidden=false;document.documentElement.classList.add('sc');leds.forEach(lamp);
+  if(innerHeight>innerWidth)say("Tourne ton téléphone à l'horizontale");
+  (function f(){if(sce.hidden)return;requestAnimationFrame(f);const n=performance.now();if(n-(f.t||0)<30)return;f.t=n;big.drawImage($('c'),0,0,480,480)})()}
+/* a pad held or let go, on the simulator or the real FM-1 */
+function press(i,d){if(d&&hook&&hook(i))return false;if(d&&grey)return false;const [,,,,cap,set]=hits[i];cap.style.opacity=d?1:0;if(pads[i])pads[i].parentNode.classList.toggle('in',!!d);live?far(i,d):set(d);return true}
+function touchy(){const on=new Map(),off=id=>{const o=on.get(id);if(!o)return;on.delete(id);if(o.i!==undefined&&o.i>=0)press(o.i,0)};
+  sce.addEventListener('pointerdown',e=>{const p=e.target.closest('.pad'),k=e.target.closest('.dial2');if(p||k)e.preventDefault();
+    if(p){const i=+p.dataset.i;on.set(e.pointerId,{i:press(i,1)?i:-1,key:i>13});if(p.hasPointerCapture&&p.hasPointerCapture(e.pointerId))p.releasePointerCapture(e.pointerId)}
+    else if(k)on.set(e.pointerId,{k:+k.dataset.k,x:e.clientX,y:e.clientY,a:0})});
+  sce.addEventListener('pointermove',e=>{const o=on.get(e.pointerId);if(!o)return;
+    if(o.k!==undefined){o.a+=e.clientX-o.x-(e.clientY-o.y);o.x=e.clientX;o.y=e.clientY;while(Math.abs(o.a)>=14){const d=Math.sign(o.a);o.a-=14*d;turns[o.k](d);const s=spin[o.k];s[1]+=18*d;s[0].style.transform='rotate('+s[1]+'deg)'}return}
+    if(!o.key)return;const t=document.elementFromPoint(e.clientX,e.clientY),p=t&&t.closest('.pad'),i=p?+p.dataset.i:-1;if(i<14||i===o.i)return;if(o.i>=0)press(o.i,0);o.i=press(i,1)?i:-1});
+  for(const v of['pointerup','pointercancel'])addEventListener(v,e=>off(e.pointerId));
+  const L=$('sc-l');let t=0;const stop=()=>{if(t){clearTimeout(t);t=0;L.classList.remove('go1');say('Maintiens le cadenas pour sortir')}};
+  L.onpointerdown=e=>{e.stopPropagation();L.classList.add('go1');t=setTimeout(()=>{t=0;L.classList.remove('go1');[...on.keys()].forEach(off);sce.hidden=true;document.documentElement.classList.remove('sc');fit()},900)};
+  L.onpointerup=L.onpointerleave=L.onpointercancel=stop;L.oncontextmenu=e=>e.preventDefault()}
+$('sc-b').onclick=scene;
+{const b=window.back;window.back=()=>{if(!sce.hidden){say('Maintiens le cadenas pour sortir');return true}if(helping){help(false);return true}if(les>=0){endLesson();return true}return b()}}
+
+/* a MIDI keyboard: its notes go to the FM-1 if it is there (channel 16: the track chosen on it), else to the simulator */
+let toFm=()=>false,heard=0;const down1=new Set();
+function midiIn(st,a,b){const k=st&0xF0;if(k<0x80||k>0xE0||k===0xA0||k===0xD0||k===0xC0)return;const on=k===0x90&&b>0,note=k===0x90||k===0x80;
+  if(note){if(on){if(shut&&!inScale(a))return;down1.add(a)}else if(!down1.delete(a))return;
+    if(on&&!heard){heard=1;kbSay()}const i=14+a-53;if(i>13&&i<41){hits[i][4].style.opacity=on?1:0;if(pads[i])pads[i].parentNode.classList.toggle('in',on)}}
+  if(!toFm([k|15,a,b])&&x&&!live&&!grey){if(on&&(!ac||ac.state!=='running'))sound();x.sim_midi(k|15,a,b)}}
+let kb=null,kbs=new Map(),kbAcc=null;                  /* kb: the Bluetooth one's name; kbs: those the phone gives by USB */
+const kbNames=()=>[...(kb?[kb]:[]),...[...kbs.values()].map(q=>q.name)];
+const kbSay=t=>{const n=kbNames();$('kb-t').textContent=t||(n.length?(heard?'Connecté : ':'Connecté, joue une note : ')+n.join(', '):'Joue sur la FM-1, ou sur le simulateur, avec un clavier MIDI Bluetooth ou USB.');$('kb-x').hidden=!kb;$('kb-b').textContent=n.length?'Chercher un autre clavier':'Chercher un clavier'};
+/* the inputs of the phone but the FM-1's own (its notes sent back to it would not end) */
+function inputs(){if(!kbAcc)return;const now=new Map();for(const i of kbAcc.inputs.values())if(i.state==='connected'&&!/fm-?1|felucca|sloop|m-?vave|\bota\b|through/i.test((i.manufacturer||'')+' '+(i.name||''))&&!(notKb&&notKb(i)))now.set(i.id,i);
+  for(const [id,i] of kbs)if(!now.has(id))i.onmidimessage=null;for(const [id,i] of now)if(!kbs.has(id)){i.onmidimessage=e=>{const d=e.data;if(d.length>=2)midiIn(d[0],d[1],d[2]|0)};heard=0}
+  const had=kbs.size;kbs=now;if(had!==now.size||now.size)kbSay()}
+let notKb=null,kbLook=async()=>{                       /* (app.js: by Bluetooth too) */
+  if(!navigator.requestMIDIAccess)return kbSay('Ce navigateur ne donne pas accès au MIDI.');
+  try{if(!kbAcc){kbAcc=await navigator.requestMIDIAccess();kbAcc.addEventListener('statechange',inputs)}inputs();if(!kbNames().length)kbSay('Aucun clavier trouvé. Branche-le, allume-le, puis recommence.')}catch(e){kbSay('Ce navigateur ne donne pas accès au MIDI.')}};
+$('kb-b').onclick=()=>kbLook();kbSay();
+
+/* songs to try, played by the simulator (songs.json: projects, as the FM-1 keeps them) */
+const SONGS=@SONGS@,MINE={Synthwave:'100 bpm, basses et cuivres des années 80','Reggae dub':'74 bpm, orgue et basse ronde','Lo-fi':'78 bpm, piano électrique et batterie douce',Amapiano:'112 bpm, percussions et basse profonde','Disco funk':'118 bpm, basse en octaves et cordes',Ambient:'70 bpm, nappes lentes et cloches'};
+let song1=-1,songMore=null;
+async function songPlay(n){if(!x)return;const b=n===song1;song1=-1;songRows();if(b){await transport(false);alone(false);return}
+  if(live){say('Le direct laisse la place au simulateur')}alone(true);sound();past();const d=Uint8Array.from(atob(SONGS[n].data),c=>c.charCodeAt(0));
+  new Uint8Array(x.memory.buffer,x.sim_buf(),d.length).set(d);if(!x.sim_load(d.length))return;song1=n;songRows();await nap(300);if(song1===n)await transport(true)}
+function songRows(){$('so-s').replaceChildren(...SONGS.map((s,n)=>{const r=document.createElement('div');r.className='row';const t=document.createElement('span'),m=document.createElement('small');t.textContent=s.name;m.textContent=MINE[s.name];t.append(m);
+    const q=document.createElement('button');q.className='alt';q.textContent=n===song1?'Arrêter':'Écouter';q.setAttribute('aria-label',(n===song1?'Arrêter':'Écouter')+' '+s.name);q.onclick=()=>songPlay(n);r.append(t,q);if(songMore)r.append(songMore(n,s));return r}))}
+songRows();
