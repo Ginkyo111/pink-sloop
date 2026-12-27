@@ -1,1 +1,2 @@
-- Le simulateur affiche aussi la mesure en cours dans le séquenceur, comme le nouveau firmware
+- Remettre la FM-1 à zéro (Ma FM-1, Connexion) : supprimer tes morceaux, réinitialiser les réglages, effacer tes sons, au choix. Une copie complète est gardée juste avant
+- Le simulateur affiche la mesure que tu modifies dans le séquenceur, comme le firmware 125

@@ -144,3 +144,24 @@ async function trial2(){if(trying||flashing||!isOn())return;trying=true;$('te-b'
   trying=false;$('te-b').disabled=$('te-e').disabled=false;teSay(T1.some(q=>q[0]==='bad')?'Un problème trouvé.':'Tout marche.')}
 $('te-b').onclick=trial;$('te-e').onclick=trial2;$('te-r').onclick=async()=>{const text=['PINK SLOOP, essai de ma FM-1',...T1.map(q=>(q[0]==='ok'?'✓ ':q[0]==='warn'?'? ':'! ')+q[1]+(q[2]?' : '+q[2]:'')),'',await report()].join('\n');tel('share',{text,title:'Pink Sloop'}).catch(()=>say(OLDAPK))};
 seen.test=()=>{if(!trying&&!T1.length)teSay(isOn()?'Je vérifie la connexion, les motifs, les sons, le direct, les touches et le son du téléphone. Arrête la musique avant de commencer.':"Branche d'abord la FM-1.")};
+
+/* ------ the FM-1 as new: what is chosen goes, after a copy of all of it; what replaces it comes from a simulator never used ------ */
+{const on={m:true,r:true,s:false},say3=t=>$('rz-t').textContent=t,bar3=v=>{$('rz-l').hidden=v===null;$('rz-p').style.transform='scaleX('+(v||0)+')'},go=$('rz-b');
+for(const k in on){const b=$('rz-'+k);sw('rz-'+k,on[k]);b.onclick=()=>{if(flashing)return;on[k]=!on[k];sw('rz-'+k,on[k]);go.disabled=!(on.m||on.r||on.s)}}
+const fresh=async()=>{const m=(await WebAssembly.instantiate(bytes,{})).instance.exports;new Uint8Array(m.memory.buffer).fill(255,m.sim_nor(),m.sim_nor()+0x100000);m.sim_init();const turn=n=>{for(let i=0;i<n;i++){m.sim_frame();for(let k=0;k<6;k++)m.sim_audio()}};turn(130);m.sim_new();turn(8);
+  const q1=(cmd,a)=>{const q=[0x7D,0x46,0x4C,cmd,...a];new Uint8Array(m.memory.buffer).set(q,m.sim_req());const n=m.sim_ask(q.length),p=m.sim_rep();return new Uint8Array(m.memory.buffer).slice(p+5,p+n-1)},L=q1(34,[]),o=new Map();
+  for(let i=0,k=2;i<L[1];i++,k+=11){const id=L[k],len=d35(L,k+1),d=new Uint8Array(len);if(![0,1,9].includes(id))continue;for(let f=0;f<len;f+=256){const n=Math.min(256,len-f);d.set(u7(q1(35,[id,...e35(f),n&127,n>>7]).subarray(9)),f)}if(crc32(d)!==d35(L,k+6))throw new Error('lecture incomplète, recommence');o.set(id,d)}return o};
+twice(go,'Tout effacer pour de bon ?',async()=>{if(flashing)return;if(!isOn())return say3("Branche d'abord la FM-1.");go.disabled=true;
+  try{const F=await fresh(),none=new Uint8Array(0);await hush(async()=>{await ask(77,[1,0],undefined,800,1).catch(()=>{});await nap(500);
+      say3('Copie de ce qui est dans la FM-1…');bar3(0);await keep1(bar3,' avant effacement');
+      const m=new Map();
+      if(on.m){m.set(0,F.get(0));for(const k of[2,3,4,5])m.set(k,none)}
+      if(on.r){/* its own wiring, learned by the machine (32 bytes at 16), stays as it is */
+        const L=await ask(34,[],undefined,5000,1);let len=0;for(let i=0,k=2;i<L[1];i++,k+=11)if(L[k]===1)len=d35(L,k+1);const d=F.get(1).slice();if(len!==d.length)throw new Error('mets d\'abord la FM-1 à jour');
+        const g=await ask(35,[1,...e35(0),len&127,len>>7],r=>r[0]===1);if(g[1])throw new Error('lecture interrompue, recommence');const w=u7(g.subarray(9));if(w.length!==len||w[16]!==0x35||w[17]!==0x4E||w[18]!==0x41||w[19]!==0x50)throw new Error('lecture incomplète, recommence');d.set(w.subarray(16,48),16);m.set(1,d);
+        const q=new Uint8Array(40);q.set([1,2,3,10,2],32);m.set(10,q);m.set(11,none)}
+      if(on.s){for(const k of[6,7,8,...SMPS])m.set(k,none);m.set(9,F.get(9))}
+      say3('Remise à zéro, ne débranche rien…');bar3(0);await restore({f:{},m},bar3)});for(const k in nameCache)delete nameCache[k];say3('Fait : la FM-1 est remise à zéro. La copie est dans Ma musique, Copies.')}
+  catch(e){say3("Ça n'a pas marché : "+(e.message||e)+'.')}
+  bar3(null);go.disabled=false});
+const r=refresh;refresh=()=>{r();const h=!isOn()&&!flashing;if($('rz').hidden!==h)$('rz').hidden=h}}
