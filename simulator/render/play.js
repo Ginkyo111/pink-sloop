@@ -24,6 +24,7 @@ $('ga-s').append(new Option('Aucune',''),...SCALES.map((s,i)=>new Option(s[0],i)
 let helping=false;
 hook=i=>{if(helping){explain(i);return true}return typeof i==='number'&&i>13&&shut&&!inScale(i-14+5)};
 
+const sce=$('scene'),pads=[],spin={};let big=null;
 /* the box above the machine, for the help and the lesson; the controls it speaks of are circled */
 const tip=$('tip'),rings=[];
 function box1(t,s,a,b){if(!t){tip.hidden=true;document.documentElement.classList.remove('tp');ring([]);fit();return}
@@ -31,7 +32,7 @@ function box1(t,s,a,b){if(!t){tip.hidden=true;document.documentElement.classList
   if(tip.hidden){tip.hidden=false;document.documentElement.classList.add('tp');fit()}}
 /* i: 0..13 the buttons, 14..40 the keys, 'k-1'..'k6' the knobs */
 const spot=i=>typeof i==='string'?[...KX[i.slice(1)],68,68]:hits[i];
-function ring(l){const s=l.join();if(ring.s===s)return;ring.s=s;rings.splice(0).forEach(e=>e.remove());for(const i of l){const [x,y,w,h]=spot(i),e=box('ring',x-3,y-3,w+6,h+6);e.style.borderRadius=typeof i==='string'?'50%':i>13?'24px':'11px';rings.push(e)}}
+function ring(l){const s=l.join();if(ring.s===s)return;ring.s=s;sce.querySelectorAll('.rg').forEach(e=>e.classList.remove('rg'));for(const i of l){const e=typeof i==='string'?sce.querySelector('.dial2[data-k="'+i.slice(1)+'"]'):pads[i]&&pads[i].parentNode;if(e)e.classList.add('rg')}rings.splice(0).forEach(e=>e.remove());for(const i of l){const [x,y,w,h]=spot(i),e=box('ring',x-3,y-3,w+6,h+6);e.style.borderRadius=typeof i==='string'?'50%':i>13?'24px':'11px';rings.push(e)}}
 const KX={'-1':[61,67],0:[152.5,67],2:[61,157],1:[152.5,157],3:[474,67],4:[570,67],5:[667,67],6:[763,67]};
 const WHAT={0:['FX','Les effets. Un appui ouvre leurs pages. Maintenu avec une touche : un effet en direct, comme une boucle, un filtre ou un arrêt de bande.'],1:['SEL','La tonalité et les accords. Maintenu avec une touche : la tonalité du morceau. Avec KNOB 1 : un accord par touche.'],
   2:['ENV',"L'enveloppe : comment le son commence, dure et s'éteint."],3:['LFO','Le mouvement : il fait bouger le son tout seul, en rythme ou librement.'],4:['EDIT','Les réglages du son choisi. Maintenu avec OCT- : annuler. Avec une touche : effacer cette note ou ce son.'],
@@ -89,34 +90,35 @@ function follow(){const l=LESSON[les];if(!l||!pressing())return;
 const lesRows=()=>$('le-s').replaceChildren(...LESSONS.map((q,n)=>{const b=document.createElement('button');b.className='alt les'+((mem('fm1-lecons')||'').includes(n)?' done':'');b.textContent=q.n;b.onclick=()=>lesson(n);return b}));lesRows();
 
 /* the scene: nothing but the screen and big controls; left by holding the lock */
-const sce=$('scene'),pads=[],spin={};let big=null;
-function scene(){
+
+function scene(dock){
   if(!big){big=$('sc-c').getContext('2d');const g=$('sc-g'),k=$('sc-k'),d=$('sc-d'),a=$('sc-a');
     const pad=(i,p,t)=>{const e=document.createElement('div'),l=document.createElement('i');e.className='pad';e.dataset.i=i;e.append(l);if(t){const s=document.createElement('b');s.textContent=t;s.translate=false;e.append(s)}p.append(e);pads[i]=l;return e};
     ['FX','SEL','ENV','LFO','EDIT','GLO','HOME','SAVE','ARP','SEQ','PLAY','REC'].forEach((n,i)=>pad(i,g,n));
     /* where they are on the machine: MASTER, SELECT, PRESETS, ALGORITHM and the octaves left of the screen, the four KNOBs and the buttons right of it */
     [['MASTER',-1],['SELECT',0],['PRESETS',2],['ALGORITHM',1],['KNOB 1',3],['KNOB 2',4],['KNOB 3',5],['KNOB 4',6]].forEach(([n,e])=>{const q=document.createElement('div'),b=document.createElement('b'),o=document.createElement('i');q.className='dial2';q.dataset.k=e;b.textContent=n;b.translate=false;q.append(o,b);(e<3?a:d).append(q);spin[e]=[o,0]});
     pad(12,a,'OCT-');pad(13,a,'OCT+');
-    let w=0,b=0;const W=WX,B=BX,lo=68,hi=839;for(let n=0;n<27;n++){const black=(0x54A>>((n+5)%12))&1,x=black?B[b++]:W[w++],e=pad(14+n,k);e.classList.add(black?'bk':'wh');e.style.left=(x-3-lo)/(hi-lo)*100+'%'}
+    let w=0,b=0;const W=WX,B=BX,lo=68,hi=839;for(let n=0;n<27;n++){const black=(0x54A>>((n+5)%12))&1,x=black?B[b++]:W[w++],e=pad(14+n,k),W2=black?w-1:w-1,q=W2%8;e.classList.add(black?'bk':'wh');if(W2>7)e.classList.add('up1');e.style.setProperty('--x',(x-3-lo)/(hi-lo)*100+'%');e.style.setProperty('--x2',(black?Math.min(89.500,(q+1)*12.500-5.250):q*12.500+.300)+'%')}
     touchy()}
-  if(page)show(page);if(grey&&$('go'))$('go').click();sce.hidden=false;document.documentElement.classList.add('sc');leds.forEach(lamp);
-  if(innerHeight>innerWidth)say("Tourne ton téléphone à l'horizontale");
-  (function f(){if(sce.hidden)return;requestAnimationFrame(f);const n=performance.now();if(n-(f.t||0)<30)return;f.t=n;big.drawImage($('c'),0,0,480,480)})()}
+  if(dock)return;if(page)show(page);if(grey&&$('go'))$('go').click();full=true;docks()}
+/* in portrait the big controls are the machine: under the page's own bar, or alone (full) with their lock */
+let full=false;const docks=()=>{const up=!document.documentElement.classList.contains('wide'),on=up&&!page&&st.hidden,h=document.documentElement;if(on&&!big)scene(true);sce.hidden=!(full||on);sce.classList.toggle('dock',!full);h.classList.toggle('sc',full);h.classList.toggle('dk',on&&!full);sce.classList.toggle('grey',grey&&!full);
+  if(!sce.hidden){leds.forEach(lamp);if(big&&(x||live))draw()}};
 /* a pad held or let go, on the simulator or the real FM-1 */
 function press(i,d){if(d&&hook&&hook(i))return false;if(d&&grey)return false;const [,,,,cap,set]=hits[i];cap.style.opacity=d?1:0;if(pads[i])pads[i].parentNode.classList.toggle('in',!!d);live?far(i,d):set(d);return true}
 function touchy(){const on=new Map(),off=id=>{const o=on.get(id);if(!o)return;on.delete(id);if(o.i!==undefined&&o.i>=0)press(o.i,0)};
   sce.addEventListener('pointerdown',e=>{const p=e.target.closest('.pad'),k=e.target.closest('.dial2');if(p||k)e.preventDefault();
     if(p){const i=+p.dataset.i;on.set(e.pointerId,{i:press(i,1)?i:-1,key:i>13});if(p.hasPointerCapture&&p.hasPointerCapture(e.pointerId))p.releasePointerCapture(e.pointerId)}
-    else if(k)on.set(e.pointerId,{k:+k.dataset.k,x:e.clientX,y:e.clientY,a:0})});
+    else if(k&&helping)explain('k'+k.dataset.k);else if(k)on.set(e.pointerId,{k:+k.dataset.k,x:e.clientX,y:e.clientY,a:0})});
   sce.addEventListener('pointermove',e=>{const o=on.get(e.pointerId);if(!o)return;
     if(o.k!==undefined){o.a+=e.clientX-o.x-(e.clientY-o.y);o.x=e.clientX;o.y=e.clientY;while(Math.abs(o.a)>=14){const d=Math.sign(o.a);o.a-=14*d;turns[o.k](d);const s=spin[o.k];s[1]+=18*d;s[0].style.transform='rotate('+s[1]+'deg)'}return}
     if(!o.key)return;const t=document.elementFromPoint(e.clientX,e.clientY),p=t&&t.closest('.pad'),i=p?+p.dataset.i:-1;if(i<14||i===o.i)return;if(o.i>=0)press(o.i,0);o.i=press(i,1)?i:-1});
   for(const v of['pointerup','pointercancel'])addEventListener(v,e=>off(e.pointerId));
   const L=$('sc-l');let t=0;const stop=()=>{if(t){clearTimeout(t);t=0;L.classList.remove('go1');say('Maintiens le cadenas pour sortir')}};
-  L.onpointerdown=e=>{e.stopPropagation();L.classList.add('go1');t=setTimeout(()=>{t=0;L.classList.remove('go1');[...on.keys()].forEach(off);sce.hidden=true;document.documentElement.classList.remove('sc');fit()},900)};
+  L.onpointerdown=e=>{e.stopPropagation();L.classList.add('go1');t=setTimeout(()=>{t=0;L.classList.remove('go1');[...on.keys()].forEach(off);full=false;docks();fit()},900)};
   L.onpointerup=L.onpointerleave=L.onpointercancel=stop;L.oncontextmenu=e=>e.preventDefault()}
-$('sc-b').onclick=scene;
-{const b=window.back;window.back=()=>{if(!sce.hidden){say('Maintiens le cadenas pour sortir');return true}if(helping){help(false);return true}if(les>=0){endLesson();return true}return b()}}
+$('sc-b').onclick=()=>scene();
+{const b=window.back;window.back=()=>{if(full){say('Maintiens le cadenas pour sortir');return true}if(helping){help(false);return true}if(les>=0){endLesson();return true}return b()}}
 
 /* a MIDI keyboard: its notes go to the FM-1 if it is there (channel 16: the track chosen on it), else to the simulator */
 let toFm=()=>false,heard=0;const down1=new Set();
@@ -139,9 +141,15 @@ $('kb-b').onclick=()=>kbLook();kbSay();
 /* songs to try, played by the simulator (songs.json: projects, as the FM-1 keeps them) */
 const SONGS=@SONGS@,MINE={Synthwave:'100 bpm, basses et cuivres des années 80','Reggae dub':'74 bpm, orgue et basse ronde','Lo-fi':'78 bpm, piano électrique et batterie douce',Amapiano:'112 bpm, percussions et basse profonde','Disco funk':'118 bpm, basse en octaves et cordes',Ambient:'70 bpm, nappes lentes et cloches'};
 let song1=-1,songMore=null;
-async function songPlay(n){if(!x)return;const b=n===song1;song1=-1;songRows();if(b){await transport(false);alone(false);return}
-  if(live){say('Le direct laisse la place au simulateur')}alone(true);sound();past();const d=Uint8Array.from(atob(SONGS[n].data),c=>c.charCodeAt(0));
-  await transport(false);if(!simPut(d))return;song1=n;songRows();await nap(300);if(song1===n)await transport(true)}
+const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),songOf1=n=>n<SONGS.length?{parts:[SONGS[n].data]}:made1(n);let made1=()=>null,songSaid=null;
+/* a song of the lists stops: what was in the simulator comes back (keep: the song stays in its place) */
+const fill1=async L=>{for(const [id,d] of L.sort((a,b)=>b[0]-a[0])){let ok=false;for(let k=0;k<25&&!(ok=simPut(d,id));k++)await nap(50);if(!ok)return false}return true};   /* (the song in progress last: a moment, and it is taken) */
+async function songEnd(keep){const h=lent;song1=-1;songRows();await transport(false);if(h){if(!keep)await fill1([...h]);lent=null}alone(false);norOut(true)}
+let songBusy=false;
+async function songPlay(n){if(!x||songBusy)return;songBusy=true;try{if(n===song1)return await songEnd();
+  if(live)say('Le direct laisse la place au simulateur');alone(true);sound();past();await transport(false);if(!lent){const m=new Map();for(const id of[0,2,3,4,5])m.set(id,simTake(id));lent=m}
+  const P=songOf1(n).parts.map(unb64),all=P.length>1;if(!await fill1([[0,P[0]],...(all?P.map((d,k)=>[2+k,d]):[])])){await songEnd();return say("Ça n'a pas marché : recommence")}
+  song1=n;songRows();await nap(200);await transport(true);if(all)simAsk(77,[9,8,0,0,1,1,2,2,3,3])}finally{songBusy=false}}
 function songRows(){$('so-s').replaceChildren(...SONGS.map((s,n)=>{const r=document.createElement('div');r.className='row';const t=document.createElement('span'),m=document.createElement('small');t.textContent=s.name;m.textContent=MINE[s.name];t.append(m);
-    const q=document.createElement('button');q.className='alt';q.textContent=n===song1?'Arrêter':'Écouter';q.setAttribute('aria-label',(n===song1?'Arrêter':'Écouter')+' '+s.name);q.onclick=()=>songPlay(n);r.append(t,q);if(songMore)r.append(songMore(n,s));return r}))}
+    const q=document.createElement('button');q.className='alt';q.textContent=n===song1?'Arrêter':'Écouter';q.setAttribute('aria-label',(n===song1?'Arrêter':'Écouter')+' '+s.name);q.onclick=()=>songPlay(n);r.append(t,q);if(songMore)r.append(songMore(n,s));return r}));if(songSaid)songSaid()}
 songRows();

@@ -4,6 +4,8 @@ s=open('base.html').read()
 s=s.replace('@WASM@',b('../src/sim.wasm'))
 D='./'
 i=s.index('<style>'); j=s.index('</style>')
+UI=open(D+'ui.css').read().replace('@FONT@','data:font/woff;base64,'+b(D+'font.woff'))
+for k,v in enumerate(open(D+'icons4.txt').read().split()): UI=UI.replace('@I%d@'%k,'data:image/png;base64,'+v)
 css='''<style>
 :root{--b:url(@BASE@);--p:url(@PRESS@);--nb:url(@BASEN@);--np:url(@PRESSN@)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -33,7 +35,7 @@ body{position:fixed;inset:0}
 .dark .lit i{display:block;opacity:var(--d)}
 .hit{cursor:pointer;touch-action:none}
 '''
-for k,f in [('BASE','f/b0'),('PRESS','f/p0'),('LIGHT','light'),('KNOB','knob'),('BASEN','f/nb0'),('PRESSN','f/np0'),('KNOBN','nknob')]: css=css.replace('@UI@',open(D+'ui.css').read()).replace('@%s@'%k,'data:image/webp;base64,'+b(D+f+'.webp'))
+for k,f in [('BASE','f/b0'),('PRESS','f/p0'),('LIGHT','light'),('KNOB','knob'),('BASEN','f/nb0'),('PRESSN','f/np0'),('KNOBN','nknob')]: css=css.replace('@UI@',UI).replace('@%s@'%k,'data:image/webp;base64,'+b(D+f+'.webp'))
 s=s[:i]+css+s[j:]
 s=s.replace('lock=false,','').replace('held.forEach(f=>f());held=[];boot()','held.forEach(f=>f());boot()');assert 'held=[];' in s
 s=s.replace('user-scalable=no">','user-scalable=no,viewport-fit=cover">',1)
@@ -106,7 +108,7 @@ const small=document.createElement('canvas');small.width=small.height=240;const 
 ctx.imageSmoothingEnabled=false;
 function draw(){const q=new Uint32Array(x.memory.buffer,x.sim_rgba(),57600);
   for(let i=0;i<57600;i++){const c=q[i];spx[i]=LCD[(c&0xF8)<<8|(c>>5&0x7E0)|(c>>19&31)]}
-  sc.putImageData(sim,0,0);const w=Z.k>1.4?960:480,c=ctx.canvas;if(c.width!==w){c.width=c.height=w;ctx.imageSmoothingEnabled=false}ctx.drawImage(small,0,0,w,w)}'''+s[j0:]
+  sc.putImageData(sim,0,0);const w=Z.k>1.4?960:480,c=ctx.canvas;if(c.width!==w){c.width=c.height=w;ctx.imageSmoothingEnabled=false}ctx.drawImage(small,0,0,w,w);if(big&&!sce.hidden)big.drawImage(small,0,0,480,480)}'''+s[j0:]
 o="$('dev').style.transform='translate(-50%,-50%) '+(rot?'rotate(90deg) ':'')+'scale('+s+')'}";assert o in s
 s=s.replace(o,'''Z.s=s;look()}
 function look(){document.documentElement.classList.toggle('zoomed',Z.k>1.02);const k=Z.k,w=(rot?546:884)*Z.s*k,h=(rot?884:546)*Z.s*k,lim=(v,m,W,b)=>{const q=Math.max(0,(m-W)/2+(k>1?b/3:0));return Math.min(q,Math.max(-q,v))};
@@ -131,7 +133,7 @@ function zoom(k,px,py){k=Math.min(3,Math.max(1,k));const r=$('stage').getBoundin
 s=s.replace("const s=Math.min((rot?H:W)/866,(rot?W:H)/528);","const s=Math.min((rot?H:W)/884,(rot?W:H)/546);")
 
 X='<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>'
-bar=re.sub(r'@TAB:(\w+):([^:]+):(.*?)@(?=@|<)',lambda m:'<button id="t-%s"%s aria-expanded="false"><svg class="i" viewBox="0 0 24 24">%s</svg><span>%s</span><u hidden></u></button>'%(m[1],'' if m[1] in('son','reg','jeu','sauve','stu','part') else ' class="app"',m[3],m[2]),open(D+'ui.html').read())
+bar=re.sub(r'@TAB:(\w+):([^:]+):(.*?)@(?=@|<)',lambda m:'<button id="t-%s"%s aria-expanded="false"><svg class="i" viewBox="0 0 24 24">%s</svg><span>%s</span><u hidden></u></button>'%(m[1],'' if m[1] in('mac','stu','jeu','lib','fm1','reg') else ' class="app"',m[3],m[2]),open(D+'ui.html').read())
 GO='<button id="go" class="go app hit" hidden><svg class="i" viewBox="0 0 24 24"><path d="M2 12c2.4-4.4 5.8-6.600 10-6.600s7.600 2.200 10 6.600c-2.400 4.400-5.800 6.600-10 6.600S4.400 16.400 2 12z"/><circle cx="12" cy="12" r="3.200"/></svg>Voir et jouer en direct</button>'
 bar=bar.replace('@CLOSE@','<button class="x" aria-label="Fermer">'+X+'</button>').replace('@X@',X); assert '@' not in bar,bar[bar.index('@'):][:80]
 s,n=re.subn(r'<div id="bar">.*?</div>',lambda m:bar,s,count=1,flags=re.S); assert n==1
@@ -164,7 +166,7 @@ const LOOK='Je cherche la FM-1…';
 const isUsb=l=>/usb|felucca|fm-?1|sloop/i.test(l);
 let rst=null,rac=null,rwk=null,rbusy=false,rgen=0;$('rt').textContent=HOW;
 function rstop(t){rgen++;if(rst)rst.getTracks().forEach(q=>{q.onended=null;q.stop()});if(rac)rac.close();if(rwk)rwk.release().catch(()=>{});rst=rac=rwk=null;if(t!==LOOK)sound();
-  $('t-son').classList.remove('on');$('rb').textContent='Démarrer';$('lvi').style.transform='scaleX(0)';$('rt').textContent=t||HOW}
+  $('t-fm1').classList.remove('on');$('rb').textContent='Démarrer';$('lvi').style.transform='scaleX(0)';$('rt').textContent=t||HOW}
 async function rstart(id){
   if(rbusy)return;rbusy=true;rstop(LOOK);let ctx=null,st=null;
   try{
@@ -183,7 +185,7 @@ async function rstart(id){
     const src=ctx.createMediaStreamSource(st),an=ctx.createAnalyser();an.fftSize=1024;src.connect(ctx.destination);src.connect(an);
     st.getAudioTracks()[0].onended=()=>rstop('La FM-1 a été débranchée.');
     if(ac&&ac.state==='running'){await ac.suspend()}
-    $('t-son').classList.add('on');$('rb').textContent='Arrêter';
+    $('t-fm1').classList.add('on');$('rb').textContent='Arrêter';
     $('rt').textContent="Tu entends la vraie FM-1. Règle USB AUDIO sur FULL dans son menu, et garde cette page ouverte.";
     const b=new Float32Array(1024);let pk=0;(function m(){if(g!==rgen)return;an.getFloatTimeDomainData(b);let v=0;for(const q of b)v=Math.max(v,Math.abs(q));
       pk=Math.max(v,pk*.92);$('lvi').style.transform='scaleX('+Math.max(0,Math.min(1,1+20*Math.log10(pk+1e-6)/48))+')';requestAnimationFrame(m)})();
@@ -195,14 +197,14 @@ $('rb').onclick=()=>rst?rstop():rstart();
 $('rs').onchange=e=>{if(e.target.value)rstart(e.target.value)};
 /* sound and full screen by themselves: at once in the app; a browser wants a first touch */
 async function whole(){const d=document.documentElement,q=d.requestFullscreen||d.webkitRequestFullscreen;if(!q||document.fullscreenElement)return;
-  try{await q.call(d,{navigationUI:'hide'});await screen.orientation.lock('landscape')}catch(e){}}
+  try{await q.call(d,{navigationUI:'hide'});}catch(e){}}
 let first=!APP;
 for(const e of['pointerup','keyup'])addEventListener(e,()=>{if(x)sound();if(first){first=false;whole()}},true);
 document.addEventListener('visibilitychange',()=>{if(ac&&!rst)document.hidden?ac.suspend():ac.resume()});
 for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,fit);
 try{const c=+localStorage.getItem('fm1-couleur');if(c>0&&c<8)finish(c,true)}catch(e){}
 '''+s[j:]
-s=s.replace("function fit(){const W=","function fit(){{const c=document.documentElement.classList;c.toggle('wide',innerWidth>innerHeight);c.toggle('slim',innerWidth>innerHeight&&innerWidth<innerHeight*1.95)}const W=",1)
+s=s.replace("function fit(){const W=","function fit(){{const c=document.documentElement.classList;c.toggle('wide',innerWidth>innerHeight);c.toggle('slim',innerWidth>innerHeight&&innerWidth<innerHeight*1.95);if(up1)docks()}const W=",1)
 s=s.replace("$('snd').onclick=sound;\n",'');assert "'snd'" not in s
 O='../../web/'
 js=lambda n:re.sub(r'^export ','',open(O+n).read(),flags=re.M)
@@ -226,7 +228,9 @@ def one(a,b,n=1):
     assert s.count(a)==n,(s.count(a),a[:80]); s=s.replace(a,b)
 one("let last=0,silent=0;","let far=null,farKnob=null;                             /* (app.js: the keys and knobs here, on the real FM-1) */\nlet last=0,silent=0,grey=false;                         /* grey: the real FM-1 is there and not shown live (app.js) */")
 one("function draw(){const q=new Uint32Array(x.memory.buffer,x.sim_rgba(),57600);\n","let live=null;                                         /* the real FM-1's picture (app.js): its points as the panel gets them */\nfunction draw(){const q=live||new Uint32Array(x.memory.buffer,x.sim_rgba(),57600);\n  if(live)for(let i=0;i<57600;i++){const c=q[i];spx[i]=LCD[c>>8|(c&255)<<8]}else\n")
-one("  if(!x||t-last<32)return;\n","  if(!x||t-last<32||!live&&!grey&&rest(t))return;\n")
+one("function loop(t){\n  requestAnimationFrame(loop);\n","let soonT=0;const soon1=ms=>{clearTimeout(soonT);soonT=setTimeout(()=>requestAnimationFrame(loop),ms)};\nfunction loop(t){\n  soon1(live||grey?400:idle===2?900:idle?100:eco||S?48:18);\n")
+one("  if(!x||t-last<32)return;\n","  if(!x||t-last<(eco||S?60:31)||!live&&!grey&&rest(t))return;\n")
+one("  x.sim_frame();draw();lights();\n","  x.sim_frame();if(!S){draw();lights()}\n")
 one("  const dt=Math.min(100,t-last);last=t;\n","  const dt=Math.min(130,t-last);last=t;if(live||grey)return;\n")
 one("const m=await WebAssembly.instantiate(bytes,{});\n  x=m.instance.exports; x.sim_init();","const m=(await WebAssembly.instantiate(bytes,{})).instance.exports;if(!fresh)await norIn(m);else new Uint8Array(m.memory.buffer).fill(255,m.sim_nor(),m.sim_nor()+0x100000);m.sim_init();norAt=fresh?-1:m.sim_nor_n();x=m;")
 one("async function boot(){","async function boot(fresh){")
@@ -244,19 +248,19 @@ one("addEventListener('visibilitychange',()=>{if(ac&&!rst)document.hidden?ac.sus
 one("node.connect(ac.destination);ac.resume();","node.connect(ac.destination);live||grey?ac.suspend():ac.resume();")
 one("let first=!APP;","let away=()=>false,first=!APP;                          /* (away: the app keeps the music going in the background) */")
 one("if(grey||live&&!far)return;","if(hook&&hook(set.i))return;if(grey||live&&!far)return;")
-one("let far=null,farKnob=null;","let hook=null;const turns={};                          /* (play.js: what a touch does instead) */\nlet far=null,farKnob=null;")
+one("let far=null,farKnob=null;","let hook=null,up1=false;const turns={};                          /* (play.js: what a touch does instead) */\nlet far=null,farKnob=null;")
 one("  hit.addEventListener('pointerdown',e=>{e.preventDefault();hit.setPointer","  turns[enc]=turn;\n  hit.addEventListener('pointerdown',e=>{e.preventDefault();if(helping){hook('k'+enc);return}hit.setPointer")
 one("l.lit.style.opacity=d+(n-d)*dk}","const o=tint(i,v,d+(n-d)*dk);l.lit.style.opacity=o;if(pads[i])pads[i].style.opacity=o}")
 one("if(ac){if(!rst&&!live","if(ac){if((!rst||solo)&&!live")
 one("say=t=>{const m=$('msg');","say=t=>{log1(t);const m=$('msg');")
-one('rot=H>W;','rot=H>W&&innerHeight>=innerWidth;')
+one('rot=H>W;','rot=false;')
 one('@PAGES@','@PAGES@\n@LINK@\n@PLAY@\n@STUDIO@')
 TXT=[[c.strip() for c in l.rstrip('\n').split(' | ')] for l in open(D+'lang.txt') if l.strip()]; assert all(len(t)==10 for t in TXT)
 import json
 one('@PAGES@',open(D+'ui.js').read().replace('@LANG@',json.dumps(TXT,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')))
 one('@PLAY@',open(D+'play.js').read().replace('@SONGS@',open(D+'songs.json').read()))
 one('@LINK@',open(D+'link.js').read())
-one('@STUDIO@',open(D+'smp.js').read()+open(D+'studio.js').read()+open(D+'film.js').read())
+one('@STUDIO@',open(D+'smp.js').read()+open(D+'studio.js').read()+open(D+'film.js').read()+open(D+'gen.js').read()+open(D+'make.js').read())
 one('@SUN@',open(D+'sun.js').read().replace('@TOWNS@',open(D+'towns.txt').read())+'dusk();')
 for f in ['../www/index.html']: open(f,'w').write(s)
 print(len(s))

@@ -3,7 +3,7 @@ import glob, os, re, shutil, sys
 A = 'android/app/src/main/'
 for f in ('MainActivity.java', 'MajPlugin.java', 'SonPlugin.java', 'TelPlugin.java', 'SonService.java', 'Glide.java', 'Ampli.java', 'Bande.java', 'Flux.java', 'PrisesPlugin.java', 'ClavierPlugin.java'): shutil.copy(f, A + 'java/io/github/ginkyo111/pinksloop/' + f)
 m = open(A + 'AndroidManifest.xml').read()
-m, n = re.subn(r'<activity\b', '<activity android:screenOrientation="sensorLandscape"', m, count=1); assert n == 1
+m, n = re.subn(r'<activity\b', '<activity android:screenOrientation="fullUser"', m, count=1); assert n == 1
 perm = ''.join('    <uses-permission android:name="android.permission.%s" />\n' % p for p in ('RECORD_AUDIO', 'MODIFY_AUDIO_SETTINGS', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_MICROPHONE', 'FOREGROUND_SERVICE_MEDIA_PLAYBACK',
                                                                                               'POST_NOTIFICATIONS', 'WAKE_LOCK'))
 perm += '    <uses-feature android:name="android.hardware.microphone" android:required="false" />\n'

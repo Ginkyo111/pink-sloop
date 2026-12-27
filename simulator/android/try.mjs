@@ -30,6 +30,7 @@ await ev("localStorage.setItem('fm1-copie','0')");      // (no copy by itself in
 console.log('TRY midi', await ev("navigator.requestMIDIAccess({sysex:true}).then(m=>JSON.stringify([...m.inputs.values()].map(i=>i.name+' '+i.state)),e=>String(e))"));
 await ev("page==='maj'||show('maj')"); await sleep(4000);
 const hash = "(async()=>live?[...new Uint8Array(await crypto.subtle.digest('SHA-256',live.slice().buffer))].map(b=>b.toString(16).padStart(2,'0')).join(''):'not live')()";
+console.log('TRY studio offered', await ev("(page&&show(page),new Promise(k=>setTimeout(()=>k(!$('bid').hidden),900)))")); await ev("$('bi-b').click();localStorage.setItem('fm1-stu','non');show('maj')"); await sleep(1500);
 console.log('TRY at first', await ev("$('dev').className+' / eye '+(!$('eye').hidden)+' / live '+!!live"));
 await ev("$('eye').click()"); await sleep(6000); let seen = ''; const due = readFileSync('simulator/android/fake/mirror.sha256', 'utf8').trim();
 for (let i = 0; i < 40 && seen !== due; i++) { seen = await ev(hash); await sleep(250); }          // (the recording is played again and again: caught at its end)
@@ -54,6 +55,7 @@ for (let i = 0; i < 600; i++) {
 await sleep(5000); console.log('TRY after the flash', await ev(there), 'live:', await ev('!!live'));
 const tel = (m, o) => ev(`Capacitor.nativePromise('Tel','${m}',${JSON.stringify(o || {})}).then(JSON.stringify,e=>'refused: '+e.message)`);
 console.log('TRY phone', await tel('state'));
+for (const o of [{ turn: 'portrait' }, { turn: 'auto' }, { stay: true }, { stay: false }]) console.log('TRY power', JSON.stringify(o), await tel('power', o));
 for (const v of ['0', '1']) { sh('settings put global persist.sys.oplus.otg_support ' + v); console.log('TRY OTG ' + v, JSON.parse(await tel('state')).otg); }
 sh('settings delete global persist.sys.oplus.otg_support');
 const prises = (m, o) => ev(`Capacitor.nativePromise('Prises','${m}',${JSON.stringify(o || {})}).then(JSON.stringify,e=>'refused: '+e.message)`);
@@ -102,7 +104,9 @@ sh('input keyevent 4'); await sleep(1500); await ev("alone(true)"); await sleep(
 console.log('TRY studio', await ev("$('st-w').textContent+' / '+S.names.join()+' / '+S.steps[S.tr].filter(Boolean).length+' steps, on '+real()")); execSync('adb exec-out screencap -p > try-3.png');
 console.log('TRY a step written', await ev("(async()=>{const s=await stepIn(3,1);s.on^=8;await stepOut(3,1,s);return (await stepIn(3,1)).on===s.on})()"));
 for (const t of ['son', 'mix', 'smp']) { console.log('TRY studio,', t, await ev(`tabTo('${t}').then(()=>box2.querySelectorAll('button').length+' buttons',e=>'failed: '+e.message)`)); await sleep(800); }
-await ev('studioOff()'); console.log('TRY kept', await ev("norOut(true).then(()=>nap(1500)).then(()=>bank('readonly',s=>s.get(0))).then(d=>d.map(p=>p.length).join(),e=>'failed: '+e)"));
+await ev('studioOff()'); await ev("page==='songs'||show('songs')"); await sleep(600); await ev("$('mg-s').value='House';$('mg-s').onchange();$('mg-b').click()"); await sleep(9000);
+console.log('TRY a song made', await ev("made?made.name+' '+made.sub+', '+made.parts.length+' parts, playing '+x.sim_playing():'none'")); await ev("show('songs')"); await sleep(2500); console.log('TRY put back', await ev("!lent&&song1===-1"));
+await ev("alone(true)"); console.log('TRY kept', await ev("norOut(true).then(()=>nap(1500)).then(()=>bank('readonly',s=>s.get(0))).then(d=>d.map(p=>p.length).join(),e=>'failed: '+e)"));
 console.log('TRY codecs', await ev("codecs(720,1280,44100).then(c=>c?c.v.codec+' '+c.a.codec:'none',e=>'failed: '+e)"));
 const t0 = Date.now(); await ev("film.s=0;$('vd-m').value='s';$('vd-t').value='Essai';$('vd-b').click()"); for (let i = 0; i < 150 && await ev('film.busy'); i++) await sleep(2000);
 console.log('TRY film', ((Date.now() - t0) / 1000).toFixed(0), 's', await ev("$('vd-o').textContent"), await ev("film.out?new Promise(k=>{const v=document.createElement('video');v.muted=true;v.onerror=()=>k('does not open: '+(v.error&&v.error.message));v.onloadeddata=()=>k(v.videoWidth+'x'+v.videoHeight+', '+v.duration.toFixed(1)+' s');v.src=URL.createObjectURL(new Blob([film.out],{type:'video/mp4'}));v.load()}):'none'"));

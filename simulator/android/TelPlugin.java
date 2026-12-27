@@ -67,7 +67,7 @@ public class TelPlugin extends Plugin {
         } catch (Exception e) { /* no USB host */ }
         call.resolve(new JSObject().put("battery", level < 0 ? -1 : level * 100 / Math.max(1, scale)).put("charging", b != null && b.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0)
             .put("host", c.getPackageManager().hasSystemFeature(PackageManager.FEATURE_USB_HOST)).put("otg", otg(c)).put("maker", maker()).put("usb", usb)
-            .put("v", 2).put("corner", corner()).put("phone", Build.MANUFACTURER + " " + Build.MODEL).put("android", Build.VERSION.RELEASE));
+            .put("v", 3).put("corner", corner()).put("saver", ((android.os.PowerManager) c.getSystemService(Context.POWER_SERVICE)).isPowerSaveMode()).put("phone", Build.MANUFACTURER + " " + Build.MODEL).put("android", Build.VERSION.RELEASE));
     }
 
     /** the settings' own OTG page, if there is one that another app may open */
@@ -168,6 +168,18 @@ public class TelPlugin extends Plugin {
     public void remove(PluginCall call) {
         for (File f : files()) if (f.getName().equals(call.getString("name"))) { if (f.delete()) call.resolve(); else call.reject("absente"); return; }
         call.reject("absente");
+    }
+
+    /** {stay}: the screen kept on, or left to go out; {turn}: "auto" as the phone is held, "portrait", "paysage" */
+    @PluginMethod
+    public void power(PluginCall call) {
+        Boolean stay = call.getBoolean("stay");
+        String turn = call.getString("turn");
+        getActivity().runOnUiThread(() -> {
+            if (stay != null) { if (stay) getActivity().getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getActivity().getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); }
+            if (turn != null) getActivity().setRequestedOrientation(turn.equals("portrait") ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT : turn.equals("paysage") ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_FULL_USER);
+            call.resolve();
+        });
     }
 
     /** {text}: the names and notes given to the backups, one JSON; without text: read -> {text} */

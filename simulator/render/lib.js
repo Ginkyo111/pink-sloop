@@ -6,8 +6,8 @@ async function putPart(id,d,bar){const same=op=>r=>r[0]===op&&r[1]===id,bad=r=>{
   bad((await ask(36,[2,id],same(2),5000,1))[2])}
 /* {d: its bytes, what: its name} into a place chosen there; the whole FM-1 is copied before, unless it just was */
 async function place(get,to,out,done){if(flashing)return;if(!isOn()){out("Branche d'abord la FM-1.");return}
-  try{const d=await get();await hush(async()=>{if(Date.now()-(+pref('fm1-save')||0)>6e5){out('Copie de ce qui est dans la FM-1…');await keep1(svBar,' avant')}out('Envoi vers la FM-1…');svBar(0);await putPart(to,d,svBar)});
-    out(to?'Envoyé. Pour l\'écouter sur la FM-1 : maintiens SAVE et appuie sur la touche blanche '+(to-1)+'.':'Envoyé. Appuie sur PLAY sur la FM-1.')}
+  try{const got1=await get(),PS=Array.isArray(got1)?got1:[[to,got1]];await hush(async()=>{if(Date.now()-(+pref('fm1-save')||0)>6e5){out('Copie de ce qui est dans la FM-1…');await keep1(svBar,' avant')}out('Envoi vers la FM-1…');svBar(0);for(const [k,[id,d]] of PS.entries())await putPart(id,d,v=>svBar((k+v)/PS.length))});
+    out(PS.length>1?'Envoyé. Appuie sur PLAY. Pour enchaîner les sections : maintiens SAVE et appuie sur les touches blanches 1, 2, 3 et 4.':to?'Envoyé. Pour l\'écouter sur la FM-1 : maintiens SAVE et appuie sur la touche blanche '+(to-1)+'.':'Envoyé. Appuie sur PLAY sur la FM-1.')}
   catch(e){out("Ça n'a pas marché : "+(e.message||e)+'.')}svBar(null);if(done)done()}
 const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 const more=(title,...c)=>{const d=mk('details','more');d.append(mk('summary','',title),...c);return d};
@@ -41,11 +41,13 @@ async function import1(f){try{const t=await f.text(),{f:o}=opened(t),m=/(\d+)-(\
 
 /* the songs to try, and the simulator's own, onto the FM-1 */
 songMore=(n,s)=>{const D=more('Mettre sur la FM-1');let filled=false;D.ontoggle=()=>{if(filled||!D.open)return;filled=true;const [l,q]=pick('À mettre dans',Object.entries(PART)),t=mk('p','s');q.value=2;
-    D.append(l,twice(mk('button','alt','Mettre sur la FM-1'),'Remplacer ce qui y est ?',async()=>{if(song1>=0){await transport(false);song1=-1;alone(false)}place(async()=>Uint8Array.from(atob(s.data),c=>c.charCodeAt(0)),+q.value,x=>t.textContent=x)}),t)};return D};
+    D.append(l,twice(mk('button','alt','Mettre sur la FM-1'),'Remplacer ce qui y est ?',async()=>{if(song1>=0)await songEnd();place(async()=>Uint8Array.from(atob(s.data),c=>c.charCodeAt(0)),+q.value,x=>t.textContent=x)}),t)};return D};
+/* a song made here: a loop goes where one likes, a whole one in the four sections */
+sendMade=(s,out)=>{if(s.parts.length===1)return songMore(0,{data:s.parts[0]});const t=mk('p','s'),D=more('Mettre sur la FM-1');D.append(mk('p','s','Les sections A, B, C et D et le morceau en cours seront remplacés. Une copie de la FM-1 est faite avant.'),twice(mk('button','alt','Mettre sur la FM-1'),'Remplacer les quatre sections ?',async()=>{if(song1>=0)await songEnd();place(async()=>[...s.parts.map((d,k)=>[2+k,unb64(d)]),[0,unb64(s.parts[0])]],2,x=>t.textContent=x)}),t);return D};
 {const r=mk('div','row'),s=mk('span'),m=mk('small','','Ce que tu as créé ici, par exemple ton premier rythme');s.append('Le morceau du simulateur',m);
   const D=songMore(-1,{get data(){past();return b64(simTake())}});r.append(s,D);$('so-s').after(r)}
-songRows();  /* (another page: the song stops, the FM-1 is back) */
-{const h=show;show=id=>{const was1=page;h(id);if(was1==='sauve'&&page!=='sauve'&&song1>=0){song1=-1;songRows();transport(false).then(()=>alone(false))}}}
+songRows();mineRows();madeSay();  /* (another page: the song stops, the FM-1 is back) */
+{const h=show;show=id=>{const was1=page;h(id);if(was1==='songs'&&page!=='songs'&&song1>=0)songEnd()}}
 
 /* ------ the recordings: heard, cut, shared, deleted (PrisesPlugin) ------ */
 const takes=(m,o={})=>window.Capacitor.nativePromise('Prises',m,o),clock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');

@@ -24,11 +24,22 @@ let spoken=()=>{};$('lg').onchange=()=>{try{localStorage.setItem('fm1-langue',$(
 const LOG=[],log1=t=>{LOG.push(new Date().toTimeString().slice(0,8)+' '+String(t).slice(0,300));if(LOG.length>80)LOG.shift()};
 addEventListener('error',e=>log1('ERREUR '+e.message+' '+(e.filename||'').slice(-20)+':'+e.lineno+':'+e.colno));addEventListener('unhandledrejection',e=>log1('REJET '+(e.reason&&(e.reason.stack||e.reason.message)||e.reason)));
 /* the pages beside the machine: one at a time, the machine keeps the room that is left; seen: what to refresh as each opens */
-const seen={},SHEET={fm1:'s-fm1',jeu:'s-jeu',son:'rel',sauve:'s-sauve',maj:'maj',reg:'s-reg',part:'s-part',test:'s-test'},UNDER={maj:'fm1',test:'fm1'};let page='',locked=()=>false;
-function show(id){if(page&&locked())return say('Patiente, la FM-1 travaille');page=id===page?'':id;for(const k in SHEET){const s=$(SHEET[k]),b=$('t-'+k);if(!s)continue;s.hidden=k!==page;if(b){const on=k===(UNDER[page]||page);b.classList.toggle('sel',on);b.setAttribute('aria-expanded',on)}}
+const seen={},SHEET={acc:'s-acc',fm1:'s-fm1',test:'s-test',son:'rel',maj:'maj',jeu:'s-jeu',ecole:'s-ecole',songs:'s-songs',prises:'s-prises',video:'s-video',sauve:'s-sauve',reg:'s-reg'};let page='',locked=()=>false;
+/* what each button of the bar holds, and its pages' names */
+const GROUP={jeu:['Jouer',['jeu','Touches'],['ecole','Leçons']],lib:['Ma musique',['songs','Morceaux'],['prises','Audio'],['video','Vidéo'],['sauve','Copies']],fm1:['Ma FM-1',['fm1','Connexion'],['son','Son'],['maj','Firmware']],reg:['Réglages',['reg','']]},LAST={},OF={test:'fm1'};
+for(const g in GROUP){const P=GROUP[g].slice(1).filter(([k])=>$(SHEET[k]));LAST[g]=P[0]&&P[0][0];for(const [k] of P)OF[k]=g}
+/* the head of each page: where one is, the pages beside it, the way out */
+for(const k in SHEET){const s=$(SHEET[k]);if(!s)continue;const h=document.createElement('header'),t=document.createElement('h2'),x=document.createElement('button'),g=OF[k];t.textContent=k==='acc'?'Bienvenue':k==='test'?'Vérifier ma FM-1':GROUP[g][0];x.className='x';x.setAttribute('aria-label','Fermer');x.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>';x.onclick=()=>show(page);
+  if(k==='test'){const b=document.createElement('button');b.className='x bk';b.setAttribute('aria-label','Retour');b.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';b.onclick=()=>show('fm1');h.append(b)}h.append(t,x);
+  const P=g&&k!=='test'?GROUP[g].slice(1).filter(([q])=>$(SHEET[q])):[];if(P.length>1){const n=document.createElement('nav');n.className='sub';for(const [q,w] of P){const b=document.createElement('button');b.textContent=w;b.dataset.p=q;if(q===k){b.className='on';b.setAttribute('aria-current','page')}else b.onclick=()=>show(q);n.append(b)}h.append(n);h.classList.add('two2')}s.prepend(h)}
+function show(id){if(page&&locked())return say('Patiente, la FM-1 travaille');if(id!==page&&id&&!$(SHEET[id]))id='';page=id===page?'':id;const g=OF[page]||'';if(g&&page!=='test')LAST[g]=page;for(const k in SHEET){const s=$(SHEET[k]);if(s)s.hidden=k!==page}
+  for(const b of $('bar').children){const on=b.id==='t-'+(page?g:'mac');b.classList.toggle('sel',on);b.setAttribute('aria-expanded',on)}
   document.documentElement.classList.toggle('open',!!page);if(page){$(SHEET[page]).scrollTop=0;(seen[page]||(()=>{}))()}fit()}
-for(const b of $('bar').children)b.onclick=()=>b.id==='t-stu'?studio():show(b.id.slice(2));
-for(const b of document.querySelectorAll('.sheet header .x'))b.onclick=()=>show(page);
+const go1=g=>{if(g==='stu')studio();else if(g==='mac'){if(page)show(page)}else if(SHEET[g]&&!GROUP[g])show(g);else if(OF[page]===g){if(page==='test')show('fm1');else $(SHEET[page]).scrollTop=0}else show(LAST[g])};
+for(const b of $('bar').children){if(GROUP[b.id.slice(2)]&&!LAST[b.id.slice(2)])b.remove();else b.onclick=()=>go1(b.id.slice(2))}$('t-mac').classList.add('sel');
+/* the first time only: what for? */
+const hello=()=>{try{localStorage.setItem('fm1-accueil','1')}catch(e){}if(page!=='acc')show('acc')};for(const b of document.querySelectorAll('.hello button'))b.onclick=()=>{show('acc');const g=b.dataset.g;go1(g)};
+{let old='1';try{old=localStorage.getItem('fm1-accueil')||localStorage.getItem('fm1-build')||localStorage.getItem('fm1-vue')||localStorage.getItem('fm1-studio')}catch(e){}if(!old)setTimeout(()=>{if(!page)hello()},900)}
 window.back=()=>{if(Z.k>1.02){zoom(1,innerWidth/2,innerHeight/2);return true}if(!page)return false;show(page);return true};      /* (the phone's own back button) */
 addEventListener('keydown',e=>{if(e.key==='Escape')back()});
 function sw(id,on){$(id).setAttribute('aria-checked',!!on)}
@@ -38,3 +49,9 @@ const corner=(auto)=>{let k='',a='';try{if(auto!==undefined)localStorage.setItem
   const v=k!==''?+k:a!==''?+a:document.querySelector('.app')?12:0,r=$('co-r');document.documentElement.style.setProperty('--K',v+'px');r.value=v;r.style.setProperty('--p',v/40*100+'%');$('co-a').hidden=k==='';fit()};
 $('co-r').oninput=()=>{try{localStorage.setItem('fm1-coin',$('co-r').value)}catch(e){}corner()};$('co-a').onclick=()=>{try{localStorage.removeItem('fm1-coin')}catch(e){}corner()};
 corner();
+
+/* ------ the phone's battery: fewer pictures, the screen left to go out ------ */
+let eco=false,ecoWhy='',ecoOf=()=>null;                 /* (app.js: ecoOf: the phone's own state) */
+const ecoSet=()=>{const m=mem2('fm1-eco')||'auto',w=ecoOf();ecoWhy=m==='1'?'Toujours.':m==='0'?'Jamais.':w?w:'Pas en ce moment.';eco=m==='1'||m==='auto'&&!!w;document.documentElement.classList.toggle('eco',eco);$('ec-t').textContent=m==='auto'?w?'Actif : '+w+'.':'Automatique : actif sous 30 % de batterie, ou avec l\'économiseur du téléphone.':m==='1'?'Toujours actif.':'Jamais : 30 images par seconde.'};
+const mem2=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null};
+$('ac-o')&&($('ac-o').onclick=hello);
