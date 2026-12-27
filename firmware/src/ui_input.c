@@ -1082,6 +1082,11 @@ UI_SMALL static void holds_input(uint32_t pressed, uint32_t now_ms)
         undo_mark(t, (undo_sess += 4u) | 3u);
         fm1_irq_off();
         track_defaults_steps(t);
+        for (uint32_t i = P_DIST; i <= P_IMIX; i++)       /* and its effects, all off (undo brings them back too) */
+            undo.fx[i] = TP[i].def;
+        undo.fx_on = 1;
+        fx_swap(t);
+        sync_reload = 1;
         t->nheld = 0;                                     /* and the latched arp chord */
         t->arp_phys = 0;
         fm1_irq_on();

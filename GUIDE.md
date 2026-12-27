@@ -100,7 +100,7 @@ Everything from 2.7 is unchanged and still here. Projects, autosaves and backups
 | Control | Kind | Main job |
 | --- | --- | --- |
 | **PLAY** | button | start / stop all four tracks |
-| **REC** | button | record (tap), clear the track (hold) |
+| **REC** | button | record (tap), clear the track, its notes and its effects (hold) |
 | **SAVE** | button | song layer (hold), song screen / save pages (tap) |
 | **HOME** | button | TRACKS screen, visualiser (tap), menu (hold), lock a layer |
 | **ENV** | button | envelope pages |

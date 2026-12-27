@@ -67,7 +67,7 @@ Chaque bouton de fonction a deux vies. **Tapé** (appuyé puis relâché sans ri
 | --- | --- |
 | **PLAY** | lecture / arrêt des quatre pistes (marche aussi dans un calque) |
 | **REC** | en lecture : enregistre tout de suite / arrête · à l'arrêt : arme (la première note démarre) · prise libre : ferme la boucle |
-| **REC maintenu** | efface la piste choisie (un anneau se remplit, ~2 s ; relâche avant et rien ne se passe) |
+| **REC maintenu** | efface la piste choisie, ses notes et ses effets (un anneau se remplit, ~2 s ; relâche avant et rien ne se passe) |
 | **SAVE** | sur TRACKS : l'écran SONG · ailleurs : les pages SAVE |
 | **EDIT + OCT− / OCT+** | annuler / rétablir |
 | **ALGORITHM** | choisit la piste (sur toutes les pages) |

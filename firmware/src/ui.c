@@ -261,6 +261,22 @@ UI_SMALL static void step_clear(step_t *st)
     st->time = ST_REST;
 }
 
+/* the track's effects (its sends, SLICER, FILTER, INSERT; the drums' REV and DLY of GLO) and undo.fx swap places */
+UI_SMALL static void fx_swap(track_t *t)
+{
+    uint32_t i;
+    for (i = P_DIST; i <= P_IMIX; i++) {
+        int16_t *q = &t->p[i], x;
+        if (is_drum(t) && i >= P_DLY && i <= P_REV)
+            q = &song.g[i == P_DLY ? G_DRDLY : G_DRREV];
+        if (i > P_REV && (i < P_SLCR || (i > P_SLDEPTH && i < P_ITYPE && i != P_TFLT)))
+            continue;
+        x = *q;
+        *q = undo.fx[i];
+        undo.fx[i] = x;
+    }
+}
+
 /* undo / redo (EDIT + OCT- / OCT+): the marked pattern and the one now swap places */
 UI_SMALL static int undo_swap(int redo)
 {
@@ -284,6 +300,8 @@ UI_SMALL static int undo_swap(int redo)
     len = t->p[P_SLEN];
     t->p[P_SLEN] = undo.len;
     undo.len = len;
+    if (undo.fx_on)
+        fx_swap(t);
     undo.undone = (uint8_t)!redo;
     fm1_irq_on();
     sync_reload = 1;

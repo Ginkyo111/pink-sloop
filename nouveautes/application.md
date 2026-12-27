@@ -1,3 +1,1 @@
-- Studio : changer de son garde les effets de la piste
-- Le simulateur suit le nouveau firmware : dans la grille des drums, KNOB 1 choisit le pas, KNOB 2 le son, et EDIT pose ou efface le coup
-- La leçon de batterie est à jour avec ces nouvelles commandes
+- Le simulateur suit le nouveau firmware : REC maintenu efface les notes et les effets de la piste

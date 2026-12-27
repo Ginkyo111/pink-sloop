@@ -253,7 +253,7 @@ Other controls:
 | --- | --- |
 | **PLAY** | start / stop all four tracks (works inside any layer) |
 | **REC** | playing: record now / stop · stopped: arm (the first note starts) · free take: close the loop |
-| hold **REC** | clear the selected track (a ring fills: keep holding ~2 s; let go before and nothing happens) |
+| hold **REC** | clear the selected track, its notes and its effects (a ring fills: keep holding ~2 s; let go before and nothing happens) |
 | **SAVE** | on TRACKS: the SONG screen · elsewhere: the SAVE pages |
 | **EDIT + OCT− / OCT+** | undo / redo |
 | **ALGORITHM** | select the track (on every page) |
@@ -361,7 +361,7 @@ Changing a sound (PRESETS, a user preset) never changes the key, the chord mode,
 ## Undo, clear, save, autosave
 
 - **Undo / redo:** hold EDIT, press OCT− / OCT+. One level: the last recording pass, erase, clear, step or pattern edit; redo takes it back again.
-- **Clear a track:** hold REC. After 0.7 s the press is cancelled and a ring fills; keep holding ~1.3 s more and the selected track is cleared (*TRACK 2 CLEARED*). Let go before: nothing. Undo brings it back.
+- **Clear a track:** hold REC. After 0.7 s the press is cancelled and a ring fills; keep holding ~1.3 s more and the selected track is cleared (*TRACK 2 CLEARED*): its notes, and its effects off (DIST, CHOR, DLY, REV, SLICER, FILTER, INSERT; on the drums also the REV and DLY of GLO → DRUMS). The sound, LEVEL and PAN stay. Let go before: nothing. Undo brings it back.
 - **Save:** SAVE + keys 5–8 save the loop into section / project A–D (= SLOT 1–4); SAVE → PROJECT has SLOT, LOAD, SAVE too.
 - **Autosave:** when the transport is stopped and you have not touched anything for 2.5 s (at most every 20 s), the working project is kept in flash; at power-on SLOOP comes back exactly as you left it.
 - **New project:** SAVE → TOOLS → NEW (turn to GO): the four tracks back to their power-on sounds, empty patterns (undoable).

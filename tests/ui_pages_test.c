@@ -564,18 +564,29 @@ int main(int argc, char **argv)
     ui.force = 1; frame(); ppm("live-rec-ready");
     tap(B_REC); check(rec_wait == 0, "REC again: cancelled");
     trk[0].step[3].n = 1, trk[0].step[3].note[0] = 60, trk[0].step[3].time = ST_NOTE;
+    trk[0].p[P_REV] = 90, trk[0].p[P_ITYPE] = 2, trk[0].p[P_SLCR] = 1, trk[0].p[P_TFLT] = -20, trk[0].p[P_CHORD] = 1;
+    i = (uint32_t)trk[0].p[P_LEVEL];
     press(B_REC); frames(50);                         /* 0.8 s: the ring */
     check(ui.hold_kind == 1u && rec_wait == 0, "REC held: the press undone, the clear ring");
     ppm("hold-clear");
     frames(90);                                       /* to the end */
     check(!trk[0].step[3].n && ui.hold_kind == 0, "REC held to the end: track 1 cleared");
+    check(!trk[0].p[P_REV] && !trk[0].p[P_ITYPE] && !trk[0].p[P_SLCR] && !trk[0].p[P_TFLT] && trk[0].p[P_CHORD] == 1 && trk[0].p[P_LEVEL] == (int16_t)i, "REC held: its effects off, the rest kept");
     release(B_REC);
     press(B_EDIT); frames(10);
     edges_btn |= BT(B_OCTDN); fm1_in.buttons |= BT(B_OCTDN); frame(); fm1_in.buttons &= ~BT(B_OCTDN); frame();
     release(B_EDIT);
     check(trk[0].step[3].n == 1, "EDIT + OCT-: the cleared track back");
+    check(trk[0].p[P_REV] == 90 && trk[0].p[P_ITYPE] == 2 && trk[0].p[P_SLCR] == 1 && trk[0].p[P_TFLT] == -20, "EDIT + OCT-: its effects back");
+    trk[0].p[P_REV] = trk[0].p[P_ITYPE] = trk[0].p[P_SLCR] = trk[0].p[P_TFLT] = trk[0].p[P_CHORD] = 0;
     press(B_REC); frames(60); release(B_REC);         /* let go before the end: nothing */
     check(trk[0].step[3].n == 1 && !rec_wait, "REC let go before the end: nothing cleared");
+    song.sel = TRK_DRUM; song.g[G_DRREV] = 50, song.g[G_DRDLY] = 40; frame();
+    press(B_REC); frames(150); release(B_REC);
+    check(!song.g[G_DRREV] && !song.g[G_DRDLY], "REC held on the drums: REV and DLY off");
+    undo_swap(0);
+    check(song.g[G_DRREV] == 50 && song.g[G_DRDLY] == 40, "undo: the drums' REV and DLY back");
+    song.g[G_DRREV] = 16, song.g[G_DRDLY] = 0; song.sel = 0; frame();
 
     /* ---- SAVE: tap = the song page; held = the SONG layer (live sections, SONG REC) */
     go_home(); frame();

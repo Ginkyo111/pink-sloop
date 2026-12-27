@@ -451,6 +451,8 @@ static struct {
     uint32_t sess;
     step_t st[NSTEP];
     int8_t micro[NSTEP];                                 /* (2.7) the nudges too (REC QUANT OFF writes them) */
+    uint8_t fx_on;                                       /* REC held to the end: the track's effects went too, */
+    int16_t fx[P_IMIX + 1];                              /* .. as they were (by parameter; fx_swap) */
 } undo;
 static uint32_t undo_sess = 1;           /* UI sessions (seq.c: recording passes use the track's pass) */
 UI_SMALL static void undo_mark(const track_t *t, uint32_t sess)
@@ -464,7 +466,7 @@ UI_SMALL static void undo_mark(const track_t *t, uint32_t sess)
     undo.trk = (uint8_t)i;
     undo.sess = sess;
     undo.valid = 1;
-    undo.undone = 0;
+    undo.undone = undo.fx_on = 0;
 }
 #define UNDO_REC(t) (((t)->pass << 2) | 1u)      /* a recording pass of track t */
 static uint32_t undo_erase_sess;

@@ -1092,7 +1092,7 @@ UI_SMALL static void hold_screen_draw(void)
     cv_blit(0, 20);
     cv_begin(240, 60, C_BLACK);
     if (ui.hold_kind == 1u) {
-        str_cpy(b, "track 1", sizeof b);
+        str_cpy(b, "track 1 + fx", sizeof b);
         b[6] = (char)('1' + ui.hold_trk);
     } else {
         str_cpy(b, "section A", sizeof b);
