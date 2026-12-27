@@ -32,7 +32,13 @@ jobs:
           gh release download "build-$B" -p pink-sloop.fwsc -D /tmp && ls -l /tmp/pink-sloop.fwsc
       - run: python3 prepare.py ${{ github.run_number }} /tmp/pink-sloop.fwsc
       - run: npx cap sync android
-      - run: for i in 1 2 3; do ./gradlew --no-daemon assembleDebug && exit 0; sleep 60; done; exit 1      # (the tools' site may ask to wait)
+      - uses: actions/cache@v4                          # (the libraries: not asked for again each time)
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-libs-1
+      - run: for i in 1 2 3 4 5 6; do ./gradlew --no-daemon assembleDebug && exit 0; sleep 75; done; exit 1      # (the tools' site may ask to wait)
         working-directory: simulator/android/android
       - name: Check, name it
         env:
