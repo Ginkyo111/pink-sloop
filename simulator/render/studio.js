@@ -10,7 +10,7 @@ const cmdErr=e=>say("Ça n'a pas marché : "+(e.message||e)+'.');
 /* a note heard now, on the track selected */
 function ping(n){const m=(a,b,c)=>{if(!toFm([a,b,c])&&x&&!live&&!grey){sound();voiced=performance.now();x.sim_midi(a,b,c)}};m(0x9F,n,96);setTimeout(()=>m(0x8F,n,0),260)}
 async function studio(tab){if(helping)help(false);endLesson();if(page)show(page);if(!x)return;if(!real()&&grey)return say(solo?'':'La FM-1 ne répond pas encore');
-  if(!real()){past();sound()}st.hidden=false;document.documentElement.classList.add('stu');if(full)full=false;docks();S={lvn:0,tab:tab||mem('fm1-studio')||'motif',tr:0,pg:0,top:[30,30,30,0],put:[0,0,0,1],lvl:0,rat:0,len:[16,16,16,16],div:[2,2,2,2],steps:[[],[],[],[]],back:[],dirty:new Set(),L:null,real:real(),names:['','','',''],eng:[0,0,0,0],pre:[0,0,0,0]};
+  if(!real()){past();sound()}st.hidden=false;document.documentElement.classList.add('stu');S={lvn:0,tab:tab||mem('fm1-studio')||'motif',tr:0,pg:0,top:[30,30,30,0],put:[0,0,0,1],lvl:0,rat:0,len:[16,16,16,16],div:[2,2,2,2],steps:[[],[],[],[]],back:[],dirty:new Set(),L:null,real:real(),names:['','','',''],eng:[0,0,0,0],pre:[0,0,0,0]};
   try{await meet();await tabTo(S.tab)}catch(e){if(S){cmdErr(e);}}
   resolo();clearInterval(pollN);pollN=setInterval(poll,90)}
 function studioOff(){if(st.hidden)return;stopMic();clearInterval(pollN);S=null;resolo();st.hidden=true;document.documentElement.classList.remove('stu');fit();norOut(true)}
@@ -260,4 +260,4 @@ $('renew').onclick=()=>{const b=$('renew'),t='Remettre le simulateur à neuf';if
   const S3=seg(['Proposer','Ouvrir','Rien'],Math.max(0,V.indexOf(how())),i=>mem2('fm1-stu',V[i]));S3.id='bi-s';if($('bi-s'))$('bi-s').replaceWith(S3);
   $('bi-c').onclick=()=>{S3.children[1].click();shut();studio()};
   const b=window.back;window.back=()=>{if(!box.hidden){shut();return true}return b()}}
-setTimeout(()=>{up1=true;docks()});tempoGo();try{document.fonts.load('16px "Pink Sloop"').then(()=>S&&grid())}catch(e){}
+tempoGo();try{document.fonts.load('16px "Pink Sloop"').then(()=>S&&grid())}catch(e){}

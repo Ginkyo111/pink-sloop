@@ -1,7 +1,7 @@
+- Mode scène supprimé. En portrait, l'application démarre avec la vraie FM-1
 - Créer un morceau (Ma musique, Morceaux) : 73 styles, de la house au flamenco. Choisis l'ambiance, l'énergie, le tempo, la tonalité et les sons, puis refais seulement la batterie, la basse, les accords ou la mélodie. À garder, ouvrir dans le studio ou mettre sur la FM-1
 - Studio refait comme les écrans de Pink Sloop : police dessinée, couleurs des pistes, courbes ENV et LFO, faders, SONG et 16 effets PUNCH
 - Quand tu branches la FM-1, l'application propose d'ouvrir le studio, ou l'ouvre toute seule (Réglages)
 - Menus rangés en six pages : Machine, Studio, Jouer, Ma musique, Ma FM-1, Réglages
-- Toute l'application s'affiche aussi en portrait
 - Bien moins de batterie quand rien ne joue, et l'écran du téléphone peut s'éteindre
 - Écouter un morceau de la liste ne remplace plus celui que tu avais dans le simulateur

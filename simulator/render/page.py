@@ -108,7 +108,7 @@ const small=document.createElement('canvas');small.width=small.height=240;const 
 ctx.imageSmoothingEnabled=false;
 function draw(){const q=new Uint32Array(x.memory.buffer,x.sim_rgba(),57600);
   for(let i=0;i<57600;i++){const c=q[i];spx[i]=LCD[(c&0xF8)<<8|(c>>5&0x7E0)|(c>>19&31)]}
-  sc.putImageData(sim,0,0);const w=Z.k>1.4?960:480,c=ctx.canvas;if(c.width!==w){c.width=c.height=w;ctx.imageSmoothingEnabled=false}ctx.drawImage(small,0,0,w,w);if(big&&!sce.hidden)big.drawImage(small,0,0,480,480)}'''+s[j0:]
+  sc.putImageData(sim,0,0);const w=Z.k>1.4?960:480,c=ctx.canvas;if(c.width!==w){c.width=c.height=w;ctx.imageSmoothingEnabled=false}ctx.drawImage(small,0,0,w,w);}'''+s[j0:]
 o="$('dev').style.transform='translate(-50%,-50%) '+(rot?'rotate(90deg) ':'')+'scale('+s+')'}";assert o in s
 s=s.replace(o,'''Z.s=s;look()}
 function look(){document.documentElement.classList.toggle('zoomed',Z.k>1.02);const k=Z.k,w=(rot?546:884)*Z.s*k,h=(rot?884:546)*Z.s*k,lim=(v,m,W,b)=>{const q=Math.max(0,(m-W)/2+(k>1?b/3:0));return Math.min(q,Math.max(-q,v))};
@@ -204,7 +204,7 @@ document.addEventListener('visibilitychange',()=>{if(ac&&!rst)document.hidden?ac
 for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,fit);
 try{const c=+localStorage.getItem('fm1-couleur');if(c>0&&c<8)finish(c,true)}catch(e){}
 '''+s[j:]
-s=s.replace("function fit(){const W=","function fit(){{const c=document.documentElement.classList;c.toggle('wide',innerWidth>innerHeight);c.toggle('slim',innerWidth>innerHeight&&innerWidth<innerHeight*1.95);if(up1)docks()}const W=",1)
+s=s.replace("function fit(){const W=","function fit(){{const c=document.documentElement.classList;c.toggle('wide',innerWidth>innerHeight);c.toggle('slim',innerWidth>innerHeight&&innerWidth<innerHeight*1.95)}const W=",1)
 s=s.replace("$('snd').onclick=sound;\n",'');assert "'snd'" not in s
 O='../../web/'
 js=lambda n:re.sub(r'^export ','',open(O+n).read(),flags=re.M)
@@ -248,9 +248,9 @@ one("addEventListener('visibilitychange',()=>{if(ac&&!rst)document.hidden?ac.sus
 one("node.connect(ac.destination);ac.resume();","node.connect(ac.destination);live||grey?ac.suspend():ac.resume();")
 one("let first=!APP;","let away=()=>false,first=!APP;                          /* (away: the app keeps the music going in the background) */")
 one("if(grey||live&&!far)return;","if(hook&&hook(set.i))return;if(grey||live&&!far)return;")
-one("let far=null,farKnob=null;","let hook=null,up1=false;const turns={};                          /* (play.js: what a touch does instead) */\nlet far=null,farKnob=null;")
+one("let far=null,farKnob=null;","let hook=null;const turns={};                          /* (play.js: what a touch does instead) */\nlet far=null,farKnob=null;")
 one("  hit.addEventListener('pointerdown',e=>{e.preventDefault();hit.setPointer","  turns[enc]=turn;\n  hit.addEventListener('pointerdown',e=>{e.preventDefault();if(helping){hook('k'+enc);return}hit.setPointer")
-one("l.lit.style.opacity=d+(n-d)*dk}","const o=tint(i,v,d+(n-d)*dk);l.lit.style.opacity=o;if(pads[i])pads[i].style.opacity=o}")
+one("l.lit.style.opacity=d+(n-d)*dk}","const o=tint(i,v,d+(n-d)*dk);l.lit.style.opacity=o;}")
 one("if(ac){if(!rst&&!live","if(ac){if((!rst||solo)&&!live")
 one("say=t=>{const m=$('msg');","say=t=>{log1(t);const m=$('msg');")
 one('rot=H>W;','rot=false;')

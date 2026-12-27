@@ -1,4 +1,4 @@
-/* ------ the page to play: the scene, a scale, a MIDI keyboard, what each button does, a first rhythm; and songs to try ------ */
+/* ------ the page to play: a scale, a MIDI keyboard, what each button does, a first rhythm; and songs to try ------ */
 const mem=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null};
 let solo=false,resolo=()=>{};                           /* solo: the simulator has the sound though the FM-1 is there (app.js) */
 function alone(v){if(solo===v)return;solo=v;resolo();if(v&&ac&&ac.state!=='running')ac.resume()}
@@ -24,7 +24,6 @@ $('ga-s').append(new Option('Aucune',''),...SCALES.map((s,i)=>new Option(s[0],i)
 let helping=false;
 hook=i=>{if(helping){explain(i);return true}return typeof i==='number'&&i>13&&shut&&!inScale(i-14+5)};
 
-const sce=$('scene'),pads=[],spin={};let big=null;
 /* the box above the machine, for the help and the lesson; the controls it speaks of are circled */
 const tip=$('tip'),rings=[];
 function box1(t,s,a,b){if(!t){tip.hidden=true;document.documentElement.classList.remove('tp');ring([]);fit();return}
@@ -32,7 +31,7 @@ function box1(t,s,a,b){if(!t){tip.hidden=true;document.documentElement.classList
   if(tip.hidden){tip.hidden=false;document.documentElement.classList.add('tp');fit()}}
 /* i: 0..13 the buttons, 14..40 the keys, 'k-1'..'k6' the knobs */
 const spot=i=>typeof i==='string'?[...KX[i.slice(1)],68,68]:hits[i];
-function ring(l){const s=l.join();if(ring.s===s)return;ring.s=s;sce.querySelectorAll('.rg').forEach(e=>e.classList.remove('rg'));for(const i of l){const e=typeof i==='string'?sce.querySelector('.dial2[data-k="'+i.slice(1)+'"]'):pads[i]&&pads[i].parentNode;if(e)e.classList.add('rg')}rings.splice(0).forEach(e=>e.remove());for(const i of l){const [x,y,w,h]=spot(i),e=box('ring',x-3,y-3,w+6,h+6);e.style.borderRadius=typeof i==='string'?'50%':i>13?'24px':'11px';rings.push(e)}}
+function ring(l){const s=l.join();if(ring.s===s)return;ring.s=s;rings.splice(0).forEach(e=>e.remove());for(const i of l){const [x,y,w,h]=spot(i),e=box('ring',x-3,y-3,w+6,h+6);e.style.borderRadius=typeof i==='string'?'50%':i>13?'24px':'11px';rings.push(e)}}
 const KX={'-1':[61,67],0:[152.5,67],2:[61,157],1:[152.5,157],3:[474,67],4:[570,67],5:[667,67],6:[763,67]};
 const WHAT={0:['FX','Les effets. Un appui ouvre leurs pages. Maintenu avec une touche : un effet en direct, comme une boucle, un filtre ou un arrêt de bande.'],1:['SEL','La tonalité et les accords. Maintenu avec une touche : la tonalité du morceau. Avec KNOB 1 : un accord par touche.'],
   2:['ENV',"L'enveloppe : comment le son commence, dure et s'éteint."],3:['LFO','Le mouvement : il fait bouger le son tout seul, en rythme ou librement.'],4:['EDIT','Les réglages du son choisi. Maintenu avec OCT- : annuler. Avec une touche : effacer cette note ou ce son.'],
@@ -89,42 +88,13 @@ function follow(){const l=LESSON[les];if(!l||!pressing())return;
   else{ring(l.ring());box1(les+1+'/'+LESSON.length+'. '+l.t,l.s,null,['Arrêter',endLesson])}}
 const lesRows=()=>$('le-s').replaceChildren(...LESSONS.map((q,n)=>{const b=document.createElement('button');b.className='alt les'+((mem('fm1-lecons')||'').includes(n)?' done':'');b.textContent=q.n;b.onclick=()=>lesson(n);return b}));lesRows();
 
-/* the scene: nothing but the screen and big controls; left by holding the lock */
-
-function scene(dock){
-  if(!big){big=$('sc-c').getContext('2d');const g=$('sc-g'),k=$('sc-k'),d=$('sc-d'),a=$('sc-a');
-    const pad=(i,p,t)=>{const e=document.createElement('div'),l=document.createElement('i');e.className='pad';e.dataset.i=i;e.append(l);if(t){const s=document.createElement('b');s.textContent=t;s.translate=false;e.append(s)}p.append(e);pads[i]=l;return e};
-    ['FX','SEL','ENV','LFO','EDIT','GLO','HOME','SAVE','ARP','SEQ','PLAY','REC'].forEach((n,i)=>pad(i,g,n));
-    /* where they are on the machine: MASTER, SELECT, PRESETS, ALGORITHM and the octaves left of the screen, the four KNOBs and the buttons right of it */
-    [['MASTER',-1],['SELECT',0],['PRESETS',2],['ALGORITHM',1],['KNOB 1',3],['KNOB 2',4],['KNOB 3',5],['KNOB 4',6]].forEach(([n,e])=>{const q=document.createElement('div'),b=document.createElement('b'),o=document.createElement('i');q.className='dial2';q.dataset.k=e;b.textContent=n;b.translate=false;q.append(o,b);(e<3?a:d).append(q);spin[e]=[o,0]});
-    pad(12,a,'OCT-');pad(13,a,'OCT+');
-    let w=0,b=0;const W=WX,B=BX,lo=68,hi=839;for(let n=0;n<27;n++){const black=(0x54A>>((n+5)%12))&1,x=black?B[b++]:W[w++],e=pad(14+n,k),W2=black?w-1:w-1,q=W2%8;e.classList.add(black?'bk':'wh');if(W2>7)e.classList.add('up1');e.style.setProperty('--x',(x-3-lo)/(hi-lo)*100+'%');e.style.setProperty('--x2',(black?Math.min(89.500,(q+1)*12.500-5.250):q*12.500+.300)+'%')}
-    touchy()}
-  if(dock)return;if(page)show(page);if(grey&&$('go'))$('go').click();full=true;docks()}
-/* in portrait the big controls are the machine: under the page's own bar, or alone (full) with their lock */
-let full=false;const docks=()=>{const up=!document.documentElement.classList.contains('wide'),on=up&&!page&&st.hidden,h=document.documentElement;if(on&&!big)scene(true);sce.hidden=!(full||on);sce.classList.toggle('dock',!full);h.classList.toggle('sc',full);h.classList.toggle('dk',on&&!full);sce.classList.toggle('grey',grey&&!full);
-  if(!sce.hidden){leds.forEach(lamp);if(big&&(x||live))draw()}};
-/* a pad held or let go, on the simulator or the real FM-1 */
-function press(i,d){if(d&&hook&&hook(i))return false;if(d&&grey)return false;const [,,,,cap,set]=hits[i];cap.style.opacity=d?1:0;if(pads[i])pads[i].parentNode.classList.toggle('in',!!d);live?far(i,d):set(d);return true}
-function touchy(){const on=new Map(),off=id=>{const o=on.get(id);if(!o)return;on.delete(id);if(o.i!==undefined&&o.i>=0)press(o.i,0)};
-  sce.addEventListener('pointerdown',e=>{const p=e.target.closest('.pad'),k=e.target.closest('.dial2');if(p||k)e.preventDefault();
-    if(p){const i=+p.dataset.i;on.set(e.pointerId,{i:press(i,1)?i:-1,key:i>13});if(p.hasPointerCapture&&p.hasPointerCapture(e.pointerId))p.releasePointerCapture(e.pointerId)}
-    else if(k&&helping)explain('k'+k.dataset.k);else if(k)on.set(e.pointerId,{k:+k.dataset.k,x:e.clientX,y:e.clientY,a:0})});
-  sce.addEventListener('pointermove',e=>{const o=on.get(e.pointerId);if(!o)return;
-    if(o.k!==undefined){o.a+=e.clientX-o.x-(e.clientY-o.y);o.x=e.clientX;o.y=e.clientY;while(Math.abs(o.a)>=14){const d=Math.sign(o.a);o.a-=14*d;turns[o.k](d);const s=spin[o.k];s[1]+=18*d;s[0].style.transform='rotate('+s[1]+'deg)'}return}
-    if(!o.key)return;const t=document.elementFromPoint(e.clientX,e.clientY),p=t&&t.closest('.pad'),i=p?+p.dataset.i:-1;if(i<14||i===o.i)return;if(o.i>=0)press(o.i,0);o.i=press(i,1)?i:-1});
-  for(const v of['pointerup','pointercancel'])addEventListener(v,e=>off(e.pointerId));
-  const L=$('sc-l');let t=0;const stop=()=>{if(t){clearTimeout(t);t=0;L.classList.remove('go1');say('Maintiens le cadenas pour sortir')}};
-  L.onpointerdown=e=>{e.stopPropagation();L.classList.add('go1');t=setTimeout(()=>{t=0;L.classList.remove('go1');[...on.keys()].forEach(off);full=false;docks();fit()},900)};
-  L.onpointerup=L.onpointerleave=L.onpointercancel=stop;L.oncontextmenu=e=>e.preventDefault()}
-$('sc-b').onclick=()=>scene();
-{const b=window.back;window.back=()=>{if(full){say('Maintiens le cadenas pour sortir');return true}if(helping){help(false);return true}if(les>=0){endLesson();return true}return b()}}
+{const b=window.back;window.back=()=>{if(helping){help(false);return true}if(les>=0){endLesson();return true}return b()}}
 
 /* a MIDI keyboard: its notes go to the FM-1 if it is there (channel 16: the track chosen on it), else to the simulator */
 let toFm=()=>false,heard=0;const down1=new Set();
 function midiIn(st,a,b){const k=st&0xF0;if(k<0x80||k>0xE0||k===0xA0||k===0xD0||k===0xC0)return;const on=k===0x90&&b>0,note=k===0x90||k===0x80;
   if(note){if(on){if(shut&&!inScale(a))return;down1.add(a)}else if(!down1.delete(a))return;
-    if(on&&!heard){heard=1;kbSay()}const i=14+a-53;if(i>13&&i<41){hits[i][4].style.opacity=on?1:0;if(pads[i])pads[i].parentNode.classList.toggle('in',on)}}
+    if(on&&!heard){heard=1;kbSay()}const i=14+a-53;if(i>13&&i<41){hits[i][4].style.opacity=on?1:0;}}
   if(!toFm([k|15,a,b])&&x&&!live&&!grey){if(on){voiced=performance.now();if(!ac||ac.state!=='running')sound()}x.sim_midi(k|15,a,b)}}
 let kb=null,kbs=new Map(),kbAcc=null;                  /* kb: the Bluetooth one's name; kbs: those the phone gives by USB */
 const kbNames=()=>[...(kb?[kb]:[]),...[...kbs.values()].map(q=>q.name)];
