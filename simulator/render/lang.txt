@@ -434,22 +434,6 @@ Vitesse | Speed | Velocidad | Velocidade | Tempo | Velocità | Скорость 
 2 mesures | 2 bars | 2 compases | 2 compassos | 2 Takte | 2 battute | 2 такта | مازورتان | 2 小节 | 2 小節
 Quatre notes au plus par pas | Four notes at most per step | Cuatro notas como máximo por paso | No máximo quatro notas por passo | Höchstens vier Noten pro Schritt | Al massimo quattro note per passo | Не больше четырёх нот на шаг | أربع نغمات كحد أقصى لكل خطوة | 每步最多四个音 | 1ステップ最大4音です
 Je lis les quatre pistes… | Reading the four tracks… | Leo las cuatro pistas… | Lendo as quatro pistas… | Ich lese die vier Spuren… | Leggo le quattro tracce… | Читаю четыре дорожки… | أقرأ المسارات الأربعة… | 正在读取四个音轨… | 4つのトラックを読み込み中…
-Grosse caisse | Kick | Bombo | Bumbo | Bassdrum | Cassa | Бочка | الطبل الكبير | 底鼓 | キック
-Grosse caisse 2 | Kick 2 | Bombo 2 | Bumbo 2 | Bassdrum 2 | Cassa 2 | Бочка 2 | الطبل الكبير 2 | 底鼓 2 | キック 2
-Caisse claire | Snare | Caja | Caixa | Snare | Rullante | Малый | سنير | 军鼓 | スネア
-Caisse claire 2 | Snare 2 | Caja 2 | Caixa 2 | Snare 2 | Rullante 2 | Малый 2 | سنير 2 | 军鼓 2 | スネア 2
-Claquement | Clap | Palmada | Palma | Clap | Clap | Хлопок | تصفيق | 拍手 | クラップ
-Charleston | Hi-hat | Charles | Chimbal | Hi-Hat | Charleston | Хэт | هاي هات | 踩镲 | ハイハット
-Charleston ouvert | Open hat | Charles abierto | Chimbal aberto | Offene Hat | Charleston aperto | Откр. хэт | هاي هات مفتوح | 开镲 | オープンハット
-Charleston pied | Pedal hat | Charles pedal | Chimbal pedal | Pedal-Hat | Charleston piede | Педаль | هاي هات بالقدم | 踏镲 | ペダルハット
-Bord de caisse | Rim | Aro | Aro | Rim | Bordo | Обод | الحافة | 鼓边 | リム
-Tom grave | Low tom | Tom grave | Tom grave | Tiefes Tom | Tom basso | Низкий том | توم منخفض | 低音嗵鼓 | ロータム
-Tom aigu | High tom | Tom agudo | Tom agudo | Hohes Tom | Tom alto | Высокий том | توم عالٍ | 高音嗵鼓 | ハイタム
-Crash | Crash | Crash | Crash | Crash | Crash | Крэш | كراش | 碎音镲 | クラッシュ
-Ride | Ride | Ride | Ride | Ride | Ride | Райд | رايد | 叮叮镲 | ライド
-Shaker | Shaker | Shaker | Shaker | Shaker | Shaker | Шейкер | شيكر | 沙锤 | シェイカー
-Conga | Conga | Conga | Conga | Conga | Conga | Конга | كونغا | 康加鼓 | コンガ
-Cloche | Cowbell | Cencerro | Cowbell | Kuhglocke | Campanaccio | Ковбелл | جرس | 牛铃 | カウベル
 Moteur | Engine | Motor | Motor | Engine | Motore | Движок | المحرك | 引擎 | 音源
 Enveloppe | Envelope | Envolvente | Envelope | Hüllkurve | Inviluppo | Огибающая | المغلف | 包络 | エンベロープ
 Mouvement | Motion | Movimiento | Movimento | Bewegung | Movimento | Движение | الحركة | 调制 | 動き

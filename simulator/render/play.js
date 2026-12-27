@@ -91,11 +91,12 @@ const lesRows=()=>$('le-s').replaceChildren(...LESSONS.map((q,n)=>{const b=docum
 /* the scene: nothing but the screen and big controls; left by holding the lock */
 const sce=$('scene'),pads=[],spin={};let big=null;
 function scene(){
-  if(!big){big=$('sc-c').getContext('2d');const g=$('sc-g'),k=$('sc-k'),d=$('sc-d');
+  if(!big){big=$('sc-c').getContext('2d');const g=$('sc-g'),k=$('sc-k'),d=$('sc-d'),a=$('sc-a');
     const pad=(i,p,t)=>{const e=document.createElement('div'),l=document.createElement('i');e.className='pad';e.dataset.i=i;e.append(l);if(t){const s=document.createElement('b');s.textContent=t;s.translate=false;e.append(s)}p.append(e);pads[i]=l;return e};
     ['FX','SEL','ENV','LFO','EDIT','GLO','HOME','SAVE','ARP','SEQ','PLAY','REC'].forEach((n,i)=>pad(i,g,n));
-    [['SELECT',0],['PRESETS',2],['TRACK',1],['1',3],['2',4],['3',5],['4',6]].forEach(([n,e])=>{const q=document.createElement('div'),b=document.createElement('b'),o=document.createElement('i');q.className='dial2';q.dataset.k=e;b.textContent=n;q.append(o,b);d.append(q);spin[e]=[o,0]});
-    pad(12,d,'OCT-');pad(13,d,'OCT+');
+    /* where they are on the machine: MASTER, SELECT, PRESETS, ALGORITHM and the octaves left of the screen, the four KNOBs and the buttons right of it */
+    [['MASTER',-1],['SELECT',0],['PRESETS',2],['ALGORITHM',1],['KNOB 1',3],['KNOB 2',4],['KNOB 3',5],['KNOB 4',6]].forEach(([n,e])=>{const q=document.createElement('div'),b=document.createElement('b'),o=document.createElement('i');q.className='dial2';q.dataset.k=e;b.textContent=n;b.translate=false;q.append(o,b);(e<3?a:d).append(q);spin[e]=[o,0]});
+    pad(12,a,'OCT-');pad(13,a,'OCT+');
     let w=0,b=0;const W=WX,B=BX,lo=68,hi=839;for(let n=0;n<27;n++){const black=(0x54A>>((n+5)%12))&1,x=black?B[b++]:W[w++],e=pad(14+n,k);e.classList.add(black?'bk':'wh');e.style.left=(x-3-lo)/(hi-lo)*100+'%'}
     touchy()}
   if(page)show(page);if(grey&&$('go'))$('go').click();sce.hidden=false;document.documentElement.classList.add('sc');leds.forEach(lamp);

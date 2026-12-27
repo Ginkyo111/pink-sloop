@@ -1,3 +1,5 @@
+- Mode scène : tout est placé comme sur la vraie FM-1, avec MASTER en plus
+- Studio : les sons de batterie gardent leurs noms anglais, comme sur l'écran de la FM-1
 - Son sur le téléphone : la FM-1 se tait par défaut, donc plus de décalage entre les deux. « Les deux » les fait jouer ensemble comme avant (page Son, « Qui joue ? »)
 - La molette MASTER de la FM-1 règle aussi le volume du téléphone
 - La page Son affiche le retard mesuré
