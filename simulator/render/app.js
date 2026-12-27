@@ -32,17 +32,21 @@ const son=(m,o={})=>window.Capacitor.nativePromise('Son',m,o),pref=(k,v)=>{try{i
 let sonOk=false,sonRun=0;
 const SONS={absente:"Je ne trouve pas le son de la FM-1. Vérifie qu'elle est allumée et que le câble transmet les données.",refuse:"Accès à l'entrée audio refusé. Autorise le micro pour Pink Sloop dans les réglages d'Android : c'est par là que passe le son USB.",
   occupee:"Le téléphone ne donne pas le son de la FM-1. Ferme les autres applications audio, puis réessaie.",sortie:"La sortie du téléphone s'est coupée. Redémarre.",debranchee:'La FM-1 a été débranchée.'};
+/* the phone's sound comes a little after the FM-1's own: by itself, unless both are wanted, the FM-1 is silent then */
+const both=()=>pref('fm1-deux')==='1';let mute1=false,told1=0;
+const ONE="La FM-1 joue sur le téléphone, son propre son est coupé (firmware 107 ou plus récent). Tu peux quitter cette page : le son continue.";
+const volOut=()=>son('volume',{v:mute1&&mir&&mir.vol>=0?(mir.vol/127)**2:1}).catch(()=>{});
 const TOO='La FM-1 joue aussi sur le téléphone, volume réglé automatiquement. Tu peux quitter cette page : le son continue.';
 const SHOW="Branche la FM-1 en USB, puis démarre : le son passe sur l'enceinte Bluetooth ou le casque du téléphone, sinon sur ses haut-parleurs.";
-function sonEnd(t){if(t)log1(t);sonRun++;rst=null;away2=false;late=0;setTimeout(refresh);try{mirOn()}catch(e){}$('t-son').classList.remove('on');$('rb').textContent='Démarrer';$('rb').classList.remove('stop');$('lvi').style.transform='scaleX(0)';$('rt').textContent=t||SHOW;if(!document.hidden)sound()}
+function sonEnd(t){if(t)log1(t);sonRun++;rst=null;away2=mute1=false;late=0;setTimeout(refresh);try{mirOn()}catch(e){}$('t-son').classList.remove('on');$('rb').textContent='Démarrer';$('rb').classList.remove('stop');$('lvi').style.transform='scaleX(0)';$('rt').textContent=t||SHOW;if(!document.hidden)sound()}
 async function sonStart(auto){
   if(rbusy||flashing)return;rbusy=true;const g=++sonRun;$('rt').textContent=LOOK;
   try{await son('start',{out:$('rs').value});pref('fm1-non','0');rst={getTracks:()=>[]};if(ac&&ac.state==='running')await ac.suspend();
-    $('t-son').classList.add('on');$('rb').textContent='Arrêter';$('rb').classList.add('stop');$('rt').textContent=TOO;let told=!auto,born=Date.now();
+    $('t-son').classList.add('on');$('rb').textContent='Arrêter';$('rb').classList.add('stop');$('rt').textContent=both()?TOO:ONE;told1=null;let told=!auto,born=Date.now();
     let pk=0,far=null,n=0;(async function m(){let s;try{s=await son('state')}catch(e){s={on:false,why:'erreur'}}if(g!==sonRun)return;
       if(s.on&&!told&&s.far!==undefined){told=true;say(s.far?"Son de la FM-1 sur l'enceinte ou le casque":'Son de la FM-1 sur le téléphone')}
       if(s.on&&s.far&&far===false&&Date.now()-born>3000&&$('rs').value==='auto'){sonStart(true);return}      /* a speaker has come: begun again, at its own pace */
-      if(s.on&&s.far!==undefined&&(s.far!==far||s.far&&!(++n%20))){if(s.far!==far||s.far&&s.late)$('rt').textContent=s.far?"La FM-1 joue sur l'enceinte ou le casque. Son propre son est coupé (firmware 107 ou plus récent)."+(s.late?' Retard : environ '+s.late+' ms.':''):TOO;far=away2=s.far;late=s.far&&s.late||0;quiet(far);mirOn();refresh()}
+      if(s.on&&s.far!==undefined&&(s.far!==far||told1!==both()||!(++n%20))){told1=both();mute1=s.far||!both();late=s.late?s.late+(s.cap||0):0;$('rt').textContent=(s.far?"La FM-1 joue sur l'enceinte ou le casque. Son propre son est coupé (firmware 107 ou plus récent).":mute1?ONE:TOO)+(late?' Retard : environ '+late+' ms.':'');far=away2=s.far;quiet(mute1);mirOn();volOut();refresh()}
       if(s.rec!==undefined){if(!recOk){recOk=true;refresh()}taped(s.rec)}
       if(!s.on){sonEnd(SONS[s.why]||"Le son s'est arrêté.");return}
       pk=Math.max(s.peak,pk*.7);$('lvi').style.transform='scaleX('+Math.max(0,Math.min(1,1+20*Math.log10(pk+1e-6)/48))+')';setTimeout(m,$('rel').hidden?700:90)})()}
@@ -50,7 +54,7 @@ async function sonStart(auto){
   rbusy=false}
 /* by itself each time the FM-1 is plugged in (a refused permission is not asked again and again); stopped by hand: until the next time */
 function sonAuto(){if(!due||!sonOk||document.hidden||flashing||rst||was!=='connectée')return;due=false;if(pref('fm1-non')==='1'||!wantSon())return;$('rs').value='auto';sonStart(true)}
-async function sonStop(){quiet(false);away2=false;mirOn();son('stop').catch(()=>{});sonEnd()}
+async function sonStop(){quiet(false);away2=mute1=false;mirOn();son('stop').catch(()=>{});sonEnd()}
 /* the recorder: what the FM-1 plays, as it comes, in a WAV of the phone's Music */
 let taping=false;
 function taped(s){const on=s>=0;if(on===taping&&!on)return;taping=on;$('rec-b').textContent=on?'Arrêter ('+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+')':'Enregistrer';$('rec-b').classList.toggle('bad',on);$('t-part').lastElementChild.hidden=!on;$('t-part').lastElementChild.style.setProperty('--c','var(--bad)')}
@@ -130,6 +134,7 @@ seen.fm1=()=>{phone();look2(0)};seen.son=refresh;seen.part=()=>{refresh();takeRo
 $('f-look').onclick=()=>{say('Je cherche la FM-1…');phone();look2(0)};
 $('w-live').onclick=()=>eb.onclick();$('go').onclick=()=>{if(!eye)eb.onclick()};
 $('w-son').onclick=()=>{if(rst)sonStop();else sonStart()};
+$('dx').replaceWith(Object.assign(seg(['Téléphone seul','Les deux'],both()?1:0,i=>pref('fm1-deux',i?'1':'0')),{id:'dx'}));
 const opt=(id,k,d)=>{const on=()=>(pref(k)||d)==='1';sw(id,on());$(id).onclick=()=>{pref(k,on()?'0':'1');sw(id,on())};return on};
 const wantSon=opt('w-as','fm1-auto','1'),wantLive=opt('w-ad','fm1-direct','0');
 
@@ -290,7 +295,7 @@ let mir=null,old=false,blind=false,eye=false,away2=false;             /* eye: sh
 const eb=$('eye');
 eb.onclick=()=>{if(flashing)return;if(old){say('Mets la FM-1 à jour (firmware 107 ou plus) pour la voir en direct');return}eye=!eye;mirOn();panel()};
 /* what is asked of it: 1 all, 4 its knobs alone (its MASTER is the speaker's volume then), 0 nothing */
-const wish=()=>!port||flashing||solo||was!=='connectée'?0:eye&&!document.hidden?1:away2&&!blind?4:0;
+const wish=()=>!port||flashing||solo||was!=='connectée'?0:eye&&!document.hidden?1:mute1&&!blind?4:0;
 function mirOn(){
   const w=wish();if(mir?mir.w===w:!w||old)return;if(mir)mirOff(!w);if(!w||old)return;
   const d=new MirDec(),m=mir={w,d,i:port.i,last:Date.now(),asked:Date.now(),moved:0,all:0,led:[],down:[],knobs:null,vol:-1};d.want0=true;
@@ -313,7 +318,7 @@ function mirOff(bye){const m=mir;if(!m)return;mir=null;clearInterval(m.t);m.i.re
 function liveOn(m){live=m.d.px;$('dev').classList.add('live');panel();say(build>=119?'En direct : joue ici ou sur la FM-1':'FM-1 en direct');
   (function f(){if(mir!==m||!live)return;requestAnimationFrame(f);if(m.fresh){m.fresh=false;draw()}if(m.lit){m.lit=false;lights(i=>m.led[i]|0,m.lv)}})()}
 function state(m,s){
-  if(s[65]!==m.vol){m.vol=s[65];son('volume',{v:(m.vol/127)**2}).catch(()=>{});if(m.w===1)dials[-1](0,Math.round(m.vol/127*15)-8)}
+  if(s[65]!==m.vol){m.vol=s[65];volOut();if(m.w===1)dials[-1](0,Math.round(m.vol/127*15)-8)}
   if(m.w!==1)return;
   const btn=m.btn=s.slice(44,58),B=s[66]|s[67]<<7|s[68]<<14|s[69]<<21,K=s[70]|s[71]<<7|s[72]<<14|s[73]<<21;
   for(let i=0;i<41;i++){const id=i<14?btn[i]:i,[p,r]=AT[id]||[0,0],on=o=>s[o+p]>>r&1;m.led[i]=on(0)?2:on(11)?4:on(22)?on(33)?3:1:0;

@@ -1,6 +1,3 @@
-- L'interface s'écarte des coins arrondis de l'écran, toute seule ou avec le réglage « Bords de l'écran »
-- Le studio a son bouton dans la barre, et la page Partager réunit les enregistrements et la vidéo
-- Page FM-1 : « Vérifier que tout marche » essaie la connexion, les motifs, les sons, le direct, les touches et le son
-- Studio : barre des motifs plus simple, le reste derrière « Plus »
-- L'enregistrement lance lui-même le son de la FM-1
-- Le firmware s'ouvre depuis la page FM-1
+- Son sur le téléphone : la FM-1 se tait par défaut, donc plus de décalage entre les deux. « Les deux » les fait jouer ensemble comme avant (page Son, « Qui joue ? »)
+- La molette MASTER de la FM-1 règle aussi le volume du téléphone
+- La page Son affiche le retard mesuré

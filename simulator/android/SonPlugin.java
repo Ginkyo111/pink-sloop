@@ -46,6 +46,7 @@ public class SonPlugin extends Plugin {
         volatile float peak, gain = 1;
         volatile int waiting, target, dry, rate;
         volatile long in, out, dropped;
+        volatile int cap;                                    // ms from the FM-1's packet to here, as Android tells it
         volatile int late;                                   // ms from here to the ear, as Android tells it (0: not told)
         volatile boolean fast;
         volatile double step = 1;
@@ -191,7 +192,7 @@ public class SonPlugin extends Plugin {
         JSObject o = new JSObject();
         if (r == null) { call.resolve(o.put("on", false).put("why", "")); return; }
         o.put("on", r.on).put("why", r.why).put("peak", r.peak).put("ms", r.rate == 0 ? 0 : r.waiting * 1000 / r.rate).put("target", r.rate == 0 ? 0 : r.target * 1000 / r.rate)
-            .put("dry", r.dry).put("far", r.far).put("gain", r.gain).put("late", r.late).put("fast", r.fast).put("dropped", r.dropped).put("in", r.in).put("out", r.out).put("step", r.step).put("rate", r.rate)
+            .put("dry", r.dry).put("far", r.far).put("gain", r.gain).put("late", r.late).put("cap", r.cap).put("fast", r.fast).put("dropped", r.dropped).put("in", r.in).put("out", r.out).put("step", r.step).put("rate", r.rate)
             .put("rec", r.tape == null ? -1 : r.tape.frames / r.rate);
         r.peak = 0;
         call.resolve(o);
@@ -301,11 +302,13 @@ public class SonPlugin extends Plugin {
                 }
                 if (checks % 100 == 0 && play.getTimestamp(ts) && ts.framePosition > 0)
                     r.late = (int) Math.max(0, Math.min(2000, (written - ts.framePosition) * 1000 / rate - (System.nanoTime() - ts.nanoTime) / 1000000));
+                if (checks % 100 == 50 && Build.VERSION.SDK_INT >= 24 && rec.getTimestamp(ts, AudioTimestamp.TIMEBASE_MONOTONIC) == AudioRecord.SUCCESS && ts.framePosition > 0)
+                    r.cap = (int) Math.max(0, Math.min(500, (ts.framePosition - r.in) * 1000 / rate + (System.nanoTime() - ts.nanoTime) / 1000000));
                 float pk = r.peak;
                 for (int i = 0; i < 2 * n; i++) pk = Math.max(pk, Math.abs(in[i]) / 32768f);
                 r.peak = pk;
                 int k = g.run(in, n, out);
-                amp.volume = r.far ? volume : 1;
+                amp.volume = volume;
                 amp.run(out, k);
                 r.gain = amp.gain;
                 int done = play.write(out, 0, 2 * k);
