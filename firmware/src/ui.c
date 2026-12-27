@@ -57,7 +57,6 @@ static struct {
     uint8_t bank;                /* SEQ: 16-step bank (follows the cursor) */
     uint8_t cursor;              /* SEQ: step being edited (STEP page KNOB 1 moves it) */
     uint8_t entry_open;          /* SEQ: keys held since the first press of this entry */
-    uint8_t note_k;              /* (2.7.2) NOTES: the note of the cursor's chord (0..n-1) */
     uint8_t zoom;                /* (2.7.2) NOTES: the steps shown, NV_ZOOM[zoom] (PRESETS) */
     uint8_t sheet;               /* (2.7.2) NOTES / DRUMS grid: the sheet (OCT+ held) open: 1 + its row; 0 closed */
     uint8_t sheet_last;          /* (2.8.1) the sheet row last used (0..5): OCT+ reopens on it (quick MOVE) */
@@ -316,21 +315,18 @@ UI_SMALL static void cursor_set(int32_t c)
     ui.cursor = (uint8_t)((c % len + len) % len);
     ui.bank = (uint8_t)(ui.cursor / 16u);
     ui.entry_open = 0;
-    ui.note_k = 0;
 }
 
 UI_SMALL static void cursor_fix(void)                           /* LEN got shorter: onto the last step */
 {
     if (ui.cursor >= (uint32_t)TSEL->p[P_SLEN])
         cursor_set(TSEL->p[P_SLEN] - 1);
-    if (ui.note_k && ui.note_k >= TSEL->step[ui.cursor].n)
-        ui.note_k = (uint8_t)(TSEL->step[ui.cursor].n ? TSEL->step[ui.cursor].n - 1u : 0u);
 }
 
 /* ---- SLOOP 2.7.2: SEQ > NOTES, the synth tracks' note editor (after Melodee's NOTES page, keremimo, GPL-3.0: the
- * idea, not its code; SLOOP keeps its steps). The note under edit: step ui.cursor, note ui.note_k of its chord. KNOB 1
- * walks the notes (a chord's one by one) and the empty steps; a note's TIEs are its length, not stops. KNOB 2 its
- * pitch, KNOB 3 its length (note_set_len), KNOB 4 its FORCE, PRESETS the zoom; OCT+ held its sheet (SLIDE, NUDGE,
+ * idea, not its code; SLOOP keeps its steps). A free cursor: KNOB 1 its step (ui.cursor), KNOB 2 its row (last_note), over notes
+ * and empty places alike, moving none; EDIT puts a note there (a chord: up to 4 a step) or takes out the one there
+ * (note_at). KNOB 3 that note's length (note_set_len), KNOB 4 its FORCE, PRESETS the zoom; OCT+ held its sheet (SLIDE, NUDGE,
  * FILL, MOVE, COPY, DELETE). The drum grid (ui_studio.c) has the same sheet for a hit */
 static const uint8_t NV_ZOOM[4] = {8, 16, 32, 64};
 static const char *const FORCE_N[5] = {"GHOST", "SOFT", "NORM", "HARD", "ACC"};
@@ -338,25 +334,26 @@ static const uint8_t F_LVL[4] = {LV_GHOST, LV_SOFT, LV_NORM, LV_HARD};
 static const char *const SHEET_N[6] = {"SLIDE", "NUDGE", "FILL", "MOVE", "COPY", "DELETE"};
 static const char *const FILL_N[3] = {"NORMAL", "FILL", "NO FILL"};
 static const char *const DSHEET_N[6] = {"RATCHET", "NUDGE", "FILL", "MOVE", "COPY", "DELETE"};
-UI_SMALL static void note_walk(int32_t dir)
+/* the note under the cursor (its bar: its TIEs, where it goes on under others): which of the chord, -1 none; *at the
+ * step it starts at */
+UI_SMALL static int32_t note_at(const track_t *t, uint32_t *at)
 {
-    track_t *t = TSEL;
-    uint32_t len = trk_len(t), i = ui.cursor % len, guard = len;
-    const step_t *st = &t->step[i];
-    if (dir > 0 && step_on(st) && ui.note_k + 1u < st->n) {
-        ui.note_k++;
-        return;
+    int32_t i = ui.cursor, r = -1;
+    for (; i >= 0; i--) {
+        const step_t *st = &t->step[i];
+        uint32_t k;
+        if (st->time == ST_TIE)
+            continue;
+        for (k = 0; step_on(st) && k < st->n && st->note[k] != last_note; k++)
+            ;
+        if (!step_on(st) || k == st->n)
+            break;
+        r = (int32_t)k;
+        *at = (uint32_t)i;
+        if (!(st->flags & SF_CONT(k)))
+            break;
     }
-    if (dir < 0 && step_on(st) && ui.note_k) {
-        ui.note_k--;
-        return;
-    }
-    do                                                  /* (the TIEs belong to the note before them) */
-        i = dir > 0 ? (i + 1u) % len : (i + len - 1u) % len;
-    while (--guard && t->step[i].time == ST_TIE);
-    cursor_set((int32_t)i);
-    if (dir < 0 && step_on(&t->step[i]))
-        ui.note_k = (uint8_t)(t->step[i].n - 1u);       /* (back: the chord's last note) */
+    return r;
 }
 UI_SMALL static uint32_t note_force(const step_t *st, uint32_t k)   /* 0 GHOST .. 3 HARD, 4 ACC (the step's accent) */
 {
@@ -387,34 +384,48 @@ UI_SMALL static void note_del_one(step_t *st, uint32_t k)   /* note k out of a c
     st->flags = (uint8_t)((st->flags & ~SF_CONT_ALL) | c * SF_CONT0);
     st->n--;
 }
-UI_SMALL static void note_del(track_t *t, uint32_t i, uint32_t k)   /* one note of a chord; the last one: the step */
+UI_SMALL static void note_del(track_t *t, uint32_t i, uint32_t k)   /* note k of step i, and where it goes on */
 {
-    step_t *st = &t->step[i];
-    uint32_t j, c;
-    if (!step_on(st))
-        return;
-    if (st->n <= 1u) {
-        note_span_set(t, i, 1);                         /* (its TIEs: RESTs; 2.8.3: where it went on under others, out) */
-        step_clear(st);
-        return;
-    }
-    {   /* (2.8.3) one note of a chord: the chord back to one step, then the others as long again (its going on: gone) */
-        uint32_t w = note_span(t, i);
-        if (w > 1u && w != note_len(t, i)) {
-            note_span_set(t, i, 1);
+    uint32_t len = trk_len(t), gone = 0;
+    uint8_t p = t->step[i].note[k];
+    fm1_irq_off();
+    do {
+        step_t *st = &t->step[i];
+        if (st->time != ST_TIE) {
             note_del_one(st, k);
-            note_span_set(t, i, w);
-            return;
+            gone = !st->n;
         }
+        if (gone)                                       /* (the last one: the step, and the TIEs that held it) */
+            step_clear(st);
+        if (++i >= len)
+            break;
+        st++;
+        for (k = 0; k < st->n && !(st->note[k] == p && (st->flags & SF_CONT(k))); k++)
+            ;
+        if (st->time != ST_TIE && (!step_on(st) || k == st->n))
+            break;
+    } while (1);
+    fm1_irq_on();
+}
+UI_SMALL static void note_put(track_t *t)               /* a note at the cursor: joins what the step holds (POLY) */
+{
+    uint32_t c = ui.cursor, n = 0, poly = t->p[P_VOICE] == V_POLY;
+    step_t *st = &t->step[c];
+    uint8_t h[4];
+    if (st->time == ST_TIE && poly)
+        n = chain_notes(t, c, h);
+    if (poly && (n > 3u || (step_on(st) && st->n > 3u))) {
+        ui_message("STEP FULL: 4 NOTES");
+        return;
     }
-    for (j = k; j + 1u < st->n; j++)
-        st->note[j] = st->note[j + 1u];
-    st->lvl = drop2(st->lvl, k);
-    st->rat = drop2(st->rat, k);
-    c = (st->flags & SF_CONT_ALL) / SF_CONT0;
-    c = (c & ((1u << k) - 1u)) | ((c >> (k + 1u)) << k);
-    st->flags = (uint8_t)((st->flags & ~SF_CONT_ALL) | c * SF_CONT0);
-    st->n--;
+    if (!poly && step_on(st))
+        ui_message("MONO: SET VOICE POLY");
+    fm1_irq_off();
+    if (c + 1u < trk_len(t))                            /* (over a held note: it goes on under the new one, and after it) */
+        chain_end(t, c + 1u, h, n);
+    chain_end(t, c, h, n);
+    step_add(t, c, last_note, 0, 0, 0);
+    fm1_irq_on();
 }
 UI_SMALL static int step_free(const track_t *t, uint32_t i)   /* nothing there: no note, no TIE */
 {

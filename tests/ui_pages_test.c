@@ -1624,10 +1624,8 @@ int main(int argc, char **argv)
                 MIN(0, 60, 100); MIN(0, 64, 100); MIN(0, 67, 100); frame(); MIN(0, 60, 0); MIN(0, 64, 0); MIN(0, 67, 0); frame();
                 ok &= ui.cursor == 12u && trk[0].step[12].n == 3u && trk[0].step[12].note[0] == 60u &&
                       trk[0].step[12].note[1] == 64u && trk[0].step[12].note[2] == 67u;   /* the chord again: the step anew */
-                encs[panel.enc[EN_K1]] = 1; frame();      /* (2.7.2 NOTES: KNOB 1 walks the chord's notes first) */
-                ok &= ui.cursor == 12u && ui.note_k == 1u;
-                encs[panel.enc[EN_K1]] = 2; frame();
-                ok &= ui.cursor == 13u && ui.note_k == 0u;
+                encs[panel.enc[EN_K1]] = 1; frame();
+                ok &= ui.cursor == 13u;
                 step_adv_off = 0;
                 MIN(0, 62, 100); MIN(0, 62, 0); frame();
                 ok &= ui.cursor == 14u && trk[0].step[13].note[0] == 62u;
@@ -2027,18 +2025,29 @@ int main(int argc, char **argv)
         t->step[8].n = 1; t->step[8].note[0] = 55; t->step[8].time = ST_NOTE;
         while (strcmp(PAGES[ui.page].title, "NOTES")) { open_family(FAM_SEQ); frame(); }
         cursor_set(0); ui.force = 1; frame();
+        const int32_t v = t->p[P_VOICE];
+        t->p[P_VOICE] = V_POLY;
+        last_note = 62;
         encs[panel.enc[EN_K1]] = 1; frame();
-        ok = ui.cursor == 2u && ui.note_k == 0u;                                    /* (step 2 is the note's TIE: passed) */
-        encs[panel.enc[EN_K1]] = 2; frame();
-        ok &= ui.cursor == 4u && ui.note_k == 0u;
-        encs[panel.enc[EN_K1]] = 2; frame();
-        ok &= ui.cursor == 4u && ui.note_k == 2u;                                   /* the chord's notes one by one */
-        encs[panel.enc[EN_K1]] = -1; frame();
-        ok &= ui.cursor == 4u && ui.note_k == 1u;
-        check(ok, "NOTES (2.7.2): KNOB 1 walks the notes, a chord's one by one, past a note's TIEs");
-        encs[panel.enc[EN_K2]] = 1; frame();
-        check(t->step[4].note[0] == 60u && t->step[4].note[1] == 65u && t->step[4].note[2] == 67u,
-              "NOTES: KNOB 2 changes that note's pitch only (E4 -> F4, the chord's others stay)");
+        ok = ui.cursor == 1u;                                                       /* (over the C3's TIE, every step) */
+        encs[panel.enc[EN_K1]] = 3; frame();
+        ok &= ui.cursor == 4u && last_note == 62u;                                  /* (the chord is not picked) */
+        {   step_t was[16]; memcpy(was, t->step, sizeof was);
+            encs[panel.enc[EN_K2]] = 2; frame(); ok &= last_note == 64u;            /* on the E4 */
+            encs[panel.enc[EN_K2]] = 1; frame(); ok &= last_note == 65u;            /* past it */
+            ok &= !memcmp(was, t->step, sizeof was);
+        }
+        check(ok, "NOTES: KNOB 1 every step, KNOB 2 the row: a free cursor, no note picked or moved");
+        ui.force = 1; frame(); ppm("notes-free");
+        press(B_EDIT); release(B_EDIT); frames(2);
+        ok = t->step[4].n == 4u && t->step[4].note[3] == 65u;
+        encs[panel.enc[EN_K2]] = 4; frame();
+        press(B_EDIT); release(B_EDIT); frames(2);
+        ok &= t->step[4].n == 4u && !strcmp(ui.msg, "STEP FULL: 4 NOTES");
+        last_note = 64; press(B_EDIT); release(B_EDIT); frames(2);
+        ok &= t->step[4].n == 3u && t->step[4].note[0] == 60u && t->step[4].note[1] == 67u && t->step[4].note[2] == 65u;
+        check(ok, "NOTES: EDIT adds to the chord (4 at most: STEP FULL), or takes out the note under the cursor");
+        t->step[4].note[1] = 65; t->step[4].note[2] = 67; last_note = 65;
         encs[panel.enc[EN_K3]] = 2; frame();
         check(note_len(t, 4) == 3u && t->step[5].time == ST_TIE && t->step[6].time == ST_TIE, "NOTES: KNOB 3 its length (3 steps: two TIEs)");
         encs[panel.enc[EN_K4]] = 1; frame();
@@ -2094,12 +2103,38 @@ int main(int argc, char **argv)
         press(B_OCTUP); frames(30); release(B_OCTUP); frame();
         tap(B_OCTDN); frame();
         check(!ui.sheet && song.octave == 0, "NOTES: OCT- closes the sheet (the octave stays)");
+        last_note = t->step[5].note[1];
         press(B_EDIT); release(B_EDIT); frames(2);
         check(t->step[5].n == 1u && step_on(&t->step[5]), "NOTES: EDIT tapped deletes the note under edit only");
+        last_note = t->step[5].note[0];
         press(B_EDIT); release(B_EDIT); frames(2);
         check(!step_on(&t->step[5]) && t->step[6].time == ST_REST, "NOTES: the chord's last note: the step and its TIEs go");
         press(B_EDIT); press(B_OCTDN); release(B_OCTDN); release(B_EDIT); frames(2);
         check(step_on(&t->step[5]), "NOTES: EDIT + OCT- brings it back (undo)");
+        {   /* over a held note: it goes on under the new ones; taking them out, then it, leaves nothing behind */
+            step_t was[16]; memcpy(was, t->step, sizeof was);
+            for (j = 0; j < 16; j++) step_clear(&t->step[j]);
+            t->step[0].n = 1; t->step[0].note[0] = 40; t->step[0].time = ST_NOTE;
+            for (j = 1; j < 8; j++) t->step[j].time = ST_TIE;
+            cursor_set(3); last_note = 60; tap(B_EDIT); frames(2);
+            last_note = 64; tap(B_EDIT); frames(2);
+            ok = t->step[3].n == 3u && t->step[3].note[0] == 40u && (t->step[3].flags & SF_CONT(0)) && t->step[4].n == 1u &&
+                 note_span(t, 0) == 8u && note_span(t, 3) == 1u;
+            ui.force = 1; frame(); ppm("notes-over");
+            last_note = 40; cursor_set(6); frames(40); encs[panel.enc[EN_K3]] = -2; frame();   /* LEN from inside its bar */
+            ok &= ui.cursor == 0u && note_span(t, 0) == 6u;
+            cursor_set(5); tap(B_EDIT); frames(2);
+            ok &= !step_on(&t->step[0]) && t->step[3].n == 2u && !(t->step[3].flags & SF_CONT_ALL) && !step_on(&t->step[4]) && t->step[5].time == ST_REST;
+            last_note = 60; cursor_set(3); tap(B_EDIT); frames(2); last_note = 64; tap(B_EDIT); frames(2);
+            for (j = 0; j < 16; j++) ok &= step_free(t, j);
+            t->p[P_VOICE] = V_LEGATO;
+            cursor_set(2); last_note = 50; tap(B_EDIT); frames(2); last_note = 55; tap(B_EDIT); frames(2);
+            ok &= t->step[2].n == 1u && t->step[2].note[0] == 55u && !strcmp(ui.msg, "MONO: SET VOICE POLY");
+            t->p[P_VOICE] = V_POLY;
+            check(ok, "NOTES: chords over a held note (it goes on), LEN and EDIT from inside its bar; MONO: one note, said so");
+            memcpy(t->step, was, sizeof was);
+            cursor_set(5);
+        }
         /* (2.8.1) the sheet reopens on the row last used (quick MOVE) */
         ui.sheet_last = 0;
         press(B_OCTUP); frames(30); release(B_OCTUP); frame();
@@ -2113,6 +2148,7 @@ int main(int argc, char **argv)
         tap(B_OCTDN); frame();
         check(ok && !ui.sheet, "NOTES sheet (2.8.1): reopens on the row last used (quick MOVE)");
         cursor_set(0); ui.force = 1; frame(); ppm("notes-main");
+        t->p[P_VOICE] = (int16_t)v;
         go_home(); frame();
         /* the drum grid's sheet */
         song.sel = TRK_DRUM; studio_open(SC_DRUM); drum_page = 0; frames(2);

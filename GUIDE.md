@@ -67,7 +67,7 @@ The 11 black keys are F#3, G#3, A#3, C#4, D#4, F#4, G#4, A#4, C#5, D#5, F#5. The
 
 3,000 of you now follow SLOOP — thank you. 2.8 is a deeper way to write and shape your music, and most of it comes from your comments and reports. Each item points to its full write-up below.
 
-- **A NOTES editor: a piano roll for the synth tracks.** Tap **SEQ** on a synth track for the pattern as a piano roll, and write and edit notes step by step: KNOB 1 the notes (a chord's one by one), KNOB 2 the pitch, KNOB 3 the length, KNOB 4 the force; PRESETS zooms, EDIT adds or deletes. Hold **OCT+** on a step for its **sheet** — SLIDE, NUDGE, FILL, MOVE, COPY, DELETE. See [The step sequencer](#10-the-step-sequencer-steps-nudge-locks-fills).
+- **A NOTES editor: a piano roll for the synth tracks.** Tap **SEQ** on a synth track for the pattern as a piano roll, and write and edit notes step by step: KNOB 1 and KNOB 2 move a free cursor (the step, the pitch), EDIT adds or deletes a note there, KNOB 3 the length, KNOB 4 the force; PRESETS zooms. Hold **OCT+** on a step for its **sheet** — SLIDE, NUDGE, FILL, MOVE, COPY, DELETE. See [The step sequencer](#10-the-step-sequencer-steps-nudge-locks-fills).
 - **The same per-step sheet on the DRUMS grid.** Hold **OCT+** on a drum step for RATCHET, NUDGE, FILL, MOVE, COPY, DELETE — the groove, shaped step by step. See [The step sequencer](#10-the-step-sequencer-steps-nudge-locks-fills).
 - **The playing section on the main screen.** The TRACKS screen shows which section — **A to D** — is playing, in its own colour. See [The screens](#15-the-screens).
 - **Filter resonance.** The per-track filter gains a **resonance**, 0 (clean, as before) to 10: HOME menu → AUDIO → **FILTER RESO**. See [Per track](#per-track).
@@ -479,17 +479,17 @@ There are three ways to enter steps:
 
 1. **Live** — REC and play (see [Recording](#8-recording)).
 2. **The SEQ layer** — hold SEQ, the white keys are steps (all tracks; see [SEQ — steps](#seq--steps)).
-3. **The NOTES page** (synth tracks, 2.7.2; the STEP page before) — tap **SEQ**: the pattern as a **piano roll**, each note a bar as long as it lasts, the one you edit outlined in white with its name over it, the beats ruled, the C rows named on the left and the playhead a line. A note's **FORCE** shows as its fill: GHOST dark, SOFT hollow, NORM and HARD full, ACC a white cap; a SLIDE a dash to the next note.
+3. **The NOTES page** (synth tracks, 2.7.2; the STEP page before) — tap **SEQ**: the pattern as a **piano roll**, each note a bar as long as it lasts, the cursor a white frame, the beats ruled, the C rows named on the left and the playhead a line. A note's **FORCE** shows as its fill: GHOST dark, SOFT hollow, NORM and HARD full, ACC a white cap; a SLIDE a dash to the next note.
 
 | NOTES page | Does |
 | --- | --- |
 | **keys** | the keys pressed together become the step under edit (POLY: up to 4 notes; MONO, LEG and UNI: the last one); in chord mode a key writes its whole chord, CHORD+ changes included; let go of all keys and it moves on to the next step (2.7.1: MENU → SEQ → **STEP ADVANCE OFF**: it stays, and the next keys write the same step again, for a chord tried twice) · **a MIDI keyboard** too (2.6): the notes it plays together on the selected track (the track its channel plays, GLO → MIDI) become the step, as they sound; on another track's channel, stopped, the screen says *MIDI PLAYS TRACK n* (and when you record: see REC) |
-| KNOB 1 **NOTE** | goes from note to note: a chord's notes one by one, then the next step (the empty ones too, to put a note there); the TIEs of a note are its length, not stops |
-| KNOB 2 **PITCH** | that note's pitch (a chord's others stay); on an empty step it moves the white frame up and down, and writes nothing |
-| KNOB 3 **LEN** | how many steps the note lasts: longer turns the steps after it into TIEs, shorter turns its last TIEs back into RESTs. (2.8.3) On a POLY track it goes on **under the notes after it**: a long bass under a melody, each note keeping its own length (up to 4 notes a step: *STEP FULL: 4 NOTES*). It stops at the pattern's end (*END OF PATTERN*), at the same pitch played again or a step with ratchets or a slide (*NOTE AHEAD*), and on a MONO, LEGATO or UNISON sound, which plays one note at a time (*MONO: SET VOICE POLY*: VOICE page, VCE = POLY) |
-| KNOB 4 **FORCE** | **GHOST**, **SOFT**, **NORM**, **HARD**, then **ACC** (the accent: the step's, for its whole chord) |
-| **PRESETS** | the zoom: 8, 16 (as it opens), 32 or 64 steps on the screen (the page with the note under edit) |
-| **EDIT (tap)** | on an empty step: puts a note where the white frame is · on a note: deletes the note under edit (a chord keeps its others; its last note takes the step and its TIEs) |
+| KNOB 1 **STEP** | moves the cursor from step to step, over notes and empty places alike |
+| KNOB 2 **PITCH** | moves the cursor up and down; no note is picked or moved |
+| KNOB 3 **LEN** | (on a note) how many steps the note lasts: longer turns the steps after it into TIEs, shorter turns its last TIEs back into RESTs. (2.8.3) On a POLY track it goes on **under the notes after it**: a long bass under a melody, each note keeping its own length (up to 4 notes a step: *STEP FULL: 4 NOTES*). It stops at the pattern's end (*END OF PATTERN*), at the same pitch played again or a step with ratchets or a slide (*NOTE AHEAD*), and on a MONO, LEGATO or UNISON sound, which plays one note at a time (*MONO: SET VOICE POLY*: VOICE page, VCE = POLY) |
+| KNOB 4 **FORCE** | (on a note) **GHOST**, **SOFT**, **NORM**, **HARD**, then **ACC** (the accent: the step's, for its whole chord) |
+| **PRESETS** | the zoom: 8, 16 (as it opens), 32 or 64 steps on the screen (the page with the cursor) |
+| **EDIT (tap)** | on an empty place: puts a note there; a step takes up to 4, so a chord is built by moving KNOB 2 and tapping EDIT for each note (on a POLY sound; a MONO, LEGATO or UNISON one keeps the last note: *MONO: SET VOICE POLY*). A note held through the step goes on under it · on a note: deletes that note, the others stay |
 | **OCT−** / **OCT+** (tap) | the keys' octave, as everywhere |
 | **OCT+ held** (0.4 s) | the note's **sheet** — (2.8.1) a strip along the bottom of the screen, so the piano roll stays visible; it reopens on the row you last used. KNOB 1 picks a row, KNOB 2 sets it, OCT+ does it, OCT− closes it — **SLIDE** (ON / OFF; OCT+ too), **NUDGE** (the step's micro timing, −32 … +31), **FILL** (NORMAL, FILL only, NO FILL), **MOVE** (KNOB 2: a step each detent, with its TIEs, nudge, fill and locks; not over another note: *NO ROOM*), **COPY** (OCT+: a copy just after it, picked, and MOVE next to place it), **DELETE** (OCT+) |
 

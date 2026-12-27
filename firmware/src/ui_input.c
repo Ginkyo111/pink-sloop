@@ -371,13 +371,12 @@ UI_SMALL static void note_sheet_knob(uint32_t slot, int32_t steps)
     case 3: {
         int32_t n = steps;
         while (n) {
-            int32_t to = note_shift(t, ui.cursor, n, 0), k = ui.note_k;
+            int32_t to = note_shift(t, ui.cursor, n, 0);
             if (to < 0) {
                 ui_message(step_on(st) ? "NO ROOM" : "NO NOTE");
                 break;
             }
             cursor_set(to);
-            ui.note_k = (uint8_t)k;
             n += n > 0 ? -1 : 1;
         }
         break;
@@ -395,20 +394,21 @@ UI_SMALL static void note_sheet_do(void)               /* OCT+ tapped in the she
     if (row == 0u) {
         t->step[ui.cursor].flags ^= SF_SLIDE;
     } else if (row == 4u) {
-        int32_t to = note_shift(t, ui.cursor, 1, 1), k = ui.note_k;
+        int32_t to = note_shift(t, ui.cursor, 1, 1);
         if (to < 0) {
             ui_message(step_on(&t->step[ui.cursor]) ? "NO ROOM" : "NO NOTE");
             return;
         }
         cursor_set(to);
-        ui.note_k = (uint8_t)k;
         ui.sheet = 4;                                     /* (MOVE: KNOB 2 moves the copy) */
         ui_message("COPIED");
     } else if (row == 5u) {
-        note_del(t, ui.cursor, ui.note_k);
-        cursor_fix();
+        uint32_t i;
+        int32_t k = note_at(t, &i);
+        if (k >= 0)
+            note_del(t, i, (uint32_t)k);
         ui.sheet = 0;
-        ui_message("NOTE DELETED");
+        ui_message(k < 0 ? "NO NOTE" : "NOTE DELETED");
     }
     sync_reload = 1;
 }
@@ -416,49 +416,38 @@ UI_SMALL static void note_sheet_do(void)               /* OCT+ tapped in the she
 UI_SMALL static void step_edit(uint32_t slot, int32_t steps)
 {
     track_t *t = TSEL;
-    step_t *st = &t->step[ui.cursor];
-    uint32_t k = ui.note_k;
+    uint32_t i = 0;
+    int32_t k;
     if (is_drum(t))
         return;
     if (ui.sheet) {
         note_sheet_knob(slot, steps);
         return;
     }
-    switch (slot) {
-    case 0:                                               /* NOTE: the notes, a chord's one by one, and the empty steps */
-        for (; steps > 0; steps--)
-            note_walk(1);
-        for (; steps < 0; steps++)
-            note_walk(-1);
-        break;
-    case 1:                                               /* PITCH: the note's; on an empty step, where EDIT would put one */
-        if (!step_on(st)) {
-            last_note = (uint8_t)clamp(last_note + steps, 1, 127);
-            break;
-        }
-        note_mark();
-        st->note[k] = (uint8_t)clamp(st->note[k] + steps, 1, 127);
-        st->flags &= (uint8_t)~SF_CONT(k);               /* (2.7: a new pitch starts here, not held over from before) */
-        last_note = st->note[k];
-        break;
-    case 2:                                               /* LEN: the note and the TIEs after it (2.6: ui.c note_set_len) */
-        if (step_on(st)) {
-            uint32_t was = note_span(t, ui.cursor), n;   /* (2.8.3: under later notes too, POLY) */
-            note_mark();
-            fm1_irq_off();
-            n = note_span_set(t, ui.cursor, (uint32_t)clamp((int32_t)was + steps, 1, NSTEP));
-            fm1_irq_on();
-            if (steps > 0 && n == was)
-                ui_message(ui.cursor + n >= (uint32_t)clamp(t->p[P_SLEN], 1, NSTEP) ? "END OF PATTERN"
-                           : span_why == 2u ? "MONO: SET VOICE POLY" : span_why == 1u ? "STEP FULL: 4 NOTES" : "NOTE AHEAD");
-        }
-        break;
-    default:                                              /* FORCE: GHOST SOFT NORM HARD, ACC (the step's accent) */
-        if (step_on(st)) {
-            note_mark();
-            note_force_set(st, k, (uint32_t)clamp((int32_t)note_force(st, k) + (steps > 0 ? 1 : -1), 0, 4));
-        }
-        break;
+    if (slot == 0u) {                                     /* STEP: the cursor, over everything */
+        cursor_set(ui.cursor + steps);
+        return;
+    }
+    if (slot == 1u) {                                     /* PITCH: its row (no note moves) */
+        last_note = (uint8_t)clamp(last_note + steps, 1, 127);
+        return;
+    }
+    k = note_at(t, &i);
+    if (k < 0)
+        return;
+    ui.cursor = (uint8_t)i;                               /* (from inside its bar: its first step) */
+    note_mark();
+    if (slot == 2u) {                                     /* LEN: the note and the TIEs after it (2.6: ui.c note_set_len) */
+        uint32_t was = note_span(t, i), n;                /* (2.8.3: under later notes too, POLY) */
+        fm1_irq_off();
+        n = note_span_set(t, i, (uint32_t)clamp((int32_t)was + steps, 1, NSTEP));
+        fm1_irq_on();
+        if (steps > 0 && n == was)
+            ui_message(i + n >= trk_len(t) ? "END OF PATTERN"
+                       : span_why == 2u ? "MONO: SET VOICE POLY" : span_why == 1u ? "STEP FULL: 4 NOTES" : "NOTE AHEAD");
+    } else {                                              /* FORCE: GHOST SOFT NORM HARD, ACC (the step's accent) */
+        step_t *st = &t->step[i];
+        note_force_set(st, (uint32_t)k, (uint32_t)clamp((int32_t)note_force(st, (uint32_t)k) + (steps > 0 ? 1 : -1), 0, 4));
     }
 }
 
@@ -821,18 +810,14 @@ UI_SMALL static void layer_tap(uint32_t layer)
                                                            * opened the synths' STEP page, not the drum grid) */
             break;
         }
-        if (layer == LY_ERASE && on_notes_page()) {     /* NOTES: EDIT puts a note on an empty step, else deletes the note (a chord's others stay) */
-            step_t *st = &TSEL->step[ui.cursor];
+        if (layer == LY_ERASE && on_notes_page()) {     /* NOTES: EDIT puts a note where the cursor is, or takes out the one there */
+            uint32_t i;
+            int32_t k = note_at(TSEL, &i);
             undo_mark(TSEL, (undo_sess += 4u) | 3u);
-            if (step_on(st)) {
-                note_del(TSEL, ui.cursor, ui.note_k);
-                ui_message("NOTE DELETED");
-            } else {
-                memset(st, 0, sizeof *st);              /* (ST_NOTE) */
-                st->note[0] = last_note;
-                st->n = 1;
-            }
-            cursor_fix();
+            if (k >= 0)
+                note_del(TSEL, i, (uint32_t)k);
+            else
+                note_put(TSEL);
             break;
         }
         open_family(layer == LY_STEP ? FAM_SEQ : FAM_EDIT);

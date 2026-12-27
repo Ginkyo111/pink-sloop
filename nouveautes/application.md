@@ -1,1 +1,2 @@
-- Le simulateur suit le nouveau firmware : REC maintenu efface les notes et les effets de la piste
+- Le simulateur suit le nouveau firmware : dans le piano roll, le curseur se déplace librement et EDIT pose ou efface une note, pour construire des accords
+- REC maintenu efface les notes et les effets de la piste
