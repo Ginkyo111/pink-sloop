@@ -820,18 +820,15 @@ UI_SMALL static void layer_tap(uint32_t layer)
         if (layer == LY_ERASE && on_notes_page()) {     /* NOTES: EDIT puts a note on an empty step, else deletes the note (a chord's others stay) */
             step_t *st = &TSEL->step[ui.cursor];
             undo_mark(TSEL, (undo_sess += 4u) | 3u);
-            if (!step_on(st)) {
-                memset(st, 0, sizeof *st);
+            if (step_on(st)) {
+                note_del(TSEL, ui.cursor, ui.note_k);
+                ui_message("NOTE DELETED");
+            } else {
+                memset(st, 0, sizeof *st);              /* (ST_NOTE) */
                 st->note[0] = last_note;
                 st->n = 1;
-                st->time = ST_NOTE;
-                ui.note_k = 0;
-                sync_reload = 1;
-            } else {
-                note_del(TSEL, ui.cursor, ui.note_k);
-                cursor_fix();
-                ui_message("NOTE DELETED");
             }
+            cursor_fix();
             break;
         }
         open_family(layer == LY_STEP ? FAM_SEQ : FAM_EDIT);
