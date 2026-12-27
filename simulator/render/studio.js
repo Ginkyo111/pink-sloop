@@ -28,7 +28,7 @@ async function choose(t){if(!S||t===S.tr)return;S.tr=t;side();try{await talk(27,
 async function tabTo(k){S.tab=k;mem('fm1-studio',k);stopMic();for(const b of $('st-h').querySelectorAll('[data-k]'))b.classList.toggle('on',b.dataset.k===k);$('st-t').hidden=k==='mix'||k==='smp';cv.hidden=k!=='motif';box2.className=k;box2.replaceChildren();
   if(k==='motif'){tools();await read1()}else await({son:sons,mix:mixer,smp:samples})[k]()}
 for(const b of $('st-h').querySelectorAll('[data-k]'))b.onclick=()=>S&&tabTo(b.dataset.k).catch(cmdErr);
-$('st-x').onclick=studioOff;$('st-p').onclick=()=>S&&L77(1,S.L&&S.L.on?0:1).then(got).catch(cmdErr);$('st-r').onclick=()=>S&&L77(4).then(got).catch(cmdErr);
+$('st-x').onclick=()=>studioOff();$('st-p').onclick=()=>S&&L77(1,S.L&&S.L.on?0:1).then(got).catch(cmdErr);$('st-r').onclick=()=>S&&L77(4).then(got).catch(cmdErr);
 /* its state, about eight times a second: what plays where, how loud */
 let polling=false;
 const put2=(e,t)=>{if(e.textContent!==t)e.textContent=t};
@@ -133,9 +133,9 @@ function told(d,v){const g=n=>(n>0?'+':'')+n;switch(d.fmt){case 1:return Math.ro
 /* what a control sends waits for the answer of the one before */
 const feed=send=>{let busy=false,next=null;const f=async v=>{next=v;if(busy)return;busy=true;while(next!==null){const q=next;next=null;try{await send(q)}catch(e){cmdErr(e)}}busy=false};f.free=()=>!busy&&next===null;return f};
 /* turned or pushed by a finger: up and right is more, over some 170 pixels; two touches: as it was made; the arrows too */
-function turned(e,d,get,put,go,vert){let id=null,x0=0,y0=0,v0=0,tap=0,mv=0;const R=d.max-d.min,px=Math.max(150,Math.min(vert||170,260)),set=v=>{v=Math.max(d.min,Math.min(d.max,Math.round(v)));if(v!==get()){put(v);go(v)}};e.tabIndex=0;e.setAttribute('role','slider');e.setAttribute('aria-valuemin',d.min);e.setAttribute('aria-valuemax',d.max);
+function turned(e,d,get,put,go,vert){let id=null,x0=0,y0=0,v0=0,tap=0,mv=0;const R=d.max-d.min,px=Math.max(150,Math.min(Math.abs(vert||170),260)),set=v=>{v=Math.max(d.min,Math.min(d.max,Math.round(v)));if(v!==get()){put(v);go(v)}};e.tabIndex=0;e.setAttribute('role','slider');e.setAttribute('aria-valuemin',d.min);e.setAttribute('aria-valuemax',d.max);
   e.addEventListener('pointerdown',q=>{if(id!==null)return;q.preventDefault();id=q.pointerId;e.setPointerCapture(id);x0=q.clientX;y0=q.clientY;v0=get();mv=0;e.classList.add('in')});
-  e.addEventListener('pointermove',q=>{if(q.pointerId!==id)return;const m=(vert?0:q.clientX-x0)-(q.clientY-y0);mv=Math.max(mv,Math.abs(m));if(mv>3)set(v0+m*R/(R<12?R*22:px))});
+  e.addEventListener('pointermove',q=>{if(q.pointerId!==id)return;const m=(vert>0?0:q.clientX-x0)-(q.clientY-y0);mv=Math.max(mv,Math.abs(m));if(mv>3)set(v0+m*R/(R<12?R*22:px))});
   for(const n of['pointerup','pointercancel'])e.addEventListener(n,q=>{if(q.pointerId!==id)return;id=null;e.classList.remove('in');if(n==='pointerup'&&mv<4){if(d.names&&d.names.length>1&&d.names.length<16){set(get()>=d.max?d.min:get()+1);return}const t=performance.now();if(t-tap<330&&d.def!==undefined)set(d.def);tap=t}});
   e.addEventListener('keydown',q=>{const k={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1,PageUp:10,PageDown:-10}[q.key];if(k){q.preventDefault();set(get()+k)}});e.held=()=>id!==null}
 /* a knob, as the FM-1's screen draws them */
