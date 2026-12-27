@@ -1,2 +1,2 @@
 - Remettre la FM-1 à zéro (Ma FM-1, Connexion) : supprimer tes morceaux, réinitialiser les réglages, effacer tes sons, au choix. Une copie complète est gardée juste avant
-- Le simulateur affiche la mesure que tu modifies dans le séquenceur, comme le firmware 125
+- Le simulateur suit le nouveau firmware : mesures 1 à 4 dans le séquenceur, et EDIT pose la note dans le piano roll

@@ -431,16 +431,12 @@ UI_SMALL static void step_edit(uint32_t slot, int32_t steps)
         for (; steps < 0; steps++)
             note_walk(-1);
         break;
-    case 1:                                               /* PITCH: the note's; an empty step gets your last note */
-        note_mark();
+    case 1:                                               /* PITCH: the note's; on an empty step, where EDIT would put one */
         if (!step_on(st)) {
-            memset(st, 0, sizeof *st);
-            st->note[0] = last_note;
-            st->n = 1;
-            st->time = ST_NOTE;
-            ui.note_k = 0;
+            last_note = (uint8_t)clamp(last_note + steps, 1, 127);
             break;
         }
+        note_mark();
         st->note[k] = (uint8_t)clamp(st->note[k] + steps, 1, 127);
         st->flags &= (uint8_t)~SF_CONT(k);               /* (2.7: a new pitch starts here, not held over from before) */
         last_note = st->note[k];
@@ -821,11 +817,17 @@ UI_SMALL static void layer_tap(uint32_t layer)
                                                            * opened the synths' STEP page, not the drum grid) */
             break;
         }
-        if (layer == LY_ERASE && on_notes_page()) {     /* NOTES (2.7.2): EDIT deletes the note (a chord's others stay) */
+        if (layer == LY_ERASE && on_notes_page()) {     /* NOTES: EDIT puts a note on an empty step, else deletes the note (a chord's others stay) */
+            step_t *st = &TSEL->step[ui.cursor];
             undo_mark(TSEL, (undo_sess += 4u) | 3u);
-            if (!step_on(&TSEL->step[ui.cursor]))
-                ui_message("NO NOTE");
-            else {
+            if (!step_on(st)) {
+                memset(st, 0, sizeof *st);
+                st->note[0] = last_note;
+                st->n = 1;
+                st->time = ST_NOTE;
+                ui.note_k = 0;
+                sync_reload = 1;
+            } else {
                 note_del(TSEL, ui.cursor, ui.note_k);
                 cursor_fix();
                 ui_message("NOTE DELETED");
