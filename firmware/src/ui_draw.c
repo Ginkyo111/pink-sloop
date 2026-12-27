@@ -47,7 +47,7 @@ UI_SMALL static int32_t batt_shown(void)
 }
 
 /* top bar: transport, BPM, octave | USB, battery, CPU; messages replace it */
-UI_SMALL static void draw_head(void)
+UI_SMALL __attribute__((noinline)) static void draw_head(void)
 {
     char b[16];
     int32_t x;
@@ -120,7 +120,7 @@ UI_SMALL static uint16_t card_acc(uint32_t c)
 /* one column: [icon] LABEL / value unit / gauge, redrawn only when it changed.
  * ratio: 0..1000 for the gauge, -1 = no gauge. icon: ICON_* (icons.c), ICON_AUTO = by label */
 #define LABEL_X (FELUCCA_ICONS ? ICON_CELL + ICON_GAP : 0)
-UI_SMALL static void draw_column(uint32_t c, const char *label, const char *val, const char *unit, uint16_t vc,
+UI_SMALL __attribute__((noinline)) static void draw_column(uint32_t c, const char *label, const char *val, const char *unit, uint16_t vc,
                         int32_t ratio, uint32_t icon)
 {
     char l[8], v[8], u[8], key[32], full[14];
@@ -200,7 +200,7 @@ UI_SMALL static void graph_dot(const int16_t *y, uint16_t c)
     jg_oval(dot_x * 16 + 8, y[dot_x], 88, 88, 0, C_WHITE);
     jg_oval(dot_x * 16 + 8, y[dot_x], 48, 48, 0, c);
 }
-UI_SMALL static void dot_find(const track_t *t, uint32_t graph)
+UI_SMALL __attribute__((noinline)) static void dot_find(const track_t *t, uint32_t graph)
 {
     static uint32_t was, turn;
     uint32_t i;
@@ -230,7 +230,7 @@ UI_SMALL static void dot_find(const track_t *t, uint32_t graph)
         }
     }
 }
-UI_SMALL static void graph_adsr(const track_t *t, uint16_t c)
+UI_SMALL __attribute__((noinline)) static void graph_adsr(const track_t *t, uint16_t c)
 {
     int32_t a = 4 + t->p[P_ATK] * 50 / 127, d = 6 + t->p[P_DEC] * 50 / 127, r = 6 + t->p[P_REL] * 60 / 127;
     int32_t top = 8, bot = 90, sus = t->p[P_SUS] * 1000 / 127;          /* 0..1000 */
@@ -301,7 +301,7 @@ UI_SMALL static void graph_steps(const track_t *t, uint16_t c)
  * step and TIEs, its FORCE as its fill (GHOST dark, SOFT hollow, NORM / HARD full, ACC a white cap), a SLIDE's line to
  * the next; the cursor a white frame; the C rows named on the left, the beats ruled;
  * the playhead a line. The rows follow the cursor when the pattern spans more than 18 semitones */
-UI_SMALL static void graph_roll(const track_t *t, uint16_t c)
+UI_SMALL __attribute__((noinline)) static void graph_roll(const track_t *t, uint16_t c)
 {
     uint32_t len = trk_len(t), nv = NV_ZOOM[clamp(1 + (int8_t)ui.zoom, 0, 3)], v0, i, j;
     int32_t lo, hi, x0 = 22, w = 240 - 22 - 2, top = 14, bot = H_GRAPH - 4 - (ui.sheet ? 18 : 0), rh, sel_note = last_note, cx;
@@ -489,7 +489,7 @@ UI_SMALL static int big_page(const page_t *pg)            /* (2.6: the INSERT pa
 {
     return (pg->graph == GR_NONE || pg->graph == GR_INS) && pg->scope != SC_SONG && pg->scope != SC_DRUM;
 }
-UI_SMALL static uint32_t graph_signature(void)
+UI_SMALL __attribute__((noinline)) static uint32_t graph_signature(void)
 {
     const page_t *pg = cur_page();
     const track_t *t = TSEL;
@@ -528,7 +528,7 @@ UI_SMALL static uint32_t graph_signature(void)
     return h;
 }
 /* preset browser: the list by kind (ui.c BANK), the current one in white */
-UI_SMALL static void graph_browse(void)
+UI_SMALL __attribute__((noinline)) static void graph_browse(void)
 {
     uint32_t total, cur = preset_pos(&total), e, k;
     int32_t row;
@@ -654,7 +654,7 @@ UI_SMALL static void full_name(char *b, const char *l, uint32_t icon)
 }
 /* the drawing of a value, 104 (or w) x 28: a wave, a filter's curve, a list's places, else bars rising to it (from the
  * middle for what goes both ways) */
-UI_SMALL static void big_draw(int32_t x0, int32_t y0, int32_t w, uint32_t c, uint16_t k)
+UI_SMALL __attribute__((noinline)) static void big_draw(int32_t x0, int32_t y0, int32_t w, uint32_t c, uint16_t k)
 {
     int32_t kind = big_k[c], v = big_r[c], x, h, y;
     uint16_t lo = jg_mix(pal_bg, k, 70);
@@ -696,7 +696,7 @@ UI_SMALL static void big_draw(int32_t x0, int32_t y0, int32_t w, uint32_t c, uin
         cv_rect(x0 + x, y0 + (old < y ? old : y), 1, (old < y ? y - old : old - y) + 2, k);
     }
 }
-UI_SMALL static void graph_big(uint32_t row)
+UI_SMALL __attribute__((noinline)) static void graph_big(uint32_t row)
 {
     uint32_t c, n = 0, any = 0;
     for (c = 0; c < 4u; c++)
@@ -746,7 +746,7 @@ UI_SMALL static void arm_bar(void)
             cv_blit(c & 1u ? 128 : 8, COL_Y + (c >> 1) * 88u + 80u);
         }
 }
-UI_SMALL static void draw_graph(void)
+UI_SMALL __attribute__((noinline)) static void draw_graph(void)
 {
     static uint8_t dark;                              /* the ground as drawn (cv_glow) */
     const page_t *pg = cur_page();
@@ -872,7 +872,7 @@ UI_SMALL static uint32_t page_pos(uint32_t *n)
     return k;
 }
 
-UI_SMALL static void draw_foot(void)
+UI_SMALL __attribute__((noinline)) static void draw_foot(void)
 {
     char s[48], pn[16], en[10], ti[20];
     uint32_t pages = 0, page = 0;                      /* (dots after the title: the family's pages, this one lit) */
@@ -992,7 +992,7 @@ UI_SMALL static void go_column(uint32_t c, const char *label, int can, int armed
 {
     draw_column(c, label, !can ? "--" : armed ? "AGAIN" : "TURN", "", !can ? C_DIM : armed ? C_WHITE : TE_G4, -1, ICON_AUTO);
 }
-UI_SMALL static void draw_columns(void)
+UI_SMALL __attribute__((noinline)) static void draw_columns(void)
 {
     uint32_t c;
     int idle;
@@ -1128,7 +1128,7 @@ UI_SMALL static void beat_glow(void)
         cv_glow = 0;
 #endif
 }
-UI_SMALL static void ui_draw(void)
+UI_SMALL __attribute__((noinline)) static void ui_draw(void)
 {
     ui.frame++;
     if (sleep_draw()) {

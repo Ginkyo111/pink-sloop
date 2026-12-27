@@ -118,7 +118,7 @@ UI_SMALL static int step_is_on(const track_t *t, uint32_t idx)
 {
     return is_drum(t) ? dstep_has(&t->dstep[idx], pen_lane) : step_on(&t->step[idx]);
 }
-UI_SMALL static void step_down(uint32_t w)
+UI_SMALL __attribute__((noinline)) static void step_down(uint32_t w)
 {
     track_t *t = TSEL;
     uint32_t idx = ui.step_page * 16u + w;
@@ -184,7 +184,7 @@ UI_SMALL static void pen_lane_move(int32_t s)
 /* KNOB 1..4 with step keys held: their sound / note (drums: the sound's lane; synth: every note), level,
  * ratchet, nudge (1/64 of a step, - early + late). knob 4 = PRESETS: a lock of ui.lock_par on them, made at
  * the track's value, then moved */
-UI_SMALL static void steps_held_edit(uint32_t knob, int32_t s)
+UI_SMALL __attribute__((noinline)) static void steps_held_edit(uint32_t knob, int32_t s)
 {
     track_t *t = TSEL;
     uint32_t w, i;
@@ -327,7 +327,7 @@ UI_SMALL static void tap_tempo(void)
 }
 
 /* a key of the layers the UI runs (seq.c lk_q): SEQ steps, SEL key, GLO mix */
-UI_SMALL static void layer_key(uint32_t layer, uint32_t k, uint32_t down)
+UI_SMALL __attribute__((noinline)) static void layer_key(uint32_t layer, uint32_t k, uint32_t down)
 {
     int32_t w = punch_key(k);
     if (layer >= LY_COUNT)
@@ -477,7 +477,7 @@ UI_SMALL static void chain_sub(char *sub, uint32_t n)
 }
 
 /* KNOB 1..4 while a layer is held: what the layer gives them (the page does not see them) */
-UI_SMALL static void layer_knobs(uint32_t layer)
+UI_SMALL __attribute__((noinline)) static void layer_knobs(uint32_t layer)
 {
     uint32_t k;
     int32_t s;
@@ -596,7 +596,7 @@ UI_SMALL static void tile_ground(int32_t x, int32_t y, int32_t w, int32_t h, uin
     if (top)
         cv_card(x + 8, y + 1, w - 16, 2, 1, top);
 }
-UI_SMALL static void tiles_draw(const tile_t *tl, uint32_t *cache)
+UI_SMALL __attribute__((noinline)) static void tiles_draw(const tile_t *tl, uint32_t *cache)
 {
     uint32_t r, c, sig = 7u + cv_glow * 9001u;
     for (r = 0; r < 16u; r++)
@@ -637,7 +637,7 @@ UI_SMALL static void tiles_draw(const tile_t *tl, uint32_t *cache)
  * tiles) with the black keys over them, between the white keys they sit between (the one after the
  * row's last white key at its right end); a held effect lit white */
 #define PT_BW 52                                        /* a black key's tile */
-UI_SMALL static void punch_tiles_draw(const tile_t *tl, uint32_t *cache)
+UI_SMALL __attribute__((noinline)) static void punch_tiles_draw(const tile_t *tl, uint32_t *cache)
 {
     uint32_t r, c, i, sig = 11u + cv_glow * 9001u;
     for (i = 0; i < PUNCH_NFX; i++)
@@ -701,7 +701,7 @@ UI_SMALL static const char *lock_label(const track_t *t, uint32_t id)   /* the l
 
 static uint8_t layer_shown;                              /* the screen holds a layer (or a hold) */
 static const char *layer_sub_shown = "";                 /* the sub line last drawn (the host tests read it) */
-UI_SMALL static void layer_screen_draw(void)
+UI_SMALL __attribute__((noinline)) static void layer_screen_draw(void)
 {
     static uint32_t head, tiles, foot;
     static tile_t tl[PUNCH_NFX];                        /* 16 (the punch layer: 27) */
@@ -1061,7 +1061,7 @@ UI_SMALL static void layer_screen_draw(void)
 /* HOLD to confirm: a ring fills while REC (clear the track) or SAVE (save the project) is held */
 #define HOLD_CLEAR_MS 1300u                             /* after the 0.7 s that make REC a hold */
 #define HOLD_SAVE_MS 1000u
-UI_SMALL static void hold_screen_draw(void)
+UI_SMALL __attribute__((noinline)) static void hold_screen_draw(void)
 {
     static uint32_t cache;
     uint32_t span = ui.hold_kind == 1u ? HOLD_CLEAR_MS : HOLD_SAVE_MS, el = fm1_ms - ui.hold_t0;

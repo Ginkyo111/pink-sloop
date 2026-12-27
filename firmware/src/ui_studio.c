@@ -96,7 +96,7 @@ UI_SMALL static void te_text_c(int32_t cx, int32_t y, const char *s, uint16_t c)
 /* the dial strip: KNOB 1..4, label + value under each (a dial with no label: an empty column); a
  * message replaces it */
 static uint8_t te_dial_of;               /* the four knobs are about: 0 the selected track, 1 a track each, 2 the whole mix */
-UI_SMALL static void te_dials(int32_t y0, const char *const lab[4], const char *const val[4], const int32_t ratio[4],
+UI_SMALL __attribute__((noinline)) static void te_dials(int32_t y0, const char *const lab[4], const char *const val[4], const int32_t ratio[4],
                      uint32_t sig, uint32_t *cache)
 {
     uint32_t k;
@@ -245,7 +245,7 @@ UI_SMALL static void vu_tick(void)                      /* once a frame: up at o
     else if (fm1_ms - t0 >= 30u)
         vu--, t0 = fm1_ms;
 }
-UI_SMALL static void head_bar(char tile, uint16_t tc)
+UI_SMALL __attribute__((noinline)) static void head_bar(char tile, uint16_t tc)
 {
     enum { y = 1 };
     char b[12];
@@ -312,7 +312,7 @@ UI_SMALL static void head_vu(int32_t h, int alone)      /* h: the header's rows;
         cv_blit(0, 0);
 }
 /* the header of the live screens: the bar, the BPM large, the beat lights, the screen's name */
-UI_SMALL static void te_header(const char *title, uint16_t tc, uint32_t *cache, int32_t sect)
+UI_SMALL __attribute__((noinline)) static void te_header(const char *title, uint16_t tc, uint32_t *cache, int32_t sect)
 {
     char b[12];
     uint32_t len = (uint32_t)clamp(TSEL->p[P_SLEN], 1, NSTEP), last = song.playing && len > 16u && TSEL->seq_idx / 16u == (len - 1u) / 16u;
@@ -384,7 +384,7 @@ UI_SMALL static void trk_drum(int32_t x, int32_t y, uint16_t fg, uint16_t bg)
 }
 /* track i's tile at x, y, moving while a note of it is fresh: the bars rise, the wave runs (more
  * periods for higher notes), the record turns, the drum is struck */
-UI_SMALL static void trk_tile(uint32_t i, int32_t x, int32_t y, int selected)
+UI_SMALL __attribute__((noinline)) static void trk_tile(uint32_t i, int32_t x, int32_t y, int selected)
 {
     static const int8_t SIN[16] = {0, 3, 6, 7, 8, 7, 6, 3, 0, -3, -6, -7, -8, -7, -6, -3};
     uint32_t a = art_left[i], note = art_note[i], k, kind = TRK_ART[i];
@@ -459,7 +459,7 @@ UI_SMALL static uint32_t step_force(const track_t *t, uint32_t p)
 }
 /* the four tracks' sound in the middle of their LEVEL bars: up at once, down softly; drawn alone, when it moves */
 static int32_t vis_lvl(int32_t a);                      /* ui_vis.c */
-UI_SMALL static void tracks_meters(uint32_t fresh)      /* fresh: a bit a track, its row was just drawn */
+UI_SMALL __attribute__((noinline)) static void tracks_meters(uint32_t fresh)      /* fresh: a bit a track, its row was just drawn */
 {
     static int16_t lvl[NTRK];
     static uint8_t shown[NTRK];
@@ -489,7 +489,7 @@ UI_SMALL static void tracks_meters(uint32_t fresh)      /* fresh: a bit a track,
     }
 }
 /* what the keys held play, for the screen's title: a drum's name, a note, a chord ("A MIN7", "C/E": over its bass); 0: none */
-UI_SMALL static int held_name(char *b)
+UI_SMALL __attribute__((noinline)) static int held_name(char *b)
 {
     static const struct { uint16_t m; char n[8]; } CH[] = {          /* the notes above the root, a bit a semitone */
         {0x091, ""}, {0x089, "MIN"}, {0x491, "7"}, {0x891, "MAJ7"}, {0x489, "MIN7"}, {0x0A1, "SUS4"}, {0x085, "SUS2"}, {0x049, "DIM"}, {0x111, "AUG"}, {0x081, "5"},
@@ -526,7 +526,7 @@ UI_SMALL static int held_name(char *b)
     note_name(b, low);
     return 1;
 }
-UI_SMALL static void studio_tracks_draw(void)
+UI_SMALL __attribute__((noinline)) static void studio_tracks_draw(void)
 {
     static uint32_t head, rows[NTRK], tops[NTRK], footer;
     uint32_t i, j, fresh = 0;
@@ -665,7 +665,7 @@ UI_SMALL static uint32_t keys_of_note(const track_t *t, uint32_t note)
     }
     return m ? m : near;
 }
-UI_SMALL static void pads_tick(void)                             /* once a frame: the hits since the last one */
+UI_SMALL __attribute__((noinline)) static void pads_tick(void)                             /* once a frame: the hits since the last one */
 {
     uint32_t i, hits, n[NPART][4], k, w;
     fm1_irq_off();
@@ -713,7 +713,7 @@ UI_SMALL static void bar_tiles(int32_t x, int32_t y, uint32_t at)
         x += 14, b[0]++;
     }
 }
-UI_SMALL static void drum_screen_draw(void)
+UI_SMALL __attribute__((noinline)) static void drum_screen_draw(void)
 {
     static uint32_t head, title_sig, body_sig, footer;
     uint32_t i, j, len = (uint32_t)clamp(TDRUM->p[P_SLEN], 1, 64), kit = drum_kit(), sig, bank;
@@ -932,7 +932,7 @@ UI_SMALL static int drum_hit_shift(int32_t dir, int copy)   /* the hit a step on
     drum_cursor = (uint8_t)to;
     return 1;
 }
-UI_SMALL static void drum_sheet_knob(uint32_t k, int32_t s)
+UI_SMALL __attribute__((noinline)) static void drum_sheet_knob(uint32_t k, int32_t s)
 {
     dstep_t *st = &TDRUM->dstep[drum_cursor];
     uint32_t row = ui.sheet - 1u;
@@ -980,7 +980,7 @@ UI_SMALL static void drum_sheet_do(void)                 /* OCT+ tapped in the s
     sync_reload = 1;
 }
 
-UI_SMALL static void drum_screen_input(uint32_t pressed, uint32_t home, uint32_t notes)
+UI_SMALL __attribute__((noinline)) static void drum_screen_input(uint32_t pressed, uint32_t home, uint32_t notes)
 {
     uint32_t k, b;
     int32_t s;
@@ -1123,7 +1123,7 @@ UI_SMALL static void te_digit(int32_t x, int32_t y, int32_t w, int32_t h, int32_
 
 static uint8_t rec_shown;
 /* the four tracks, compact, from y0: the one that records is framed in red */
-UI_SMALL static void rec_rows(uint32_t rt, uint32_t take, uint32_t y0, uint32_t *cache)
+UI_SMALL __attribute__((noinline)) static void rec_rows(uint32_t rt, uint32_t take, uint32_t y0, uint32_t *cache)
 {
     uint32_t sig = rt * 3u + rec_wait + take * 5u + drum_kit() * 977u + y0, i, j;
     for (i = 0; i < NTRK; i++) {
@@ -1163,7 +1163,7 @@ UI_SMALL static void rec_rows(uint32_t rt, uint32_t take, uint32_t y0, uint32_t 
  * (seq.c). Armed, the dials say how it records: KNOB 1 MODE free / tempo (an empty project),
  * KNOB 2 LENGTH (1, 2 or 4 bars), KNOB 3 START note / count, KNOB 4 QUANT on / off (2.7) (ui_input.c rec_knobs). The four tracks
  * stay in view; the REC LED blinks while armed, is lit during the take. */
-UI_SMALL static void rec_screen_draw(void)
+UI_SMALL __attribute__((noinline)) static void rec_screen_draw(void)
 {
     static uint32_t head, body, rows, foot, dials;
     static uint8_t layout;

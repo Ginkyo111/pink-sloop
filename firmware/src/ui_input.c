@@ -97,7 +97,7 @@ UI_SMALL static uint32_t erase_lanes(const track_t *t)   /* EDIT erase, drum tra
     return m;
 }
 
-UI_SMALL static uint32_t keys_lit(void)
+UI_SMALL __attribute__((noinline)) static uint32_t keys_lit(void)
 {
     uint32_t m = 0, i, blink = (fm1_ms / 125u) & 1u;
     track_t *t = TSEL;
@@ -215,7 +215,7 @@ UI_SMALL static uint32_t lights_keys_mask(void)
     return m;
 }
 
-UI_SMALL static void ui_leds(void)
+UI_SMALL __attribute__((noinline)) static void ui_leds(void)
 {
     uint8_t nl[FM1_NCOL] = {0}, dl[FM1_NCOL] = {0}, bl[FM1_NCOL] = {0};
     uint32_t k, c, keys, guide, back;
@@ -296,7 +296,7 @@ UI_SMALL static int32_t accel(uint32_t role, int32_t s, int32_t range)
 /* TRACKS page: KNOB 1 SWING (the groove of every track, MPC 50..75 %), 2 LEVEL (0 = mute; the drum
  * track: GLO > DRUMS LEVEL), 3 LEN of its pattern, 4 PAN. A track muted with MUTE (GLO + key, the
  * editor): the first turn of KNOB 2 unmutes it */
-UI_SMALL static void tracks_edit(uint32_t slot, int32_t steps)
+UI_SMALL __attribute__((noinline)) static void tracks_edit(uint32_t slot, int32_t steps)
 {
     track_t *t = TSEL;
     int16_t *vp;
@@ -345,7 +345,7 @@ UI_SMALL static int on_notes_page(void)
 }
 /* the note's sheet (OCT+ held): KNOB 1 the row, KNOB 2 its value (MOVE: a step a detent); OCT+ acts (SLIDE on / off,
  * COPY: just after it, then MOVE moves the copy; DELETE), OCT- closes */
-UI_SMALL static void note_sheet_knob(uint32_t slot, int32_t steps)
+UI_SMALL __attribute__((noinline)) static void note_sheet_knob(uint32_t slot, int32_t steps)
 {
     track_t *t = TSEL;
     step_t *st = &t->step[ui.cursor];
@@ -386,7 +386,7 @@ UI_SMALL static void note_sheet_knob(uint32_t slot, int32_t steps)
     }
     sync_reload = 1;
 }
-UI_SMALL static void note_sheet_do(void)               /* OCT+ tapped in the sheet */
+UI_SMALL __attribute__((noinline)) static void note_sheet_do(void)               /* OCT+ tapped in the sheet */
 {
     track_t *t = TSEL;
     uint32_t row = ui.sheet - 1u;
@@ -413,7 +413,7 @@ UI_SMALL static void note_sheet_do(void)               /* OCT+ tapped in the she
     sync_reload = 1;
 }
 /* the NOTES page's knobs (SEQ > NOTES, synth tracks; the drum track has its grid) */
-UI_SMALL static void step_edit(uint32_t slot, int32_t steps)
+UI_SMALL __attribute__((noinline)) static void step_edit(uint32_t slot, int32_t steps)
 {
     track_t *t = TSEL;
     uint32_t i = 0;
@@ -452,7 +452,7 @@ UI_SMALL static void step_edit(uint32_t slot, int32_t steps)
 }
 
 /* a new project: every track empty, the default sounds, 90 BPM (TOOLS > NEW) */
-UI_SMALL static void project_new(void)
+UI_SMALL __attribute__((noinline)) static void project_new(void)
 {
     uint32_t i;
     transport_req = 2;
@@ -485,7 +485,7 @@ UI_SMALL static void project_new(void)
     ui.force = 1;
 }
 
-UI_SMALL static void edit_param(uint32_t slot, int32_t steps)
+UI_SMALL __attribute__((noinline)) static void edit_param(uint32_t slot, int32_t steps)
 {
     int16_t *vp;
     const page_t *pg = cur_page();
@@ -638,7 +638,7 @@ static uint32_t mi_held[4];
 static uint8_t mi_ok;                                     /* the last frame reached the STEP page's entry (seq_entry: no
                                                          * layer, hold, menu, SONG or DRUMS page in the way) */
 UI_SMALL static uint32_t midi_held(void) { return mi_held[0] | mi_held[1] | mi_held[2] | mi_held[3]; }
-UI_SMALL static void midi_entry(void)                              /* (top of ui_input: every frame) */
+UI_SMALL __attribute__((noinline)) static void midi_entry(void)                              /* (top of ui_input: every frame) */
 {
     {   /* (2.8.3) recording on a MONO / LEGATO sound, a key over a held one: it replaces it. Said once a session */
         static uint8_t mono_said;
@@ -715,7 +715,7 @@ UI_SMALL static void midi_entry(void)                              /* (top of ui
 /* SEQ step entry, acid style: the keys pressed together (POLY: up to 4, MONO:
  * the last one) become the cursor step; releasing all keys moves on. Not while recording or armed:
  * the keys record live then (they would be written twice) */
-UI_SMALL static void seq_entry(uint32_t pressed)
+UI_SMALL __attribute__((noinline)) static void seq_entry(uint32_t pressed)
 {
     track_t *t = TSEL;
     step_t *st = &t->step[ui.cursor];
@@ -788,7 +788,7 @@ UI_SMALL static uint32_t btn_hold(uint32_t *t0, uint32_t label, uint32_t now, in
 }
 
 /* a layer button tapped (pressed and let go, nothing touched): its pages, as before the layers */
-UI_SMALL static void layer_tap(uint32_t layer)
+UI_SMALL __attribute__((noinline)) static void layer_tap(uint32_t layer)
 {
     switch (layer) {
     case LY_FX:
@@ -871,7 +871,7 @@ UI_SMALL static int ly_quiet(void)
 }
 /* the layers, once a frame: which one is held (or locked), the taps on release, its keys and knobs.
  * Returns 1 while one is held or locked (the page does not take the knobs then) */
-UI_SMALL static int layers_input(uint32_t note_edges, uint32_t *pressed, uint32_t home)
+UI_SMALL __attribute__((noinline)) static int layers_input(uint32_t note_edges, uint32_t *pressed, uint32_t home)
 {
     static uint8_t down[LY_COUNT], used[LY_COUNT];
     static uint32_t t0[LY_COUNT];
@@ -999,7 +999,7 @@ UI_SMALL static int layers_input(uint32_t note_edges, uint32_t *pressed, uint32_
  * project), KNOB 2 the length of the selected track (1, 2 or 4 bars), KNOB 3 START note / count,
  * KNOB 4 QUANT on / off (2.7, seq.c rec_quant_off); MODE, START and QUANT are settings of the FM-1
  * (panel.c lights_word: saved once stopped) */
-UI_SMALL static void rec_knobs(void)
+UI_SMALL __attribute__((noinline)) static void rec_knobs(void)
 {
     static const uint8_t LENS[3] = {16u, 32u, 64u};
     int32_t s;
@@ -1035,7 +1035,7 @@ UI_SMALL static void rec_knobs(void)
 /* REC: acts on the press (no lag). Held 0.7 s the press is undone and a ring fills: held on to the
  * end, the selected track is cleared (EDIT + OCT- brings it back); let go before, nothing happens.
  * (SAVE is the SONG layer: ui_layers.c; tapped, layer_tap) */
-UI_SMALL static void holds_input(uint32_t pressed, uint32_t now_ms)
+UI_SMALL __attribute__((noinline)) static void holds_input(uint32_t pressed, uint32_t now_ms)
 {
     static uint8_t prev_rec, prev_wait, eaten, rec_on, save_on;   /* *_on: pressed, *_t0 its time */
     static uint32_t rec_t0, save_t0;
@@ -1093,7 +1093,7 @@ UI_SMALL static void holds_input(uint32_t pressed, uint32_t now_ms)
 
 /* (2.7) REMOTE: the buttons held over MIDI (seq.c remote_cc) as the panel's (fm1_input.h fm1_remote_btn, read as closed);
  * one let go is released once the debounce has seen it down. REMOTE OFF: none */
-UI_SMALL static void remote_poll(void)
+UI_SMALL __attribute__((noinline)) static void remote_poll(void)
 {
     static int16_t ch_was = -1;
     static uint8_t usb_was;
@@ -1123,7 +1123,7 @@ UI_SMALL static void remote_poll(void)
     fm1_remote_btn = m;
 }
 
-UI_SMALL static void ui_input(void)
+UI_SMALL __attribute__((noinline)) static void ui_input(void)
 {
     uint32_t pressed = fm1_input_edges(0), notes = fm1_input_note_edges(), now = fm1_ticks(), id, b, k;
     uint32_t home = btn_hold(&ui.home_t0, B_HOME, now, 1);
@@ -1342,7 +1342,7 @@ UI_SMALL static void ui_input(void)
 /* ---------------------------------------------------- panel setup --- */
 /* 30 s without input: give up and keep the old table (a stuck key cannot hang the boot) */
 #define SETUP_IDLE_MS 30000u
-UI_SMALL static void panel_setup(void)
+UI_SMALL __attribute__((noinline)) static void panel_setup(void)
 {
     uint32_t i, used = 0, t0 = fm1_ms;
     const panel_t old = panel;
