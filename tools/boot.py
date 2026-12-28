@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """boot.py out.json: the boot screens one can choose (the app's Personnaliser page), each a program of vis_vm.c: jeux/boot/l_*.pk, those with a picture
-p_*.pk (their pictures: boot/pics), and the visualisers of jeux/src with "PINK SLOOP by Ginkyo" and the bar over them, their music made up (jeux/boot/title.pk). At most BOOT bytes each."""
+p_*.pk (their pictures: boot/pics), and the visualisers of jeux/src with "PINK SLOOP by Ginkyo" and the bar over them, their music made up (jeux/boot/titlev.pk; the logos: title.pk). At most BOOT bytes each."""
 import base64, colorsys, json, re, struct, subprocess, sys, tempfile
 from pathlib import Path
 R = Path(__file__).resolve().parent.parent; BOOT = 0xE00 - 964
@@ -41,7 +41,7 @@ def visual(f):
     s = (R / 'jeux/src' / (f + '.pk')).read_text(); s, a, w, b = hues(s)
     s = re.sub(r'^bytes C = "[^;]*;\n', '', s, flags=re.M); s = re.sub(r'^const WH[^;]*;\n', '', s, flags=re.M); s = re.sub(r'^use "(\w+)[^"]*";', lambda m: '' if m[1] in ('intro', 'card') else 'use "%s";' % m[1], s, flags=re.M)
     s = re.sub(r'if \(intro\(\)\) return;', 'first();', s, 1); s = made(s); i = s.rindex('}'); s = s[:i] + '  last();\n}\n'
-    h = re.search(r'palette [^;]*;', s).end(); return s[:h] + f'\nconst TA = {a * 16}, TI = {w * 16}, TB = {b * 16};\nuse "title";' + s[h:]
+    h = re.search(r'palette [^;]*;', s).end(); return s[:h] + f'\nconst TA = {a * 16}, TI = {w * 16}, TB = {b * 16};\nuse "titlev";' + s[h:]
 
 
 def compile_(src, n):

@@ -1,6 +1,7 @@
 name "TURNTABLE";
 palette #000000 #ff3caa #ffb03a #00c8ff #9dff6e #1c0616 #746a78 #c8c4d0 #ffffff #b05aff #ff0078 #00e068 #ffaa00 #ff3800 #ffffff #ffffff;
-const WH = 143, CX = 108, CY = 128;
+const WH = 143;
+const CX = 108, CY = 128;
 bytes C = "1SCRATCH", "2HOLD", "3SLOW SCRATCH", "TPLAY NOTES", "";
 use "intro";
 var t, a, v, hand, sp, dust, way;

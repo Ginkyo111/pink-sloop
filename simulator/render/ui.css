@@ -37,7 +37,7 @@ svg.i{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-
 #alert button.x{background:none;color:#fff;width:36px;padding:0;margin-left:-8px}
 .wide.al #alert{left:calc(50% - 8px)}
 /* the pages */
-.sheet{position:absolute;z-index:4;left:0;right:0;bottom:calc(62px + var(--B));height:min(60%,520px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0 16px 20px;background:var(--sheet);border-radius:20px 20px 0 0;font-size:14px;line-height:1.45;scrollbar-width:none}
+.sheet{position:absolute;z-index:4;left:0;right:0;bottom:calc(62px + var(--B));height:min(60%,520px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0 16px 20px;background:var(--sheet);background:color-mix(in srgb,var(--sheet) 99.6%,transparent);border-radius:20px 20px 0 0;font-size:14px;line-height:1.45;scrollbar-width:none}
 .sheet::-webkit-scrollbar{display:none}
 .wide .sheet{left:calc(76px + var(--L));right:auto;top:0;bottom:0;height:auto;width:336px;border-radius:20px 0 0 20px;border-radius:0 20px 20px 0}
 .sheet header{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;height:54px;margin-inline-end:-6px;background:var(--sheet)}

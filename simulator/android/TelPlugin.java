@@ -170,12 +170,13 @@ public class TelPlugin extends Plugin {
         call.reject("absente");
     }
 
-    /** {stay}: the screen kept on, or left to go out; {turn}: "auto" as the phone is held, "portrait", "paysage" */
+    /** {ground}: the colour behind the page; {stay}: the screen kept on, or left to go out; {turn}: "auto" as the phone is held, "portrait", "paysage" */
     @PluginMethod
     public void power(PluginCall call) {
         Boolean stay = call.getBoolean("stay");
-        String turn = call.getString("turn");
+        String turn = call.getString("turn"), ground = call.getString("ground");
         getActivity().runOnUiThread(() -> {
+            if (ground != null) try { MainActivity.ground(getActivity(), getBridge().getWebView(), android.graphics.Color.parseColor(ground)); } catch (IllegalArgumentException e) { /* no colour */ }
             if (stay != null) { if (stay) getActivity().getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getActivity().getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); }
             if (turn != null) getActivity().setRequestedOrientation(turn.equals("portrait") ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT : turn.equals("paysage") ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_FULL_USER);
             call.resolve();

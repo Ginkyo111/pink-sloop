@@ -35,6 +35,7 @@ public class MainActivity extends BridgeActivity {
             }
         });
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        ground(this, getBridge().getWebView(), 0xFF000000);
         getBridge().getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false);
         getBridge().getWebView().setOverScrollMode(View.OVER_SCROLL_NEVER);     // no stretching at the edges
         getBridge().getWebView().setVerticalScrollBarEnabled(false);
@@ -51,6 +52,12 @@ public class MainActivity extends BridgeActivity {
      * The web view's MIDI opens a device as it is told of it, and throws on the main thread if the device has left again
      * meanwhile - as an FM-1 that restarts during its update may. That one error is let go; every other one is not.
      */
+    /** The window behind the page has its colour: the phone's own grey showed in the round corners of the pages. */
+    static void ground(android.app.Activity a, View web, int c) {
+        a.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(c));
+        web.setBackgroundColor(c);
+    }
+
     private static boolean guarded;
     private static void guard() {
         if (guarded) return;

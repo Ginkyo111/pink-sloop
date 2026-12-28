@@ -1,3 +1,5 @@
+- Démarrage : les visualiseurs proposés sont les mêmes que ceux de la page Jeux, platine comprise ; l'ancien logo vinyle s'en va
+- Plus de gris dans les coins des pages
 - NITRO TOWN : une nitro plus rapide, une voiture plus fragile (les murs l'abîment aussi)
 - Style, Couleurs : chaque piste, chaque couleur secondaire et le haut et le bas des titres se choisissent un par un
 - Style, Formes : 8 styles de boutons (dont sans boutons), 6 styles de potards et 7 styles de cartes, avec aperçu
@@ -7,7 +9,7 @@
 - NITRO TOWN : la voiture tourne autour de son milieu
 - NITRO TOWN : bâtiments et rues bien plus grands, quatre bâtiments dans chaque parcelle, presque plus de parcs, plus d'hélicoptères
 - L'application met la musique de la FM-1 en pause avant tout envoi, et avant de jouer quelque chose elle-même
-- Style : 15 écrans de démarrage gardés, dont quatre refaits en images animées (note, diamant, palmier, feuille)
+- Style : 14 logos de démarrage gardés, dont quatre refaits en images animées (note, diamant, palmier, feuille)
 - L'application démarre aux couleurs de Pink Sloop ; elles ne changent que si tu choisis un style
 - Accueil : un autre jeu et un autre visualiseur à chaque démarrage
 - TURNTABLE : redessinée sur fond noir ; la musique revient dès que tu lâches le disque
