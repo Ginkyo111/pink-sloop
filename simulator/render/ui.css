@@ -254,7 +254,7 @@ html:not(.wide) .jx-d{padding-bottom:12px}
 .wide #bar{box-shadow:-40px 0 #000,0 -40px #000,0 40px #000}
 
 /* the start: the boot screen alone, then the machine appears around it */
-.back #dev>*{transition:opacity var(--it) ease-in}.intro #dev{filter:none!important}.intro #dev>:not(#c):not(#blk){opacity:0!important}.intro #alert,.intro #msg,.intro #stat,.intro #go{visibility:hidden}
+.intro #dev{opacity:0!important}.back #dev{filter:none!important}#iv{position:absolute;z-index:3;background:#000;pointer-events:none;overflow:hidden}#iv canvas{position:absolute;left:12.7%;top:12.7%;width:74.6%;height:74.6%}.intro #alert,.intro #msg,.intro #stat,.intro #go{visibility:hidden}
 :lang(ru) #bar button span{font-size:9.500px;letter-spacing:-.03em}
 
 /* the studio: SONG, the panel at the foot, the shortcuts */

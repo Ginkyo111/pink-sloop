@@ -107,8 +107,14 @@ const LCD=new Uint32Array(65536);{
 const Z={k:1,x:0,y:0};
 /* the start: the FM-1's own boot screen fills the room, then the whole machine comes in sight; a touch: at once */
 let intro=true,near=true,bootF=0;const afterI=[],introDone=f=>{if(intro)afterI.push(f);else f()};
-/* a while before the boot is over the picture begins to draw back, slowly; the machine comes up around it */
-function introGo(T){if(!near)return;near=false;const h=document.documentElement,d=$('dev');h.style.setProperty('--it',T*.7+'ms');h.classList.add('back');h.classList.remove('intro');d.style.transition='transform '+T+'ms cubic-bezier(.5,0,.25,1)';look();setTimeout(()=>{d.style.transition='';h.classList.remove('back');introEnd();for(const f of afterI.splice(0))f()},T+50)}
+/* a while before the boot is over the picture begins to draw back, slowly; the machine comes up around it. The picture alone is large, on a sheet of its own
+   (#iv), and lands on the machine's screen: the whole machine enlarged was more than a phone's graphics hold, and parts of it were missing on the way */
+const iv=document.createElement('div'),ic=document.createElement('canvas'),icx=ic.getContext('2d'),NEAR=1.8;iv.id='iv';ic.width=ic.height=960;icx.imageSmoothingEnabled=false;iv.append(ic);document.body.append(iv);
+function introAt(){const d=$('dev'),b=$('stage').getBoundingClientRect(),K=Math.min(b.width,innerHeight-(innerWidth>innerHeight?0:62))/152,tr=d.style.transition,q=e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,r.width]};
+  d.style.transition='none';const T=d.style.transform,F=q($('c')),O=q(d),B=[b.left+b.width/2,b.top+b.height/2],L=[B[0]+452,B[1]+283],w=F[2]*201/150;
+  iv.style.cssText='width:'+w+'px;height:'+w+'px;left:'+(F[0]-w/2)+'px;top:'+(F[1]-w/2)+'px;border-radius:'+w*17/201+'px;transform:translate('+(B[0]-F[0])+'px,'+(B[1]-F[1])+'px) scale('+150*K/F[2]+')'+(rot?' rotate(90deg)':'');
+  const o=[0,1].map(k=>B[k]-F[k]-(NEAR-1)*(F[k]-O[k])-(NEAR-1)*(O[k]-L[k]));d.style.transform='translate('+o[0]+'px,'+o[1]+'px) scale('+NEAR+') '+T;d.offsetWidth;d.style.transition=tr;document.documentElement.classList.add('zoomed','intro')}
+function introGo(T){if(!near)return;const h=document.documentElement,d=$('dev'),e=' '+T+'ms cubic-bezier(.5,0,.25,1)';iv.offsetWidth;near=false;h.classList.add('back');h.classList.remove('intro');d.style.transition='transform'+e+',opacity '+T*.45+'ms ease-in-out '+T*.42+'ms';iv.style.transition='transform'+e;iv.style.transform='translate(0px,0px) scale(1)'+(rot?' rotate(90deg)':'');look();d.style.transform='translate(0px,0px) scale(1) '+d.style.transform;setTimeout(()=>{d.style.transition='';h.classList.remove('back');iv.remove();look();introEnd();for(const f of afterI.splice(0))f()},T+50)}
 function introEnd(){if(!intro)return;intro=false;introGo(1100)}
 setTimeout(introEnd,11000);addEventListener('pointerdown',()=>introEnd(),{capture:true,once:true});
                                  /* the zoom, and where it looks */
@@ -116,10 +122,10 @@ const small=document.createElement('canvas');small.width=small.height=240;const 
 ctx.imageSmoothingEnabled=false;
 function draw(){const q=new Uint32Array(x.memory.buffer,x.sim_rgba(),57600);
   for(let i=0;i<57600;i++){const c=q[i];spx[i]=LCD[(c&0xF8)<<8|(c>>5&0x7E0)|(c>>19&31)]}
-  sc.putImageData(sim,0,0);const w=Z.k>1.4||intro?960:480,c=ctx.canvas;if(c.width!==w){c.width=c.height=w;ctx.imageSmoothingEnabled=false}ctx.drawImage(small,0,0,w,w);}'''+s[j0:]
+  sc.putImageData(sim,0,0);const w=Z.k>1.4?960:480,c=ctx.canvas;if(c.width!==w){c.width=c.height=w;ctx.imageSmoothingEnabled=false}ctx.drawImage(small,0,0,w,w);if(iv.isConnected)icx.drawImage(small,0,0,960,960)}'''+s[j0:]
 o="$('dev').style.transform='translate(-50%,-50%) '+(rot?'rotate(90deg) ':'')+'scale('+s+')'}";assert o in s
 s=s.replace(o,'''Z.s=s;look()}
-function look(){if(near){const b=$('stage').getBoundingClientRect(),K=Math.min(b.width,innerHeight-(innerWidth>innerHeight?0:62))/152,X=105*K,Y=124*K;document.documentElement.classList.add('zoomed','intro');\n  $('dev').style.transform='translate(calc(-50% + '+(rot?-Y:X)+'px),calc(-50% + '+(rot?X:Y)+'px)) '+(rot?'rotate(90deg) ':'')+'scale('+K+')';return}\n  document.documentElement.classList.toggle('zoomed',Z.k>1.02);const k=Z.k,w=(rot?546:884)*Z.s*k,h=(rot?884:546)*Z.s*k,lim=(v,m,W,b)=>{const q=Math.max(0,(m-W)/2+(k>1?b/3:0));return Math.min(q,Math.max(-q,v))};
+function look(){if(near&&!look.in){look.in=1;look();look.in=0;introAt();return}\n  document.documentElement.classList.toggle('zoomed',Z.k>1.02);const k=Z.k,w=(rot?546:884)*Z.s*k,h=(rot?884:546)*Z.s*k,lim=(v,m,W,b)=>{const q=Math.max(0,(m-W)/2+(k>1?b/3:0));return Math.min(q,Math.max(-q,v))};
   Z.x=lim(Z.x,w,innerWidth,60);Z.y=lim(Z.y,h,innerHeight,60);
   $('dev').style.transform='translate(calc(-50% + '+Z.x+'px),calc(-50% + '+Z.y+'px)) '+(rot?'rotate(90deg) ':'')+'scale('+Z.s*k+')'}
 function zoom(k,px,py){k=Math.min(3,Math.max(1,k));const r=$('stage').getBoundingClientRect(),x=px-r.left-r.width/2,y=py-r.top-r.height/2,q=k/Z.k;

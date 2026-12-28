@@ -1,3 +1,5 @@
+- Démarrage : le recul vers la FM-1 est refait, plus léger pour le téléphone
+- Mini-jeux : les commandes s'affichent par-dessus le jeu, en transparence ; les visualiseurs démarrent directement, sans panneau
 - Démarrage : les visualiseurs proposés sont les mêmes que ceux de la page Jeux, platine comprise ; l'ancien logo vinyle s'en va
 - Plus de gris dans les coins des pages
 - NITRO TOWN : une nitro plus rapide, une voiture plus fragile (les murs l'abîment aussi)

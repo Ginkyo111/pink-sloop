@@ -2,9 +2,9 @@ name "LUCKY REELS";
 palette #000000 #ff3a5a #ffb02a #ffe86a #4aff8a #3ab8ff #a05aff #ff6ad0 #ffffff #2a1020 #5a1a3a #c8a050 #6a2a10 #3a8a3a #ff4060 #1a0a18;
 const WH = 0x8f;
 bytes C = "1SPIN", "2BET", "TSPIN", "";
-use "intro";
+use "card";
 int rp[3], rv[3], rs[3], cx[24], cy[24], cu[24], cv_[24];
-var credit, bet, state, stop_, win, show_, t, lev, best, n, coins, spun, lb, held, free_;
+var credit, bet, state, stop_, win, show_, t, lev, best, n, coins, spun, lb, held, free_, seen;
 fn start() { var i; credit = 100; bet = 1; for (i = 0; i < 3; i++) rp[i] = i * 700; best = 100; }
 fn sym(k, x, y) {                                // seven pictures, about 36 points
   var i, a;
@@ -22,10 +22,9 @@ fn R(i, k) { return O[((k + i * 5) & 15)]; }
 fn shower(k) { coins = k; }
 fn draw() {
   var i, k, x, y, a, b, c, l;
-  if (intro()) return;
   t += dt; l = kick >> 6;
   if (knob[1]) bet = max(1, min(10, bet + knob[1]));
-  a = knob[0] || hit;
+  a = knob[0] || hit; if (!seen) { if (n > 8 && (a || knob[1])) seen = 1, held = 12; a = 0; }      // the first touch only puts the controls away
   if (credit <= 0 && !state && !win) { if (a) credit = 100, best = 100; a = 0; }
   if (a && !state && !held) { bet = min(bet, credit); credit -= bet; win = 0; show_ = 0; state = 1; stop_ = 0; spun = 0; lev = 14; for (i = 0; i < 3; i++) rv[i] = 330 + i * 40 + rnd(90); held = 12; }
   if (held && !a) held--; if (lev) lev--;
@@ -66,4 +65,5 @@ fn draw() {
   if (coins && n % 2 == 0) { coins--; i = coins; cx[i] = (100 + rnd(24)) * 16; cy[i] = 206 * 16; if (i > 2) cu[i] = rnd(60) - 30; cv_[i] = -40 - rnd(50); }
   n++; for (i = 0; i < 24; i++) if (cy[i]) { cx[i] += i < 3 ? i * 9 - 9 : cu[i]; cy[i] += cv_[i]; cv_[i] += 5; x = cx[i] >> 4; y = cy[i] >> 4; if (y > 246) cy[i] = 0; else { k = abs(sin(t * 2 + i * 90)) >> 6; quad(x - 1 - k, y - 5, x + 2 + k, y - 5, x + 2 + k, y + 5, x - 1 - k, y + 5, 0x2c); rect(x, y - 3, 1, 6, 0x3f); } }
   if (!state && !win && beat & 256) text(-108, 216, credit > 0 ? "KNOB 1  SPIN" : "PLAY AGAIN", 1, 0x3e); else text(-108, 216, "KNOB 2  BET", 1, 0x2a);
+  if (!seen) { fade(9); card(WH); text(-120, 206, "TOUCH TO PLAY", 1, WH); }
 }

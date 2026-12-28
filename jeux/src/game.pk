@@ -12,7 +12,7 @@ fn hearts(n) { var i; for (i = 0; i < n; i++) { disc(12 + i * 15, 12, 3, 0xec); 
 fn lose() { if (on == 1) { on = 2; over = 150; if (score > best) best = score; } else if (!on) fresh(); }
 fn hud(c) {
   if (on == 1) num(-122, 8, score, 2, 1), num(-120, 6, score, 2, c);
-  if (!on) { fade(11); card(c); text(-120, 206, "TOUCH TO PLAY", 1, c); }
+  if (!on) { fade(6); card(c); text(-120, 206, "TOUCH TO PLAY", 1, c); }
   if (on == 2) {
     grad(30, 76, 180, 88, c >> 4, 52, 30); rect(30, 76, 180, 1, c); rect(30, 163, 180, 1, c);
     text(-120, 86, "GAME OVER", 1, c - 2); num(-120, 100, score, 3, c); text(82, 144, "BEST", 1, c - 5); num(124, 144, best, 1, c - 2);
