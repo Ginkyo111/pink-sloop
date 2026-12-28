@@ -28,10 +28,10 @@ fn draw() {
   if (fall) { fall--; sp = 0; if (!fall && on != 2) sp = 14; }
   else if (on != 2) sp += (44 + min(score / 2, 40) - abs(hd) / 14 - sp) / 12 + 1;
   if (on == 2) sp = max(sp - 2, 0);
-  off += sp; x += hd * sp >> 6; x = max(12 * 16, min(228 * 16, x)); next_ -= sp;
+  off += sp; x += hd * sp >> 6; x = max(32 * 16, min(206 * 16, x)); next_ -= sp;
   if (next_ <= 0) {
     next_ = 330 - min(score, 110); gn++; 
-    if (gn % 3 == 0) { gx = max(24, min(160, gx + rnd(150) - 75)); put(gx, 4 + (gn / 3 & 1)); } else { a = rnd(230) + 5; if (abs(a - gx - 28) > 38) put(a, 1 + (rnd(7) == 0)); a = rnd(2) ? rnd(26) : 214 + rnd(26); put(a, 1); }
+    if (gn % 3 == 0) { gx = max(24, min(160, gx + rnd(150) - 75)); put(gx, 4 + (gn / 3 & 1)); } else { a = rnd(230) + 5; if (abs(a - gx - 28) > 38) put(a, 1 + (rnd(7) == 0)); a = rnd(16) - 2; if (rnd(2)) a += 232; put(a, 1); }
     if (flash[3] && gn % 4 == 1) { a = rnd(230); if (abs(a - gx - 28) > 40) put(a, 1); }
   }
   // the tracks in the snow

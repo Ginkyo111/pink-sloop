@@ -106,8 +106,10 @@ const LCD=new Uint32Array(65536);{
     const o=M.map((m,k)=>G(cl((m[0]*v[0]+m[1]*v[1]+m[2]*v[2])*W[k])));LCD[c]=(255<<24|o[2]<<16|o[1]<<8|o[0])>>>0}}
 const Z={k:1,x:0,y:0};
 /* the start: the FM-1's own boot screen fills the room, then the whole machine comes in sight; a touch: at once */
-let intro=true;const afterI=[],introDone=f=>{if(intro)afterI.push(f);else f()};
-function introEnd(){if(!intro)return;intro=false;document.documentElement.classList.remove('intro');const d=$('dev');d.style.transition='transform 1.1s cubic-bezier(.45,0,.12,1)';look();setTimeout(()=>{d.style.transition='';for(const f of afterI.splice(0))f()},1150)}
+let intro=true,near=true,bootF=0;const afterI=[],introDone=f=>{if(intro)afterI.push(f);else f()};
+/* a while before the boot is over the picture begins to draw back, slowly; the machine comes up around it */
+function introGo(T){if(!near)return;near=false;const h=document.documentElement,d=$('dev');h.style.setProperty('--it',T*.7+'ms');h.classList.add('back');h.classList.remove('intro');d.style.transition='transform '+T+'ms cubic-bezier(.5,0,.25,1)';look();setTimeout(()=>{d.style.transition='';h.classList.remove('back');introEnd();for(const f of afterI.splice(0))f()},T+50)}
+function introEnd(){if(!intro)return;intro=false;introGo(1100)}
 setTimeout(introEnd,11000);addEventListener('pointerdown',()=>introEnd(),{capture:true,once:true});
                                  /* the zoom, and where it looks */
 const small=document.createElement('canvas');small.width=small.height=240;const sc=small.getContext('2d'),sim=sc.createImageData(240,240),spx=new Uint32Array(sim.data.buffer);
@@ -117,7 +119,7 @@ function draw(){const q=new Uint32Array(x.memory.buffer,x.sim_rgba(),57600);
   sc.putImageData(sim,0,0);const w=Z.k>1.4||intro?960:480,c=ctx.canvas;if(c.width!==w){c.width=c.height=w;ctx.imageSmoothingEnabled=false}ctx.drawImage(small,0,0,w,w);}'''+s[j0:]
 o="$('dev').style.transform='translate(-50%,-50%) '+(rot?'rotate(90deg) ':'')+'scale('+s+')'}";assert o in s
 s=s.replace(o,'''Z.s=s;look()}
-function look(){if(intro){const b=$('stage').getBoundingClientRect(),K=Math.min(b.width,innerHeight-(innerWidth>innerHeight?0:62))/152,X=105*K,Y=124*K;document.documentElement.classList.add('zoomed','intro');\n  $('dev').style.transform='translate(calc(-50% + '+(rot?-Y:X)+'px),calc(-50% + '+(rot?X:Y)+'px)) '+(rot?'rotate(90deg) ':'')+'scale('+K+')';return}\n  document.documentElement.classList.toggle('zoomed',Z.k>1.02);const k=Z.k,w=(rot?546:884)*Z.s*k,h=(rot?884:546)*Z.s*k,lim=(v,m,W,b)=>{const q=Math.max(0,(m-W)/2+(k>1?b/3:0));return Math.min(q,Math.max(-q,v))};
+function look(){if(near){const b=$('stage').getBoundingClientRect(),K=Math.min(b.width,innerHeight-(innerWidth>innerHeight?0:62))/152,X=105*K,Y=124*K;document.documentElement.classList.add('zoomed','intro');\n  $('dev').style.transform='translate(calc(-50% + '+(rot?-Y:X)+'px),calc(-50% + '+(rot?X:Y)+'px)) '+(rot?'rotate(90deg) ':'')+'scale('+K+')';return}\n  document.documentElement.classList.toggle('zoomed',Z.k>1.02);const k=Z.k,w=(rot?546:884)*Z.s*k,h=(rot?884:546)*Z.s*k,lim=(v,m,W,b)=>{const q=Math.max(0,(m-W)/2+(k>1?b/3:0));return Math.min(q,Math.max(-q,v))};
   Z.x=lim(Z.x,w,innerWidth,60);Z.y=lim(Z.y,h,innerHeight,60);
   $('dev').style.transform='translate(calc(-50% + '+Z.x+'px),calc(-50% + '+Z.y+'px)) '+(rot?'rotate(90deg) ':'')+'scale('+Z.s*k+')'}
 function zoom(k,px,py){k=Math.min(3,Math.max(1,k));const r=$('stage').getBoundingClientRect(),x=px-r.left-r.width/2,y=py-r.top-r.height/2,q=k/Z.k;
@@ -236,7 +238,7 @@ one("let last=0,silent=0;","let far=null,farKnob=null;                          
 one("function draw(){const q=new Uint32Array(x.memory.buffer,x.sim_rgba(),57600);\n","let live=null;                                         /* the real FM-1's picture (app.js): its points as the panel gets them */\nfunction draw(){const q=!intro&&live||new Uint32Array(x.memory.buffer,x.sim_rgba(),57600);\n  if(live&&!intro)for(let i=0;i<57600;i++){const c=q[i];spx[i]=LCD[c>>8|(c&255)<<8]}else\n")
 one("function loop(t){\n  requestAnimationFrame(loop);\n","let soonT=0;const soon1=ms=>{clearTimeout(soonT);soonT=setTimeout(()=>requestAnimationFrame(loop),ms)};\nfunction loop(t){\n  soon1(intro?18:live||grey?400:idle===2?900:idle?100:eco||S?48:18);\n")
 one("  if(!x||t-last<32)return;\n","  if(!x||t-last<(eco||S?60:31)||!intro&&!live&&!grey&&rest(t))return;\n")
-one("  x.sim_frame();draw();lights();\n","  if(x.sim_frame()&&intro)introEnd();if(!S){draw();lights()}\n")
+one("  x.sim_frame();draw();lights();\n","  if(x.sim_frame()&&intro)introEnd();if(intro&&++bootF===52)introGo(3600);if(!S){draw();lights()}\n")
 one("  const dt=Math.min(100,t-last);last=t;\n","  const dt=Math.min(130,t-last);last=t;if((live||grey)&&!intro)return;\n")
 one("const m=await WebAssembly.instantiate(bytes,{});\n  x=m.instance.exports; x.sim_init();","const m=(await WebAssembly.instantiate(bytes,{})).instance.exports;if(!fresh)await norIn(m);else new Uint8Array(m.memory.buffer).fill(255,m.sim_nor(),m.sim_nor()+0x100000);m.sim_init();norAt=fresh?-1:m.sim_nor_n();x=m;")
 one("async function boot(){","async function boot(fresh){")

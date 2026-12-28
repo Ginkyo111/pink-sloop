@@ -23,7 +23,7 @@ fn col() {                                          // the way ahead, one column
   var i, k, d; i = n % 24; d = min(6, n / 90); left_--; I[i] = 0; B[i] = 0;
   if (left_ <= 0) {
     k = rnd(5); if (k == 0 && G[(n + 23) % 24]) { G[i] = 0; left_ = 1 + rnd(1 + min(2, d)); h = max(2, h - rnd(2)); if (left_ > 1) G[i] = 0; n++; return; }
-    h = max(2, min(7, h + (rnd(2) ? 1 : -1) * (1 + rnd(2)))); left_ = 4 + rnd(6);
+    h = max(2, min(5, h + (rnd(2) ? 1 : -1) * (1 + rnd(2)))); left_ = 4 + rnd(6);
   } else if (!G[(n + 23) % 24] && left_ > 0 && rnd(3)) { G[i] = 0; n++; left_ = min(left_, 1); return; }
   G[i] = h; k = rnd(12);
   if (k < 3) I[i] = 1; else if (k == 3 && left_ > 1) I[i] = 2; else if (k == 4) I[i] = 4; else if (k == 5) I[i] = 5; else if (k == 6 && d > 0) I[i] = 3;
@@ -56,10 +56,11 @@ fn draw() {
   if (gnd && y > a + 30) jt = 4;
   gnd = 0; if (g || b && y > k + 100) if (y <= a && v <= 0) { if (y < a - 130 && !b) { x -= sx; } else { y = a; v = 0; gnd = 1; } }
   if (y < -300) { hurt(); if (on != 2) { for (i = 0; i < 24 && !at(x); i++) x += 256; y = 14 * 256; v = 0; if (!on && inv < 2) fresh(); } }
-  if (on != 2) { a = x - 1300; if (a > cam) cam += (a - cam) / 5; if (x < cam + 128) x = cam + 128; }
+  if (on != 2) { a = x - 600; if (a > cam) cam += (a - cam) / 5; if (x < cam + 128) x = cam + 128; }
   while (n < (cam >> 8) + 18) { col(); }
   if (inv) inv--; if (sq) sq--;
-  // the ground
+  // the ground, all from here 1.4 larger
+  zoom(0, 240, 358);
   for (i = 0; i < 17; i++) {
     k = (cam >> 8) + i; X = i * 16 - (cam >> 4 & 15); g = G[k % 24]; Y = 240 - g * 16; if (B[k % 24]) { b = Y - 80; c = B[k % 24]; line(X, b, X + 15, b, 0x57); if (c == 1) glow(X + 8, b + 9, 15, 2, 7 + (kick >> 6)); disc(X + 8, b + 8, 7, c == 1 ? 0x2b : c == 3 ? 0x25 : 0x5a); rect(X + 4, b + 1, 9, 2, 0x58); rect(X + 4, b + 14, 9, 2, 0x58); rect(X + 2, b + 8, 13, 1, c == 1 ? 0x2e : 0x57); }
     if (!g) { if (i & 1) rect(X, 236 + (sin(t + i * 200) >> 7), 16, 6, 0xbb); continue; }
@@ -84,8 +85,9 @@ fn draw() {
     X = (x - cam) >> 4; Y = 240 - (y >> 4); s = gnd && sx ? sin(t * 4) >> 6 : gnd ? 0 : 3; b = sq ? 2 : 0;
     line(X - face * 5, Y - 13, X - face * 11 - sx / 12, Y - 14 - (sin(t * 2) >> 6) + v / 24, 0xac); line(X - face * 5, Y - 13, X - face * 10 - sx / 12, Y - 11 - (sin(t * 2) >> 6) + v / 24, 0xa9);
     line(X - face * 6, Y - 5, X - face * 12, Y - 9 - (sin(t) >> 7), 0x29); line(X - face * 12, Y - 9 - (sin(t) >> 7), X - face * 12, Y - 14, 0x2b);
-    rect(X - 5 + s, Y - 4, 4, 4, 0x29); rect(X + 2 - s, Y - 4, 4, 4, 0x2a); sprite(CAT, X - 7, Y - 24 - b, face, 0x2d); rect(X - 5, Y - 14 - b, 11, 2, 0xab);
+    rect(X - 5 + s, Y - 4, 4, 4, 0x29); rect(X + 2 - s, Y - 4, 4, 4, 0x2a); sprite(CAT, X * 7 / 5 - 14, 200 + (Y - 240) * 7 / 5 - b, face * 2, 0x2d); rect(X - 5, Y - 14 - b, 11, 2, 0xab);
   }
+  zoom(0, 0, 0);
   if (on == 1) { hearts(lvs); for (i = -4; i < 6; i++) rect(196 + i * 7, 12, 5, 3, i && (i < 0) == (tgt < 0) && abs(i) <= abs(tgt) ? 0x8d : 0x74); }
  
   hud(0x7f);

@@ -6,9 +6,9 @@ var x, z, d, hp, act, at, combo, ct, tx, tz, cam, wave_, left_, t, hx, hy, hs, m
 fn L(a, b, c, e, h) { var i; for (i = 0; i < 3; i++) line(a + i, b, c + i, e, h - i), line(a, b + i, c, e + i, h - i); }
 // a fighter, its feet at (X, Y): p 0 stands, 1 walks, 2 a punch, 3 a kick, 4 hit, 5 on the ground, 6 the big punch, 7 its arm back
 fn man(X, Y, e, p, h, g, f) {
-  var s, b, w; s = p == 1 ? sin(f * 60) >> 5 : 0; b = p ? 0 : sin(f * 14) >> 7;
+  var s, b, w; s = p == 1 ? sin(f * 60) >> 5 : 0; zoom(X, Y, 340); b = p ? 0 : sin(f * 14) >> 7;
   rect(X - 13, Y - 1, 27, 4, 0x81);
-  if (p == 5) { L(X - 18, Y - 4, X, Y - 5, g + 9); L(X, Y - 6, X + 12, Y - 6, h + 11); disc(X + 18, Y - 6, 5, 0x6b); return; }
+  if (p == 5) { L(X - 18, Y - 4, X, Y - 5, g + 9); L(X, Y - 6, X + 12, Y - 6, h + 11); disc(X + 18, Y - 6, 5, 0x6b); zoom(0, 0, 0); return; }
   w = p == 4 ? -e * 6 : p == 2 ? e * 4 : p == 7 ? -e * 4 : 0; 
   if (p == 3) { L(X - e * 2, Y - 20, X - e * 4, Y - 2, g + 8); L(X, Y - 21, X + e * 26, Y - 28, g + 10); disc(X + e * 28, Y - 28, 3, 0x7b); w = -e * 7; }
   else { L(X, Y - 20, X - 6 - s, Y - 11, g + 8); L(X - 6 - s, Y - 11, X - 7 - s * 3 / 2, Y - 2, g + 8); L(X + 1, Y - 20, X + 6 + s, Y - 11, g + 10); L(X + 6 + s, Y - 11, X + 6 + s * 3 / 2, Y - 2, g + 10); rect(X - 9 - s * 3 / 2, Y - 3, 8, 4, 0x7a); rect(X + 4 + s * 3 / 2, Y - 3, 8, 4, 0x7c); }
@@ -18,7 +18,7 @@ fn man(X, Y, e, p, h, g, f) {
   else if (p == 6) { L(X + e * 5, Y, X + e * 14, Y - 12, 0x6a); L(X + e * 14, Y - 12, X + e * 13, Y - 26, 0x6b); disc(X + e * 13, Y - 28, 5, 0xed); L(X - e * 6, Y, X - e * 9, Y + 9, 0x68); }
   else if (p == 7) { L(X - e * 6, Y, X - e * 17, Y - 4, 0x69); L(X - e * 17, Y - 4, X - e * 10, Y - 12, 0x6a); disc(X - e * 9, Y - 13, 4, 0xec); L(X + e * 6, Y, X + e * 12, Y + 6, 0x68); }
   else { L(X - e * 6, Y, X - e * 4, Y + 9, 0x68); L(X - e * 4, Y + 9, X + e * 6, Y + 3, 0x69); L(X + e * 6, Y + 1, X + e * 10, Y + 8, 0x69); L(X + e * 10, Y + 8, X + e * 17, Y, 0x6b); disc(X + e * 18, Y - 1, 3, 0xeb); }
-  disc(X + e, Y - 9, 6, 0x6b); rect(X - 6 + e, Y - 16, 13, 5, h + 7); rect(X - 6 + e, Y - 12, 13, 2, h + 14); rect(X + e * 4, Y - 9, 2, 2, 0xf1); if (p == 4) disc(X + e * 5, Y - 5, 1, 0x81);
+  disc(X + e, Y - 9, 6, 0x6b); rect(X - 6 + e, Y - 16, 13, 5, h + 7); rect(X - 6 + e, Y - 12, 13, 2, h + 14); rect(X + e * 4, Y - 9, 2, 2, 0xf1); zoom(0, 0, 0);
 }
 fn next() { wave_++; left_ = 2 + min(wave_, 7); msg = 50; }
 fn fresh() { var i; for (i = 0; i < 5; i++) eh[i] = 0, et[i] = 0; x = 100; tx = 100; z = 20; tz = 20; d = 1; hp = 100; act = 0; at = 0; combo = 0; cam = 0; wave_ = 0; food = 0; dn = 0; next(); }
@@ -39,7 +39,7 @@ fn draw() {
     if (at) at--; if (at < 4 && act != 4 && (A || B)) at = 0; if (!at) act = 0;
     if (!at && (A || B)) {
       combo = ct ? combo + 1 : 1; ct = 22; act = B ? 3 : combo % 3 == 0 ? 6 : 2; at = act == 2 ? 8 : 12; n = act == 2 ? 12 : act == 3 ? 17 : 24; tx = x;
-      for (i = 0; i < 5; i++) if (eh[i] > 0 && ea[i] != 5) { u = (ex[i] - x) * d; if (u > -8 && u < (act == 3 ? 44 : 38) && abs(ez[i] - z) < 12) { eh[i] -= n; ea[i] = 4; et[i] = 12; ex[i] += d * (act == 2 ? 4 : 12); spark(ex[i], 196 + ez[i] - 38); sh = 3; if (act == 6 || eh[i] <= 0) ea[i] = 5, et[i] = 30, ex[i] += d * 20; if (eh[i] <= 0) score += 5 + ek[i] * 20, kills++; } }
+      for (i = 0; i < 5; i++) if (eh[i] > 0 && ea[i] != 5) { u = (ex[i] - x) * d; if (u > -8 && u < (act == 3 ? 44 : 38) && abs(ez[i] - z) < 12) { eh[i] -= n; ea[i] = 4; et[i] = 12; ex[i] += d * (act == 2 ? 4 : 12); spark(ex[i], 144 + ez[i]); sh = 3; if (act == 6 || eh[i] <= 0) ea[i] = 5, et[i] = 30, ex[i] += d * 20; if (eh[i] <= 0) score += 5 + ek[i] * 20, kills++; } }
     }
   }
   k = 0; for (i = 0; i < 5; i++) if (eh[i] > 0 || et[i]) k++;
@@ -49,12 +49,12 @@ fn draw() {
   }
   if (food && abs(food - x) < 14 && abs(fz - z) < 12) food = 0, hp = min(100, hp + 35);
   for (i = 0; i < 5; i++) if (eh[i] > 0 || et[i]) {
-    if (et[i]) { et[i]--; if (ea[i] == 7 && !et[i]) { ea[i] = 2 + (i & 1); et[i] = 8; if (abs(ex[i] - x) < 40 && abs(ez[i] - z) < 12 && !dn && act != 6 && on != 2) { hp -= ek[i] ? 14 : 7; act = 4; at = 10; x -= (ex[i] > x) * 16 - 8; tx = x; spark(x, 158 + z); sh = 4; if (hp <= 0) { dn = 40; if (on == 1) lose(); else hp = 100; } } } else if (!et[i]) { ea[i] = 0; if (eh[i] > 0) ed[i] = 20 + rnd(max(6, 34 - wave_ * 2)); } }
-    else if (on != 2) { u = x - ex[i]; w = z - ez[i]; if (ed[i]) ed[i]--; q = 30 + (i & 1) * 6; if (abs(u) > q) ex[i] += u > 0 ? 2 : -2, ea[i] = 1; else ea[i] = 0; if (abs(w) > 3) ez[i] += w > 0 ? 1 : -1, ea[i] = 1; if (abs(u) <= q + 2 && abs(w) < 8 && !ed[i]) ea[i] = 7, et[i] = ek[i] ? 11 : 14; }
+    if (et[i]) { et[i]--; if (ea[i] == 7 && !et[i]) { ea[i] = 2 + (i & 1); et[i] = 8; if (abs(ex[i] - x) < 40 && abs(ez[i] - z) < 12 && !dn && act != 6 && on != 2) { hp -= ek[i] ? 14 : 7; act = 4; at = 10; x -= (ex[i] > x) * 16 - 8; tx = x; spark(x, 144 + z); sh = 4; if (hp <= 0) { dn = 40; if (on == 1) lose(); else hp = 100; } } } else if (!et[i]) { ea[i] = 0; if (eh[i] > 0) ed[i] = 20 + rnd(max(6, 34 - wave_ * 2)); } }
+    else if (on != 2) { u = x - ex[i]; w = max(0, min(40, z + i * 4 - 6)) - ez[i]; if (ed[i]) ed[i]--; q = 30 + (i & 1) * 6; if (abs(u) > q) ex[i] += u > 0 ? 2 : -2, ea[i] = 1; else ea[i] = 0; if (abs(w) > 3) ez[i] += w > 0 ? 1 : -1, ea[i] = 1; if (abs(u) <= q + 2 && abs(w) < 8 && !ed[i]) ea[i] = 7, et[i] = ek[i] ? 11 : 14; }
   }
   if (!k && left_ < 1 || x > cam + 150) if (cam < x - 110) cam += min(4, x - 110 - cam);
   // the street at night
-  grad(0, 0, 240, 172, 4, 30, 90); for (i = 0; i < 10; i++) { a = (i * 36 - cam / 4 + 7200) % 360 - 50; b = 50 + (i * 53) % 50; rect(a, 150 - b, 34, b, 0x86); for (k = 0; k < 8; k++) rect(a + 4 + k % 4 * 8, 156 - b + k / 4 * 14, 4, 6, bar[(i * 3 + k) & 31] > 40 ? 0xd8 + (i & 1) : 0x83); }
+  grad(0, 0, 240, 172, 4, 30, 90); for (i = 0; i < 10; i++) { a = (i * 36 - cam / 4 + 7200) % 360 - 50; b = 66 + (i * 53) % 70; rect(a, 150 - b, 34, b, 0x86); for (k = 0; k < 16; k++) rect(a + 4 + k % 4 * 8, 156 - b + k / 4 * 14, 4, 6, bar[(i * 3 + k) & 31] > 40 ? 0xd8 + (i & 1) : 0x83); }
   for (i = 0; i < 4; i++) {
     a = (i * 110 - cam + 44000) % 440 - 110; k = (i % 3 == 0 ? 1 : i % 3 == 1 ? 3 : 9) * 16; b = 9 + (flash[i] >> 1); rect(a, 76, 100, 98, 0xf9); rect(a, 76, 100, 3, 0xfc); rect(a + 8, 112, 38, 62, 0x81); rect(a + 11, 115, 32, 40, k + 2 + (kick >> 6)); rect(a + 56, 112, 36, 40, 0x82); rect(a + 58, 114, 32, 36, (i & 1 ? 0xd0 : 0x40) + 4); line(a + 74, 114, a + 74, 150, 0x82);
     rect(a + 10, 84, 80, 18, 0x81); line(a + 10, 84, a + 90, 84, k + b); line(a + 10, 102, a + 90, 102, k + b); text(a + 18, 87, i == 0 ? "ARCADE" : i == 1 ? "CLUB 88" : i == 2 ? "NOODLES" : "VINYLS", 1, k + b + 2);
@@ -63,7 +63,7 @@ fn draw() {
   A = sh ? (sh & 1 ? 2 : -2) : 0; if (sh) sh--;
   if (food) { X = food - cam; Y = 194 + fz; glow(X, Y - 4, 13, 2, 8); disc(X, Y - 5, 6, 0xcb); disc(X - 2, Y - 7, 2, 0xce); }
   for (q = 0; q < 41; q += 2) {                     // from the back to the front
-    for (i = 0; i < 5; i++) if ((eh[i] > 0 || et[i]) && (ez[i] & ~1) == q && !(ea[i] == 5 && eh[i] <= 0 && et[i] < 12 && et[i] & 2)) { X = ex[i] - cam + A; Y = 196 + q; man(X, Y, x > ex[i] ? 1 : -1, ea[i], ek[i] ? 0xb0 : i & 1 ? 0x90 : 0x20, 0x50, t / 20 + i * 9); if (eh[i] > 0) rect(X - 12, Y - 62, 25, 3, 0x81), rect(X - 12, Y - 62, min(25, eh[i] / 2), 3, ek[i] ? 0xeb : 0xdb); }
+    for (i = 0; i < 5; i++) if ((eh[i] > 0 || et[i]) && (ez[i] & ~1) == q && !(ea[i] == 5 && eh[i] <= 0 && et[i] < 12 && et[i] & 2)) { X = ex[i] - cam + A; Y = 196 + q; man(X, Y, x > ex[i] ? 1 : -1, ea[i], ek[i] ? 0xb0 : i & 1 ? 0x90 : 0x20, 0x50, t / 20 + i * 9); if (eh[i] > 0) rect(X - 12, Y - 80, 25, 3, 0x81), rect(X - 12, Y - 80, min(25, eh[i] / 2), 3, ek[i] ? 0xeb : 0xdb); }
     if ((z & ~1) == q) man(x - cam + A, 196 + q, d, dn ? 5 : act ? act : walk, 0x10, 0xa0, t / 16);
   }
   if (hs) { hs--; X = hx - cam; for (i = 0; i < 8; i++) { a = i * 128 + hs * 9; line(X + mul(cos(a), 16 - hs * 2), hy + mul(sin(a), 16 - hs * 2), X + mul(cos(a), 22 - hs), hy + mul(sin(a), 22 - hs), 0xdf); } disc(X, hy, hs / 2, 0x7f); }

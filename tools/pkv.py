@@ -4,7 +4,7 @@ that firmware/src/vis_vm.c runs. Written for Pink Sloop; GPL-3.0-only."""
 import os, re, struct, sys
 SYS = {n: (i, a & 15, a >> 4) for i, (n, a) in enumerate([
     ('cls', 1), ('rect', 5), ('line', 5), ('disc', 4), ('pget', 18), ('quad', 9), ('text', 5), ('num', 5), ('sprite', 5),
-    ('fade', 1), ('grow', 1), ('glow', 5), ('grad', 7), ('sin', 17), ('rnd', 17), ('sqrt', 17), ('in', 17), ('pal', 2), ('scratch', 1)])}
+    ('fade', 1), ('grow', 1), ('glow', 5), ('grad', 7), ('sin', 17), ('rnd', 17), ('sqrt', 17), ('in', 17), ('pal', 2), ('scratch', 1), ('zoom', 3)])}
 INS = dict(dt=0, beat=1, playing=2, kick=3, snare=4, hit=5, keys=6, bpm=7)          # a word of its own
 INA = dict(knob=8, lvl=12, flash=20, bar=32, wave=64)                               # name[i]
 BIN = {'+': 0xA0, '-': 0xA1, '*': 0xA2, '/': 0xA3, '%': 0xA4, '&': 0xA5, '|': 0xA6, '^': 0xA7, '<<': 0xA8, '>>': 0xA9,

@@ -2,17 +2,18 @@ name "NITRO TOWN";
 palette #000000 #ff3a5a #ffb03a #ffe88a #3ad06a #3a9aff #a04aff #ffffff #2a2c3c #4a4e60 #6a5a4a #8a94a8 #ff7ad0 #1a4a2a #ff4060 #3ae0d0;
 use "game";
 int cx[8], cy[8], ca[8], cv_[8];                    // the others: 0..4 the traffic, 5..7 the police
-var dir, want, turned, wait, gps, x, y, a, sp, tx, ty, job, time_, heat, t, i0, ax, ay, hp, crash, cash, msg, bl, nit;
+var dir, to, idle, x, y, a, sp, tx, ty, job, time_, heat, t, i0, ax, ay, hp, crash, cash, msg, bl, nit;
 const N = 4096;                                     // the town turns round: 32 blocks of 128
 fn w(v) { return (v + 2048 + N & N - 1) - 2048; }     // the short way round
 fn ro(v) { return (v & 127) < 44; }                  // in a street, along one side
 fn rnd1(i, j) { return (i * 73 + j * 151 + (i * j & 31) * 37 & 255); }
 fn spot() { tx = rnd(32) * 128 + 22; ty = rnd(32) * 128 + 22; tx = x + w(tx - x) / 2 & N - 1; ty = y + w(ty - y) / 2 & N - 1; tx = (tx & ~127) + 22; ty = (ty & ~127) + 22; }
+fn wall(X, Y) { X -= 41; Y -= 41; return (X & 127) < 90 && (Y & 127) < 90 && rnd1(X >> 7 & 31, Y >> 7 & 31) > 49; }   // a house there
 fn put(i) { var k; k = rnd(2); if (rnd(2)) { cx[i] = x + (k ? 180 : -180) & N - 1; cy[i] = (y + rnd(3) * 128 - 128 & N - 128) + 32 - k * 20; ca[i] = k * 512; } else { cy[i] = y + (k ? 180 : -180) & N - 1; cx[i] = (x + rnd(3) * 128 - 128 & N - 128) + 12 + k * 20; ca[i] = 256 + k * 512; } cv_[i] = 2 + rnd(2); }
-fn fresh() { var i; x = 16 * 128 + 22; y = 16 * 128 + 60; a = 256; sp = 0; hp = 100; heat = 0; job = 0; time_ = 2400; spot(); for (i = 0; i < 5; i++) put(i); for (i = 5; i < 8; i++) cv_[i] = 0; dir = 1; want = 0; }
-fn start() { tip = "ONE CLICK  ONE CORNER"; fresh(); }
+fn fresh() { var i; x = 16 * 128 + 22; y = 16 * 128 + 60; a = 256; sp = 0; hp = 100; heat = 0; job = 0; time_ = 2400; spot(); for (i = 0; i < 5; i++) put(i); for (i = 5; i < 8; i++) cv_[i] = 0; dir = 1; to = 256; }
+fn start() { tip = "LEFT BACK  RIGHT NITRO"; fresh(); }
 fn car(X, Y, A, c, k) {                             // k: 1 the police, 2 ours
-  var u, v, p, q; u = cos(A) * 10 >> 8; v = sin(A) * 10 >> 8; p = -v / 2; q = u / 2;
+  var u, v, p, q; u = cos(A) * 13 >> 8; v = sin(A) * 13 >> 8; p = -v / 2; q = u / 2;
   quad(X + u + p + 2, Y + v + q + 3, X + u - p + 2, Y + v - q + 3, X - u - p + 2, Y - v - q + 3, X - u + p + 2, Y - v + q + 3, 0x82);
   quad(X + u + p, Y + v + q, X + u - p, Y + v - q, X - u - p, Y - v - q, X - u + p, Y - v + q, c + 11); line(X + u + p, Y + v + q, X - u + p, Y - v + q, c + 14); line(X - u + p, Y - v + q, X - u - p, Y - v - q, 0x1b);
   quad(X + (u + p) / 2, Y + (v + q) / 2, X + (u - p) / 2, Y + (v - q) / 2, X - (u + p) / 2, Y - (v + q) / 2, X - (u - p) / 2, Y - (v - q) / 2, k == 1 ? 0x7d : c + 7); line(X + (u * 5 + p * 4) / 8, Y + (v * 5 + q * 4) / 8, X + (u * 5 - p * 4) / 8, Y + (v * 5 - q * 4) / 8, 0xfa);
@@ -21,24 +22,25 @@ fn car(X, Y, A, c, k) {                             // k: 1 the police, 2 ours
 fn draw() {
   var i, j, X, Y, k, c, u, v, h, b, r, d, X2, Y2;
   game(); t += dt; X2 = keys >> 13; Y2 = keys & 0x1FFF;
-  // the way to go: along the streets; the crossing ahead, where KNOB 1 has asked, it turns by itself
-  u = w(tx - x); v = w(ty - y); gps = abs(u) > 40 && (abs(v) < 40 || !(dir & 1)) ? (u > 0 ? 0 : 2) : (v > 0 ? 1 : 3); k = gps - dir & 3;
-  if (!on) want = k == 3 ? -1 : k != 0; else if (on == 1 && turn) { if (Y2) { if (!wait) dir = dir + 2 & 3, wait = 12; } else want = turn > 0 ? 1 : -1; } if (wait) wait--;
-  k = on == 2 || Y2 ? 0 : X2 && nit > 0 ? 80 : 50; if (X2 && nit > 0) nit--; else if (nit < 90 && t & 64) nit++;
-  sp += (k - sp) / 6 + (k > sp); if (Y2 && sp < 6) sp = 0;
-  if (want && !turned && abs((x & 127) - 22) < 4 && abs((y & 127) - 22) < 4) dir = dir + want & 3, want = 0, turned = 14; if (turned) turned--;
-  k = (dir * 256 - a + 512 & 1023) - 512; a = a + max(-52, min(52, k)) & 1023; bl = bl * 7 / 8;
-  u = x * 16 + ax + (dir & 1 ? (22 - (x & 127)) * 5 : (1 - dir) * sp); v = y * 16 + ay + (dir & 1 ? (2 - dir) * sp : (22 - (y & 127)) * 5);
-  x = u >> 4 & N - 1; ax = u & 15; y = v >> 4 & N - 1; ay = v & 15;
+  // KNOB 1 steers, the left keys brake then go back; nobody plays: from crossing to crossing
+  if (!on) {
+    X = (x & 127) - 22; Y = (y & 127) - 22; if (abs(X) < 5 && abs(Y) < 5) { u = w(tx - x); v = w(ty - y); dir = abs(u) > 40 ? (u > 0 ? 0 : 2) : (v > 0 ? 1 : 3); }
+    to = dir * 256 + (dir == 1 || dir == 2 ? 6 : -6) * max(-20, min(20, dir & 1 ? X : Y));
+  } else if (turn && on == 1) to += turn * 40, idle = 0; else { idle++; if (idle > 12) { k = (to + 128 & 255) - 128; if (abs(k) < 44) to -= k / 5; } }
+  k = on == 2 ? 0 : Y2 ? -26 : X2 && nit > 0 ? 76 : 44; if (X2 && nit > 0) nit--; else if (nit < 90 && t & 64) nit++;
+  sp += (k - sp) / 7 + (k > sp) - (k < sp); k = (to - a + 512 & 1023) - 512; a = a + (abs(k) > 3 ? k / 3 : k) & 1023; bl = bl * 7 / 8;
+  u = x * 16 + ax + mul(cos(a), sp); v = y * 16 + ay + mul(sin(a), sp); k = u >> 4 & N - 1; r = v >> 4 & N - 1;
+  if (wall(k, r)) { if (!wall(k, y)) r = y; else if (!wall(x, r)) k = x; else k = x, r = y; if (abs(sp) > 14) { if (abs(sp) > 34) bl = 4; sp = sp * 4 / 5; } }
+  x = k; ax = u & 15; y = r; ay = v & 15;
   // the job: fetch it, bring it there, before the time is up
   if (on != 2) { time_--; if (abs(w(tx - x)) < 26 && abs(w(ty - y)) < 26) { job = !job; msg = 40; if (!job) { score += 10 + time_ / 60; time_ = min(time_ + 900, 3000); hp = min(hp + 15, 100); if (on) heat += 60; } else time_ += 240; spot(); } }
   if (heat > 0 && t & 32) heat--; if (time_ <= 0 || hp <= 0) { if (on == 1) lose(); else if (!on) fresh(); }
   X2 = x - (cos(a) * sp >> 9) - rnd(bl + 1); Y2 = y - (sin(a) * sp >> 9) - rnd(bl + 1);
   // the ground, the streets
-  cls(0x86);
+  cls(0x86); zoom(120, 116, 320);
   for (i = -1; i < 3; i++) { k = i * 128 - (X2 - 120 & 127); rect(k + 21, 0, 2, 240, 0x3a); r = i * 128 - (Y2 - 120 & 127); rect(0, r + 21, 240, 2, 0x3a); }
   for (i = 0; i < 20; i++) { r = i * 16 - (Y2 - 120 & 15); for (j = -1; j < 3; j++) { k = j * 128 - (X2 - 120 & 127); rect(k + 20, r, 4, 7, 0x86); k = j * 128 - (Y2 - 120 & 127); rect(i * 16 - (X2 - 120 & 15), k + 20, 7, 4, 0x86); } }
-  for (i = -1; i < 3; i++) for (j = -1; j < 3; j++) { X = i * 128 - (X2 - 120 & 127); Y = j * 128 - (Y2 - 120 & 127); rect(X + 44, Y + 44, 84, 84, 0x99); rect(X, Y, 44, 44, 0x86); for (k = 0; k < 5; k++) rect(X + 4 + k * 8, Y + 46 - 8, 4, 5, 0x79), rect(X + 38, Y + 4 + k * 8, 5, 4, 0x79); }
+  for (i = -1; i < 3; i++) for (j = -1; j < 3; j++) { X = i * 128 - (X2 - 120 & 127); Y = j * 128 - (Y2 - 120 & 127); rect(X + 44, Y + 44, 84, 84, 0x99); rect(X, Y, 44, 44, 0x86); if (rnd1((X2 - 120 >> 7) + i & 31, (Y2 - 120 >> 7) + j & 31) < 50) { rect(X + 48, Y + 48, 76, 76, 0xd9); for (k = 0; k < 7; k++) { u = X + 58 + k * 29 % 57; v = Y + 58 + k * 41 % 58; disc(u + 3, v + 3, 8, 0xd5); disc(u, v, 8, 0x47 + (k & 1)); } } for (k = 0; k < 5; k++) rect(X + 4 + k * 8, Y + 46 - 8, 4, 5, 0x79), rect(X + 38, Y + 4 + k * 8, 5, 4, 0x79); }
   // where to go
   u = w(tx - X2) + 120; v = w(ty - Y2) + 120; c = job ? 4 : 2; k = t >> 5 & 7; if (abs(u - 120) < 150 && abs(v - 120) < 150) { glow(u, v, 30, c, 8); for (i = 0; i < 8; i++) disc(u + mul(cos(i * 128 + t / 4), 20 + k), v + mul(sin(i * 128 + t / 4), 20 + k), 2, c * 16 + 13); if (!job) rect(u - 6, v - 6, 12, 12, 0x2b), rect(u - 1, v - 6, 3, 12, 0x2e); }
   // the others
@@ -47,7 +49,7 @@ fn draw() {
     if (i > 4) { k = abs(u) > abs(v) ? (u > 0 ? 512 : 0) : (v > 0 ? 768 : 256); k = (k - ca[i] + 512 & 1023) - 512; ca[i] += max(-30, min(30, k)); c = 3; } else c = cv_[i];
     if (on != 2) { u = cx[i] + (cos(ca[i]) * c >> 8) & N - 1; v = cy[i] + (sin(ca[i]) * c >> 8) & N - 1; if (ro(u) || ro(v)) cx[i] = u, cy[i] = v; else ca[i] += 256; }
     u = w(cx[i] - x); v = w(cy[i] - y);
-    if (abs(u) + abs(v) < 16 && abs(u) < 10 + (dir & 1 ^ 1) * 6 && abs(v) < 10 + (dir & 1) * 6 && on != 2) { cx[i] += u > 0 ? 6 : -6; cy[i] += v > 0 ? 6 : -6; if (!crash) hp -= 5, heat = min(heat + 40, 999); crash = 12; bl = 5; sp /= 2; }
+    if (abs(mul(u, cos(a)) + mul(v, sin(a))) < 23 && abs(mul(v, cos(a)) - mul(u, sin(a))) < 12 && on != 2) { cx[i] += u > 0 ? 6 : -6; cy[i] += v > 0 ? 6 : -6; if (!crash) hp -= 5, heat = min(heat + 40, 999); crash = 12; bl = 5; sp /= 2; }
     X = w(cx[i] - X2) + 120; Y = w(cy[i] - Y2) + 120; if (X > -14 && X < 254 && Y > -14 && Y < 254) { car(X, Y, ca[i], i > 4 ? 0x70 : i == 0 ? 0x20 : i == 1 ? 0xc0 : i == 2 ? 0xf0 : i == 3 ? 0x60 : 0x40, i > 4); }
   }
   if (heat > 40 && t & 64) for (i = 5; i < 6 + heat / 150 && i < 8; i++) if (!cv_[i]) { put(i); cv_[i] = 3; }
@@ -56,16 +58,14 @@ fn draw() {
   // the houses rise from the middle outwards; their windows are the bands
   for (i = -1; i < 3; i++) for (j = -1; j < 3; j++) {
     X = i * 128 - (X2 - 120 & 127) + 52; Y = j * 128 - (Y2 - 120 & 127) + 52; r = rnd1((X2 - 120 >> 7) + i & 31, (Y2 - 120 >> 7) + j & 31);
-    if (r < 50) { rect(X - 4, Y - 4, 76, 76, 0xd9); for (k = 0; k < 7; k++) { u = X + 6 + k * 29 % 57; v = Y + 6 + k * 41 % 58; disc(u + 3, v + 3, 8, 0xd5); disc(u, v, 8, 0x47 + (k & 1)); } continue; }
+    if (r < 50) continue;
     h = 6 + r % 26; c = (r % 5 == 0 ? 10 : r % 5 == 1 ? 11 : r % 5 == 2 ? 6 : r % 5 == 3 ? 5 : 9) * 16; u = X + 34 - 120; v = Y + 34 - 120;
     b = 68 + h / 3; k = X + u * h / 110 - h / 6; r = Y + v * h / 110 - h / 6;     // the roof
     if (k + b < X + 68 || k > X) { if (k > X) quad(X, Y, k, r, k, r + b, X, Y + 68, c + 5); else quad(X + 68, Y, k + b, r, k + b, r + b, X + 68, Y + 68, c + 6); }
     if (r > Y) quad(X, Y, k, r, k + b, r, X + 68, Y, c + 4); else if (r + b < Y + 68) quad(X, Y + 68, k, r + b, k + b, r + b, X + 68, Y + 68, c + 7);
     rect(k, r, b, b, c + 9); rect(k + 2, r + 2, b - 4, b - 4, c + 7); rect(k + 10, r + 12, 18, 13, c + 10); u = bar[(i + 1) * 8 + j + 1]; rect(k + 40, r + 10, 22, 14, 0x81); for (d = 0; d < 4; d++) { v = 1 + u * (4 + (d & 1)) / 45; v = min(v, 12); rect(k + 42 + d * 5, r + 23 - v, 4, v, c + 13); }
   }
-  // the turn asked for blinks; the way to go shows at the crossing ahead
-  if (want && t & 128) { i = a + want * 256; X = x - X2 + 120 + (cos(i) >> 4) + (cos(a) >> 5); Y = y - Y2 + 120 + (sin(i) >> 4) + (sin(a) >> 5); quad(X + (cos(i) >> 5), Y + (sin(i) >> 5), X + (sin(i) >> 5), Y - (cos(i) >> 5), X, Y, X - (sin(i) >> 5), Y + (cos(i) >> 5), 0x3e); }
-  // the compass, what is left
+  zoom(0, 0, 0);
   u = w(tx - x); v = w(ty - y); k = sqrt(u * u + v * v) + 1; if (k > 90) { X = 120 + u * 84 / k; Y = 122 + v * 84 / k; u = u * 11 / k; v = v * 11 / k; quad(X + u, Y + v, X - u - v, Y - v + u, X - u / 2, Y - v / 2, X - u + v, Y - v - u, job ? 0x4d : 0x2d); }
   rect(0, 224, 240, 16, 0x81); rect(7, 230, max(hp, 0) * 3 / 5, 4, hp > 30 ? 0x4b : 0x1c); rect(173, 230, nit * 2 / 3, 4, 0x5c); num(-120, 225, max(time_, 0) / 30, 1, time_ < 300 ? 0x1d : 0x7d);
   for (i = 0; i < 3; i++) { k = heat > i * 150 + 40; X = 200 + i * 14; for (j = 0; j < 5; j++) { u = j * 205 - 256; quad(X + mul(cos(u), 6), 14 + mul(sin(u), 6), X + mul(cos(u + 102), 3), 14 + mul(sin(u + 102), 3), X, 14, X + mul(cos(u - 102), 3), 14 + mul(sin(u - 102), 3), k ? 0x2d : 0x94); } }

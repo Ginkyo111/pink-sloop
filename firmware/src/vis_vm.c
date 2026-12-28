@@ -7,7 +7,7 @@
 #define VM_HEAD 56u
 #define VM_WORK 400000u
 #define VM_FB ((uint8_t *)cv_px)
-static struct { int32_t v[512], s[32]; uint16_t r[16]; } vm __attribute__((section(".lowram")));
+static struct { int32_t v[512], s[32], z[3]; uint16_t r[16]; } vm __attribute__((section(".lowram")));
 static const uint8_t *vm_mods[2];                   /* the programs, in the flash: the visualiser (0: none, PANTHERE), the game (ROUTE) */
 #define vm_mod vm_mods[vis_style & 1u]              /* the one of the scene shown (SELECT) */
 static uint8_t vm_state;                            /* 0 to be started, 1 it runs, 2 it was stopped (too long: ROUTE) */
@@ -71,8 +71,8 @@ UI_SMALL static int32_t vm_in(uint32_t i)
 }
 /* what the program asks of the machine: how many numbers it gives (+ 16: one comes back) */
 enum { VS_CLS, VS_RECT, VS_LINE, VS_DISC, VS_PGET, VS_QUAD, VS_TEXT, VS_NUM, VS_SPR, VS_FADE, VS_GROW, VS_GLOW, VS_GRAD, VS_SIN,
-       VS_RND, VS_SQRT, VS_IN, VS_PAL, VS_SCR, VS_N };
-static const uint8_t VS_ARGS[VS_N] = {1, 5, 5, 4, 18, 9, 5, 5, 5, 1, 1, 5, 7, 17, 17, 17, 17, 2, 1};
+       VS_RND, VS_SQRT, VS_IN, VS_PAL, VS_SCR, VS_ZOOM, VS_N };
+static const uint8_t VS_ARGS[VS_N] = {1, 5, 5, 4, 18, 9, 5, 5, 5, 1, 1, 5, 7, 17, 17, 17, 17, 2, 1, 3};
 UI_SMALL __attribute__((noinline)) static uint32_t vm_sys(uint32_t k, uint32_t sp)
 {
     int32_t a[9], i, x, y, r = 0, n;
@@ -87,6 +87,20 @@ UI_SMALL __attribute__((noinline)) static uint32_t vm_sys(uint32_t k, uint32_t s
     if (k <= VS_DISC || k == VS_GRAD)               /* (no line nor box without end) */
         for (i = 0; i < 4 && i < n; i++)
             a[i] = clamp(a[i], -2000, 2000);
+    if (vm.z[2] && (k - 1u < 3u || k == VS_QUAD || k == VS_GLOW || k == VS_GRAD)) {
+        /* drawn larger, vm.z[2] / 256, about the point z[0], z[1]: that many of the numbers are places, x y x y */
+        r = k == VS_QUAD ? 8 : k == VS_DISC || k == VS_GLOW ? 2 : 4;
+        x = k == VS_RECT || k == VS_GRAD;           /* (a box by its two corners: no gap between two side by side) */
+        if (x)
+            a[2] += a[0], a[3] += a[1];
+        for (i = 0; i < r; i++)
+            y = vm.z[i & 1], a[i] = y + ((a[i] - y) * vm.z[2] >> 8);
+        if (x)
+            a[2] -= a[0], a[3] -= a[1];
+        if (r == 2)
+            a[2] = a[2] * vm.z[2] >> 8;
+        r = 0;
+    }
     switch (k) {
     case VS_CLS: memset(fb, a[0], 240u * 240u); break;
     case VS_RECT: cv_rect(a[0], a[1], a[2], a[3], (uint16_t)a[4]); break;
@@ -166,6 +180,7 @@ UI_SMALL __attribute__((noinline)) static uint32_t vm_sys(uint32_t k, uint32_t s
         break;
     case VS_SQRT: r = a[0] > 0 ? (int32_t)jg_isqrt((uint32_t)a[0]) : 0; break;
     case VS_IN: r = vm_in((uint32_t)a[0]); break;
+    case VS_ZOOM: vm.z[0] = a[0], vm.z[1] = a[1], vm.z[2] = a[2]; break;
     case VS_PAL: vm_pal[a[0] & 15] = (uint16_t)a[1]; break;
     case VS_SCR:                                    /* the mix as a record under the hand, moved by a[0] / 1024 of a turn (33 a minute); not asked again: let go */
         if (punch.req < 0 || punch.scr) {

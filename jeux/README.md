@@ -16,6 +16,7 @@ Numbers are 32-bit integers; `sin`/`cos` take 1024 a turn and give -255..255, `m
 The picture is 240 x 240 points of one byte, hue x 16 + light: 16 hues (`palette`), light 0 black, 11 the colour, 15 nearly white.
 `cls rect line disc quad text num sprite grad glow fade grow pget pal` draw in it; it stays from one picture to the next. As it goes
 to the screen, the grain of a gradient becomes the shades between, and the corners of slanted edges are softened.
+`zoom(x, y, k)` draws what follows (not the texts nor the sprites) k / 256 larger about that point, until `zoom(0, 0, 0)`.
 `use "dials";` gives a visualiser four named knobs (`p[0..3]`). `scratch(n)` holds the music as a record under the hand and moves it by n / 1024 of a
 turn, back and forth; it is let go when no longer asked.
 

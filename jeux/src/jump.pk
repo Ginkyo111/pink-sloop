@@ -6,7 +6,7 @@ byte qt[14], qf[14];
 int px[20], py[20], vx[20], vy[20], pl[20];
 var x, y, v, tg, cam, top, sq, t, pn, face, hs, hy, el, gx, gy;
 fn plat(i, X, Y) { qx[i] = X; qy[i] = Y; qf[i] = 0; qt[i] = rnd(100) < min(45, Y / 160) ? (rnd(2) ? 1 : 2) : rnd(12) == 0 ? 3 : 0; }
-fn fresh() { var i; for (i = 0; i < 14; i++) plat(i, 24 + rnd(192), i * 26 + 10); qx[0] = 120; qt[0] = 0; top = 13 * 26 + 10; x = 120 * 16; tg = 120; y = 30 * 16; v = 110; cam = 0; hs = 0; hy = 700; el = 0; gx = 80; gy = 300; }
+fn fresh() { var i; for (i = 0; i < 14; i++) plat(i, 24 + rnd(192), i * 26 + 10); qx[0] = 120; qt[0] = 0; top = 13 * 26 + 10; x = 120 * 16; tg = 120; y = 30 * 16; v = 110; cam = 0; hs = 0; hy = 700; el = x; gx = 80; gy = 300; }
 fn start() { fresh(); }
 fn puff(X, Y, n, c) { var i; for (i = 0; i < n; i++) { pn = (pn + 1) % 20; px[pn] = X * 16; py[pn] = Y * 16; vx[pn] = rnd(41) - 20; vy[pn] = rnd(41) - 14; pl[pn] = c * 32 + 10 + rnd(10); } }
 fn cloud(X, Y, c) { disc(X, Y, 10, c); disc(X + 13, Y - 5, 13, c + 1); disc(X + 27, Y, 9, c); rect(X, Y + 1, 28, 9, c); }

@@ -1,3 +1,9 @@
+- Démarrage : l'écran de chargement s'éloigne doucement avant la fin
+- NITRO TOWN : direction libre, le frein fait reculer
+- SKATE JAM : le personnage suit les tremplins et reste entier en l'air
+- LOST STATION : plus de ligne au milieu des murs
+- NEON FISTS, PIXEL TRAIL et NITRO TOWN : personnages et décors agrandis
+- Les 34 jeux et visualiseurs revus un par un
 - Le simulateur repart à neuf une fois : morceaux vidés, réglages d'origine
 - Platine : le disque suit ton doigt en avant et en arrière, et s'arrête quand tu le tiens
 - Au démarrage, l'écran de chargement s'affiche seul ; la machine n'apparaît qu'au dézoom

@@ -2,4 +2,4 @@
 int p[4];
 var dialt, dialk, dialy;
 fn dials() { var i; for (i = 0; i < 4; i++) if (knob[i]) { p[i] = max(0, min(100, p[i] + knob[i] * 4)); dialt = 45; dialk = i; } }
-fn dialhud(names) { var i; if (dialt > 0) { dialt--; for (i = 0; i < 4; i++) { rect(6 + i * 58, 208 + dialy, 54, 26, 0); text(9 + i * 58, 209 + dialy, names + i * 8, 1, i == dialk ? 0xff : 0xf8); rect(9 + i * 58, 226 + dialy, 48, 4, 0xf3); rect(9 + i * 58, 226 + dialy, p[i] * 48 / 100, 4, i == dialk ? 0xff : 0xf9); } } }
+fn dialhud(names) { var i; if (dialt > 0) { dialt--; rect(0, 206 + dialy, 240, 30, 0); for (i = 0; i < 4; i++) { text(9 + i * 58, 209 + dialy, names + i * 8, 1, i == dialk ? 0xff : 0xf8); rect(9 + i * 58, 226 + dialy, 48, 4, 0xf3); rect(9 + i * 58, 226 + dialy, p[i] * 48 / 100, 4, i == dialk ? 0xff : 0xf9); } } }
