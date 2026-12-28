@@ -1,0 +1,8 @@
+name "ROBOT";
+use "logo";
+fn draw() {
+  var i, j, k, x, y, w, h, a, b, c;
+  go();
+  k = lvl_(0) / 6; rect(118, 8, 4, 22, 0xe9); disc(120, 9, 6, t / 250 & 1 ? 0x7e : 0x78); rect(66, 30, 108, 84, 0xe8); rect(66, 30, 100, 78, 0xeb); rect(54, 56, 12, 32, 0x1b); rect(174, 56, 12, 32, 0x3b); rect(78, 44, 84, 34, 0xe2); x = sin(t / 2) >> 5; disc(100, 61, 12, 0x3b); disc(140, 61, 12, 0x3b); disc(100 + x, 61, 5, 0x2f); disc(140 + x, 61, 5, 0x2f); rect(84, 86, 72, 14, 0xe2); for (i = 0; i < 9; i++) { j = 2 + bar_(i * 3) / 9; rect(87 + i * 8, 93 - j / 2, 5, j, 0x5c); } rect(104, 114, 32, 10, 0xe5); rect(82, 124, 76, 16, 0x18);
+  last();
+}

@@ -42,6 +42,16 @@ typedef struct {
     uint16_t top, low;           /* .. the large type, from top through white to low, */
     uint16_t vj[5];              /* .. ROUTE: its night, its four colours */
 } palette_t;
+/* the owner's look, made in the app: object 14 (storage.c OBJ_LOOK), read where it is in the flash, its length the same whatever is chosen:
+ * nothing in it grows the firmware or its RAM. 0: none. With the theme (object 11) shown, its other colours; the letters, always */
+typedef struct {
+    palette_t p;                 /* (its name's place: "PKV1", as a program: vm_ok) */
+    uint8_t neg, r, rsv[14];     /* the panel in negative; the corners: 0 ours, 1 square, 2 round */
+    uint8_t font[897 + 3];       /* FONT_S_DATA's points */
+    uint8_t boot[];              /* the boot screen, a program (vis_vm.c); its first byte 0: the panther */
+} look_t;
+static const look_t *look;
+static const uint8_t *look_font = FONT_S_DATA;
 static const palette_t PALETTES[] = {
     {"ROSE", {RGB(40,34,42), RGB(116,106,120), RGB(178,174,184), RGB(206,203,212), RGB(255,255,255)},
      {RGB(255,0,120), RGB(0,224,104), RGB(255,170,0), RGB(255,56,0)}, RGB(28,6,22), RGB(255,255,255),
@@ -72,8 +82,6 @@ static uint16_t MIX_COL[4];                      /* what is about all the tracks
  * palette number stays a built-in one, the one an older SLOOP shows). Kept in the settings object's side record
  * (project.c, storage.c st_side): an older SLOOP never reads it, and forgets it when it saves its settings. */
 #define THEME_MAGIC 0x324D4854u                  /* "THM2" (2.7 beta 2: with the accent) */
-#define THEME_MAGIC1 0x314D4854u                 /* "THM1": the first beta's, 36 bytes (its CRC where hi is now),
-                                                  * taken with a white accent (black on a light background) */
 typedef struct {
     uint32_t magic;
     char name[8];                                /* ASCII, 0-padded (not terminated when 8 long) */
@@ -118,18 +126,10 @@ UI_SMALL static int theme_apart(uint32_t c, uint32_t bg)
 }
 /* a theme as the editor sends it and flash keeps it: its magic, its CRC, a name of printable ASCII, and the strongest
  * step and the accent standing out from the background (a screen whose values or menu cursor cannot be seen would hide
- * the way back to COLOR). A first-beta THM1 (36 bytes) is turned into a THM2 in *t */
+ * the way back to COLOR) */
 UI_SMALL static int theme_check(theme_t *t)
 {
     uint32_t k;
-    if (t->magic == THEME_MAGIC1) {
-        if (((uint32_t)t->hi | (uint32_t)t->rsv << 16) != st_crc32(t, 32u))
-            return 0;
-        t->hi = theme_apart(0xFFFFu, t->bg) ? 0xFFFFu : 0u;
-        t->rsv = 0;
-        t->magic = THEME_MAGIC;
-        t->crc = st_crc32(t, __builtin_offsetof(theme_t, crc));
-    }
     if (t->magic != THEME_MAGIC || t->crc != st_crc32(t, __builtin_offsetof(theme_t, crc)))
         return 0;
     for (k = 0; k < sizeof t->name; k++)
@@ -179,7 +179,7 @@ UI_SMALL static void palette_set(uint32_t i)              /* built-in palette i,
     int cu = theme_shown();
     for (k = 0; k < 5u; k++)
         pal[k] = cu ? theme.c[k] : PALETTES[i % NPALETTES].c[k];
-    const palette_t *p = &PALETTES[i % NPALETTES];
+    const palette_t *p = cu && look ? &look->p : &PALETTES[i % NPALETTES];
     pal_bg = cu ? theme.bg : 0;                     /* the pages: on black */
     pal_night = cu ? theme.bg : p->bg;
     pal_hi = cu ? theme.hi : p->hi;
@@ -312,7 +312,7 @@ static int32_t cv_text(int32_t x, int32_t y, const felucca_font_t *f, const char
     int grad = f->sh && (c == C_WHITE || c == TE_G4 || c == C_HI), o = grad;  /* o: first its outline, black, then itself */
 again:
     for (; *s; s++) {
-        const uint8_t *gd = FONT_S_DATA + glyph((uint8_t)*s) * 13u;
+        const uint8_t *gd = look_font + glyph((uint8_t)*s) * 13u;
         int32_t gx, gy, sh = f->sh, z = cv_z ? cv_z : 2 << sh;
         for (gy = 0; gy < 13; gy++) {
             int32_t d = gy - 5;                        /* (the capitals: rows 1 to 9) */

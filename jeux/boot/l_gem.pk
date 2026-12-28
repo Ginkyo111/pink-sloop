@@ -1,0 +1,8 @@
+name "DIAMANT";
+use "logo";
+fn draw() {
+  var i, j, k, x, y, w, h, a, b, c;
+  go();
+  dots(0x20); a = t / 200 % 5; y = 72 + (sin(t / 3) >> 6); for (i = 0; i < 4; i++) { x = 56 + i * 32; quad(x, y - 14, x + 32, y - 14, 120, y + 66, 120, y + 66, 0x37 + i * 2 + (a == i) * 3); quad(x, y - 14, x + 32, y - 14, 92 + i * 14 + 14, y - 44, 92 + i * 14, y - 44, 0x3c - i + (a == i) * 3); } line(56, y - 14, 184, y - 14, 0x3f); star(84, y - 32, 12 * (a == 1), 2, 4, 0, 0x2f);
+  last();
+}

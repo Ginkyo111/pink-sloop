@@ -25,6 +25,7 @@ static uint8_t nor[0x100000] __attribute__((aligned(4096)));
 #include <assert.h>
 static uint16_t screen[240*240];
 static void lcd_sync(void) {}
+static void lcd_neg(uint32_t on) { (void)on; }
 static void lcd_blit(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint16_t *p)
 { uint32_t i,j; assert(x+w<=240 && y+h<=240); for(j=0;j<h;j++) for(i=0;i<w;i++) screen[(y+j)*240+x+i]=p[j*w+i]; }
 #include "../firmware/src/gfx.c"
@@ -66,7 +67,7 @@ static uint32_t scope_w;
 #define FL_GLOB_HI 0x000FF000u
 #define FL_OTA_LO 0x000E0000u
 #define FL_OTA_HI 0x000E5000u
-#define FL_FM6_LO 0x000E4000u
+#define FL_FM6_LO 0x000E3000u
 #define FL_FM6_HI 0x000E7000u
 #define FL_USR4_LO 0x000E7000u
 #define FL_USR4_HI 0x000FB000u

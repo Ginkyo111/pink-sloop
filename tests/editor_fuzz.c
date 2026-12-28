@@ -359,7 +359,7 @@ static void fz_seq_step(void)
         case 11: {
             theme_t *t = (theme_t *)raw;
             rbytes(raw, sizeof *t, 1);
-            t->magic = rn(4) ? THEME_MAGIC : THEME_MAGIC1;
+            t->magic = rn(4) ? THEME_MAGIC : 0x314D4854u;
             t->crc = st_crc32(t, 36);
             len = rn(8) ? (t->magic == THEME_MAGIC ? sizeof *t : 36) : 0;
             break;
@@ -501,7 +501,7 @@ static void flash_random(void)
         if (len == 16u + sizeof(panel_t)) ps->magic = 0x50455232u;
         if (len == 8u + sizeof(panel_t)) ps->magic = 0x50455231u;
         rbytes((uint8_t *)&sr, sizeof sr, 1);
-        sr.th.magic = rn(2) ? THEME_MAGIC : THEME_MAGIC1; sr.th.crc = st_crc32(&sr.th, 36);
+        sr.th.magic = rn(2) ? THEME_MAGIC : 0x314D4854u; sr.th.crc = st_crc32(&sr.th, 36);
         sr.fmagic = FAVS_MAGIC; sr.fcrc = st_crc32(&sr.fmagic, 4u + sizeof sr.fav);
         st_side = &sr; st_side_len = rn(4) ? sizeof sr : rn(sizeof sr);
         st_put(OBJ_SETTINGS, raw, len);

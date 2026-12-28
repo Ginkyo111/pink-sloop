@@ -141,7 +141,7 @@ function zoom(k,px,py){k=Math.min(3,Math.max(1,k));const r=$('stage').getBoundin
 s=s.replace("const s=Math.min((rot?H:W)/866,(rot?W:H)/528);","const s=Math.min((rot?H:W)/884,(rot?W:H)/546);")
 
 X='<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>'
-bar=re.sub(r'@TAB:(\w+):([^:]+):(.*?)@(?=@|<)',lambda m:'<button id="t-%s"%s aria-expanded="false"><svg class="i" viewBox="0 0 24 24">%s</svg><span>%s</span><u hidden></u></button>'%(m[1],'' if m[1] in('mac','stu','jeu','lib','fm1','reg') else ' class="app"',m[3],m[2]),open(D+'ui.html').read())
+bar=re.sub(r'@TAB:(\w+):([^:]+):(.*?)@(?=@|<)',lambda m:'<button id="t-%s"%s aria-expanded="false"><svg class="i" viewBox="0 0 24 24">%s</svg><span>%s</span><u hidden></u></button>'%(m[1],'' if m[1] in('mac','stu','jeu','look','lib','fm1','reg') else ' class="app"',m[3],m[2]),open(D+'ui.html').read())
 GO='<button id="go" class="go app hit" hidden><svg class="i" viewBox="0 0 24 24"><path d="M2 12c2.4-4.4 5.8-6.600 10-6.600s7.600 2.200 10 6.600c-2.400 4.400-5.800 6.600-10 6.600S4.400 16.400 2 12z"/><circle cx="12" cy="12" r="3.200"/></svg>Voir et jouer en direct</button>'
 bar=bar.replace('@CLOSE@','<button class="x" aria-label="Fermer">'+X+'</button>').replace('@X@',X); assert '@' not in bar,bar[bar.index('@'):][:80]
 s,n=re.subn(r'<div id="bar">.*?</div>',lambda m:bar,s,count=1,flags=re.S); assert n==1
@@ -268,7 +268,7 @@ import json
 one('@PAGES@',open(D+'ui.js').read().replace('@LANG@',json.dumps(TXT,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')))
 one('@PLAY@',open(D+'play.js').read())
 one('@LINK@',open(D+'link.js').read())
-one('@STUDIO@',open(D+'smp.js').read()+open(D+'studio.js').read()+open(D+'bank.js').read()+open(D+'song.js').read()+open(D+'gen.js').read()+open(D+'make.js').read()+open(D+'jeu.js').read().replace('@JEUX@',open(D+'jeux.json').read())+open(D+'home.js').read())
+one('@STUDIO@',open(D+'smp.js').read()+open(D+'studio.js').read()+open(D+'bank.js').read()+open(D+'song.js').read()+open(D+'gen.js').read()+open(D+'make.js').read()+open(D+'jeu.js').read().replace('@JEUX@',open(D+'jeux.json').read())+open(D+'home.js').read()+open(D+'look.js').read().replace('@LOOKS@',open(D+'look.json').read()).replace('PAN9',repr('data:image/webp;base64,'+b(D+'pan9.webp'))))
 one('@SUN@',open(D+'sun.js').read().replace('@TOWNS@',open(D+'towns.txt').read())+'dusk();')
 # every element the script reaches for is there (one that was gone once kept the sound off the Bluetooth speaker, silently)
 _i=s.rindex('<script>'); _ids=set(re.findall(r'\bid="([\w-]+)"',s))|set(re.findall(r"\.id='([\w-]+)'",s))|set(re.findall(r"id:'([\w-]+)'",s))

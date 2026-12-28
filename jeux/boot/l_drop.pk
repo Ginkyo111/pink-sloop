@@ -1,0 +1,8 @@
+name "GOUTTE";
+use "logo";
+fn draw() {
+  var i, j, k, x, y, w, h, a, b, c;
+  go();
+  k = kick_() >> 6; for (i = 3; i > 0; i--) for (a = 0; a < 1024; a += 10) { j = (t / 9 + i * 30) % 90; rect(120 + mul(cos(a), j), 126 + mul(sin(a), j) / 6, 2, 1, 0x3c - j / 10); } for (i = 0; i < 2; i++) { c = i ? 0x3b : 0x37; j = 34 - i * 3 + k; disc(120, 82, j, c); quad(120, 8 + i * 6, 120 - j * 9 / 10, 70, 120, 84, 120 + j * 9 / 10, 70, c); } disc(108, 86, 8, 0x3e); disc(106, 84, 4, 0x2f);
+  last();
+}

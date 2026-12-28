@@ -1,0 +1,8 @@
+name "SOLEIL";
+use "logo";
+fn draw() {
+  var i, j, k, x, y, w, h, a, b, c;
+  go();
+  glow(120, 76, 100, 7, 7); for (i = 0; i < 12; i++) { a = t / 8 + i * 85; quad(120 + mul(cos(a - 22), 48), 74 + mul(sin(a - 22), 48), 120 + mul(cos(a + 22), 48), 74 + mul(sin(a + 22), 48), 120 + mul(cos(a), 72 + (kick_() >> 5)), 74 + mul(sin(a), 72 + (kick_() >> 5)), 120 + mul(cos(a), 72), 74 + mul(sin(a), 72), 0x6b); } for (y = -42; y < 43; y++) { w = sqrt(1764 - y * y); if (y < 4 || (y + 60) % 9 > (y - 2) / 9) rect(120 - w, 74 + y, w * 2, 1, y < -14 ? 0x6d : y < 14 ? 0x7b : 0x4b); }
+  last();
+}

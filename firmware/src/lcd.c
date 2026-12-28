@@ -136,6 +136,13 @@ static const uint8_t LCD_SEQ[] = {
     0x13, 0,                     /* NORON */
 };
 
+/* the whole panel in negative, by itself: a white ground, dark writing (gfx.c look_t) */
+static void lcd_neg(uint32_t on)
+{
+    lcd_sync();
+    lcd_cmd((uint8_t)(0x21u - on));
+}
+
 __attribute__((minsize)) static void lcd_init(void)
 {
     uint32_t r, x;

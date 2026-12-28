@@ -1,0 +1,8 @@
+name "INFINI";
+use "logo";
+fn draw() {
+  var i, j, k, x, y, w, h, a, b, c;
+  go();
+  for (j = 0; j < 3; j++) for (i = 0; i < 128; i++) { a = i * 8; x = 120 + mul(sin(a), 74); y = 76 + mul(sin(a * 2), 34); k = (a - t / 2 & 1023) >> 7; disc(x, y, 9 - j * 3, (k < 3 ? 0x1b : k < 6 ? 0x8b : 0x3b) + (j == 1) * 1 + (j == 2 && k == 0) * 3 - (j == 0) * 4); }
+  last();
+}

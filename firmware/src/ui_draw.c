@@ -1131,6 +1131,12 @@ UI_SMALL static void beat_glow(void)
 UI_SMALL __attribute__((noinline)) static void ui_draw(void)
 {
     ui.frame++;
+    {                                                   /* the look's negative: the pages, never the visualisers */
+        static uint8_t neg;
+        uint8_t w = look && look->neg && !vis_shown();
+        if (w != neg)
+            neg = w, lcd_neg(w);
+    }
     if (sleep_draw()) {
         ui_timers();
         return;

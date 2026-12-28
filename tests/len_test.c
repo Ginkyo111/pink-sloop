@@ -25,6 +25,7 @@
 #include <assert.h>
 static uint16_t screen[240*240];
 static void lcd_sync(void) {}
+static void lcd_neg(uint32_t on) { (void)on; }
 static void lcd_blit(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint16_t *p)
 { uint32_t i,j; assert(x+w<=240 && y+h<=240); for(j=0;j<h;j++) for(i=0;i<w;i++) screen[(y+j)*240+x+i]=p[j*w+i]; }
 #include "../firmware/src/gfx.c"

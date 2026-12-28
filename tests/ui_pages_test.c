@@ -25,6 +25,7 @@
 #include <assert.h>
 static uint16_t screen[240*240];
 static void lcd_sync(void) {}
+static void lcd_neg(uint32_t on) { (void)on; }
 static void lcd_blit(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint16_t *p)
 { uint32_t i,j; assert(x+w<=240 && y+h<=240); for(j=0;j<h;j++) for(i=0;i<w;i++) screen[(y+j)*240+x+i]=p[j*w+i]; }
 #include "../firmware/src/gfx.c"
@@ -862,29 +863,13 @@ int main(int argc, char **argv)
                 d.hi = 0;
                 d.crc = st_crc32(&d, 36u);
                 ok &= theme_check(&d);                /* dark values, a black accent on a light background: readable */
-                {   /* the first beta's THM1 (36 bytes, its CRC where hi is): taken, with a white accent (black on a
-                     * light background), as a THM2 */
-                    theme_t o = d;
-                    uint32_t c1;
-                    o.magic = THEME_MAGIC1;
-                    c1 = st_crc32(&o, 32u);
-                    o.hi = (uint16_t)c1, o.rsv = (uint16_t)(c1 >> 16), o.crc = 0xFFFFFFFFu;
-                    ok &= theme_check(&o) && o.magic == THEME_MAGIC && o.hi == 0u && o.c[4] == d.c[4];
-                    o = th;
-                    o.magic = THEME_MAGIC1;
-                    c1 = st_crc32(&o, 32u);
-                    o.hi = (uint16_t)c1, o.rsv = (uint16_t)(c1 >> 16);
-                    ok &= theme_check(&o) && o.hi == 0xFFFFu && o.rsv == 0u && theme_check(&o);
-                    o.magic = THEME_MAGIC1, o.name[1] ^= 1;
-                    ok &= !theme_check(&o);           /* (its CRC) */
-                }
                 d = th;
                 d.name[0] = 7;
                 d.crc = st_crc32(&d, 36u);
                 ok &= !theme_check(&d);               /* not printable */
             }
             check(ok, "theme (2.7): checked (CRC, the strongest step and the accent standing out from the background, a "
-                      "printable name); a first-beta THM1 taken with an accent");
+                      "printable name)");
             ui.menu = 1; ui.menu_sel = MI_COLOR; ui.force = 1; frame();
             settings.palette = NPALETTES - 1; theme_on = 0; palette_set(NPALETTES - 1);
             encs[panel.enc[EN_K1]] = 1; frame();      /* no theme: MONO -> GREEN, as ever */

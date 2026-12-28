@@ -26,7 +26,7 @@ static uint32_t fm6_bank_used;                   /* its used bits */
 #endif
 static const fm6_bank_t *fm6_bank_flash(uint32_t copy) { return (const fm6_bank_t *)FM6_BANK_XIP(copy & 1u); }
 
-static int fm6_bank_valid(const fm6_bank_t *b)
+UI_SMALL static int fm6_bank_valid(const fm6_bank_t *b)
 {
     uint32_t k, i;
     if (b->magic != FM6_BANK_MAGIC || b->ver != 1u || b->nslot != FM6_BANK_N || (b->used >> FM6_BANK_N))
@@ -39,7 +39,7 @@ static int fm6_bank_valid(const fm6_bank_t *b)
 }
 
 /* eng_fm6.c fm6_bank_read: slot k's record, 0 = there is one */
-static int fm6_bank_get(uint32_t k, uint8_t *pk)
+UI_SMALL static int fm6_bank_get(uint32_t k, uint8_t *pk)
 {
     if (k >= FM6_BANK_N || fm6_bank_cur < 0 || !((fm6_bank_used >> k) & 1u))
         return 1;
@@ -67,7 +67,7 @@ static void fm6_bank_boot(void) { fm6_bank_scan(); }   /* persist_boot */
 
 /* the parts on a bank slot hear the bank as it is now (fm6_poll reloads them); a factory patch, or the
  * track's own, stays */
-static void fm6_bank_changed(void)
+UI_SMALL static void fm6_bank_changed(void)
 {
     uint32_t t;
     for (t = 0; t < NPART; t++)
@@ -78,7 +78,7 @@ static void fm6_bank_changed(void)
 /* slot k = the packed record pk (0: erase), then the bank to flash: 0 ok, 1 bad slot, 2 flash error (the
  * bank is as it was). The record is stored through unpack / pack: every value in range. Main loop, the song
  * stopped (the caller checks: a sector erase silences the audio) */
-static int fm6_bank_put(uint32_t k, const uint8_t *pk)
+UI_SMALL static int fm6_bank_put(uint32_t k, const uint8_t *pk)
 {
     fm6_bank_t *b = (fm6_bank_t *)&proj_tmp;
     uint8_t v[FP_SIZE + 1u];

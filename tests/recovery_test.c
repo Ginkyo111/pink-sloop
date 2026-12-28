@@ -50,6 +50,7 @@ static void lcd_fill(int x, int y, int w, int h, int c) { (void)x;(void)y;(void)
 static void draw_text_box(int x, int y, int w, const void *f, const char *s, int c, int a)
 { (void)x;(void)y;(void)w;(void)f;(void)s;(void)c;(void)a; }
 static void lcd_sync(void) {}
+static void lcd_neg(uint32_t on) { (void)on; }
 static void usb_start(void) {}
 #include "../firmware/src/recovery.c"
 

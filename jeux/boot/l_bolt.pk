@@ -1,0 +1,8 @@
+name "ECLAIR";
+use "logo";
+fn draw() {
+  var i, j, k, x, y, w, h, a, b, c;
+  go();
+  k = kick_(); glow(120, 76, 90, 3, 4 + (k >> 5)); for (i = 0; i < 2; i++) { c = i ? (k > 200 ? 0x2f : 0x6c) : 0x17; j = 3 - i * 3; quad(132 + j, 6 - j, 76 - j, 84 + j, 116 + j, 84 + j, 146, 10, c); quad(124, 64 - j, 166 + j, 64 - j, 100 - j, 146 + j, 112, 84, c); } line(128, 16, 92, 74, 0x2f); line(129, 16, 93, 74, 0x2f);
+  last();
+}

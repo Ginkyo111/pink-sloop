@@ -1,0 +1,8 @@
+name "ENCEINTE";
+use "logo";
+fn draw() {
+  var i, j, k, x, y, w, h, a, b, c;
+  go();
+  k = kick_() >> 5; rect(74, 10, 92, 132, 0xe3); rect(77, 13, 86, 126, 0xe5); disc(120, 40, 18, 0xe2); disc(120, 40, 14 + k / 3, 0x3b); disc(120, 40, 5, 0x3f); disc(120, 96, 36, 0xe2); disc(120, 96, 31 + k / 2, 0x1a); disc(120, 96, 25 + k / 2, 0x16); disc(120, 96, 12 + k, 0x1d); disc(115, 90, 4, 0x2f); for (i = 0; i < 4; i++) disc(82 + (i & 1) * 76, 18 + (i >> 1) * 116, 2, 0xeb);
+  last();
+}

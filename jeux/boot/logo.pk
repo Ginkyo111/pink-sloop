@@ -1,0 +1,12 @@
+/* what the logos share: their palette (the app puts the chosen colours there): 1 the large type's top, 2 white, 3 its foot, 4..7 the tracks, 8..11 the mix, 12 the night, 13 grey, 14 skin of metal */
+palette #000000 #ff3caa #ffffff #00c8ff #ff0078 #00e068 #ffaa00 #ff3800 #ff3caa #b05aff #4682ff #00cdff #1c0616 #746a78 #c8c4d0 #ffffff;
+const TA = 16, TI = 32, TB = 48;
+use "title";
+var t;
+/* a ring of r points, w wide; a polygon of n sides turned by a (its middle at x, y) */
+fn ring(x, y, r, w, c) { disc(x, y, r, c); disc(x, y, r - w, 0); }
+fn poly(x, y, r, n, a, c) { var i, p, q; for (i = 0; i < n; i++) { p = a + i * 1024 / n; q = a + (i + 1) * 1024 / n; quad(x, y, x + mul(cos(p), r), y + mul(sin(p), r), x + mul(cos(q), r), y + mul(sin(q), r), x, y, c); } }
+fn star(x, y, r, s, n, a, c) { var i, p, q; q = 512 / n; for (i = 0; i < n; i++) { p = a + i * 1024 / n; quad(x, y, x + mul(cos(p - q), s), y + mul(sin(p - q), s), x + mul(cos(p), r), y + mul(sin(p), r), x + mul(cos(p + q), s), y + mul(sin(p + q), s), c); } }
+fn dots(c) { var i; for (i = 0; i < 26; i++) rect((i * 89 + 13) % 240, (i * 53 + 9) % 150, 1 + (i & 1), 1 + (i & 1), c + 5 + (sin(i * 90 + t) >> 6)); }
+fn go() { first(); t += dt; cls(0); }
+fn start() { }

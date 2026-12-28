@@ -1,4 +1,6 @@
 - IMPORTANT : au premier démarrage, cette version efface une fois tous les morceaux et remet les réglages d'origine. Les sons (échantillons, presets, banques) restent. Une copie est faite avant l'installation
+- STYLE : couleurs, police, coins et écran de démarrage au choix, depuis la page Style de l'application
+- STYLE : un emplacement de taille fixe, aucune combinaison ne prend plus de mémoire
 - PANTHERE : KNOB 1 hochement, KNOB 2 inclinaison des lumières, KNOB 3 leur force, KNOB 4 l'égaliseur
 - JEUX et VISUALISEURS : KNOB 1 marche aussi dans les visualiseurs, un appui très court compte toujours
 - JEUX : ils peuvent agrandir leurs personnages et leurs décors
@@ -6,46 +8,64 @@
 
 <!-- (the same lines, for the app in the other languages)
 en - IMPORTANT: on its first start, this version erases all the songs once and restores the original settings. The sounds (samples, presets, banks) stay. A backup is made before installing
+en - STYLE: colours, letters, corners and start-up screen of your choice, from the app's Style page
+en - STYLE: a place of a fixed size, no combination takes more memory
 en - PANTHERE: KNOB 1 nod, KNOB 2 tilt of the lights, KNOB 3 their strength, KNOB 4 the equaliser
 en - GAMES and VISUALISERS: KNOB 1 works in the visualisers too, a very short tap always counts
 en - GAMES: they can draw their characters and scenes larger
 en - TURNTABLE: a real scratch, back and forth, with the groove's noise; the sound stops while you hold the record
 es - IMPORTANTE: en su primer arranque, esta versión borra una vez todas las canciones y restablece los ajustes. Los sonidos (muestras, presets, bancos) se quedan. Se hace una copia antes de instalar
+es - ESTILO: colores, letra, esquinas y pantalla de arranque a tu gusto, desde la página Estilo de la aplicación
+es - ESTILO: un espacio de tamaño fijo, ninguna combinación ocupa más memoria
 es - PANTHERE: KNOB 1 cabeceo, KNOB 2 inclinación de las luces, KNOB 3 su fuerza, KNOB 4 el ecualizador
 es - JUEGOS y VISUALIZADORES: KNOB 1 funciona también en los visualizadores, un toque muy corto siempre cuenta
 es - JUEGOS: pueden agrandar sus personajes y decorados
 es - TURNTABLE: un scratch de verdad, adelante y atrás, con el ruido del surco; el sonido se detiene al sujetar el disco
 pt - IMPORTANTE: no primeiro arranque, esta versão apaga uma vez todas as músicas e repõe os ajustes. Os sons (amostras, presets, bancos) ficam. É feita uma cópia antes de instalar
+pt - ESTILO: cores, letra, cantos e ecrã de arranque à escolha, na página Estilo da aplicação
+pt - ESTILO: um espaço de tamanho fixo, nenhuma combinação ocupa mais memória
 pt - PANTHERE: KNOB 1 aceno, KNOB 2 inclinação das luzes, KNOB 3 a sua força, KNOB 4 o equalizador
 pt - JOGOS e VISUALIZADORES: o KNOB 1 funciona também nos visualizadores, um toque muito curto conta sempre
 pt - JOGOS: podem ampliar as personagens e os cenários
 pt - TURNTABLE: um scratch a sério, para a frente e para trás, com o ruído do sulco; o som para quando seguras o disco
 de - WICHTIG: Beim ersten Start löscht diese Version einmalig alle Songs und setzt die Einstellungen zurück. Die Klänge (Samples, Presets, Bänke) bleiben. Vor der Installation wird eine Sicherung gemacht
+de - STIL: Farben, Schrift, Ecken und Startbildschirm nach Wahl, auf der Seite Stil der App
+de - STIL: ein Platz fester Größe, keine Kombination braucht mehr Speicher
 de - PANTHERE: KNOB 1 Nicken, KNOB 2 Neigung der Lichter, KNOB 3 ihre Stärke, KNOB 4 der Equalizer
 de - SPIELE und VISUALIZER: KNOB 1 wirkt auch in den Visualizern, ein sehr kurzer Druck zählt immer
 de - SPIELE: Figuren und Kulissen können größer gezeichnet werden
 de - TURNTABLE: echtes Scratchen, vor und zurück, mit dem Geräusch der Rille; hältst du die Platte fest, verstummt sie
 it - IMPORTANTE: al primo avvio questa versione cancella una volta tutti i brani e ripristina le impostazioni. I suoni (campioni, preset, banchi) restano. Prima dell'installazione viene fatta una copia
+it - STILE: colori, carattere, angoli e schermata di avvio a scelta, dalla pagina Stile dell'app
+it - STILE: uno spazio di dimensione fissa, nessuna combinazione occupa più memoria
 it - PANTHERE: KNOB 1 cenno, KNOB 2 inclinazione delle luci, KNOB 3 la loro forza, KNOB 4 l'equalizzatore
 it - GIOCHI e VISUALIZZATORI: KNOB 1 funziona anche nei visualizzatori, un tocco molto breve conta sempre
 it - GIOCHI: possono ingrandire personaggi e scenari
 it - TURNTABLE: un vero scratch, avanti e indietro, con il rumore del solco; il suono si ferma quando tieni il disco
 ru - ВАЖНО: при первом включении эта версия один раз удаляет все песни и сбрасывает настройки. Звуки (сэмплы, пресеты, банки) остаются. Перед установкой делается копия
+ru - СТИЛЬ: цвета, шрифт, углы и заставка на выбор, на странице Стиль приложения
+ru - СТИЛЬ: место постоянного размера, ни одно сочетание не занимает больше памяти
 ru - PANTHERE: KNOB 1 кивок, KNOB 2 наклон света, KNOB 3 его сила, KNOB 4 эквалайзер
 ru - ИГРЫ и ВИЗУАЛИЗАТОРЫ: KNOB 1 работает и в визуализаторах, очень короткое нажатие всегда засчитывается
 ru - ИГРЫ: персонажи и декорации могут быть крупнее
 ru - TURNTABLE: настоящий скрэтч вперёд и назад, с шумом дорожки; звук замирает, пока держишь пластинку
 ar - مهم: عند أول تشغيل يمسح هذا الإصدار كل الأغاني مرة واحدة ويعيد الإعدادات الأصلية. تبقى الأصوات (العينات والإعدادات المسبقة والبنوك). تُحفظ نسخة قبل التثبيت
+ar - المظهر: الألوان والخط والزوايا وشاشة البدء حسب اختيارك من صفحة المظهر في التطبيق
+ar - المظهر: مساحة ثابتة، ولا يستهلك أي مزيج ذاكرة أكثر
 ar - PANTHERE: KNOB 1 الإيماء، KNOB 2 ميل الأضواء، KNOB 3 قوتها، KNOB 4 المعادل
 ar - الألعاب والمؤثرات المرئية: يعمل KNOB 1 في المؤثرات أيضًا، والضغطة القصيرة جدًا تُحتسب دائمًا
 ar - الألعاب: يمكنها تكبير الشخصيات والمشاهد
 ar - TURNTABLE: سكراتش حقيقي إلى الأمام والخلف مع صوت الأخدود، ويتوقف الصوت حين تمسك الأسطوانة
 zh - 重要：此版本首次启动时会一次性清空所有歌曲并恢复默认设置。声音（采样、预设、音色库）保留。安装前会自动备份
+zh - 风格：在应用的风格页选择颜色、字体、圆角和启动画面
+zh - 风格：占用空间固定，任何组合都不会多占内存
 zh - PANTHERE：KNOB 1 点头，KNOB 2 灯光倾斜，KNOB 3 灯光强度，KNOB 4 均衡器
 zh - 游戏和可视化：KNOB 1 在可视化中也有效，极短的按键也会被识别
 zh - 游戏：角色和场景可以放大显示
 zh - TURNTABLE：真正的搓碟，可前后搓动，带有沟槽噪声；按住唱片时声音停止
 ja - 重要：このバージョンは最初の起動時に一度だけ、すべての曲を消して設定を初期化します。音（サンプル、プリセット、バンク）は残ります。インストール前にバックアップします
+ja - スタイル：アプリのスタイルページで色、文字、角、起動画面を選べます
+ja - スタイル：使う領域は固定で、どの組み合わせでもメモリは増えません
 ja - PANTHERE：KNOB 1 うなずき、KNOB 2 ライトの傾き、KNOB 3 明るさ、KNOB 4 イコライザー
 ja - ゲームとビジュアライザー：KNOB 1 がビジュアライザーでも効き、ごく短いタップも必ず反応します
 ja - ゲーム：キャラクターと背景を大きく表示できます

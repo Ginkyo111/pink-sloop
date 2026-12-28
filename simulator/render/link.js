@@ -1,6 +1,6 @@
 /* ------ the simulator's memory, its rest, and one way to talk to it or to the real FM-1 ------ */
 /* its flash, kept by the browser: what the FM-1 would find again at power-on (project, sections, sounds, settings, samples) */
-const KEEP=[[0x97000,0xE0000],[0xE5000,0xFB000],[0xFC000,0xFF000],[0xFB000,0xFC000],[0xE4000,0xE5000]];
+const KEEP=[[0x97000,0xE0000],[0xE5000,0xFB000],[0xFC000,0xFF000],[0xFB000,0xFC000],[0xE4000,0xE5000],[0xE3000,0xE4000]];
 const bank=(mode,f)=>new Promise((ok,no)=>{try{const o=indexedDB.open('fm1-simulateur',1);o.onupgradeneeded=()=>o.result.createObjectStore('nor');o.onerror=()=>no(o.error);
   o.onsuccess=()=>{const d=o.result;try{const t=d.transaction('nor',mode),r=f(t.objectStore('nor'));t.oncomplete=()=>{d.close();ok(r&&r.result)};t.onerror=t.onabort=()=>{d.close();no(t.error)}}catch(e){d.close();no(e)}}}catch(e){no(e)}});
 let norAt=0,norBusy=false;

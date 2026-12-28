@@ -795,10 +795,12 @@ UI_SMALL __attribute__((noinline)) static void vm_scan(void)
 {
 #if FELUCCA_FLASH
     uint32_t len, k;
-    for (k = 0; k < 2u; k++) {
-        const uint8_t *p = st_xip(OBJ_VIS2 - k, &len);
-        vm_mods[k] = p && vm_ok(p, len) ? p : 0;
+    for (k = 0; k < 3u; k++) {
+        const uint8_t *p = st_xip(OBJ_VIS + k, &len);
+        vm_mods[(k + 12u) ^ 13u] = p && vm_ok(p, len) ? p : 0;
     }
+    look = (const look_t *)vm_mods[3];
+    look_font = look ? look->font : FONT_S_DATA;
     vm_state = 0;
 #endif
 }

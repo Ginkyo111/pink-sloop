@@ -1,0 +1,9 @@
+name "PIANO";
+use "logo";
+fn draw() {
+  var i, j, k, x, y, w, h, a, b, c;
+  go();
+  for (i = 0; i < 9; i++) { k = flash_(i & 3) * (i % 4 == (bn / 7 & 3)); x = 30 + i * 20; rect(x, 34 + (k >> 2), 18, 88, 0x2e); rect(x, 118 + (k >> 2), 18, 5, 0x29); if (k) rect(x, 60, 18, 60, 0x40 + (i & 3) * 16 + 8 + k / 2); }
+  for (i = 0; i < 8; i++) if (i % 7 != 2 && i % 7 != 6) { rect(43 + i * 20, 32, 13, 54, 0xe1); rect(45 + i * 20, 32, 8, 48, 0xe4); } rect(28, 26, 184, 9, 0x1b);
+  last();
+}

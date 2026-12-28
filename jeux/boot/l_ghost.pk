@@ -1,0 +1,8 @@
+name "FANTOME";
+use "logo";
+fn draw() {
+  var i, j, k, x, y, w, h, a, b, c;
+  go();
+  b = 66 + (sin(t / 2) >> 5); glow(120, b, 80, 3, 5); disc(120, b - 10, 42, 0x2e); rect(78, b - 10, 85, 56, 0x2e); for (i = 0; i < 5; i++) { disc(86 + i * 17, b + 46 + (sin(t + i * 200) >> 6), 8, 0x2e); } x = sin(t / 3) >> 5; for (i = 0; i < 2; i++) { disc(104 + i * 32 + x, b - 12, 9, 0xe1); disc(101 + i * 32 + x, b - 16, 3, 0x2f); disc(94 + i * 52 + x, b + 6, 6, 0x1e); } disc(120 + x, b + 9, 5 + (kick_() >> 6), 0xe1);
+  last();
+}

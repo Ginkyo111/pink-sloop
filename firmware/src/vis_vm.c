@@ -8,7 +8,7 @@
 #define VM_WORK 400000u
 #define VM_FB ((uint8_t *)cv_px)
 static struct { int32_t v[512], s[32], z[3]; uint16_t r[16]; } vm __attribute__((section(".lowram")));
-static const uint8_t *vm_mods[2];                   /* the programs, in the flash: the visualiser (0: none, PANTHERE), the game (ROUTE) */
+static const uint8_t *vm_mods[4];                   /* the programs, in the flash: the visualiser (0: none, PANTHERE), the game (ROUTE), -, the look (by an object's id ^ 13) */
 #define vm_mod vm_mods[vis_style & 1u]              /* the one of the scene shown (SELECT) */
 static uint8_t vm_state;                            /* 0 to be started, 1 it runs, 2 it was stopped (too long: ROUTE) */
 static int16_t vm_knob[4];                          /* turned since the last picture */
@@ -33,7 +33,7 @@ UI_SMALL __attribute__((noinline)) static void vm_text(int32_t x, int32_t y, con
     if (x <= -100)
         x = -x - n * z * 4;
     for (; n--; s++, x += 8 * z) {
-        const uint8_t *g = FONT_S_DATA + glyph(*s) * 13u;
+        const uint8_t *g = look_font + glyph(*s) * 13u;
         for (gy = 0; gy < 13; gy++)
             for (gx = 0; gx < 8; gx++)
                 if (g[gy] << gx & 128)

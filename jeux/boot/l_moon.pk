@@ -1,0 +1,8 @@
+name "LUNE";
+use "logo";
+fn draw() {
+  var i, j, k, x, y, w, h, a, b, c;
+  go();
+  dots(0x20); glow(120, 74, 80, 2, 6); disc(120, 74, 52, 0x2d); disc(142, 62, 46, 0x00); for (i = 0; i < 6; i++) disc(84 + i * 7, 88 + (i * i * 5) % 26, 2 + (i * 7) % 4, 0x2a); star(152, 60 + (sin(t / 3) >> 6), 15, 5, 5, t / 6, 0x6c); star(180, 100, 8, 3, 5, -t / 6, 0x3c);
+  last();
+}

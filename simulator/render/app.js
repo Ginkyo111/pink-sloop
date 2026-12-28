@@ -160,7 +160,7 @@ const C32=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(
 const b64=d=>{let s='';for(let i=0;i<d.length;i+=8192)s+=String.fromCharCode(...d.subarray(i,i+8192));return btoa(s)};
 
 /* ------ the backups: the same files as SLOOP's own editor ------ */
-const ORDER=[6,7,8,9,10,11,12,13,2,3,4,5,0,1],SMPS=[32,33,34,35];
+const ORDER=[6,7,8,9,10,11,12,13,14,2,3,4,5,0,1],SMPS=[32,33,34,35];
 async function capture(bar){
   const L=await ask(34,[],undefined,5000,1);if(L[0])throw new Error('la FM-1 refuse (code '+L[0]+')');
   const it=[];for(let i=0,k=2;i<L[1];i++,k+=11)it.push({id:L[k],len:d35(L,k+1),crc:d35(L,k+6)});

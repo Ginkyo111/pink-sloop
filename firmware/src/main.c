@@ -268,6 +268,7 @@ UI_SMALL static void fm1_main(void)
         }
     }
     lcd_fill(0, 0, 240, 240, C_BLACK);
+    vm_state = 0;                                       /* (the owner's boot screen may have run a program) */
 
     healthy_since = fm1_ms;
     for (;;) {

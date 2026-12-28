@@ -1,0 +1,8 @@
+name "CUBE";
+use "logo";
+fn draw() {
+  var i, j, k, x, y, w, h, a, b, c;
+  go();
+  dots(0x20); for (i = 0; i < 4; i++) { a = t / 4 + i * 256; if (sin(a + 128) > 0) { x = mul(cos(a), 56); y = mul(sin(a), 20); w = mul(cos(a + 256), 56); h = mul(sin(a + 256), 20); c = 0x4b + i * 16 - 3 + (sin(a + 128) >> 6); quad(120 + x, 44 + y, 120 + w, 44 + h, 120 + w, 108 + h, 120 + x, 108 + y, c); line(120 + x, 44 + y, 120 + x, 108 + y, 0x2f); line(120 + w, 44 + h, 120 + w, 108 + h, 0x2f); line(120 + x, 108 + y, 120 + w, 108 + h, 0x2f); } } quad(120 + mul(cos(t / 4), 56), 44 + mul(sin(t / 4), 20), 120 - mul(sin(t / 4), 56), 44 + mul(cos(t / 4), 20), 120 - mul(cos(t / 4), 56), 44 - mul(sin(t / 4), 20), 120 + mul(sin(t / 4), 56), 44 - mul(cos(t / 4), 20), 0x2d);
+  last();
+}

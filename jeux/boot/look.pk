@@ -1,0 +1,3 @@
+const ks = 0, kx = 4;
+var dts;
+fn look() { dts = dt; }

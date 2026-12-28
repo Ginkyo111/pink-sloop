@@ -1,0 +1,10 @@
+name "MICRO";
+use "logo";
+fn draw() {
+  var i, j, k, x, y, w, h, a, b, c;
+  go();
+  for (i = 3; i > 0; i--) { k = (t / 6 + i * 40) % 120; if (k > 40) for (a = 0; a < 1024; a += 16) rect(120 + mul(cos(a), k), 58 + mul(sin(a), k), 2, 2, 0x1d - k / 12); }
+  disc(120, 46, 26, 0xeb); rect(94, 46, 53, 26, 0xeb); disc(120, 72, 26, 0xe8); for (i = -24; i < 26; i += 6) { line(120 + i, 26 + abs(i) / 2, 120 + i, 70, 0xe5); line(96, 46 + i, 145, 46 + i, 0xe5); } disc(110, 36, 5, 0x2f); rect(92, 68, 57, 8, 0x1b);
+  quad(98, 78, 143, 78, 130, 104, 111, 104, 0xe4); rect(116, 104, 9, 22, 0xe7); rect(94, 124, 53, 7, 0x3b);
+  last();
+}

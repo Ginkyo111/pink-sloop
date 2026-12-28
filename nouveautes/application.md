@@ -1,3 +1,6 @@
+- Nouvelle page Style : 19 palettes, 14 polices, 38 logos animés et 18 visualiseurs pour le démarrage, avec aperçu en direct
+- Style : coins des boutons, un mot à toi et ta propre image au démarrage, bouton Surprise, retour à l'original
+- L'application et le studio prennent les couleurs et la police choisies, même en blanc ou en négatif
 - Accueil : un jeu et un visualiseur à essayer au-dessus de la machine ; Créer, Mon morceau, Banques et Apprendre en dessous
 - Tous les visualiseurs se jouent avec les KNOB : vitesse, zoom, couleurs, et un réglage propre à chacun
 - FIREWORKS et ROBO DISCO suivent vraiment la vitesse choisie

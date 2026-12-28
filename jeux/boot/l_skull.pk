@@ -1,0 +1,8 @@
+name "CRANE";
+use "logo";
+fn draw() {
+  var i, j, k, x, y, w, h, a, b, c;
+  go();
+  k = kick_() >> 6; disc(120, 62, 48, 0x2d); rect(92, 84, 57, 34, 0x2d); disc(120, 58, 44, 0x2e); rect(96, 112 + k, 49, 18, 0x2c); for (i = 0; i < 5; i++) rect(100 + i * 9, 106, 2, 24 + k, 0xe3); rect(94, 109, 53, 2 + k, 0xe2); disc(101, 68, 15, 0xe2); disc(139, 68, 15, 0xe2); disc(101, 68, 5 + k, 0x1c); disc(139, 68, 5 + k, 0x3c); quad(120, 82, 112, 98, 128, 98, 120, 82, 0xe3);
+  last();
+}

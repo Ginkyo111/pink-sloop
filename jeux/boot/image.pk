@@ -1,0 +1,10 @@
+name "IMAGE";
+use "logo";
+bytes IM = 72, 56, @ZEROS@;
+fn draw() {
+  var b, k;
+  go();
+  b = sin(t / 2) >> 6; k = kick_() >> 6;
+  glow(120, 76, 100, 14, 3 + k); sprite(48, 20 + b, IM, 2, 0xef);
+  last();
+}

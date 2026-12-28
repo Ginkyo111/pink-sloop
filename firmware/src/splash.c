@@ -11,17 +11,14 @@ static uint32_t pan_k;                                  /* what is on the screen
 /* the title, over the two bands it lies across: capitals from row 172 (23 high) and 200 (14 high) */
 UI_SMALL static void splash_title(uint32_t y0)
 {
-    uint16_t top = pal_top, low = pal_low;             /* (pink in every theme) */
-    pal_top = PALETTES[0].top, pal_low = PALETTES[0].low;
     cv_oy = -(int32_t)y0;
     cv_z = 5;
     cv_text(26, 165, &FONT_L, "PINK", C_WHITE);
     cv_text(115, 165, &FONT_L, "SLOOP", C_WHITE);
     cv_z = 3;
-    cv_text(67, 196, &FONT_L, "by Ginkyo", RGB(255, 40, 146));
+    cv_text(67, 196, &FONT_L, "by Ginkyo", pal_top);
     cv_z = 0;
     cv_oy = 0;
-    pal_top = top, pal_low = low;
 }
 UI_SMALL static void splash_frame(uint32_t t)
 {
@@ -30,6 +27,13 @@ UI_SMALL static void splash_frame(uint32_t t)
     int32_t k = clamp((int32_t)t * 3 / 2, 0, 256);          /* the fade: about a second */
     uint32_t nod = (uint32_t)(32768 + icos((uint32_t)clamp((int32_t)t - (int32_t)PAN_NOD, 0, 192) * 8u / 3u)) >> 11, up = t >= PAN_WAKE, now;
     int32_t g = (int32_t)t - PAN_SHINE;
+    if (look && look->boot[0]) {                        /* the owner's: a program, as a visualiser (it writes the title too) */
+        const uint8_t **m = &vm_mod, *was = *m;
+        *m = look->boot;
+        vm_scene();
+        *m = was;
+        return;
+    }
     vs.snare = (uint8_t)clamp(255 - (g < 0 ? -g * 9 : g * 5), 0, 255);       /* its glasses shine once its head is up */
     now = (uint32_t)k | nod << 9 | up << 16 | (uint32_t)(vs.snare >> 4) << 17;
     if (now != pan_k) {
@@ -67,7 +71,7 @@ UI_SMALL static void splash_frame(uint32_t t)
     }
     cv_begin(160, 6, 0);
     cv_card(0, 0, 160, 6, 3, RGB(56, 56, 56));
-    cv_card(0, 0, clamp((int32_t)(t * 5u / 18u), 6, 160), 6, 3, RGB(255, 40, 146));
+    cv_card(0, 0, clamp((int32_t)(t * 5u / 18u), 6, 160), 6, 3, pal_top);
     cv_blit(40, 225);
 }
 UI_SMALL static void sloop_splash(void)

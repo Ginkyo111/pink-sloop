@@ -86,10 +86,11 @@ UI_SMALL static void vj_disc(int32_t cx, int32_t cy, int32_t r, uint16_t a, uint
 /* a flat panel, its corners just rounded (r: more than 3, by three points) */
 UI_SMALL static void cv_card(int32_t x, int32_t y, int32_t w, int32_t h, int32_t r, uint16_t c)
 {
-    static const uint8_t IN[3] = {3, 1, 1};
+    static const uint8_t IN[2][5] = {{3, 1, 1}, {6, 4, 2, 1, 1}};
+    uint32_t lr = look ? look->r : 0;
     int32_t i;
     for (i = 0; i < h; i++) {
-        int32_t q = i < h - 1 - i ? i : h - 1 - i, in = r > 3 ? (q < 3 ? IN[q] : 0) : r > 1 && !q;
+        int32_t q = i < h - 1 - i ? i : h - 1 - i, in = lr == 1u ? 0 : r > 3 ? (q < 5 ? IN[lr >> 1][q] : 0) : r > 1 && !q;
         cv_rect(x + in, y + i, w - 2 * in, 1, c);
     }
 }

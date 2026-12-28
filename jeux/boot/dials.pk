@@ -1,0 +1,4 @@
+int p[4];
+var dialt, dialk, dialy;
+fn dials() { }
+fn dialhud(n) { }

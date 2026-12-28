@@ -1,0 +1,8 @@
+name "CHAMPIGNON";
+use "logo";
+fn draw() {
+  var i, j, k, x, y, w, h, a, b, c;
+  go();
+  b = sin(t / 2) >> 6; quad(100, 82, 140, 82, 146, 136, 94, 136, 0x2c); rect(108, 86, 6, 46, 0x2e); for (i = 0; i < 9; i++) line(120, 82, 84 + i * 9, 92, 0x29); for (y = -58; y < 14; y++) { w = y < 0 ? sqrt(3364 - y * y) * 6 / 5 : 70 - y * 2; rect(120 - w, 78 + y + b, w * 2, 1, y < -40 ? 0x1d : y < 4 ? 0x1b : 0x18); } disc(120, 44 + b, 13, 0x2e); disc(84, 62 + b, 10, 0x2e); disc(158, 60 + b, 11, 0x2e); disc(106, 78 + b, 6, 0x2d); disc(138, 80 + b, 6, 0x2d);
+  last();
+}

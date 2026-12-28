@@ -1,0 +1,8 @@
+name "TUNNEL";
+use "logo";
+fn draw() {
+  var i, j, k, x, y, w, h, a, b, c;
+  go();
+  for (i = 9; i > 0; i--) { k = i * 16 - t / 14 % 16; a = t / 9 + k * 3; j = (i + t / 224) % 4; poly(120, 76, k * k / 90 + 4, 6, a, 0x40 + j * 16 + 11); poly(120, 76, k * k / 90 - k / 14, 6, a, 0xc2); } disc(120, 76, 3 + (kick_() >> 6), 0x2f);
+  last();
+}

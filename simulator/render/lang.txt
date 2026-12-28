@@ -999,3 +999,27 @@ Taille des poissons | Fish size | Tamaño de los peces | Tamanho dos peixes | Fi
 Relief | Relief | Relieve | Relevo | Relief | Rilievo | Рельеф | التضاريس | 起伏 | 起伏
 Taille du soleil | Sun size | Tamaño del sol | Tamanho do sol | Sonnengröße | Dimensione del sole | Размер солнца | حجم الشمس | 太阳大小 | 太陽の大きさ
 Taille des gerbes | Burst size | Tamaño de los estallidos | Tamanho das explosões | Größe der Garben | Dimensione dei fuochi | Размер вспышек | حجم الانفجارات | 烟花大小 | 花火の大きさ
+Surprise | Surprise | Sorpresa | Surpresa | Überraschung | Sorpresa | Сюрприз | مفاجأة | 惊喜 | おまかせ
+D'origine | Original | Original | Original | Original | Originale | Исходный | الأصلي | 原始 | 元に戻す
+Police | Font | Letra | Fonte | Schrift | Carattere | Шрифт | الخط | 字体 | 文字
+Démarrage | Start-up | Arranque | Arranque | Start | Avvio | Запуск | بدء التشغيل | 启动画面 | 起動画面
+Détails | Details | Detalles | Detalhes | Details | Dettagli | Детали | تفاصيل | 细节 | 詳細
+Logos | Logos | Logos | Logos | Logos | Loghi | Логотипы | شعارات | 标志 | ロゴ
+Mémoire | Memory | Memoria | Memória | Speicher | Memoria | Память | الذاكرة | 内存 | メモリ
+Ton nom, une phrase | Your name, a phrase | Tu nombre, una frase | Seu nome, uma frase | Dein Name, ein Satz | Il tuo nome, una frase | Имя или фраза | اسمك أو عبارة | 你的名字或一句话 | 名前やひとこと
+Il s'affiche avec un logo : choisis-le dans Démarrage | It shows with a logo: pick one in Start-up | Se muestra con un logo: elígelo en Arranque | Aparece com um logo: escolha em Arranque | Es erscheint mit einem Logo: wähle es unter Start | Appare con un logo: sceglilo in Avvio | Виден вместе с логотипом: выбери его в разделе Запуск | يظهر مع شعار: اختره في بدء التشغيل | 会和标志一起显示：在启动画面中选择 | ロゴと一緒に表示されます。起動画面で選んでください
+Changer l'image | Change the picture | Cambiar la imagen | Trocar a imagem | Bild ändern | Cambia immagine | Сменить картинку | غيّر الصورة | 更换图片 | 画像を変更
+Choisir une image | Choose a picture | Elegir una imagen | Escolher uma imagem | Bild wählen | Scegli un'immagine | Выбрать картинку | اختر صورة | 选择图片 | 画像を選ぶ
+Coins des boutons | Button corners | Esquinas de los botones | Cantos dos botões | Ecken der Tasten | Angoli dei pulsanti | Углы кнопок | زوايا الأزرار | 按钮圆角 | ボタンの角
+Carrés | Square | Cuadradas | Quadrados | Eckig | Quadrati | Прямые | مربعة | 方形 | 四角
+Ronds | Round | Redondas | Redondos | Rund | Tondi | Круглые | دائرية | 圆形 | 丸
+Un mot en haut du démarrage | A word above the start-up | Una palabra arriba del arranque | Uma palavra no topo do arranque | Ein Wort über dem Start | Una parola in alto all'avvio | Слово над заставкой | كلمة أعلى شاشة البدء | 启动画面上方的文字 | 起動画面の上のひとこと
+Ta propre image au démarrage | Your own picture at start-up | Tu propia imagen al arrancar | Sua própria imagem no arranque | Dein eigenes Bild beim Start | La tua immagine all'avvio | Своя картинка при запуске | صورتك عند البدء | 启动时显示你的图片 | 起動時に自分の画像
+Utiliser cette image | Use this picture | Usar esta imagen | Usar esta imagem | Dieses Bild verwenden | Usa questa immagine | Использовать картинку | استخدم هذه الصورة | 使用这张图片 | この画像を使う
+Couleur de l'image | Picture's colour | Color de la imagen | Cor da imagem | Farbe des Bildes | Colore dell'immagine | Цвет картинки | لون الصورة | 图片颜色 | 画像の色
+Blanc | White | Blanco | Branco | Weiß | Bianco | Белый | أبيض | 白色 | 白
+Haut du titre | Title's top | Arriba del título | Topo do título | Titel oben | Alto del titolo | Верх названия | أعلى العنوان | 标题上部 | タイトル上
+Bas du titre | Title's foot | Abajo del título | Base do título | Titel unten | Basso del titolo | Низ названия | أسفل العنوان | 标题下部 | タイトル下
+Branche ta FM-1 : le style y sera mis d'un geste | Plug in your FM-1: the style goes on it in one tap | Conecta tu FM-1: el estilo se pone de un toque | Conecte sua FM-1: o estilo vai com um toque | Schließe deine FM-1 an: der Stil kommt mit einem Tipp darauf | Collega la FM-1: lo stile va su con un tocco | Подключи FM-1: стиль поставится одним касанием | وصّل FM-1: يوضع المظهر بلمسة | 连接 FM-1：一键应用风格 | FM-1をつなぐとワンタップで反映できます
+C'est fait : ta FM-1 a ce style. L'écran de démarrage se voit quand tu la rallumes. | Done: your FM-1 has this style. The start-up screen shows when you switch it on again. | Hecho: tu FM-1 tiene este estilo. El arranque se ve al volver a encenderla. | Pronto: sua FM-1 tem este estilo. O arranque aparece ao ligá-la de novo. | Fertig: deine FM-1 hat diesen Stil. Den Startbildschirm siehst du beim nächsten Einschalten. | Fatto: la tua FM-1 ha questo stile. L'avvio si vede quando la riaccendi. | Готово: на FM-1 этот стиль. Заставка видна при следующем включении. | تم: لدى FM-1 هذا المظهر. تظهر شاشة البدء عند تشغيلها مجددًا. | 完成：FM-1 已应用此风格。重新开机时可看到启动画面。 | 完了：FM-1に反映しました。起動画面は次に電源を入れたときに表示されます。
+Cette image ne s'ouvre pas | This picture does not open | Esta imagen no se abre | Esta imagem não abre | Dieses Bild lässt sich nicht öffnen | Questa immagine non si apre | Картинка не открывается | لا تُفتح هذه الصورة | 无法打开这张图片 | この画像は開けません

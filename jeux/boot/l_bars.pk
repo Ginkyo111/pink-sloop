@@ -1,0 +1,8 @@
+name "EGALISEUR";
+use "logo";
+fn draw() {
+  var i, j, k, x, y, w, h, a, b, c;
+  go();
+  for (i = 0; i < 12; i++) { k = bar_(i * 2) * 13 / 100 + 1; for (j = 0; j < 13; j++) rect(32 + i * 15, 134 - j * 10, 12, 7, j < k ? (j < 5 ? 0x1b : j < 9 ? 0x2d : 0x3b) + (j == k - 1) * 2 : 0xd2); }
+  last();
+}

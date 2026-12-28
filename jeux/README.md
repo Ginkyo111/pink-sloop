@@ -27,3 +27,10 @@ From the music: `bar[0..31]` and `lvl[0..4]` (0..100), `flash[0..3]` (8 when a t
 
 The machine is `firmware/src/vis_vm.c`: no pointer, every address kept inside the program's own memory, a limit of work for each picture
 (then it is stopped and ROUTE shows). `tests/vis_vm_test.c` runs them all, and broken ones.
+
+## The owner's look
+
+`boot/` holds the boot screens one can choose in the app's Style page: `l_*.pk` the logos, `image.pk` the owner's own picture, and the visualisers of `src/`
+with the title over them (`tools/boot.py`, their music made up by `boot/title.pk`). With one of the letters of `tools/gen_look.py`, the colours and the corners,
+they make the look (`look_t` in `firmware/src/gfx.c`): backup object 14, one flash sector at 0xE3000 (`OBJ_LOOK`), 3,584 bytes at most whatever is chosen,
+read where it is. An update takes that sector: the app puts the look back.

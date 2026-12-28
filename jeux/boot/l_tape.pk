@@ -1,0 +1,10 @@
+name "CASSETTE";
+use "logo";
+fn draw() {
+  var i, j, k, x, y, w, h, a, b, c;
+  go();
+  rect(46, 28, 148, 96, 0x18); rect(48, 30, 144, 92, 0x1b); rect(58, 38, 124, 50, 0x2e); rect(58, 44, 124, 5, 0x3b); rect(58, 51, 124, 5, 0x6b); rect(58, 58, 124, 5, 0x5b);
+  rect(80, 66, 80, 26, 0xe2); for (i = 0; i < 2; i++) { x = 94 + i * 52; disc(x, 79, 11 - i * 2 + min(6, bt / 700) * (i * 2 - 1), 0xa5); disc(x, 79, 8, 0x2f); for (j = 0; j < 6; j++) line(x, 79, x + mul(cos(t / 2 + j * 171), 7), 79 + mul(sin(t / 2 + j * 171), 7), 0xe3); disc(x, 79, 3, 0xe2); }
+  quad(74, 122, 82, 102, 158, 102, 166, 122, 0x17); disc(92, 114, 3, 0); disc(148, 114, 3, 0); for (i = 0; i < 4; i++) disc(53 + (i & 1) * 134, 35 + (i >> 1) * 82, 2, 0x15);
+  last();
+}

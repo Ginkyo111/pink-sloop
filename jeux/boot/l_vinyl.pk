@@ -1,0 +1,11 @@
+name "VINYLE";
+use "logo";
+fn draw() {
+  var i, j, k, x, y, w, h, a, b, c;
+  go();
+  disc(120, 76, 66, 0xe3); disc(120, 76, 64, 0xc6); for (i = 0; i < 6; i++) { disc(120, 76, 60 - i * 6, 0xe2 + (i & 1)); }
+  for (i = 0; i < 2; i++) { a = t / 2 + i * 512; for (j = 26; j < 62; j += 3) for (k = -2; k < 3; k++) rect(120 + mul(cos(a + k * 9), j), 76 + mul(sin(a + k * 9), j), 2, 2, 0xe9 - abs(k) * 2); }
+  disc(120, 76, 22, 0x1b); disc(120 + mul(cos(t / 2), 13), 76 + mul(sin(t / 2), 13), 4, 0x3b); disc(120, 76, 3, 0);
+  line(196, 14, 190, 60, 0xec); line(197, 14, 191, 60, 0xec); line(190, 60, 160, 92, 0xec); line(191, 61, 161, 93, 0xec); disc(196, 14, 8, 0xe9); quad(156, 90, 164, 86, 168, 96, 160, 100, 0x3b);
+  last();
+}

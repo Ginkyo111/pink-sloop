@@ -8,6 +8,9 @@ G = {}
 for l in open(SRC):
     m = re.match(r'0x([0-9a-f]{2}) ((?:[.#]{8}/){12}[.#]{8})', l)
     if m: G[int(m[1], 16)] = {(x, y) for y, r in enumerate(m[2].split('/')) for x, c in enumerate(r) if c == '#'}
+if len(sys.argv) > 3:                                              # another of the letters one can choose (tools/gen_look.py)
+    sys.path.insert(0, SRC.rsplit('/', 1)[0]); import gen_look; G = {c: set(g) for c, g in gen_look.glyphs(dict(gen_look.FONTS)[sys.argv[2]]).items()}
+OUT = sys.argv[3] if len(sys.argv) > 3 else 'font.woff'
 def D(s, y0=1): return {(x, y + y0) for y, r in enumerate(s.split('/')) for x, c in enumerate(r) if c == '#'}
 # the marks over a letter stand on rows -2 and -1
 M = {'acute': D('....##/...##', -2), 'grave': D('..##/...##', -2), 'circ': D('...##/..#..#', -2), 'uml': D('..#..#/..#..#', -2), 'tilde': D('..##.#/..#.##', -2), 'ring': D('...##/...##', -2), 'breve': D('..#..#/...##', -2), 'ced': D('...##/....#/..##', 10)}
@@ -38,7 +41,7 @@ def glyph(px):
                 p.moveTo((X0, Y0)); p.lineTo((X0, Y1)); p.lineTo((X1, Y1)); p.lineTo((X1, Y0)); p.closePath(); a = x
             q = x
     return p.glyph()
-for c in ".,:;'!": x0 = min(x for x, y in G[ord(c)]); G[ord(c)] = {(x - x0 + 1, y) for x, y in G[ord(c)]}
+for c in ".,:;'!": x0 = min((x for x, y in G[ord(c)]), default=1); G[ord(c)] = {(x - x0 + 1, y) for x, y in G[ord(c)]}
 fb = FontBuilder(1024, isTTF=True); fb.setupGlyphOrder(order)
 cm = {}
 for c in G:
@@ -51,6 +54,6 @@ NAR = {'u%04X' % ord(c) for c in ".,:;'!"}                    # narrow ones: fiv
 fb.setupHorizontalMetrics({n: (320 if n in NAR else 512, 0) for n in order}); fb.setupHorizontalHeader(ascent=832, descent=-192)
 fb.setupNameTable({'familyName': 'Pink Sloop', 'styleName': 'Regular'}); fb.setupOS2(sTypoAscender=832, sTypoDescender=-192, usWinAscent=832, usWinDescent=192, sCapHeight=576, sxHeight=576); fb.setupPost()
 f = fb.font
-try: f.flavor = 'woff'; f.save('font.woff')
-except Exception as e: f.flavor = 'woff'; f.save('font.woff'); print('woff', e)
+try: f.flavor = 'woff'; f.save(OUT)
+except Exception as e: f.flavor = 'woff'; f.save(OUT); print('woff', e)
 print(len(G), 'letters')
