@@ -124,13 +124,16 @@ checked byte for byte by `web/test_web.mjs`): header at 0, ADPCM data at 512.
 
 | Offset | Field |
 | --- | --- |
-| 0 | magic `"FSMP"` (u32 0x504D5346), u16 version 1, u8 zone count 1..16, u8 0 |
+| 0 | magic `"FSMP"` (u32 0x504D5346), u16 version 1, u8 zone count 1..16, u8 in the place of (Pink Sloop: 0 nothing, 1 + n the SAMPLE set n, 64 + n the drum kit n: that built-in sound plays this slot) |
 | 8 | name, 8 ASCII bytes (0-padded) |
 | 16 | u32 data length (bytes), u32 CRC-32 (zlib) of the data, 8 bytes 0 |
 | 32 | 16 zones × 28 bytes: u32 off (in the data), n (samples), loop start, loop end, rate (Hz / 44100 × 65536); i16 root × 16 (MIDI note), ADPCM predictor at the loop start; u8 step index at the loop start, lo note, hi note, looped (0 one-shot, 1 always, 2 while the note is held then the rest to the end: SLOOP 2.7, the editor's LOOP and LOOP+TAIL; 2.6 plays 2 as 1) |
 
 Data is IMA ADPCM, 4 bit, low nibble first, starting from predictor 0 and step index 0.
 All little endian.
+
+Pink Sloop: `SMP_INFO` with a slot as its argument first lets that slot go (its "in the place of" byte to 0: the built-in
+sound is itself again, the slot kept), and its reply ends with that byte for each slot; a reply without them: another firmware.
 
 `fmt` values (`firmware/src/core.h`):
 

@@ -35,6 +35,15 @@ static const char *const DRUM_KIT_STYLES[] = {"STUDIO", "SOFT", "PUNCHY", "BRIGH
 _Static_assert(sizeof(DRUM_KIT_NAMES) / sizeof(DRUM_KIT_NAMES[0]) == DRUM_KITS, "a name per kit");
 static uint32_t drum_kit(void) { return (uint32_t)clamp(TDRUM->p[P_E0], 0, DRUM_KITS - 1); }
 #define DRUM_DEFAULT_KIT DRUM_SAMPLED   /* power-on: 808 */
+UI_SMALL __attribute__((noinline)) static const char *kit_name(uint32_t kit)   /* as the screens say it: a slot in a kit's place by its own name */
+{
+    static char b[9];
+    uint32_t k = smp_over(64u + kit);
+    if (k >= SMP_USER_SLOTS)
+        return DRUM_KIT_NAMES[kit];
+    memcpy(b, ((const smp_user_hdr_t *)smp_user_xip(k))->name, 8);
+    return b;
+}
 
 static struct {
     voice_t v[NDRUM];
@@ -291,8 +300,10 @@ static void drum_on(uint32_t note, uint32_t vel)
     int32_t si = drum_set();
     const smp_set_t *set;
     voice_t *v = &drums.v[0];
-    uint32_t i, zi = 0xFFFFu, kit = drum_kit();
+    uint32_t i, zi = 0xFFFFu, kit = drum_kit(), ov = smp_over(64u + kit);
     int32_t zid = -1;
+    if (ov < SMP_USER_SLOTS && note != 76u && note != 77u)
+        kit = DRUM_USR + ov;                        /* a slot in this kit's place */
     if (note != 76u && note != 77u)                 /* the pads and key LEDs (not the click's wood block) */
         drums.hits |= (uint16_t)(1u << lane_of_note(note));
     if (note == 35u || note == 36u)

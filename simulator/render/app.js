@@ -108,7 +108,7 @@ function refresh(){
   const fs=$('fs');fs.className='card big'+(on?' ok':was?' warn':'');
   put($('mc'),on?'FM-1 connectée':ld?'FM-1 à terminer':was?'FM-1 connectée, sans SLOOP':acc===false?'MIDI indisponible':'FM-1 non connectée');
   put($('fd'),on?[n?'Build '+n:'',bt&&'batterie '+bt].filter(Boolean).join(', ')||'Prête':ld?'Sa mise à jour attend la suite : ouvre Firmware.':was?'Installe SLOOP une première fois avec son propre installateur.':acc===false?'Ce téléphone ne donne pas accès au MIDI.':'Ces étapes se cochent toutes seules.');
-  $('f-on').hidden=!on;$('f-off').hidden=!!was;sw('w-live',eye);sw('w-son',!!rst);$('w-son').hidden=!sonOk;
+  $('f-on').hidden=!on;$('f-off').hidden=!!was;sw('w-live',eye);sw('w-son',!!rst);$('w-son').hidden=!sonOk;whoSay();
   /* the steps */
   const o=T?T.otg:-1,sure=o===1||u>0||T&&T.host&&!T.maker&&o<0;
   line($('st-otg'),T&&!T.host?'bad':o===0&&!u?'bad':sure?'ok':T?'warn':'',T&&!T.host?'USB non accepté':o===0&&!u?"L'OTG est désactivé":sure?'OTG prêt':"Active l'OTG",
@@ -138,7 +138,10 @@ seen.fm1=()=>{phone();look2(0)};seen.son=refresh;seen.prises=()=>{refresh();take
 $('f-look').onclick=()=>{say('Je cherche la FM-1…');phone();look2(0)};
 $('w-live').onclick=()=>eb.onclick();$('go').onclick=()=>{if(!eye)eb.onclick()};
 $('w-son').onclick=()=>{if(rst)sonStop();else sonStart()};
-$('dx').replaceWith(Object.assign(seg(['Téléphone seul','Les deux'],both()?1:0,i=>pref('fm1-deux',i?'1':'0')),{id:'dx'}));
+/* who is heard: the FM-1 alone (nothing on the phone, not even by itself once plugged in), the phone, both */
+const whoNow=()=>!rst&&(pref('fm1-non')==='1')?0:both()?2:1;let whoWas=-1;
+$('dx').replaceWith(Object.assign(seg(['FM-1 seule','Téléphone seul','Les deux'],whoNow(),i=>{if(!i){pref('fm1-non','1');if(rst)sonStop();return}pref('fm1-deux',i===2?'1':'0');pref('fm1-non','0');if(!rst&&was==='connectée')sonStart()}),{id:'dx'}));
+const whoSay=()=>{const n=whoNow();if(n===whoWas)return;whoWas=n;[...$('dx').children].forEach((b,k)=>{b.classList.toggle('on',k===n);b.setAttribute('aria-pressed',k===n)})};
 {const V=['auto','portrait','paysage'];$('or-s').replaceWith(Object.assign(seg(['Auto','Portrait','Paysage'],Math.max(0,V.indexOf(pref('fm1-sens'))),i=>{pref('fm1-sens',V[i]);if(T&&T.v>=3)turn1();else say(OLDAPK)}),{id:'or-s'}))}setTimeout(turn1,1500);
 const opt=(id,k,d)=>{const on=()=>(pref(k)||d)==='1';sw(id,on());$(id).onclick=()=>{pref(k,on()?'0':'1');sw(id,on())};return on};
 const wantSon=opt('w-as','fm1-auto','1'),wantLive=opt('w-ad','fm1-direct','0');

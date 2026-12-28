@@ -543,7 +543,7 @@ UI_SMALL __attribute__((noinline)) static void studio_tracks_draw(void)
         uint32_t solo = (song.solo >> i) & 1u, bank = song.playing ? pos / 16u : 0u, h;
         uint16_t col = TE_COL[i], dim = TE_DIM[i];
         if (i == TRK_DRUM) {
-            str_cpy(b, DRUM_KIT_NAMES[drum_kit()], sizeof b);
+            str_cpy(b, kit_name(drum_kit()), sizeof b);
             te_lower(e, "drums", sizeof e);
         } else {
             trk_short_name(i, b);
@@ -741,7 +741,7 @@ UI_SMALL __attribute__((noinline)) static void drum_screen_draw(void)
         fmt_int(b, (int32_t)kit + 1);
         cv_text(19 - text_w(&FONT_S, b) / 2, 13, &FONT_S, b, C_BLACK);
         cv_ink = TE_DRUM;
-        cv_text(44, 0, &FONT_L, DRUM_KIT_NAMES[kit], C_WHITE);
+        cv_text(44, 0, &FONT_L, kit_name(kit), C_WHITE);
         cv_ink = 0;
         if (!drum_page)
             bar_tiles(44, 30, drum_cursor & 48u);
@@ -1128,7 +1128,7 @@ UI_SMALL __attribute__((noinline)) static void rec_rows(uint32_t rt, uint32_t ta
     uint32_t sig = rt * 3u + rec_wait + take * 5u + drum_kit() * 977u + y0, i, j;
     for (i = 0; i < NTRK; i++) {
         char b[16];
-        if (i == TRK_DRUM) str_cpy(b, DRUM_KIT_NAMES[drum_kit()], sizeof b);
+        if (i == TRK_DRUM) str_cpy(b, kit_name(drum_kit()), sizeof b);
         else trk_short_name(i, b);
         sig = studio_hash(sig, b) + (uint32_t)trk[i].p[P_SLEN] * 31u;
         for (j = 0; j < NSTEP; j++) sig = sig * 3u + (uint32_t)trk_step_on(&trk[i], j);
@@ -1145,7 +1145,7 @@ UI_SMALL __attribute__((noinline)) static void rec_rows(uint32_t rt, uint32_t ta
         if (armed) cv_card(0, y, 240, 18, 5, TE_RED);
         cv_panel(1, y + 1, 238, 16, TE_COL[i], armed ? 50 : 6);
         cv_tile(4, y + 3, 12, 12, armed ? TE_COL[i] : TE_DIM[i]);
-        if (i == TRK_DRUM) str_cpy(b, DRUM_KIT_NAMES[drum_kit()], sizeof b);
+        if (i == TRK_DRUM) str_cpy(b, kit_name(drum_kit()), sizeof b);
         else trk_short_name(i, b);
         b[10] = 0;
         cv_text(22, y + 1, &FONT_S, b, armed ? C_WHITE : TE_G3);

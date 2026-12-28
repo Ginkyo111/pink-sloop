@@ -851,7 +851,15 @@ UI_SMALL static void ed_handle(const uint8_t *f, uint32_t n)   /* f: the bytes b
         ed_b(a[0]);
         ed_b((uint32_t)ed_smp_end(a[0], a + 1, na - 1u));
         break;
-    case ED_SMP_INFO:                                      /* -> per slot: zones (0 = empty), name, data KiB */
+    case ED_SMP_INFO:                                      /* [slot to let go] -> per slot: zones (0 = empty), name, data KiB; then per slot what it is in the place of */
+        if (na && a[0] < SMP_USER_SLOTS && flash_ok && usr_nz[a[0]] && usr_over[a[0]]) {
+            memcpy(ed_smp_buf, smp_user_xip(a[0]), 8);     /* (bits to 0: no erase) */
+            ed_smp_buf[7] = 0;
+            if (!fl_write(ed_smp_slot(a[0]), ed_smp_buf, 8)) {
+                ed_smp_inval(a[0]);
+                smp_user_scan(a[0]);
+            }
+        }
         ed_b(SMP_USER_SLOTS);
         ed_b(SMP_USER_SIZE / 1024u);
         for (i = 0; i < SMP_USER_SLOTS; i++) {
@@ -864,6 +872,8 @@ UI_SMALL static void ed_handle(const uint8_t *f, uint32_t n)   /* f: the bytes b
             ed_str(nm, 8);
             ed_b(usr_nz[i] ? (h->data_len + 1023u) / 1024u : 0u);
         }
+        for (i = 0; i < SMP_USER_SLOTS; i++)
+            ed_b(usr_nz[i] ? usr_over[i] & 127u : 0u);
         break;
     case ED_UP_LIST: {                                     /* start, count -> start, count, total, per slot: used, engine, name */
         uint32_t s0, cnt;

@@ -45,7 +45,7 @@ songMore=(n,s)=>{const D=more('Mettre sur la FM-1');let filled=false;D.ontoggle=
 /* a song made here: a loop goes where one likes, a whole one in the four sections */
 sendMade=(s,out)=>{if(s.parts.length===1)return songMore(0,{data:s.parts[0]});const t=mk('p','s'),D=more('Mettre sur la FM-1');D.append(mk('p','s','Les sections A, B, C et D et le morceau en cours seront remplacés. Une copie de la FM-1 est faite avant.'),twice(mk('button','alt','Mettre sur la FM-1'),'Remplacer les quatre sections ?',async()=>{if(song1>=0)await songEnd();place(async()=>[...s.parts.map((d,k)=>[2+k,unb64(d)]),[0,unb64(s.parts[0])]],2,x=>t.textContent=x)}),t);return D};
 {const r=mk('div','row'),s=mk('span'),m=mk('small','','Ce que tu as créé ici, par exemple ton premier rythme');s.append('Le morceau du simulateur',m);
-  const D=songMore(-1,{get data(){past();return b64(simTake())}});r.append(s,D);$('so-s').after(r)}
+  const D=songMore(-1,{get data(){past();return b64(simTake())}});r.append(s,D);$('mg-z').after(r)}
 songRows();mineRows();madeSay();  /* (another page: the song stops, the FM-1 is back) */
 {const h=show;show=id=>{const was1=page;h(id);if(was1==='songs'&&page!=='songs'&&song1>=0)songEnd()}}
 
@@ -143,12 +143,12 @@ $('te-b').onclick=trial;$('te-e').onclick=trial2;$('te-r').onclick=async()=>{con
 seen.test=()=>{if(!trying&&!T1.length)teSay(isOn()?'Je vérifie la connexion, les motifs, les sons, le direct, les touches et le son du téléphone. Arrête la musique avant de commencer.':"Branche d'abord la FM-1.")};
 
 /* ------ the FM-1 as new: what is chosen goes, after a copy of all of it; what replaces it comes from a simulator never used ------ */
-{const on={m:true,r:true,s:false},say3=t=>$('rz-t').textContent=t,bar3=v=>{$('rz-l').hidden=v===null;$('rz-p').style.transform='scaleX('+(v||0)+')'},go=$('rz-b');
-for(const k in on){const b=$('rz-'+k);sw('rz-'+k,on[k]);b.onclick=()=>{if(flashing)return;on[k]=!on[k];sw('rz-'+k,on[k]);go.disabled=!(on.m||on.r||on.s)}}
+{let busy0=false;const on={m:true,r:true,s:false},say3=t=>$('rz-t').textContent=t,bar3=v=>{$('rz-l').hidden=v===null;$('rz-p').style.transform='scaleX('+(v||0)+')'},go=$('rz-b');
+for(const k in on){const b=$('rz-'+k);sw('rz-'+k,on[k]);b.onclick=()=>{if(flashing)return;on[k]=!on[k];sw('rz-'+k,on[k]);go.disabled=!isOn()||!(on.m||on.r||on.s)}}
 const fresh=async()=>{const m=(await WebAssembly.instantiate(bytes,{})).instance.exports;new Uint8Array(m.memory.buffer).fill(255,m.sim_nor(),m.sim_nor()+0x100000);m.sim_init();const turn=n=>{for(let i=0;i<n;i++){m.sim_frame();for(let k=0;k<6;k++)m.sim_audio()}};turn(130);m.sim_new();turn(8);
   const q1=(cmd,a)=>{const q=[0x7D,0x46,0x4C,cmd,...a];new Uint8Array(m.memory.buffer).set(q,m.sim_req());const n=m.sim_ask(q.length),p=m.sim_rep();return new Uint8Array(m.memory.buffer).slice(p+5,p+n-1)},L=q1(34,[]),o=new Map();
   for(let i=0,k=2;i<L[1];i++,k+=11){const id=L[k],len=d35(L,k+1),d=new Uint8Array(len);if(![0,1,9].includes(id))continue;for(let f=0;f<len;f+=256){const n=Math.min(256,len-f);d.set(u7(q1(35,[id,...e35(f),n&127,n>>7]).subarray(9)),f)}if(crc32(d)!==d35(L,k+6))throw new Error('lecture incomplète, recommence');o.set(id,d)}return o};
-twice(go,'Tout effacer pour de bon ?',async()=>{if(flashing)return;if(!isOn())return say3("Branche d'abord la FM-1.");go.disabled=true;
+twice(go,'Tout effacer pour de bon ?',async()=>{if(flashing)return;if(!isOn())return say3("Branche d'abord la FM-1.");go.disabled=busy0=true;
   try{const F=await fresh(),none=new Uint8Array(0);await hush(async()=>{await ask(77,[1,0],undefined,800,1).catch(()=>{});await nap(500);
       say3('Copie de ce qui est dans la FM-1…');bar3(0);await keep1(bar3,' avant effacement');
       const m=new Map();
@@ -160,5 +160,5 @@ twice(go,'Tout effacer pour de bon ?',async()=>{if(flashing)return;if(!isOn())re
       if(on.s){for(const k of[6,7,8,...SMPS])m.set(k,none);m.set(9,F.get(9))}
       say3('Remise à zéro, ne débranche rien…');bar3(0);await restore({f:{},m},bar3)});for(const k in nameCache)delete nameCache[k];say3('Fait : la FM-1 est remise à zéro. La copie est dans Ma musique, Copies.')}
   catch(e){say3("Ça n'a pas marché : "+(e.message||e)+'.')}
-  bar3(null);go.disabled=false});
-const r=refresh;refresh=()=>{r();const h=!isOn()&&!flashing;if($('rz').hidden!==h)$('rz').hidden=h}}
+  bar3(null);busy0=false;go.disabled=!isOn()});
+let there0=null;const r=refresh;refresh=()=>{r();const h=isOn()||flashing;if(h!==there0){there0=h;go.disabled=!h||!(on.m||on.r||on.s);if(!busy0)say3(h?'':"Branche d'abord la FM-1.")}}}

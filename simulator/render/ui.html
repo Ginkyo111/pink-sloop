@@ -13,9 +13,7 @@
 <li id="st-midi"><span class="m"></span><div><strong></strong><small></small><svg class="pic" viewBox="0 0 230 62"><rect x="60" y="4" width="110" height="54" rx="7"/><rect class="p" x="101" y="10" width="28" height="18" rx="3"/><circle cx="74" cy="15" r="4"/><circle cx="88" cy="15" r="4"/><circle cx="142" cy="15" r="4"/><circle cx="156" cy="15" r="4"/><path d="M70 50V37M80 50V37M90 50V37M100 50V37M110 50V37M120 50V37M130 50V37M140 50V37M150 50V37M160 50V37"/><path class="p" d="M115 14v5M111.500 17a4.500 4.500 0 1 0 7 0"/></svg></div></li></ol>
 <button class="alt" id="f-look">Chercher à nouveau</button>
 <details><summary>Toujours rien ?</summary><ul><li>Essaie un autre câble : certains ne font que charger.</li><li>Branche sans rallonge ni multiprise USB.</li><li>Si le téléphone demande quoi faire de l'appareil USB, choisis le transfert de données ou MIDI, et accepte l'accès.</li><li>Débranche, éteins la FM-1, rallume-la, puis rebranche.</li><li>Ferme les autres applications de musique ou MIDI.</li><li>L'OTG de certains téléphones se coupe tout seul après 10 minutes sans rien : rallume-le.</li></ul></details></div>
-<button class="alt" id="te-o">Vérifier que tout marche</button><button class="alt" id="fw-o" hidden>Firmware</button>
-<details class="more" id="rz" hidden><summary>Remettre la FM-1 à zéro</summary><button class="sw" id="rz-m" role="switch"><span>Supprimer mes morceaux<small>Le morceau en cours et les sections A, B, C et D</small></span><i></i></button><button class="sw" id="rz-r" role="switch"><span>Réinitialiser les réglages<small>Couleur, lumières, menus et MIDI</small></span><i></i></button><button class="sw" id="rz-s" role="switch"><span>Effacer mes sons<small>Sons enregistrés, kits et échantillons</small></span><i></i></button>
-<p class="s">Une copie complète est gardée sur le téléphone juste avant : tu peux tout remettre depuis Ma musique, Copies.</p><button class="alt" id="rz-b">Remettre à zéro</button><p class="s" id="rz-t" role="status"></p><div class="lv" id="rz-l" hidden><i id="rz-p"></i></div></details></section>
+<button class="alt" id="te-o">Vérifier que tout marche</button><button class="alt" id="fw-o" hidden>Firmware</button></section>
 
 <section id="s-test" class="sheet app" hidden>
 <p id="te-t" role="status"></p><ul class="todo min" id="te-l"></ul><button class="go" id="te-b">Commencer</button><button class="alt" id="te-e" hidden>Essayer l'envoi d'un son</button><button class="alt" id="te-r" hidden>Partager le résultat</button></section>
@@ -45,7 +43,7 @@
 <section id="s-songs" class="sheet" hidden>
 <h3>Créer un morceau</h3><label>Style<select id="mg-s"></select></label><label class="lg">Ambiance</label><div id="mg-m"></div><label class="lg">Énergie</label><div id="mg-e"></div><label class="lg">Forme</label><div id="mg-w"></div>
 <details class="more"><summary>Plus de réglages</summary><div id="mg-p"></div></details><button class="go" id="mg-b">Créer</button><div id="mg-r" hidden></div>
-<div id="mg-z" hidden><h3>Mes créations</h3><div id="mg-l"></div></div><h3>Morceaux à écouter</h3><p class="s">Des morceaux à écouter ici, puis à mettre sur ta FM-1.</p><div id="so-s"></div></section>
+<div id="mg-z" hidden><h3>Mes créations</h3><div id="mg-l"></div></div></section>
 
 <section id="s-prises" class="sheet app" hidden>
 <div id="rec-z" hidden><p class="s" id="rec-t">Garde ce que joue la FM-1 dans un fichier audio (WAV), sur le téléphone.</p><button class="go" id="rec-b">Enregistrer</button><div id="pr-z" hidden><h3>Mes enregistrements</h3><p class="s" id="pr-t" role="status"></p><div id="pr-s"></div></div></div>
@@ -66,6 +64,8 @@
 </details>
 <details class="sec"><summary>Batterie du téléphone</summary><p class="s">Moins d'images par seconde, et l'écran s'éteint quand tu ne touches plus à rien. Le son continue.</p><h3>Économiser</h3><div id="ec-s"></div><p class="s" id="ec-t"></p></details>
 <details class="sec app"><summary>Quand je branche la FM-1</summary><label class="lg">Studio</label><div id="bi-s"></div><button class="sw" id="w-as" role="switch"><span>Envoyer le son sur le téléphone</span><i></i></button><button class="sw" id="w-ad" role="switch"><span>Passer en direct<small>Voir et jouer sans toucher l'œil</small></span><i></i></button><button class="sw" id="w-ac" role="switch"><span>Copie de sécurité<small>Sans rien faire, si la dernière a plus d'un jour</small></span><i></i></button></details>
+<details class="sec app" id="rz"><summary>Remettre la FM-1 à zéro</summary><button class="sw" id="rz-m" role="switch"><span>Supprimer mes morceaux<small>Le morceau en cours et les sections A, B, C et D</small></span><i></i></button><button class="sw" id="rz-r" role="switch"><span>Réinitialiser les réglages<small>Couleur, lumières, menus et MIDI</small></span><i></i></button><button class="sw" id="rz-s" role="switch"><span>Effacer mes sons<small>Sons enregistrés, kits et échantillons</small></span><i></i></button>
+<p class="s">Une copie complète est gardée sur le téléphone juste avant : tu peux tout remettre depuis Ma musique, Copies.</p><button class="alt" id="rz-b">Remettre à zéro</button><p class="s" id="rz-t" role="status"></p><div class="lv" id="rz-l" hidden><i id="rz-p"></i></div></details>
 <details class="sec"><summary>Simulateur</summary><p class="s">Ton morceau est gardé quand tu fermes l'application.</p><button class="alt" id="reboot">Redémarrer le simulateur</button><button class="alt" id="renew">Remettre le simulateur à neuf</button><p class="s">Pince la machine avec deux doigts pour zoomer. Deux petites touches rapides à côté des boutons font la même chose.</p>
 </details>
 <details class="sec app"><summary>Application</summary><p id="ap-t" role="status"></p><button class="alt" id="ap-b">Chercher une mise à jour</button>

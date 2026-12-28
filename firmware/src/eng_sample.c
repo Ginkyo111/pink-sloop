@@ -51,13 +51,14 @@ static uint32_t pow2_q16(int32_t d16)
 typedef struct {
     uint32_t magic;
     uint16_t version;
-    uint8_t nz, rsv;
+    uint8_t nz, over;                               /* over: what the slot plays in the place of (smp_over), 0 none */
     char name[8];
     uint32_t data_len, crc, rsv2[2];
     smp_zone_t zone[16];
 } smp_user_hdr_t;                                   /* 32 + 16 x 28 = 480 B, data at +512 */
 static smp_zone_t usr_zone[SMP_USER_SLOTS][16];     /* RAM copy, off rebased onto SMP_DATA */
 static uint8_t usr_nz[SMP_USER_SLOTS];
+static uint8_t usr_over[SMP_USER_SLOTS];
 static const char *const SMP_ALL_NAMES[SMP_NALL] = {SMP_SET_NAMES_INIT, "USR1", "USR2", "USR3", "USR4"};
 
 #ifndef SMP_USER_XIP                                /* host tests: a RAM image of the slots */
@@ -101,8 +102,25 @@ UI_SMALL static void smp_user_scan(uint32_t k)
     for (i = 0; i < h->nz; i++)
         usr_zone[k][i] = zs[i];
     usr_nz[k] = h->nz;
+    usr_over[k] = h->over;
     fm1_irq_on();
     slc_user_scan(k, 1);
+}
+
+/* A slot may stand for a built-in sound: 1 + n for the SAMPLE set n, 64 + n for the drum kit n (its header says so).
+ * The set, the kit then plays the slot; the slot erased, or let go (editor.c SMP_INFO), it is itself again.
+ * The slot in the place of `what`, SMP_USER_SLOTS = none */
+UI_SMALL __attribute__((noinline)) static uint32_t smp_over(uint32_t what)
+{
+    uint32_t k;
+    for (k = 0; k < SMP_USER_SLOTS && !(usr_nz[k] && usr_over[k] == what); k++)
+        ;
+    return k;
+}
+static uint32_t smp_src(uint32_t si)                /* a SAMPLE / GRAIN source as it plays */
+{
+    uint32_t k = si < SMP_NSETS ? smp_over(si + 1u) : SMP_USER_SLOTS;
+    return k < SMP_USER_SLOTS ? SMP_NSETS + k : si;
 }
 
 /* zone index in a voice: < 0x8000 built-in, else 0x8000 | slot << 5 | zone */
@@ -138,7 +156,7 @@ static inline int32_t sample_next(const smp_zone_t *z, voice_t *v, int loop)
 
 static void sample_note_on(track_t *t, voice_t *v)
 {
-    uint32_t si = (uint32_t)t->p[P_E0] % SMP_NALL, i, zi = 0xFFFFu;
+    uint32_t si = smp_src((uint32_t)t->p[P_E0] % SMP_NALL), i, zi = 0xFFFFu;
     if (si < SMP_NSETS) {
         const smp_set_t *set = &SMP_SETS[si];
         for (i = 0; i < set->nz; i++)

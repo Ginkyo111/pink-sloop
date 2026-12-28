@@ -108,10 +108,9 @@ let notKb=null,kbLook=async()=>{                       /* (app.js: by Bluetooth 
   try{if(!kbAcc){kbAcc=await navigator.requestMIDIAccess();kbAcc.addEventListener('statechange',inputs)}inputs();if(!kbNames().length)kbSay('Aucun clavier trouvé. Branche-le, allume-le, puis recommence.')}catch(e){kbSay('Ce navigateur ne donne pas accès au MIDI.')}};
 $('kb-b').onclick=()=>kbLook();kbSay();
 
-/* songs to try, played by the simulator (songs.json: projects, as the FM-1 keeps them) */
-const SONGS=@SONGS@,MINE={Synthwave:'100 bpm, basses et cuivres des années 80','Reggae dub':'74 bpm, orgue et basse ronde','Lo-fi':'78 bpm, piano électrique et batterie douce',Amapiano:'112 bpm, percussions et basse profonde','Disco funk':'118 bpm, basse en octaves et cordes',Ambient:'70 bpm, nappes lentes et cloches'};
+/* a song played by the simulator (its parts: projects, as the FM-1 keeps them) */
 let song1=-1,songMore=null;
-const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),songOf1=n=>n<SONGS.length?{parts:[SONGS[n].data]}:made1(n);let made1=()=>null,songSaid=null;
+const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),songOf1=n=>made1(n);let made1=()=>null,songSaid=null;
 /* a song of the lists stops: what was in the simulator comes back (keep: the song stays in its place) */
 const fill1=async L=>{for(const [id,d] of L.sort((a,b)=>b[0]-a[0])){let ok=false;for(let k=0;k<25&&!(ok=simPut(d,id));k++)await nap(50);if(!ok)return false}return true};   /* (the song in progress last: a moment, and it is taken) */
 async function songEnd(keep){const h=lent;song1=-1;songRows();await transport(false);if(h){if(!keep)await fill1([...h]);lent=null}alone(false);norOut(true)}
@@ -120,6 +119,5 @@ async function songPlay(n){if(!x||songBusy)return;songBusy=true;try{if(n===song1
   if(live)say('Le direct laisse la place au simulateur');alone(true);sound();past();await transport(false);if(!lent){const m=new Map();for(const id of[0,2,3,4,5])m.set(id,simTake(id));lent=m}
   const P=songOf1(n).parts.map(unb64),all=P.length>1;if(!await fill1([[0,P[0]],...(all?P.map((d,k)=>[2+k,d]):[])])){await songEnd();return say("Ça n'a pas marché : recommence")}
   song1=n;songRows();await nap(200);await transport(true);if(all)simAsk(77,[9,8,0,0,1,1,2,2,3,3])}finally{songBusy=false}}
-function songRows(){$('so-s').replaceChildren(...SONGS.map((s,n)=>{const r=document.createElement('div');r.className='row';const t=document.createElement('span'),m=document.createElement('small');t.textContent=s.name;m.textContent=MINE[s.name];t.append(m);
-    const q=document.createElement('button');q.className='alt';q.textContent=n===song1?'Arrêter':'Écouter';q.setAttribute('aria-label',(n===song1?'Arrêter':'Écouter')+' '+s.name);q.onclick=()=>songPlay(n);r.append(t,q);if(songMore)r.append(songMore(n,s));return r}));if(songSaid)songSaid()}
+function songRows(){if(songSaid)songSaid()}
 songRows();

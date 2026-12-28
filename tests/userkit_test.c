@@ -87,6 +87,26 @@ int main(void)
           SMP_USER_OFF(3u) >= FL_FM6_HI && SMP_USER_OFF(3u) + SMP_USER_SIZE <= FL_GLOB_LO && !strcmp(SMP_ALL_NAMES[SMP_NSETS + 3u], "USR4"),
           "USR4: 0xE7000..0xFAFFF, after the FM6 bank, before the settings; the store may write it, not past it");
 
+    {   /* a slot in the place of a built-in kit (808), of a SAMPLE set; let go: itself again */
+        smp_user_hdr_t *h = (smp_user_hdr_t *)host_slots;
+        static voice_t sv;
+        int ok;
+        h->over = 64u + DRUM_SAMPLED; smp_user_scan(0);
+        TDRUM->p[P_E0] = (int16_t)DRUM_SAMPLED; quiet(); drum_on(36, 110);
+        ok = drum_voice_on(DZ_USR + 0) && !strcmp(kit_name(DRUM_SAMPLED), "KIT") && !strcmp(kit_name(DRUM_SAMPLED + 1u), DRUM_KIT_NAMES[DRUM_SAMPLED + 1u]);
+        TDRUM->p[P_E0] = (int16_t)(DRUM_SAMPLED + 1u); quiet(); drum_on(36, 110);
+        ok &= !drum_voice_on(DZ_USR + 0);
+        TDRUM->p[P_E0] = 0; quiet(); drum_on(36, 110); ok &= !drum_voice_on(DZ_USR + 0);
+        h->over = 64u; smp_user_scan(0); quiet(); drum_on(36, 110); ok &= drum_voice_on(DZ_USR + 0);
+        quiet(); drum_on(76, 110); ok &= !drum_voice_on(DZ_USR + 0) && run_peak(20) > 0;      /* the click's wood block stays */
+        check(ok, "a slot in a built-in kit's place (808, ACOUSTIC): that kit plays it, by its name; the others not");
+        h->over = 3u; smp_user_scan(0);                  /* VIBES */
+        trk[0].p[P_E0] = 2; sv.note = 38; sample_note_on(&trk[0], &sv); ok = sv.s[4] == (0x8000 | 1) && gr_find(smp_src(2), 38) >= 0 && smp_src(2) == SMP_NSETS;
+        trk[0].p[P_E0] = 1; sample_note_on(&trk[0], &sv); ok &= sv.s[4] < 0x8000;
+        h->over = 0; smp_user_scan(0); trk[0].p[P_E0] = 2; sample_note_on(&trk[0], &sv); ok &= sv.s[4] < 0x8000 && smp_src(2) == 2u;
+        check(ok, "a slot in a SAMPLE set's place: that set plays it (GRAIN too); let go: the set itself again");
+        quiet();
+    }
     TDRUM->p[P_E0] = (int16_t)DRUM_USR;                  /* USR1 */
     quiet();
     drum_on(36, 110);

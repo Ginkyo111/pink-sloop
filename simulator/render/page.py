@@ -258,7 +258,7 @@ one('@PAGES@','@PAGES@\n@LINK@\n@PLAY@\n@STUDIO@')
 TXT=[[c.strip() for c in l.rstrip('\n').split(' | ')] for l in open(D+'lang.txt') if l.strip()]; assert all(len(t)==10 for t in TXT)
 import json
 one('@PAGES@',open(D+'ui.js').read().replace('@LANG@',json.dumps(TXT,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')))
-one('@PLAY@',open(D+'play.js').read().replace('@SONGS@',open(D+'songs.json').read()))
+one('@PLAY@',open(D+'play.js').read())
 one('@LINK@',open(D+'link.js').read())
 one('@STUDIO@',open(D+'smp.js').read()+open(D+'studio.js').read()+open(D+'bank.js').read()+open(D+'gen.js').read()+open(D+'make.js').read()+open(D+'home.js').read())
 one('@SUN@',open(D+'sun.js').read().replace('@TOWNS@',open(D+'towns.txt').read())+'dusk();')
