@@ -1,7 +1,13 @@
+- NITRO TOWN : bâtiments et rues bien plus grands, quatre bâtiments dans chaque parcelle, presque plus de parcs, plus d'hélicoptères
+- L'application met la musique de la FM-1 en pause avant tout envoi, et avant de jouer quelque chose elle-même
+- Style : 15 écrans de démarrage gardés, dont quatre refaits en images animées (note, diamant, palmier, feuille)
+- L'application démarre aux couleurs de Pink Sloop ; elles ne changent que si tu choisis un style
+- Accueil : un autre jeu et un autre visualiseur à chaque démarrage
+- TURNTABLE : redessinée sur fond noir ; la musique revient dès que tu lâches le disque
 - Style : la couleur du fond se choisit, avec toute palette
 - Style : 32 thèmes, dont GRIS, GRIS CLAIR, BETON, CITRON, MANDARINE, BLUEPRINT, JEAN, MENTHE et EMERAUDE
 - Style : potards et écritures nets sur les fonds clairs
-- Nouvelle page Style : 19 palettes, 14 polices, 38 logos animés et 18 visualiseurs pour le démarrage, avec aperçu en direct
+- Nouvelle page Style : 19 palettes, 14 polices, 15 logos animés et 18 visualiseurs pour le démarrage, avec aperçu en direct
 - Style : coins des boutons, un mot à toi et ta propre image au démarrage, bouton Surprise, retour à l'original
 - L'application et le studio prennent les couleurs et la police choisies, même en blanc ou en négatif
 - Accueil : un jeu et un visualiseur à essayer au-dessus de la machine ; Créer, Mon morceau, Banques et Apprendre en dessous

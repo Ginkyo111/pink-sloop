@@ -20,7 +20,7 @@ to the screen, the grain of a gradient becomes the shades between, and the corne
 A table `bytes C = "1STEER", "GBRAKE", "TJUMP", "";` before `use "game";`, `"dials"`, `"look"` or `"intro"` names the controls (1..4 a knob, G the
 left keys, D the right ones, T any): `card.pk` shows them before all. Steps that come back are written once by the compiler (`share`).
 `use "dials";` gives a visualiser four named knobs (`p[0..3]`). `scratch(n)` holds the music as a record under the hand and moves it by n / 1024 of a
-turn, back and forth; it is let go when no longer asked.
+turn, back and forth; it is let go when no longer asked (n above 999: let go, the music at once).
 
 From the music: `bar[0..31]` and `lvl[0..4]` (0..100), `flash[0..3]` (8 when a track's note starts, then down), `kick`, `snare` (255, then down),
 `wave[0..511]`, `beat` (1/256 of a beat), `bpm`, `playing`. From the hand: `knob[0..3]` (turned since the last picture), `keys`, `hit`. `dt`: ms.
