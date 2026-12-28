@@ -1,2 +1,3 @@
-- Le simulateur suit le nouveau firmware : dans le piano roll, le curseur se déplace librement et EDIT pose ou efface une note, pour construire des accords
-- REC maintenu efface les notes et les effets de la piste
+- Studio, Banques : 39 banques de sons gratuites à télécharger, écouter, puis mettre sur la FM-1 (batteries, percussions, basses, claviers, cordes, vents, nappes et sons FM)
+- Tu peux aussi ouvrir tes propres fichiers .syx de DX7 et choisir les sons à garder
+- Les effets de la piste restent quand tu y mets un son ou un échantillon

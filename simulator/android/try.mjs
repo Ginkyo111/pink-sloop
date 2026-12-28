@@ -96,6 +96,7 @@ sh('input keyevent 26'); await sleep(15000); const s3 = JSON.parse(await son('st
 console.log('TRY screen off, played', ((s3.out - s2.out) / s3.rate).toFixed(1), 's of 15');
 sh('am start -n io.github.ginkyo111.pinksloop/.MainActivity'); await sleep(3000); console.log('TRY in front', await ev('!document.hidden'));
 await son('stop'); console.log('TRY sound, stopped', await son('state'));
+console.log('TRY banks', await ev("(async()=>{try{const L=JSON.parse(new TextDecoder().decode(await bankGet('index.json'))).packs;let n=0;for(const p of [L[0],L[20],L[L.length-1]]){const b=new Uint8Array(await bankGet(p.file,p.sha));if(b.length===p.size)n++}return L.length+' packs, '+n+' of 3 fetched and right'}catch(e){return 'refused: '+e.message}})()"));
 console.log('TRY end', await ev(there));
 await ev("$('mi').click()"); await sleep(5000);                 // the phone's own file list opens
 console.log('TRY files', sh('dumpsys activity activities | grep -m1 -E "topResumedActivity|ResumedActivity"'));

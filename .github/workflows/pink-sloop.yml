@@ -3,7 +3,7 @@ name: Pink Sloop
 on:
   push:
     branches: [main]
-    paths-ignore: ["simulator/**", ".github/workflows/apk.yml", "README.md", "docs/images/**", "nouveautes/application.md"]
+    paths-ignore: ["simulator/**", ".github/workflows/apk.yml", "README.md", "docs/images/**", "nouveautes/application.md", "banques/**", "tools/gen_banques*.py"]
   workflow_dispatch:
 permissions:
   contents: write

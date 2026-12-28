@@ -230,3 +230,13 @@ html:not(.wide) #studio .picks button{width:28px}html:not(.wide) #studio .picks:
 @media(max-height:800px){#up-h{margin-bottom:5px}#up-n{font-size:32px;line-height:30px;min-width:52px}.ht .trk{min-height:42px;padding:3px 5px 8px}.ht .ico{width:26px;height:30px}#dn-g button{height:50px}}
 #up.few #up-t,#dn.few #dn-s button:nth-child(n+5){display:none}#up.few #up-h{margin:0}
 .ht .ico{width:29px;height:34px}.ht .tx b{font-size:16px}
+/* the sound banks */
+#st-in.bnk{grid-area:2/1/4/3;display:grid;grid-template-columns:1fr 1.15fr;gap:16px}#studio .bnk label{color:var(--c);text-transform:uppercase}.bnk .two>select{min-height:38px}
+.bk-h{display:flex;align-items:center;gap:8px}.wide #studio .bk-h .ky{display:none}#studio .bk-h h3{font-size:20px;color:#fff;margin:4px 0 0}
+.bnk .pads16{flex:none!important;min-height:0}#studio .bnk .pads16 .ky{min-height:42px;touch-action:manipulation}.pads16.few{grid-template-columns:repeat(auto-fit,minmax(64px,1fr))}
+.lst.fmv{flex:none!important;overflow:visible}.vc{display:flex;gap:3px;min-width:0}#studio .vc .ky{flex:1;min-width:0;min-height:42px;overflow:hidden;text-align:start;white-space:nowrap}
+#studio .ck{flex:none;width:38px;min-height:42px;border:0;border-radius:4px;background:#1c1a1f;display:grid;place-items:center;padding:0}.ck::after{content:'';width:14px;height:14px;border-radius:50%;border:2px solid #8f8a96}.ck.on::after{background:var(--c);border-color:var(--c)}
+.by{opacity:.75;font-size:12px}
+html:not(.wide) #st-in.bnk .lst:not(.fmv){max-height:none;overflow:visible}html:not(.wide) #st-in.bnk:not(.one) .st-r,html:not(.wide) #st-in.bnk.one .st-l{display:none}#studio .bnk .lst>button{min-height:42px}
+.bk-f{position:sticky;bottom:-8px;display:flex;flex-direction:column;gap:6px;background:#000;padding:6px 0 10px;border-top:2px solid #3a363e}.bk-f p:empty{display:none}.bk-f p{margin:0}
+.wide .bk-f{flex-flow:row wrap}.wide .bk-f>.two{flex:1 1 0}.wide #studio .bk-f>.go{flex:1 1 0;margin:0;min-height:38px;padding:3px 6px 0}.wide .bk-f>p,.wide .bk-f>.lv{flex:1 0 100%}.wide #studio .bk-f label{font-size:0}.wide #studio .bk-f label select{margin:0;min-height:38px}

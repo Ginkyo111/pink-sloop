@@ -4,7 +4,7 @@ const seg=(names,now,f)=>{const d=el('div','seg');names.forEach((n,i)=>{const b=
 const twice2=(b,ask1,f)=>{const t=b.textContent;let on=0;b.onclick=()=>{if(on){clearTimeout(on);on=0;b.textContent=t;f();return}b.textContent=ask1;on=setTimeout(()=>{on=0;b.textContent=t},4000)};return b};
 const TC=['#ff0078','#00e068','#ffaa00','#ff3800'],MC=['#ff3caa','#b05aff','#4682ff','#00cdff'],LANES=['KICK','KICK 2','SNARE','CLAP','HAT','OPEN HAT','PEDAL','RIM','SNARE 2','LOW TOM','HI TOM','CRASH','RIDE','SHAKER','CONGA','COWBELL'],GM=[36,35,38,39,42,46,44,37,40,43,48,49,51,70,63,56];
 const NN=n=>ROOTS[n%12]+(Math.floor(n/12)-1),SL=29,SD=30,SG=32,PAN=39,MUTE=40,E0=63,DIVB=[1,.5,.25,.125,1/3,1/6,2,4,8];      /* a step's beats, by DIV */
-const st=$('studio'),box2=$('st-in'),cv=$('st-g'),SX=['motif','son','mix','smp'];
+const st=$('studio'),box2=$('st-in'),cv=$('st-g'),SX=['motif','son','mix','smp','bnk'];
 let S=null,ENG=[],pollN=0;
 const cmdErr=e=>say("Ça n'a pas marché : "+(e.message||e)+'.');
 /* a note heard now, on the track selected */
@@ -13,7 +13,7 @@ async function studio(tab){if(helping)help(false);endLesson();if(page)show(page)
   if(!real()){past();sound()}st.hidden=false;document.documentElement.classList.add('stu');S={lvn:0,tab:tab||mem('fm1-studio')||'motif',tr:0,pg:0,top:[30,30,30,0],put:[0,0,0,1],lvl:0,rat:0,len:[16,16,16,16],div:[2,2,2,2],steps:[[],[],[],[]],back:[],dirty:new Set(),L:null,real:real(),names:['','','',''],eng:[0,0,0,0],pre:[0,0,0,0]};
   try{await meet();await tabTo(S.tab)}catch(e){if(S){cmdErr(e);}}
   resolo();clearInterval(pollN);pollN=setInterval(poll,90)}
-function studioOff(){if(st.hidden)return;stopMic();clearInterval(pollN);S=null;resolo();st.hidden=true;document.documentElement.classList.remove('stu');fit();norOut(true)}
+function studioOff(){if(st.hidden)return;stopMic();quiet();clearInterval(pollN);S=null;resolo();st.hidden=true;document.documentElement.classList.remove('stu');fit();norOut(true)}
 /* who is there: its engines, its tracks */
 async function meet(){$('st-w').textContent=real()?'FM-1':'SIM';$('st-w').className=real()?'ok':'';
   const I=await talk(1);let i=I.indexOf(0)+1;const n=I[i],e0=I[i+4];i+=5;ENG=[];for(let k=0;k<n;k++){let t;[t,i]=str0(I,i);ENG.push(t)}
@@ -25,9 +25,9 @@ async function tracks(){const r=await talk(27);for(let t=0;t<4;t++){const o=2+t*
   if(S)side()}
 function side(){st.style.setProperty('--tc',TC[S.tr]);$('st-t').replaceChildren(...[0,1,2,3].map(t=>{const b=el('button','trk'+(t===S.tr?' on':'')),i=el('i','ico t'+t),x=el('span','tx'),s=el('b','',t===3?(S.kit?S.kit+' ':'')+'DRUMS':S.names[t]),m=el('small','',t===3?'KIT':ENG[S.eng[t]]),l=el('i','lvb');x.append(s,m);s.translate=m.translate=false;b.setAttribute('aria-pressed',t===S.tr);b.setAttribute('aria-label',(t+1)+' '+s.textContent);b.style.setProperty('--c',TC[t]);b.append(i,x,l);b.onclick=()=>choose(t);return b}))}
 async function choose(t){if(!S||t===S.tr)return;S.tr=t;side();try{await talk(27,[t],{tries:1});await tabTo(S.tab)}catch(e){cmdErr(e)}}
-async function tabTo(k){S.tab=k;mem('fm1-studio',k);stopMic();for(const b of $('st-h').querySelectorAll('[data-k]'))b.classList.toggle('on',b.dataset.k===k);$('st-t').hidden=k==='mix'||k==='smp';cv.hidden=k!=='motif';box2.className=k;box2.replaceChildren();
-  if(k==='motif'){tools();await read1()}else await({son:sons,mix:mixer,smp:samples})[k]()}
-for(const b of $('st-h').querySelectorAll('[data-k]'))b.onclick=()=>S&&tabTo(b.dataset.k).catch(cmdErr);
+async function tabTo(k){S.tab=k;mem('fm1-studio',k);stopMic();quiet();for(const b of $('st-h').querySelectorAll('[data-k]'))b.classList.toggle('on',b.dataset.k===k);$('st-t').hidden=k==='mix'||k==='smp'||k==='bnk';cv.hidden=k!=='motif';box2.className=k;box2.replaceChildren();
+  if(k==='motif'){tools();await read1()}else await({son:sons,mix:mixer,smp:samples,bnk:banks})[k]()}
+for(const b of $('st-h').querySelectorAll('[data-k]'))b.onclick=()=>S&&(S.busy?say('Patiente, la FM-1 travaille'):tabTo(b.dataset.k).catch(cmdErr));
 $('st-x').onclick=()=>studioOff();$('st-p').onclick=()=>S&&L77(1,S.L&&S.L.on?0:1).then(got).catch(cmdErr);$('st-r').onclick=()=>S&&L77(4).then(got).catch(cmdErr);
 /* its state, about eight times a second: what plays where, how loud */
 let polling=false;
@@ -210,6 +210,13 @@ async function micOn(tick){const a=await navigator.mediaDevices.getUserMedia({au
   const C=new(window.AudioContext||window.webkitAudioContext)(),src=C.createMediaStreamSource(s),nd=C.createScriptProcessor(2048,1,1),B=[];let n=0;C.resume();return new Promise((ok,no)=>{const end=async keep1=>{nd.disconnect();s.getTracks().forEach(t=>t.stop());mic=null;
       try{if(!keep1||!n)return ok(null);const b=new AudioBuffer({length:n,sampleRate:C.sampleRate}),d=b.getChannelData(0);let o=0;for(const q of B){d.set(q,o);o+=q.length}ok(await mono(b))}catch(e){no(e)}finally{C.close()}};
     nd.onaudioprocess=e=>{const d=e.inputBuffer.getChannelData(0);B.push(d.slice());n+=d.length;let p=0;for(const v of d)p=Math.max(p,Math.abs(v));tick(n/C.sampleRate,p);if(n/C.sampleRate>30)end(true)};src.connect(nd);nd.connect(C.destination);mic={stop:()=>end(false),done:()=>end(true)}})}
+/* the slots USR1 to USR4: their names; one written, then played by track t (3: the drums), its effects kept */
+async function slotNames(){const r=await talk(15);let i=2;const o=[];for(let k=0;k<r[0];k++){const n=r[i];let t;[t,i]=str0(r,i+1);i++;o.push(n?t||'?':'')}return o}
+async function slotPut(k,hdr,data,kit,t,step){S.busy=true;sampling=true;try{await halt();const rc=(r,i)=>{if(r[i])throw new Error('écriture refusée (code '+r[i]+')')};rc(await talk(11,[k],{ms:3000,tries:1}),1);const d=new Uint8Array(Math.ceil(data.length/256)*256).fill(255);d.set(data);
+    for(let o=0;o<d.length;o+=256){const w=[o+512&127,o+512>>7&127,o+512>>14&127];rc(await talk(12,[k,...w,...pack(d.subarray(o,Math.min(data.length,o+256)))],{same:r=>r[0]===k&&w.every((v,j)=>r[1+j]===v),ms:1500,tries:2}),4);step((o+256)/d.length)}
+    rc(await talk(13,[k,...pack(hdr)],{ms:3000,tries:1}),1);await talk(27,[t],{tries:1});if(!kit){const F=await fxNow(t);await talk(3,[1,20,...v14(ENG.indexOf('SAMPLE'))],{tries:1,ms:2500,same:r=>r[0]===1&&r[1]===20});await nap(120);await fxBack(t,F)}
+    let set=false;for(let id=E0;id<E0+(kit?1:8)&&!set;id++){const q=await desc(id),i=q.names.indexOf('USR'+(k+1));if(i>=0){await talk(3,[0,id,...v14(q.min+i)],{same:r=>r[0]===0&&r[1]===id});set=true}}
+    S.tr=t;await tracks();ping(kit?36:60)}finally{if(S)S.busy=false;sampling=false}}
 let raw=null,rawName='';                                /* the sound brought here stays while the studio is closed */
 async function samples(){const me=S,L=el('div','st-l'),R=el('div','st-r'),out=el('p','s');out.setAttribute('role','status');box2.append(L,R);
   const fb=ibt('file','Choisir un fichier',null,true),mb=ibt('mic','Enregistrer au micro',null,true),mw=mb.lastChild,two=el('div','two'),wv=el('canvas','wave'),tx=el('p','s'),hp=ibt('play','Écouter',null,true),hw=hp.lastChild;two.append(fb,mb);L.append(two);wv.height=200;
@@ -230,16 +237,11 @@ async function samples(){const me=S,L=el('div','st-l'),R=el('div','st-r'),out=el
   hd.setAttribute('role','switch');let hold1=false;{const s=el('span','','Tenir le son');s.append(el('small','','Il se répète tant que la touche est appuyée'));hd.append(s,el('i'));hd.setAttribute('aria-checked','false');hd.onclick=()=>{hold1=!hold1;hd.setAttribute('aria-checked',hold1)}}
   const op=()=>{tl.hidden=hd.hidden=kind===1;seek1();draw2()};if(!real())go.textContent='Mettre dans le simulateur';go.disabled=!raw;const g3=el('div','two');g3.append(ll,tl);R.append(kd,nl,g3,hd,go,bar1,out);
   if(raw){a=raw.a;z=raw.z;nm.value=rawName.replace(/\.[^.]*$/,'').normalize('NFD').replace(/[^ -~]/g,'').toUpperCase().slice(0,8)}op();
-  let used=[];const slots=async()=>{const r=await talk(15);let i=2;used=[];for(let k=0;k<r[0];k++){const n=r[i];let t;[t,i]=str0(r,i+1);i++;used.push(n?t||'?':'')}const v=sl.value;sl.replaceChildren(...used.map((n,k)=>new Option('USR'+(k+1)+(n?' : '+n:' : libre'),k)));sl.value=v!==''?v:Math.max(0,used.indexOf(''))};await slots();if(S!==me)return;
+  let used=[];const slots=async()=>{used=await slotNames();const v=sl.value;sl.replaceChildren(...used.map((n,k)=>new Option('USR'+(k+1)+(n?' : '+n:' : libre'),k)));sl.value=v!==''?v:Math.max(0,used.indexOf(''))};await slots();if(S!==me)return;
   let sureN=0;sl.addEventListener('change',()=>{sureN=0;go.textContent=lbl});const lbl=go.textContent;
   go.onclick=async()=>{if(!raw||S.busy)return;const k=+sl.value;if(used[k]&&!sureN){sureN=1;go.textContent='Remplacer '+used[k]+' ?';setTimeout(()=>{if(sureN){sureN=0;go.textContent=lbl}},4000);return}sureN=0;go.textContent=lbl;go.disabled=true;bar1.hidden=false;bi.style.transform='scaleX(0)';
-    const job=async()=>{S.busy=true;sampling=true;try{await halt();const s=slotOf(raw,a,z,kind,nm.value.trim()||'SON',hold1,hits);out.textContent='Envoi, ne débranche rien…';
-        const rc=(r,i)=>{if(r[i])throw new Error('écriture refusée (code '+r[i]+')')};rc(await talk(11,[k],{ms:3000,tries:1}),1);const d=new Uint8Array(Math.ceil(s.data.length/256)*256).fill(255);d.set(s.data);
-        for(let o=0;o<d.length;o+=256){const w=[o+512&127,o+512>>7&127,o+512>>14&127];rc(await talk(12,[k,...w,...pack(d.subarray(o,Math.min(s.data.length,o+256)))],{same:r=>r[0]===k&&w.every((v,j)=>r[1+j]===v),ms:1500,tries:2}),4);bi.style.transform='scaleX('+(o+256)/d.length+')'}
-        rc(await talk(13,[k,...pack(s.hdr)],{ms:3000,tries:1}),1);const t=kind===1?3:+ts.value;await talk(27,[t],{tries:1});if(kind===0){await talk(3,[1,20,...v14(ENG.indexOf('SAMPLE'))],{tries:1,ms:2500,same:r=>r[0]===1&&r[1]===20});await nap(120)}
-        let set=false;for(let id=E0;id<E0+(kind===1?1:8)&&!set;id++){const q=await desc(id),i=q.names.indexOf('USR'+(k+1));if(i>=0){await talk(3,[0,id,...v14(q.min+i)],{same:r=>r[0]===0&&r[1]===id});set=true}}
-        S.tr=t;await tracks();out.textContent=kind===1?'Prêt : la batterie joue tes sons. Ouvre Motifs pour les placer.':'Prêt : ton son est sur la piste '+(t+1)+'. Ouvre Motifs pour écrire une mélodie.';ping(kind===1?36:60)}
-      finally{if(S)S.busy=false;sampling=false}};
+    const job=async()=>{const s=slotOf(raw,a,z,kind,nm.value.trim()||'SON',hold1,hits),t=kind===1?3:+ts.value;out.textContent='Envoi, ne débranche rien…';await slotPut(k,s.hdr,s.data,kind===1,t,v=>bi.style.transform='scaleX('+v+')');
+        out.textContent=kind===1?'Prêt : la batterie joue tes sons. Ouvre Motifs pour les placer.':'Prêt : ton son est sur la piste '+(t+1)+'. Ouvre Motifs pour écrire une mélodie.'};
     try{await(real()&&wire.hush?wire.hush(job):job());norOut(true)}catch(e){out.textContent="Ça n'a pas marché : "+(e.message||e)+'.'}bar1.hidden=true;go.disabled=false;slots().catch(()=>{})};
   requestAnimationFrame(()=>S===me&&S.tab==='smp'&&draw2())}
 let soundsKept=null;                                    /* (app.js: the recordings) */
