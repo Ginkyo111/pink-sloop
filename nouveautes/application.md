@@ -1,3 +1,4 @@
+- NITRO TOWN : une nitro plus rapide, une voiture plus fragile (les murs l'abîment aussi)
 - Style, Couleurs : chaque piste, chaque couleur secondaire et le haut et le bas des titres se choisissent un par un
 - Style, Formes : 8 styles de boutons (dont sans boutons), 6 styles de potards et 7 styles de cartes, avec aperçu
 - Style, Animations : chaque animation s'éteint à part ; Économie ultra coupe tout ce qui bouge et demande moins d'images

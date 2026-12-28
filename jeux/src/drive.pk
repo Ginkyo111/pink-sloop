@@ -37,13 +37,13 @@ fn draw() {
   game(); t += dt; X2 = keys >> 13; Y2 = keys & 0x1FFF;
   // KNOB 1 steers, the left keys brake then go back; nobody plays: from crossing to crossing
   if (turn && on == 1) to += turn * 40, idle = 0; else { idle++; if (idle > 12) { k = (to + 128 & 255) - 128; if (abs(k) < 44) to -= k / 5; } }
-  k = on != 1 ? 0 : Y2 ? -26 : X2 && nit > 0 ? 76 : 44; if (X2 && nit > 0) nit--; else if (nit < 90 && t & 64) nit++;
+  k = on != 1 ? 0 : Y2 ? -26 : X2 && nit > 0 ? 100 : 44; if (X2 && nit > 0) nit--; else if (nit < 90 && t & 64) nit++;
   sp += (k - sp) / 7 + (k > sp) - (k < sp); k = (to - a + 512 & 1023) - 512; a = a + (abs(k) > 3 ? k / 3 : k) & 1023; bl = bl * 7 / 8;
   u = x * 16 + ax + mul(cos(a), sp); v = y * 16 + ay + mul(sin(a), sp); k = u >> 4 & N - 1; r = v >> 4 & N - 1;
-  if (wall(k, r)) { if (!wall(k, y)) r = y; else if (!wall(x, r)) k = x; else k = x, r = y; if (abs(sp) > 14) { if (abs(sp) > 34) bl = 4; sp = sp * 4 / 5; } }
+  if (wall(k, r)) { if (!wall(k, y)) r = y; else if (!wall(x, r)) k = x; else k = x, r = y; if (abs(sp) > 14) { if (abs(sp) > 40) bl = 4, hp -= 3; sp = sp * 4 / 5; } }
   x = k; ax = u & 15; y = r; ay = v & 15;
   // the job: fetch it, bring it there, before the time is up
-  if (on != 2) { time_--; if (abs(w(tx - x)) < 26 && abs(w(ty - y)) < 26) { job = !job; msg = 40; if (!job) { score += 10 + time_ / 60; time_ = min(time_ + 900, 3000); hp = min(hp + 15, 100); if (on) heat += 60; } else time_ += 240; spot(); } }
+  if (on != 2) { time_--; if (abs(w(tx - x)) < 26 && abs(w(ty - y)) < 26) { job = !job; msg = 40; if (!job) { score += 10 + time_ / 60; time_ = min(time_ + 900, 3000); hp = min(hp + 10, 100); if (on) heat += 60; } else time_ += 240; spot(); } }
   if (heat > 0 && t & 32) heat--; if (time_ <= 0 || hp <= 0) { if (on == 1) lose(); }
   X2 = x - rnd(bl + 1) - 120; Y2 = y - rnd(bl + 1) - 120; gx = x - X2; gy = y - Y2;
   // the ground, the streets
@@ -65,7 +65,7 @@ fn draw() {
     if (i > 4) { k = abs(u) > abs(v) ? (u > 0 ? 512 : 0) : (v > 0 ? 768 : 256); k = (k - ca[i] + 512 & 1023) - 512; ca[i] += max(-30, min(30, k)); c = 3; } else c = cv_[i];
     if (on != 2) { u = cx[i] + (cos(ca[i]) * c >> 8) & N - 1; v = cy[i] + (sin(ca[i]) * c >> 8) & N - 1; if (ro(u) || ro(v)) cx[i] = u, cy[i] = v; else ca[i] += 256; }
     rel(i);
-    if (abs(mul(u, cos(a)) + mul(v, sin(a))) < 23 && abs(mul(v, cos(a)) - mul(u, sin(a))) < 12 && on != 2) { cx[i] += u > 0 ? 6 : -6; cy[i] += v > 0 ? 6 : -6; if (!crash) hp -= 5, heat = min(heat + 40, 999); crash = 12; bl = 5; sp /= 2; }
+    if (abs(mul(u, cos(a)) + mul(v, sin(a))) < 23 && abs(mul(v, cos(a)) - mul(u, sin(a))) < 12 && on != 2) { cx[i] += u > 0 ? 6 : -6; cy[i] += v > 0 ? 6 : -6; if (!crash) hp -= 8, heat = min(heat + 40, 999); crash = 12; bl = 5; sp /= 2; }
     X = w(cx[i] - X2); Y = w(cy[i] - Y2); car(X, Y, ca[i], CC[i], i > 4);
   }
   if (heat > 40 && t & 64) for (i = 5; i < 6 + heat / 150 && i < 8; i++) if (!cv_[i]) { put(i); cv_[i] = 3; }
