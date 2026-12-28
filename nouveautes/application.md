@@ -1,3 +1,7 @@
+- Nouveau jeu LOST STATION : une station spatiale et ses drones, à la première personne
+- SKATE JAM entièrement refait : plage au coucher du soleil, tremplins, rails, kickflips
+- NITRO TOWN : la voiture suit la rue toute seule, un cran de KNOB 1 la fait tourner au prochain carrefour ; plus de temps, moins de chocs
+- WARP : plus rapide et plus serré qu'à la version d'avant
 - Jeux : un visualiseur remplace PANTHERE et un jeu remplace ROUTE, les deux à la fois ; chacun peut être remis d'origine (firmware à mettre à jour)
 - L'écran de démarrage s'affiche seul, sans reflets ; ils apparaissent avec la machine
 - Jeux a son bouton dans la barre du bas, et tous les boutons ont la même largeur

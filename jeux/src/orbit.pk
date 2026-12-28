@@ -1,0 +1,65 @@
+name "LOST STATION";
+// an original first person game: a station gone wild, its rogue drones, a pulse beam, a lift out of each deck
+palette #000000 #3a8ac8 #30c8a0 #c86a3a #8a5ac8 #ffd45a #ff4a6a #e8f0ff #1c2438 #5a6a88 #40e8ff #7aff8a #a8b4c8 #ff9a3a #ff4060 #2a3050;
+use "game";
+byte M[256], Z[60];                                 // the deck, 16 x 16: 0 floor, 1..4 a wall, 5 the lift; how far each column is
+int ex[10], ey[10], eh[10], et[10], ed[10], ek[10], o[10];
+var x, y, a, hp, am, cd, fl, hurt, deck, kills, bob, t, n, vx, vy, msg, left_, sd, aim;
+fn at(X, Y) { return M[(Y >> 8 & 15) * 16 + (X >> 8 & 15)]; }
+fn build() {                                        // rooms joined by corridors, new on each deck
+  var i, j, k, r, c, px, py, w; deck++; for (i = 0; i < 256; i++) M[i] = 1 + (i / 7 + i / 48 + deck) % 4; n = 0; px = 2; py = 2;
+  for (r = 0; r < 7; r++) {
+    i = 1 + rnd(11); j = 1 + rnd(11); if (!r) i = 1, j = 1; w = 2 + rnd(2);
+    for (k = 0; k < 16; k++) if ((k & 3) <= w && k >> 2 <= w) M[(j + (k >> 2)) * 16 + i + (k & 3)] = 0;
+    while (px != i + 1) px += px < i + 1 ? 1 : -1, M[py * 16 + px] = 0; while (py != j + 1) py += py < j + 1 ? 1 : -1, M[py * 16 + px] = 0;
+    if (r) for (k = 0; k < 1 + (deck > 1) && n < 8; k++) ex[n] = px * 256 + 100 + k * 60, ey[n] = py * 256 + 128, ek[n] = rnd(3) == 0, eh[n] = ek[n] ? 3 : 2, et[n] = 0, n++;
+    if (r == 3 || r == 5) ex[n] = px * 256 + 200, ey[n] = py * 256 + 60, ek[n] = 2 + (r == 5), eh[n] = 1, n++;
+  }
+  M[(py - 1) * 16 + px] = 0; while (!M[py * 16 + px]) px++; M[py * 16 + px] = 5; x = 2 * 256 + 128; y = 2 * 256 + 128; a = 60; msg = 60; left_ = 0;
+}
+fn fresh() { deck = 0; hp = 100; am = 40; hurt = 0; vx = 0; build(); }
+fn start() { hint = -112; fresh(); }
+fn draw() {
+  var i, j, k, c, s, d, u, v, X, Y, h, w, q, f, g, cx, cy;
+  game(); t += dt; f = keys & 0x1FFF; g = hit >> 13; if (on != 1) f = 0, g = 0;
+  if (!on) {                                        // nobody plays: it walks along the walls, and shoots
+    c = at(x + cos(a), y + sin(a)); if (c) { if (!sd) sd = rnd(2) * 2 - 1; turn = sd; } else sd = 0; f = !c && !aim; g = aim != 0; if (aim) turn = abs(aim) > 12 ? aim > 0 ? 1 : -1 : 0; else if (rnd(50) == 0) turn = rnd(9) - 4;
+  }
+  if (on != 2) { a = a + turn * (9 + abs(turn) * 5) & 1023; k = f ? 26 : 0; if (on) k += max(-3, min(3, knob[1])) * 30; vx += (k - vx) / 3; bob += abs(vx); c = cos(a) * vx >> 8; s = sin(a) * vx >> 8;
+    if (!at(x + c * 3 + (c > 0) * 40 - (c < 0) * 40, y)) x += c; else if (at(x + (c > 0 ? 100 : -100), y) == 5) c = 999; if (!at(x, y + s * 3 + (s > 0) * 40 - (s < 0) * 40)) y += s; if (c == 999) { score += 20; build(); } }
+  if (cd) cd--; if (g && !cd && am > 0) { cd = 9; fl = 4; if (on) am--; } else g = 0;
+  // the ceiling and the floor, their light falling with the distance
+  grad(0, 0, 240, 108, 15, 150, 16); grad(0, 108, 240, 112, 8, 20, 170); for (i = 0; i < 7; i++) { k = 108 + 1500 / (12 + i * 22 - (bob >> 5 & 15)); if (k < 218) rect(0, k, 240, 1, 0x86 - i / 2 + 4), rect(0, 216 - k, 240, 1, 0xf7 - i / 2); }
+  // the walls: a ray a column, from line to line of the plan
+  for (i = 0; i < 60; i++) {
+    k = a + (i - 30) * 3; c = cos(k); s = sin(k); if (!c) c = 1; if (!s) s = 1; cx = x >> 8; cy = y >> 8; X = 65536 / abs(c); Y = 65536 / abs(s); u = (c > 0 ? 256 - (x & 255) : x & 255) * X >> 8; v = (s > 0 ? 256 - (y & 255) : y & 255) * Y >> 8;
+    for (j = 0; j < 24; j++) { if (u < v) d = u, u += X, cx += c > 0 ? 1 : -1, q = 0; else d = v, v += Y, cy += s > 0 ? 1 : -1, q = 1; w = M[(cy & 15) * 16 + (cx & 15)]; if (w) break; }
+    f = (q ? x + (d * c >> 8) : y + (d * s >> 8)) & 255; d = max(24, d * cos((i - 30) * 3) >> 8); Z[i] = min(255, d >> 4); h = min(300, 24000 / d); c = max(1, 11 - d / 170 - q * 2); k = 108 - h / 2 + (sin(bob >> 1) >> 6);
+    if (w == 5) { grad(i * 4, k, 4, h, 11, c * 20, c * 9); if (f > 112 && f < 144) rect(i * 4, k, 4, h, 0xa0 + min(15, c + 4)); if (h > 30) rect(i * 4, k + h / 4, 4, h / 9, 0x70 + c); continue; }
+    grad(i * 4, k, 4, h, w, c * 17, c * 11); if (f < 14 || f > 242) rect(i * 4, k, 4, h, w * 16 + c / 2); rect(i * 4, k + h * 2 / 5, 4, max(1, h / 24), 0x80 + c); rect(i * 4, k + h * 9 / 10, 4, h / 10 + 1, 0x90 + c / 2);
+    if (f > 90 && f < 166) rect(i * 4, k + h / 8, 4, max(1, h / 5), 0x80 + c / 2), rect(i * 4, k + h / 8 + h * (100 - bar[cx * 5 + cy + f / 26 & 31]) / 500, 4, max(1, h * bar[cx * 5 + cy + f / 26 & 31] / 500), 0xa0 + c);
+  }
+  // who is there, from the farthest
+  for (i = 0; i < n; i++) { o[i] = i; ed[i] = abs(ex[i] - x) + abs(ey[i] - y); for (j = i; j > 0 && ed[o[j]] > ed[o[j - 1]]; j--) k = o[j], o[j] = o[j - 1], o[j - 1] = k; } left_ = 0; aim = 0;
+  for (q = 0; q < n; q++) {
+    i = o[q]; u = ex[i] - x; v = ey[i] - y; d = mul(u, cos(a)) + mul(v, sin(a)); w = mul(v, cos(a)) - mul(u, sin(a)); if (eh[i] > 0 && ek[i] < 2) left_++; if (eh[i] <= 0 && !et[i] || ek[i] < 0) continue;
+    if (eh[i] <= 0) et[i]--; else if (ek[i] > 1) { if (abs(u) + abs(v) < 130) { if (ek[i] == 2) am = min(am + 20, 99); else hp = min(100, hp + 30); ek[i] = -1; continue; } }
+    else if (ed[i] < 1700 && on != 2) { k = 9 + deck; if (et[i]) et[i]--; if (ed[i] > 260) { if (!at(ex[i] - (u > 0 ? 90 : -90), ey[i])) ex[i] -= u > 30 ? k : u < -30 ? -k : 0; if (!at(ex[i], ey[i] - (v > 0 ? 90 : -90))) ey[i] -= v > 30 ? k : v < -30 ? -k : 0; } else if (!et[i]) { et[i] = 46; hurt = 8; if (on) hp -= 5 + deck; } }
+    if (d < 60) continue; X = 120 + w * 154 / d; h = min(200, 20000 / d); k = X / 4; if (X < -40 || X > 280 || Z[max(0, min(59, k))] < d >> 4) continue; Y = 108 + (sin((t >> 1) + i * 200) * h >> 12); c = max(3, 11 - d / 200);
+    if (eh[i] <= 0) { for (j = 0; j < 7; j++) disc(X + mul(cos(j * 146), h * (13 - et[i]) / 24), Y + mul(sin(j * 146), h * (13 - et[i]) / 24), et[i] * h / 200 + 1, j & 1 ? 0x5d : 0xdc); continue; }
+    if (ek[i] > 1) { Y += h / 3; glow(X, Y, h / 4 + 2, ek[i] == 2 ? 10 : 11, 8); rect(X - h / 8, Y - h / 10, h / 4, h / 5, ek[i] == 2 ? 0xa9 : 0x7c); rect(X - h / 40, Y - h / 14, h / 20 + 1, h / 7, ek[i] == 2 ? 0x7f : 0xbb); if (ek[i] == 3) rect(X - h / 14, Y - h / 40, h / 7, h / 20 + 1, 0xbb); continue; }
+    // a drone: a ball in a ring, one eye, two arms that turn
+    w = h / 5; j = t / 2 + i * 99; for (k = 0; k < 3; k++) { u = X + mul(cos(j + k * 341), h / 3); v = Y + mul(sin(j + k * 341), h / 9) + w; line(X, Y, u, v, 0xc0 + c); disc(u, v, h / 18, 0xd0 + c); }
+    rect(X - h / 7, 108 + h / 2 - 2, h * 2 / 7, 2, 0); disc(X, Y, w, (ek[i] ? 0x40 : 0x90) + c - 3); disc(X - w / 5, Y - w / 5, w * 3 / 4, (ek[i] ? 0x40 : 0x90) + c); rect(X - w - 2, Y - 1, w * 2 + 4, h / 22 + 1, 0x80 + c); k = eh[i] && et[i] > 38 ? 5 : 6; glow(X, Y, w / 2 + 3, k, 13); disc(X, Y, w / 4 + 1, k * 16 + 14);
+    aim = X - 120; if (!aim) aim = 1;
+    if (g && abs(X - 120) < h / 4 + 10) { eh[i]--; g = 0; if (eh[i] <= 0) { et[i] = 12; score += 5 + ek[i] * 5; } else ex[i] += cos(a) / 4, ey[i] += sin(a) / 4; }
+  }
+  // the hand and its beam
+  X = 134 + (sin(bob >> 2) >> 5); Y = 200 + abs(sin(bob >> 2)) / 40 + cd; if (fl) { fl--; glow(X - 8, Y - 26, 26, 10, 15); for (i = -1; i < 2; i++) line(X - 8 + i, Y - 30, 120, 108, 0xad + !i * 2); glow(120, 108, 14, 10, 14); }
+  quad(X - 13, Y - 28, X - 2, Y - 28, X + 18, 240, X - 14, 240, 0x99); quad(X - 13, Y - 28, X - 9, Y - 28, X - 4, 240, X - 14, 240, 0x9d); rect(X - 14, Y - 30, 13, 5, 0xac); rect(X - 8, Y - 14, 12, 4, 0xa8 + (kick >> 6)); quad(X + 2, Y, X + 26, Y + 14, X + 40, 240, X + 8, 240, 0x19); disc(X + 6, Y + 6, 7, 0x1b);
+  if (hurt) { hurt--; for (i = 0; i < 9; i++) { rect(i * 2, i * 2, 240 - i * 4, 2, 0x6a - i / 2); rect(i * 2, i * 2, 2, 222 - i * 4, 0x6a - i / 2); rect(238 - i * 2, i * 2, 2, 222 - i * 4, 0x6a - i / 2); } }
+  line(114, 108, 117, 108, 0x7c); line(123, 108, 126, 108, 0x7c); line(120, 102, 120, 105, 0x7c); line(120, 111, 120, 114, 0x7c);
+  rect(0, 220, 240, 20, 0x84); rect(0, 220, 240, 1, 0xaa); rect(8, 227, 62, 7, 0x81); rect(9, 228, max(0, hp) * 3 / 5, 5, hp > 30 ? 0xba : 0xec); num(-120, 224, am, 1, am > 5 ? 0xac : 0xec); for (i = 0; i < left_; i++) disc(168 + i * 9, 230, 3, 0x6b);
+  if (msg) { msg--; text(-112, 60, "DECK", 2, 0x7d); num(166, 60, deck, 2, 0xad); }
+  if (hp <= 0) { if (on == 1) lose(); else if (!on) fresh(); } if (!on && beat & 256) text(-120, 72, "LEFT GO  RIGHT FIRE", 1, 0x7f); hud(0x7f);
+}

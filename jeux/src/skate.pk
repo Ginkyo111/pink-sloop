@@ -1,78 +1,102 @@
 name "SKATE JAM";
-palette #000000 #ff5a8a #ffa04a #ffd86a #3ac8d8 #4a3a8a #8a86a0 #55526a #ffffff #2a2050 #e8b088 #3a6aff #ff3a5a #8aff6a #ff4060 #1a1430;
+palette #000000 #35246e #7a3386 #cc4c80 #f87c6c #ffb878 #c4b2d4 #2c1846 #fff4e0 #4668b8 #eaa882 #22ccb8 #ffd04a #3c4c98 #ff4060 #ff5a9c;
 use "game";
-byte H[40], K[40];                                  // the ground, 8 points a column: its height; 1 a rail, 2 a hole
-var off, hd, y, v, air, rot, sp, com, trick, grab, t, bail, lvs, left_, kind, fr, best2, msg, pts, gr, q, crouch;
-fn fresh() { var i; for (i = 0; i < 40; i++) H[i] = 0, K[i] = 0; y = 0; v = 0; air = 0; rot = 0; sp = 46; bail = 0; lvs = 3; left_ = 12; kind = 0; trick = 0; fr = 0; grab = 0; }
-fn start() { hint = 38; fresh(); }
+byte H[64], K[64];                                  // the park, 4 points a column: its height; 1 a rail over it, 2 a hole, 3 a cone
+int sx[16], sy[16], su[16], sv[16]; byte sl[16];
+var off, hd, kind, q, len, y, v, air, rot, flip, sp, grind, grab, bail, lvs, msg, pts, tr, cam, hip, t, sn, tot;
+fn S(a) { return 256 - cos(a) >> 1; }                  // 0 .. 256, gently from a = 0 to 512
 fn col() {
-  var h, k; hd = (hd + 1) % 40; h = 0; k = 0; left_--;
-  if (left_ < 0) { kind = 1 + rnd(score > 40 ? 5 : 4); left_ = kind == 1 ? 6 : kind == 2 ? 16 : kind == 3 ? 12 : kind == 4 ? 3 : 14; fr = left_; }
-  q = fr - left_;
-  if (kind == 1) h = q * 5; else if (kind == 2 && q < 14 && q > 1) h = 20, k = 1; else if (kind == 3) h = max(0, min(q, 11 - q)) * 5, h = min(h, 20); else if (kind == 4) h = 10; else if (kind == 5) { h = q < 5 ? q * 5 : 0; k = q > 4 && q < 11 ? 2 : 0; }
-  if (kind && !left_) kind = 0, left_ = 16 + rnd(12);
-  if (!kind) h = 0, k = 0;
-  H[hd] = h; K[hd] = k;
+  var h, k; hd++; h = 0; k = 0; q++;
+  if (q >= len) { q = 0; kind = kind ? 0 : 1 + rnd(5); len = kind == 1 ? 40 : kind == 2 ? 36 : kind == 3 ? 46 : kind == 4 ? 48 : kind == 5 ? 3 : 24 + rnd(22); }
+  if (kind == 1) { if (q < 14) h = q * q * 34 / 169; else if (q < 26) k = 2; else h = (39 - q) * (39 - q) * 34 / 169; }
+  if (kind == 2 && q > 4 && q < 32) k = 1;
+  if (kind == 3) h = q < 13 ? S(q * 40) * 26 >> 8 : q < 33 ? 26 : S((45 - q) * 40) * 26 >> 8;
+  if (kind == 4) h = S(q * 43) * 30 >> 8; if (kind == 5 && q == 1) k = 3;
+  H[hd & 63] = h; K[hd & 63] = k;
 }
-fn limb(a, b, c, d, z) { line(a, b, c, d, z); line(a + 1, b, c + 1, d, z); line(a, b + 1, c, d + 1, z); line(a - 1, b, c - 1, d, z - 2); }
-fn R(x, z) { return mul(x, cos(rot)) - mul(z, sin(rot)); }
-fn S(x, z) { return mul(x, sin(rot)) + mul(z, cos(rot)); }
+fn clear() { var i; for (i = 0; i < 64; i++) H[i] = 0, K[i] = 0; hd = (off >> 6) + 63; kind = 0; len = 0; y = 0; v = 0; air = 0; rot = 0; flip = 0; grind = 0; }
+fn fresh() { clear(); sp = 66; bail = 0; lvs = 3; }
+fn start() { hint = -110; fresh(); }
+fn bone(a, b, c, d, r, h) {                         // a limb: two round ends, its sides
+  var u, w, n; u = c - a; w = d - b; n = sqrt(u * u + w * w) + 1; u = u * r / n; w = w * r / n;
+  quad(a - w, b + u, c - w, d + u, c + w, d - u, a + w, b - u, h); disc(a, b, r - 1, h); disc(c, d, r - 1, h);
+}
+fn X(a, b) { return 88 + mul(a, cos(rot)) - mul(b, sin(rot)); }
+fn Y(a, b) { return cam + mul(a, sin(rot)) + mul(b, cos(rot)); }
+fn L(a, b, c, d, r, h) { bone(X(a, b), Y(a, b), X(c, d), Y(c, d), r, h); }
+fn D(a, b, r, h) { disc(X(a, b), Y(a, b), r, h); }
+fn spark(c, n) { var i; for (i = 0; i < n; i++) { sn = (sn + 1) & 15; sx[sn] = (80 + rnd(16)) * 16; sy[sn] = (Y(0, 0) - 1) * 16; su[sn] = -40 - rnd(50); sv[sn] = -10 - rnd(50); sl[sn] = c * 16 + 15; } }
+fn palm(x, b, h, s) {
+  var i, a, u, w, z; z = sin((t >> 3) + x) >> 6; for (i = 0; i < 6; i++) bone(x + i * i * s / 9, b - i * h / 6, x + (i + 1) * (i + 1) * s / 9, b - (i + 1) * h / 6, 4 - i / 3, 0x7b); x += 4 * s; b -= h;
+  for (i = 0; i < 8; i++) { a = i * 114 + 40 + z * 6; u = x + mul(cos(a), h / 4); w = b + mul(sin(a), h / 6) - 6; bone(x, b, u, w, 3, 0x7b); bone(u, w, u + mul(cos(a), h / 6) + z, w + h / 7, 2, 0x7b); }
+}
 fn draw() {
-  var i, k, a, b, c, x, h, g, n, s, jump, X, Y, l;
-  game(); t += dt; jump = hit & 0x1FFF;
-  // the evening, the town, the wall
-  grad(0, 0, 240, 142, 5, 40, 210); glow(178, 100, 118, 1, 8); glow(60, 140, 90, 1, 5); glow(178, 96, 56 + (kick >> 4), 3, 9); disc(178, 96, 25, 0x3d);
-  for (i = 0; i < 16; i++) { a = 24 + (i * 37) % 38 + bar[i * 2] / 4; x = (i * 20 - (off >> 7) + 3200) % 320 - 40; rect(x, 150 - a, 19, a, 0x95); for (k = 6; k < a; k += 9) rect(x + 3 + (k * i) % 5, 150 - k, 3, 3, bar[i * 2] * 2 > k * 3 ? 0x3c : 0x97), rect(x + 12, 150 - k, 3, 3, (i + k) % 4 ? 0x97 : 0x3a); }
-  rect(0, 142, 240, 30, 0x77); rect(0, 142, 240, 2, 0x7a); for (i = 0; i < 9; i++) { x = (i * 60 - (off >> 5) + 5400) % 540 - 100; c = (i % 4 + 1) * 16; quad(x, 166, x + 8, 148, x + 44, 150, x + 34, 168, c + 8); line(x + 6, 164, x + 36, 153, c + 13); disc(x + 12, 154, 4, c + 12); disc(x + 30, 162, 3, ((i + 1) % 4 + 1) * 16 + 11); }
-  grad(0, 172, 240, 28, 6, 60, 110);
-  if (on != 2 && !bail) { off += sp; sp = min(74, 46 + score / 6); } g = off >> 4;
-  while (gr != g >> 3) { gr = g >> 3; col(); }
-  // under the skater: the ground there
-  i = (hd + 40 - 40 + 13 + 1) % 40; h = H[i]; k = K[i]; n = H[(i + 1) % 40];
-  if (on != 1 && !air) { for (a = 1; a < 5; a++) { b = (i + a) % 40; if (K[b] || H[b] > h + 8) jump = 1; } }
-  if (jump) crouch = 6;
+  var i, k, a, b, c, h, g, A, B, n, f, hx, hy;
+  game(); t += dt; A = hit & 0x1FFF; B = keys >> 13; tr = 0;
+  if (on != 2 && !bail) { off += sp; sp = min(92, 66 + score / 12); }
+  while (hd < (off >> 6) + 63) col();
+  c = (off >> 4) + 88; f = c & 3; c >>= 2; k = K[c & 63]; g = (H[c & 63] * (4 - f) + H[c + 1 & 63] * f) * 4;
+  if (on != 1) { for (a = 2; a < 6; a++) if (K[c + a & 63] == 3 || K[c + a & 63] == 1 && !grind) A = !air; if (air && v > 20 && !flip && rot == 0) if (rnd(2)) A = 1; else tr = 1; if (rot || tr) turn = rot >= 1000 ? 0 : 1; }
+  // rolling, in the air, on a rail
   if (on != 2 && !bail) {
-    if (!air) {
-      if (k == 2) { bail = 40; }
-      else if (h > y + 9 && k != 1) bail = 40;
-      else if (h + 6 < y) { air = 1; v = v > 0 ? v : 0; if (H[(i + 39) % 40] > 14) v = 46; }
-      else { if (h > y) v = 20; else v = 0; y = h; }
-      if (jump) { v = 74 + (h > 8) * 12; air = 1; rot = 0; trick = 0; grab = 0; }
-      if (k == 1 && y >= 20 && t >> 5 & 1) score++, msg = 12, pts = 1;
+    if (grind) { y = 22 * 16; if (t & 32) score++; spark(12, 1); if (k != 1 || A) grind = 0, air = 1, v = A ? 66 : 20, A = 0; }
+    else if (!air) {
+      n = y + v - 5; if (k == 2 && y < 40) bail = 44; else if (n > g + 12) { air = 1; y = n; v -= 5; } else { v = g - y; y = g; if (v > 86) v = 86; }
+      if (A && !bail) { v = max(v, 0) + 64; air = 1; A = 0; y += 16; } if (k == 3 && y < g + 100) bail = 44; if (air) rot = 0, flip = 0, grab = 0;
     } else {
-      y += v >> 4; v -= 6; if (on == 1) rot += turn * 86; else if (v > 0) rot += 68;
-      if (keys >> 13) grab++, trick += 1;
-      if (y <= h && v < 0) {
-        if (k == 2) bail = 40;
-        else {
-          a = (rot + 512 & 1023) - 512; b = abs(rot) + 180 >> 10; y = h; air = 0;
-          if (abs(a) > 210) bail = 40; else { pts = 1 + b * 8 + grab / 3; score += pts; msg = 30; com = b; }
-          rot = 0; v = 0;
-        }
+      y += v; v -= 5; if (on == 1) rot += turn * 90; else if (tr || rot) rot = min(1024, rot + 74);
+      if (A && !flip) flip = 1; if (flip && flip < 512) flip += 40; if (B) grab++;
+      if (k == 1 && v < 0 && y <= 24 * 16 && y > 10 * 16) { grind = 1; air = 0; rot = 0; flip = 0; pts = 5; score += 5; msg = 34; tr = 1; }
+      else if (y <= g) {
+        a = (rot + 512 & 1023) - 512; b = abs(rot) + 200 >> 10; y = g; air = 0; n = (flip > 0) * 6 + b * 10 + min(grab / 3, 12);
+        if (abs(a) > 230 || k == 2 || flip && flip < 420) bail = 44; else { v = 0; hip = 7; spark(8, 4); if (n) pts = n, score += n, msg = 40, tot = b * 2 + (flip > 0); else tot = 0; }
+        rot = 0; flip = 0;
       }
     }
-    if (bail) { com = 0; if (on == 1) { lvs--; if (lvs <= 0) lose(); } }
+    if (bail && on == 1) { lvs--; if (lvs <= 0) lose(); }
   }
-  if (bail) { bail--; if (!bail && on != 2) { for (a = 0; a < 40; a++) H[a] = 0, K[a] = 0; y = 0; air = 0; rot = 0; left_ = 12; kind = 0; v = 0; } }
-  // the ground
-  for (i = 0; i < 31; i++) { k = (hd + 40 - 40 + i + 1) % 40; x = i * 8 - (g & 7); h = H[k]; a = H[(k + 1) % 40];
-    if (K[k] == 2) { rect(x, 200, 8, 40, 0xf2); continue; }
-    if (K[k] == 1) { rect(x, 180, 8, 2, 0x8d); rect(x, 182, 8, 1, 0x69); if (i % 3 == 0) rect(x + 3, 183, 2, 18, 0x68); h = 0; a = 0; }
-    if (a < h - 9 || K[(k + 1) % 40] == 2) a = h; quad(x, 200 - h, x + 8, 200 - a, x + 8, 240, x, 240, h ? 0x7a : 0x68); if (!h) grad(x, 201, 8, 39, 6, 150, 70); line(x, 200 - h, x + 8, 200 - a, h ? 0x3c : 0x6c); if ((gr + i) % 6 == 0) line(x, 206, x - 14, 239, 0x65); }
-  // the skater
-  X = 104; Y = 197 - y; if (crouch) crouch--; c = air ? 0 : crouch ? 5 : 1 + (kick >> 7);
-  if (bail) { l = min(12, 40 - bail); limb(X - 14 + l * 3, Y - 2, X + 6 + l * 3, Y - 3, 0xbb); limb(X + 6 + l * 3, Y - 3, X + 20 + l * 3, Y - 8, 0x1b); disc(X + 26 + l * 3, Y - 8, 5, 0xab); line(X - 20 - l * 2, Y - l, X - 2 - l * 2, Y - 5 - l, 0x2c); for (i = 0; i < 4; i++) disc(X + 26 + l * 3 + mul(cos(i * 256 + t), 12), Y - 20 + mul(sin(i * 256 + t), 4), 1, 0x3e); }
+  if (bail) { bail--; if (!bail && on != 2) { clear(); } }
+  if (hip) hip--; b = max(0, (y >> 4) - 46); cam += (b - cam) / 3; h = cam;
+  // the evening on the beach
+  c = h / 6; rect(0, 0, 240, 30 + c, 0x1b); rect(0, 30 + c, 240, 30, 0x2b); rect(0, 60 + c, 240, 28, 0x3b); rect(0, 88 + c, 240, 24, 0x4b); rect(0, 112 + c, 240, 30, 0x5b);
+  for (i = 0; i < 9; i++) { a = (i * 61 - (off >> 9) + 6100) % 305 - 40; b = 28 + i * 47 % 76 + c; rect(a, b, 44, 3, i & 1 ? 0x4a : 0x5a); }
+  glow(168, 112 + c, 62 + (kick >> 4), 5, 14); disc(168, 112 + c, 31, 0x5e); disc(168, 112 + c, 28, 0x8d);
+  for (i = 0; i < 16; i++) { b = 6 + bar[i * 2 + 1] / 4; a = (i * 20 - (off >> 8) + 3200) % 320 - 30; disc(a, 146 + c - b / 3, 13 + b / 3, 0x3a); }
+  rect(0, 136 + c, 240, 30, 0x9b); for (i = 0; i < 9; i++) { a = 30 - i * 2 + (sin((t >> 1) + i * 200) >> 5); rect(168 - a, 138 + c + i * 2, a * 2, 1, 0x5d - i / 3); }
+  for (i = 0; i < 3; i++) palm((i * 130 - (off >> 6) + 39000) % 390 - 60, 170 + c * 2, 84 + i * 11 % 25, i & 1 ? 2 : -2);
+  c = 156 + h / 3; rect(0, c, 240, 90, 0x7a);
+  for (i = 0; i < 4; i++) { a = (i * 100 - (off * 3 >> 6) + 40000) % 400 - 80; k = (i == 0 ? 15 : i == 1 ? 11 : i == 2 ? 12 : 4) * 16; text(a, c + 5, i & 1 ? "SLOOP" : "RIDE", 2, k + 7 + flash[i]); rect(a - 14, c - 26, 2, 30, 0x7c); disc(a - 13, c - 28, 3, k + 13); glow(a - 13, c - 28, 6 + flash[i] * 2, k >> 4, 12); }
+  // the park
+  n = off >> 4 & 3; hx = 206 + h;
+  for (i = 0; i < 61; i++) {
+    c = (off >> 6) + i; a = H[c & 63]; b = H[c + 1 & 63]; k = K[c & 63]; f = i * 4 - n;
+    if (k == 2) { rect(f, hx + 6, 4, 60, 0x74); rect(f, hx + 6, 4, 3, c & 2 ? 0xcb : 0x73); continue; } if (K[c + 1 & 63] == 2) b = a;
+    grad(f, hx - a, 4, 44, 6, 190 + (b - a) * 10, 130); rect(f, hx - a + 40, 4, 60, 0x68); quad(f, hx - a, f + 4, hx - b, f + 4, hx - b + 3, f, hx - a + 3, 0x6f);
+    if (k == 1) { rect(f, hx - 23, 4, 3, 0xcd); rect(f, hx - 20, 4, 1, 0xc7); if (c % 7 == 0) rect(f, hx - 20, 2, 20, 0xc8); }
+    if (k == 3) { quad(f - 5, hx, f + 9, hx, f + 4, hx - 17, f, hx - 17, 0x4b); rect(f - 1, hx - 11, 7, 3, 0x8d); }
+  }
+  h = cam; cam = hx - (y >> 4);       // from here cam is where the board stands
+  a = cam; b = hx - (g >> 4); if (a < b) rect(76, b, 24, 2, 0x68);
+  if (!air && !grind && !bail && v) rot = -v * 7 & 1023;
+  if (bail) { b = min(16, 44 - bail); c = 96 + b * 2; bone(c - 22, a - 5, c - 6, a - 4, 5, 0xda); bone(c - 6, a - 5, c + 12, a - 8, 6, 0xbb); disc(c + 21, a - 12, 7, 0xab); bone(62 - b * 5, a - b, 88 - b * 5, a - 8 - b, 2, 0xfb); }
   else {
-    s = Y - 14;
-    for (i = -15; i < 16; i++) { a = 10 + (abs(i) > 11 ? 11 - abs(i) : 0); rect(X + R(i, a), s + S(i, a), 2, 2, 0x2b); }
-    disc(X + R(-9, 13), s + S(-9, 13), 2, 0x8c); disc(X + R(9, 13), s + S(9, 13), 2, 0x8c);
-    limb(X + R(-9, 8), s + S(-9, 8), X + R(-8 + c, c), s + S(-8 + c, c), 0xb9); limb(X + R(-8 + c, c), s + S(-8 + c, c), X, s - 7 + c, 0xb9); limb(X + R(9, 8), s + S(9, 8), X + R(8, c), s + S(8, c), 0xbb); limb(X + R(8, c), s + S(8, c), X + 1, s - 7 + c, 0xbb);
-    quad(X - 6, s - 6 + c, X + 6, s - 6 + c, X + 8, s - 21 + c, X - 3, s - 21 + c, 0x1b); rect(X - 1, s - 16 + c, 5, 3, 0x1e);
-    if (air && keys >> 13 && on == 1) limb(X + 6, s - 18 + c, X + R(12, 8), s + S(12, 8), 0x19), limb(X - 2, s - 18 + c, X - 15, s - 30, 0x1a); else limb(X - 2, s - 18 + c, X - 14, s - 14 + c - air * 9, 0x1a), limb(X + 6, s - 18 + c, X + 17, s - 15 + c - air * 9, 0x19);
-    disc(X + 4, s - 27 + c, 5, 0xab); rect(X - 1, s - 32 + c, 11, 4, 0x4a); rect(X + 8, s - 30 + c, 6, 2, 0x48); rect(X + 6, s - 28 + c, 2, 2, 0xf2);
+    c = cos(flip); k = flip && flip < 512 ? 8 + (sin(flip) >> 4) : 0; n = c < 0 ? -2 : 2;     // the board, over itself in a flip
+    for (i = -1; i < 2; i += 2) D(i * 11, n - 3 - k, 3, 0x8d), L(i * 14, -5 - k, i * 20, -8 - k, 2, 0xfa);
+    L(-14, -5 - k, 14, -5 - k, 2 + (abs(c) < 160) * 2, c < 0 ? 0xcc : 0xfb);
+    // legs bent, the body over them, the arms for balance
+    n = B && air ? 14 : hip ? 12 : air ? 9 + min(6, abs(v) / 12) : grind ? 10 : 4 + (kick >> 7); f = -34 + n; k = air && B ? 6 : 0; b = f / 2 - 7;
+    L(3, f, 12, b, 5, 0xd9); L(12, b, 9, -9, 4, 0xd9); L(-2, f, -11 - n / 3, b, 5, 0xdb); L(-11 - n / 3, b, -10, -9, 4, 0xdb); L(-12, -8, -6, -8, 3, 0x8d); L(7, -8, 13, -8, 3, 0x8b);
+    g = sin(t >> 1) >> 6; hy = f - 19 + k; b = hy - air * 6; c = 5 + k;
+    if (k) L(11, hy + 3, 21, hy + 9, 3, 0xb8), L(21, hy + 9, 15, -7, 3, 0xb8); else L(5, hy + 2, 17, b + 4 - g, 3, 0xb8), L(17, b + 4 - g, 27, b - 1, 3, 0xb8),
+    L(1, f, 3 + k, hy, 8, 0xbb);
+    L(-2, hy + 1, -14, b + 5 + g, 4, 0xbd); L(-14, b + 5 + g, -23, b - 4 + g, 3, 0xbd); D(-24, b - 5 + g, 3, 0xac);
+    D(c, hy - 13, 8, 0xab); L(c - 1, hy - 18, c, hy - 17, 8, 0xcb); L(c - 3, hy - 13, c + 5, hy - 12, 4, 0xab); L(c - 5, hy - 15, c - 14, hy - 14, 2, 0xc9); D(c + 5, hy - 12, 2, 0x71);
   }
-  if (msg > 0) { msg--; num(X + 26, 124 + msg / 3, pts, 2, 0x3e); if (com) text(-120, 40, com > 2 ? "INSANE" : com > 1 ? "720 FLIP" : "360 FLIP", 2, 0x4e); }
-  if (on == 1) hearts(lvs);
-  if (on == 0) text(-120, 222, "LEFT KEYS JUMP", 1, 0x8f);
+  if (!air) rot = 0;
+  for (i = 0; i < 16; i++) if (sl[i] & 15) { sl[i] = sl[i] - 1; sx[i] += su[i]; sy[i] += sv[i]; sv[i] += 6; disc(sx[i] >> 4, sy[i] >> 4, (sl[i] & 15) / 6, sl[i]); }
+  cam = h;
+  for (i = 0; i < 7; i++) { a = (i * 52 - (off * 3 >> 5) + 36400) % 364 - 60; for (k = 0; k < 5; k++) quad(a + k * 6, 240, a + k * 6 + 5, 240, a + k * 9 - 6 + (sin(t / 4 + i * 90) >> 6), 218 + (k * 7 + i * 5) % 13, a + k * 9 - 6, 220, 0x78); }
+  if (msg) { msg--; text(-120, 40 - (40 - msg) / 5, tr ? "GRIND" : tot > 2 ? "INSANE" : tot > 1 ? "360" : tot ? "KICKFLIP" : "STYLE", 2, 0xce); num(-120, 66 - (40 - msg) / 5, pts, 2, 0x8f); }
+  if (on == 1) hearts(lvs); if (!on && beat & 256) text(-120, 72, "LEFT JUMP  RIGHT GRAB", 1, 0x8f);
   hud(0x8f);
 }

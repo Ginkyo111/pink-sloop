@@ -24,13 +24,13 @@ UI_SMALL static int vm_ok(const uint8_t *p, uint32_t len)
 }
 static int vm_on(void) { return vm_mod && vm_state < 2u; }
 
-/* (x, y) .. a text of the program's or a number (s 0), dots of z points; x < 0: its middle at -x */
+/* (x, y) .. a text of the program's or a number (s 0), dots of z points; x from -100 down: its middle at -x */
 UI_SMALL __attribute__((noinline)) static void vm_text(int32_t x, int32_t y, const uint8_t *s, int32_t z, int32_t c)
 {
     int32_t n = 0, gx, gy;
     while (n < 30 && s[n])
         n++;
-    if (x < 0)
+    if (x <= -100)
         x = -x - n * z * 4;
     for (; n--; s++, x += 8 * z) {
         const uint8_t *g = FONT_S_DATA + glyph(*s) * 13u;
