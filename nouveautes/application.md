@@ -1,3 +1,8 @@
+- Style, Couleurs : chaque piste, chaque couleur secondaire et le haut et le bas des titres se choisissent un par un
+- Style, Formes : 8 styles de boutons (dont sans boutons), 6 styles de potards et 7 styles de cartes, avec aperçu
+- Style, Animations : chaque animation s'éteint à part ; Économie ultra coupe tout ce qui bouge et demande moins d'images
+- Thème BLACK : entièrement en teintes de gris, la piste DRUMS et l'enregistrement compris
+- Jeux : la bonne vitesse dans l'application, même sur un téléphone occupé ou en économie de batterie
 - NITRO TOWN : la voiture tourne autour de son milieu
 - NITRO TOWN : bâtiments et rues bien plus grands, quatre bâtiments dans chaque parcelle, presque plus de parcs, plus d'hélicoptères
 - L'application met la musique de la FM-1 en pause avant tout envoi, et avant de jouer quelque chose elle-même

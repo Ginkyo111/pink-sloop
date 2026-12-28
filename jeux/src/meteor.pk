@@ -19,7 +19,7 @@ fn rock(X, Y, r, a, c) {
 fn draw() {
   var i, j, k, c, y, r;
   game(); t += dt;
-  grad(0, 0, 240, 240, 9, 50, 190); for (i = 0; i < 5; i++) glow(20 + i * 52, 196 - i * 22 + (sin((t >> 5) + i * 170) >> 5), 78, i & 1 ? 6 : 10, 4 + (kick >> 7));
+  grad(0, 0, 240, 240, 9, 50, 190); for (i = 0; i < 3; i++) glow(30 + i * 88, 186 - i * 36 + (sin((t >> 5) + i * 170) >> 5), 66, i & 1 ? 6 : 10, 4 + (kick >> 7));
   for (i = 0; i < 54; i++) { k = i % 3 + 1; y = (i * 53 + (t * k >> 5)) % 240; rect((i * 97 + 13) % 240, y, 1, k > 2 ? 3 : 1, 0x70 + 3 + k * 3); }
   glow(52, 60, 60, 6, 6 + (kick >> 6)); for (i = 0; i < 12; i++) disc(52 - i / 2, 60 - i / 2, 25 - i * 2, 0xb4 + i * 2 / 3); for (i = 0; i < 5; i++) line(16, 70 + i, 88, 48 + i, i == 2 ? 0x02 : 0xa8 + i / 2);
   // it aims by itself when nobody does

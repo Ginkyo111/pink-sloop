@@ -53,7 +53,7 @@ $('co-r').oninput=()=>{try{localStorage.setItem('fm1-coin',$('co-r').value)}catc
 corner();
 
 /* ------ the phone's battery: fewer pictures, the screen left to go out ------ */
-let eco=false,ecoWhy='',ecoOf=()=>null;                 /* (app.js: ecoOf: the phone's own state) */
-const ecoSet=()=>{const m=mem2('fm1-eco')||'auto',w=ecoOf();ecoWhy=m==='1'?'Toujours.':m==='0'?'Jamais.':w?w:'Pas en ce moment.';eco=m==='1'||m==='auto'&&!!w;document.documentElement.classList.toggle('eco',eco);$('ec-t').textContent=m==='auto'?w?'Actif : '+w+'.':'Automatique : actif sous 30 % de batterie, ou avec l\'économiseur du téléphone.':m==='1'?'Toujours actif.':'Jamais : 30 images par seconde.'};
+let ultra9=false,eco=false,ecoWhy='',ecoOf=()=>null;                 /* (app.js: ecoOf: the phone's own state) */
+const ecoSet=()=>{const m=mem2('fm1-eco')||'auto',w=ecoOf();ecoWhy=m==='1'?'Toujours.':m==='0'?'Jamais.':w?w:'Pas en ce moment.';eco=ultra9||m==='1'||m==='auto'&&!!w;document.documentElement.classList.toggle('eco',eco);$('ec-t').textContent=m==='auto'?w?'Actif : '+w+'.':'Automatique : actif sous 30 % de batterie, ou avec l\'économiseur du téléphone.':m==='1'?'Toujours actif.':'Jamais : 30 images par seconde.'};
 const mem2=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null};
 $('ac-o')&&($('ac-o').onclick=hello);

@@ -36,7 +36,7 @@ async function tryIt(i){if(jxBusy||!x)return;if(typeof songBusy!=='undefined'&&s
 window.tryJeu=tryIt;
 const step=async d=>{if(jxBusy)return;jxBusy=true;const g=JEUX[at].g===1,n=JEUX.length;do at=(at+d+n)%n;while((JEUX[at].g===1)!==g);try{await load()}catch(e){say(String(e.message||e))}jxBusy=false};
 async function shut1(){if(at<0)return;for(const f of [...down9])f();recHold(false);at=-1;clearInterval(turnBy);wide1.hidden=true;await transport(false);if(was)for(const [id,d] of was)simPut(d,id);was=null;x.sim_button(6,1);await nap(60);x.sim_button(6,0);await nap(60);await songEnd()}
-let shown9=0;const pict=t=>{if(at<0)return;requestAnimationFrame(pict);if(t-shown9<30||!x)return;shown9=t;woke=performance.now();pic.data.set(new Uint8Array(x.memory.buffer,x.sim_rgba(),230400));g2.putImageData(pic,0,0)};
+game9=()=>at>=0;let shown9=0;const pict=t=>{if(at<0)return;requestAnimationFrame(pict);if(t-shown9<30||!x)return;shown9=t;woke=performance.now();pic.data.set(new Uint8Array(x.memory.buffer,x.sim_rgba(),230400));g2.putImageData(pic,0,0)};
 $('jx-x').onclick=async()=>{if(jxBusy)return;jxBusy=true;await shut1();jxBusy=false;look3()};
 $('jx-a').onclick=()=>step(-1);$('jx-z').onclick=()=>step(1);
 $('jx-m').onclick=async()=>{if(jxBusy)return;jxBusy=true;say9('Je prépare la musique…');try{await nap(30);song9=await newSong();const h=song1;await transport(false);const P=song9.parts.map(unb64);await fill1([[0,P[0]],...(P.length>1?P.map((d,k)=>[2+k,d]):[])]);await nap(250);await load()}catch(e){say(String(e.message||e))}say9('');jxBusy=false};

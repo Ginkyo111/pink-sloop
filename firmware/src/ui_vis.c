@@ -534,7 +534,7 @@ UI_SMALL static uint32_t vis_pace(uint32_t used)
     vis_used = (uint8_t)(used > 255u ? 255u : used);
     if (!vis_shown_last) {
         at = late = calm = 0;
-        return 15;
+        return look_calm(8) ? 40u : 15u;
     }
     late = used > MS[at] ? (uint8_t)(late + 1u) : 0u;
     calm = at > 1u && used + 2u <= MS[at - 1u] ? (uint8_t)(calm + 1u) : 0u;
@@ -542,7 +542,7 @@ UI_SMALL static uint32_t vis_pace(uint32_t used)
         at++, late = calm = 0;
     else if (calm > 45u)
         at--, calm = 0;
-    return vm_on() && at < 3u ? 33u : MS[at];       /* (vis_vm.c: 30 pictures a second) */
+    return look_calm(8) && !(vis_style & 1u) && at < 6u ? 66u : vm_on() && at < 3u ? 33u : MS[at];       /* (vis_vm.c: 30 pictures a second) */
 }
 /* three minutes without a touch nor a sound: the panther sleeps, its head down, its eyes shut, breathing; any key, button or
  * knob wakes the screen, a button or a knob no more than that (ui_input.c: its page was not to be seen) */

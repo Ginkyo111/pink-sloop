@@ -134,8 +134,11 @@ UI_SMALL __attribute__((noinline)) static uint32_t vm_sys(uint32_t k, uint32_t s
         break;
     }
     case VS_FADE:
-        for (i = 0; i < 240 * 240; i++)
-            fb[i] = (uint8_t)((fb[i] & 15) > a[0] ? fb[i] - a[0] : 0);
+        n = (a[0] & 15) * 0x01010101;
+        for (i = 0; i < 240 * 60; i++) {            /* (four points at a time: those lighter than that keep the rest) */
+            uint32_t *p = (uint32_t *)(void *)fb + i, m = (((*p & 0x0F0F0F0Fu) + 0x0F0F0F0Fu - (uint32_t)n) >> 4 & 0x01010101u) * 255u;
+            *p = (*p & m) - ((uint32_t)n & m);
+        }
         break;
     case VS_GROW:                                   /* the picture grows from its middle, k / 256 of it filling all: from the outside in */
         n = clamp(a[0], 128, 255);
@@ -149,29 +152,33 @@ UI_SMALL __attribute__((noinline)) static uint32_t vm_sys(uint32_t k, uint32_t s
         }
         break;
     case VS_GLOW:                                   /* a soft light: x, y, radius, hue, the light in its middle */
-        n = clamp(a[2], 1, 120);
-        for (y = -n; y <= n; y++)
-            for (x = -n; x <= n; x++) {
-                uint32_t X = (uint32_t)(a[0] + x), Y = (uint32_t)(a[1] + y);
-                int32_t l = n * n - x * x - y * y;
-                if (l <= 0 || X >= 240u || Y >= 240u)
-                    continue;
-                l = l * (4096 / n) / n * a[4] >> 8;             /* 1/16 of a light */
-                l = (l * l / (a[4] * 16 + 1) + vm_grain(X, Y)) >> 4;
-                if (l > 15)
-                    l = 15;
-                if (l > (fb[Y * 240u + X] & 15))
-                    fb[Y * 240u + X] = (uint8_t)(a[3] << 4 | l);
-            }
+        n = clamp(a[2], 1, 120), x = (1 << 20) / (n * n) * a[4], r = 65536u / ((uint32_t)a[4] * 16u + 1u);     /* (no division for each point) */
+        for (y = -n; y <= n; y++) {
+            uint32_t X = (uint32_t)(a[0] - n), Y = (uint32_t)(a[1] + y);
+            if (Y < 240u)
+                for (i = -n; i <= n; i++, X++) {
+                    int32_t l = n * n - i * i - y * y;
+                    if (l <= 0 || X >= 240u)
+                        continue;
+                    l = l * x >> 16;                /* 1/16 of a light */
+                    l = (int32_t)((uint32_t)(l * l) * r >> 16) + vm_grain(X, Y) >> 4;
+                    if (l > 15)
+                        l = 15;
+                    if (l > (fb[Y * 240u + X] & 15))
+                        fb[Y * 240u + X] = (uint8_t)(a[3] << 4 | l);
+                }
+        }
+        r = 0;
         break;
     case VS_GRAD:                                   /* x, y, w, h, hue, light at the top, at the foot (1/16 of a light) */
-        for (y = 0; y < a[3]; y++)
-            for (x = 0; x < a[2]; x++) {
-                uint32_t X = (uint32_t)(a[0] + x), Y = (uint32_t)(a[1] + y);
-                int32_t l = a[5] + (a[6] - a[5]) * y / a[3];
-                if (X < 240u && Y < 240u)
-                    fb[Y * 240u + X] = (uint8_t)(a[4] << 4 | clamp((l + (uint32_t)vm_grain(X, Y)) >> 4, 0, 15));
-            }
+        for (y = 0; y < a[3]; y++) {
+            uint32_t X, Y = (uint32_t)(a[1] + y), e = (uint32_t)clamp(a[0] + a[2], 0, 240);
+            n = a[5] + (a[6] - a[5]) * y / a[3];
+            for (i = 0; i < 4; i++)                 /* (a row is four points over and over) */
+                b[i] = (char)(a[4] << 4 | clamp((n + vm_grain((uint32_t)i, Y)) >> 4, 0, 15));
+            for (X = (uint32_t)(a[0] < 0 ? 0 : a[0]); Y < 240u && X < e; X++)
+                fb[Y * 240u + X] = (uint8_t)b[X & 3u];
+        }
         break;
     case VS_SIN: r = isin((uint32_t)a[0]) >> 7; break;
     case VS_RND:
@@ -281,7 +288,8 @@ UI_SMALL __attribute__((noinline)) static uint32_t vm_exec(uint32_t pc)
 UI_SMALL __attribute__((noinline)) static void vm_scene(void)
 {
     const uint8_t *m = vm_mod;
-    uint32_t i, l, y, now = fm1_ms, keys = fm1_in.notes, up = !vm_state;
+    uint32_t i, l, y, now = fm1_ms, keys = fm1_in.notes, up = !vm_state, was = 256u;
+    uint16_t flat = 0;
     vm_dt = now - vm_ms, vm_ms = now;
     if (vm_dt > 100u)
         vm_dt = 100u;
@@ -314,8 +322,14 @@ UI_SMALL __attribute__((noinline)) static void vm_scene(void)
         uint16_t *to = cv_px + 240u * 120u + (y & 2u ? 480u : 0u);
         for (i = 0; i < 480u; i++) {                /* (the strip before is on its way: this one is the other) */
             const uint8_t *p = VM_FB + y * 240u + i;
-            uint32_t c = p[0], u, d, e;
-            uint32_t v = vm_lut[c] * 4u;
+            uint32_t c = p[0], u, d, e, v;
+            if (p[-1] == c && p[1] == c && p[-240] == c && p[240] == c && p[241] == c) {   /* flat, most of a picture */
+                if (was != c)
+                    was = c, v = vm_lut[c], flat = swap16((uint16_t)(v | v >> 16));
+                to[i] = flat;
+                continue;
+            }
+            v = vm_lut[c] * 4u;
             if (y + i / 240u - 1u <= 237u) {        /* (nothing above the first row, nor under the last) */
                 u = p[-240], d = p[240];
                 /* a gradient: its grain, a light apart, makes the shades between (the mean of four points) */

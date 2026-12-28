@@ -84,18 +84,31 @@ UI_SMALL static void vj_disc(int32_t cx, int32_t cy, int32_t r, uint16_t a, uint
 /* ---- cards ---- */
 #define C_INK ((uint16_t)(pal_bg ^ 1u))              /* the background's colour as ink on a tile (never the ground) */
 /* a flat panel, its corners just rounded (r: more than 3, by three points) */
+static uint8_t cv_key;                               /* a key is drawn (cv_tile), not a ground */
 UI_SMALL static void cv_card(int32_t x, int32_t y, int32_t w, int32_t h, int32_t r, uint16_t c)
 {
     static const uint8_t IN[2][5] = {{3, 1, 1}, {6, 4, 2, 1, 1}};
-    uint32_t lr = look ? look->r : 0;
-    int32_t i;
+    uint32_t lr = look ? look->r : 0, st = look && h > 12 && w > 9 ? cv_key ? look->tile : look->card : 0;
+    int32_t i, k;
     for (i = 0; i < h; i++) {
         int32_t q = i < h - 1 - i ? i : h - 1 - i, in = lr == 1u ? 0 : r > 3 ? (q < 5 ? IN[lr >> 1][q] : 0) : r > 1 && !q;
-        cv_rect(x + in, y + i, w - 2 * in, 1, c);
+        /* 1 an edge, 2 lit from above, 3 as glass, 4 a thick key, 5 lines, 6 only its foot */
+        k = st == 2u ? 70 - i * 150 / h : st == 3u ? (i * 2 < h) * 45 : st == 4u ? (i > h - 4) * -120 : st == 5u ? (i & 1) * -60 : st == 1u ? 90 : 0;
+        if (st == 6u && w > 99 && i < h - 2)
+            cv_rect(x, y + i, w, 1, pal_bg);
+        else
+            cv_rect(x + in, y + i, w - 2 * in, 1, jg_mix(c, k < 0 ? 0 : VJ_WHITE, k < 0 ? -k : k));
+        if (st == 1u && q)
+            cv_rect(x + in + 1, y + i, w - 2 * in - 2, 1, c);
     }
 }
 /* a lit key in colour c; a quiet panel (tinted by c, t of 256) */
-UI_SMALL static void cv_tile(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c) { cv_card(x, y, w, h, h < 12 ? 2 : 4, c); }
+UI_SMALL static void cv_tile(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c)
+{
+    cv_key = 1;
+    cv_card(x, y, w, h, h < 12 ? 2 : 4, c);
+    cv_key = 0;
+}
 static uint8_t cv_glow;                              /* the cards' ground on the bar's first beat: 2 lit, 1 a little, 0 (ui_draw) */
 UI_SMALL static uint16_t cv_ground(uint16_t c)          /* (its colour alone rises, not the grey in it: more vivid, never paler) */
 {

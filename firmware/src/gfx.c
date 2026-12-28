@@ -46,11 +46,15 @@ typedef struct {
  * nothing in it grows the firmware or its RAM. 0: none. With the theme (object 11) shown, its other colours; the letters, always */
 typedef struct {
     palette_t p;                 /* (its name's place: "PKV1", as a program: vm_ok) */
-    uint8_t neg, r, rsv[14];     /* the panel in negative; the corners: 0 ours, 1 square, 2 round */
+    uint8_t neg, r;              /* the panel in negative; the corners: 0 ours, 1 square, 2 round */
+    uint8_t dial, card, tile;    /* the drawing of the knobs (te_dial), of the grounds, of the keys (cv_card) */
+    uint8_t calm;                /* what does not move: 1 the cards on the beat, 2 the tracks' pictures, 4 the meters; 8: fewer pictures a second */
+    uint8_t rsv[10];
     uint8_t font[897 + 3];       /* FONT_S_DATA's points */
     uint8_t boot[];              /* the boot screen, a program (vis_vm.c); its first byte 0: the panther */
 } look_t;
 static const look_t *look;
+UI_SMALL __attribute__((noinline)) static uint32_t look_calm(uint32_t b) { return look ? look->calm & b : 0; }
 static const uint8_t *look_font = FONT_S_DATA;
 static const palette_t PALETTES[] = {
     {"ROSE", {RGB(40,34,42), RGB(116,106,120), RGB(178,174,184), RGB(206,203,212), RGB(255,255,255)},
@@ -268,9 +272,10 @@ UI_SMALL static void cv_line(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uin
     int32_t err = dx + dy, guard = 2000;
     while (guard--) {                       /* bounded: a line is never longer than 480 px */
         int32_t e2 = 2 * err;               /* both tests use the same error value */
-        if (cv_8)
-            cv_rect(x0, y0, 1, 1, c);
-        else
+        if (cv_8) {
+            if ((uint32_t)x0 < 240u && (uint32_t)y0 < 240u)
+                ((uint8_t *)cv_px)[y0 * 240 + x0] = (uint8_t)c;
+        } else
             cv_pset(x0, y0, c);
         if (x0 == x1 && y0 == y1)
             break;

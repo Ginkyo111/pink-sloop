@@ -1028,3 +1028,41 @@ Thèmes | Themes | Temas | Temas | Themen | Temi | Темы | السمات | 主
 Autre couleur | Another colour | Otro color | Outra cor | Andere Farbe | Altro colore | Другой цвет | لون آخر | 其他颜色 | 別の色
 Musique de la FM-1 mise en pause pour l'envoi | FM-1 music paused for the transfer | Música de la FM-1 en pausa para el envío | Música da FM-1 em pausa para o envio | Musik der FM-1 für die Übertragung angehalten | Musica della FM-1 in pausa per l'invio | Музыка FM-1 на паузе для передачи | أُوقفت موسيقى FM-1 مؤقتًا للإرسال | 传输时已暂停 FM-1 音乐 | 転送のためFM-1の音楽を一時停止しました
 Musique de la FM-1 mise en pause | FM-1 music paused | Música de la FM-1 en pausa | Música da FM-1 em pausa | Musik der FM-1 angehalten | Musica della FM-1 in pausa | Музыка FM-1 на паузе | أُوقفت موسيقى FM-1 مؤقتًا | 已暂停 FM-1 音乐 | FM-1の音楽を一時停止しました
+Formes | Shapes | Formas | Formas | Formen | Forme | Формы | الأشكال | 形状 | 形
+Animations | Animations | Animaciones | Animações | Animationen | Animazioni | Анимации | الحركات | 动画 | アニメーション
+Boutons | Buttons | Botones | Botões | Tasten | Pulsanti | Кнопки | الأزرار | 按钮 | ボタン
+Potards | Knobs | Potenciómetros | Botões rotativos | Regler | Manopole | Ручки | المقابض | 旋钮 | ノブ
+Cartes | Cards | Tarjetas | Cartões | Karten | Schede | Карточки | البطاقات | 卡片 | カード
+Coins | Corners | Esquinas | Cantos | Ecken | Angoli | Углы | الزوايا | 圆角 | 角
+Plats | Flat | Planos | Planos | Flach | Piatti | Плоские | مسطحة | 扁平 | フラット
+Plates | Flat | Planas | Planos | Flach | Piatte | Плоские | مسطحة | 扁平 | フラット
+Contour | Outline | Contorno | Contorno | Umriss | Contorno | Контур | إطار | 描边 | 枠線
+Verre | Glass | Vidrio | Vidro | Glas | Vetro | Стекло | زجاج | 玻璃 | ガラス
+Lignes | Lines | Líneas | Linhas | Linien | Righe | Линии | خطوط | 线条 | ライン
+Soulignés | Underlined | Subrayados | Sublinhados | Unterstrichen | Sottolineati | Подчёркнутые | مسطرة من الأسفل | 下划线 | 下線
+Soulignées | Underlined | Subrayadas | Sublinhados | Unterstrichen | Sottolineate | Подчёркнутые | مسطرة من الأسفل | 下划线 | 下線
+Sans | None | Ninguno | Nenhum | Ohne | Nessuno | Без | بدون | 无 | なし
+Épaisses | Thick | Gruesas | Grossos | Dick | Spesse | Толстые | سميكة | 厚 | 厚め
+Classique | Classic | Clásico | Clássico | Klassisch | Classico | Классика | كلاسيكي | 经典 | クラシック
+Anneau | Ring | Anillo | Anel | Ring | Anello | Кольцо | حلقة | 圆环 | リング
+Bouton plein | Solid knob | Botón macizo | Botão cheio | Voller Knopf | Manopola piena | Сплошная | مقبض مصمت | 实心旋钮 | 塗りつぶし
+Points | Dots | Puntos | Pontos | Punkte | Punti | Точки | نقاط | 圆点 | ドット
+Aiguille | Needle | Aguja | Agulha | Zeiger | Lancetta | Стрелка | مؤشر | 指针 | 針
+Jauge | Gauge | Barra | Barra | Balken | Barra | Шкала | شريط | 量条 | ゲージ
+Soulignés et Sans : dans l'application. La machine garde des touches pleines, pour que tout reste lisible. | Underlined and None: in the app. The machine keeps solid keys, so that everything stays readable. | Subrayados y Ninguno: en la aplicación. La máquina conserva teclas llenas para que todo se lea. | Sublinhados e Nenhum: na aplicação. A máquina mantém teclas cheias, para tudo ficar legível. | Unterstrichen und Ohne: in der App. Das Gerät behält volle Tasten, damit alles lesbar bleibt. | Sottolineati e Nessuno: nell'app. La macchina tiene tasti pieni, perché tutto resti leggibile. | Подчёркнутые и Без: в приложении. На устройстве клавиши остаются сплошными, чтобы всё читалось. | مسطرة وبدون: في التطبيق. يحتفظ الجهاز بمفاتيح ممتلئة ليبقى كل شيء مقروءًا. | 下划线和无：仅在应用中。设备保留实心按键以保持清晰。 | 下線・なしはアプリのみ。本体は読みやすさのため塗りつぶしのままです。
+Pistes | Tracks | Pistas | Pistas | Spuren | Tracce | Дорожки | المسارات | 音轨 | トラック
+Couleurs secondaires | Secondary colours | Colores secundarios | Cores secundárias | Nebenfarben | Colori secondari | Дополнительные цвета | الألوان الثانوية | 次要颜色 | サブカラー
+Les sections A à D, le mixage et les réglages du morceau. | Sections A to D, the mix and the song's settings. | Las secciones A a D, la mezcla y los ajustes de la canción. | As secções A a D, a mistura e os ajustes da música. | Die Teile A bis D, der Mix und die Einstellungen des Songs. | Le sezioni da A a D, il mix e le impostazioni del brano. | Секции A–D, микс и настройки трека. | الأقسام من A إلى D والمزج وإعدادات المقطوعة. | A 到 D 段、混音和歌曲设置。 | セクションA〜D、ミックス、曲の設定。
+Titres | Titles | Títulos | Títulos | Titel | Titoli | Заголовки | العناوين | 标题 | タイトル
+Haut | Top | Arriba | Cima | Oben | Alto | Верх | أعلى | 上 | 上
+Bas | Bottom | Abajo | Baixo | Unten | Basso | Низ | أسفل | 下 | 下
+Reprendre les couleurs du thème | Back to the theme's colours | Volver a los colores del tema | Voltar às cores do tema | Zurück zu den Farben des Themas | Torna ai colori del tema | Вернуть цвета темы | العودة إلى ألوان السمة | 恢复主题颜色 | テーマの色に戻す
+Économie ultra | Ultra saving | Ahorro ultra | Poupança ultra | Ultra-Sparen | Risparmio ultra | Ультраэкономия | توفير فائق | 超级省电 | ウルトラ省電力
+Coupe tout ce qui bouge et demande moins d'images à la FM-1 et au téléphone. Le son et les jeux ne changent pas. | Stops all that moves and asks fewer pictures of the FM-1 and the phone. The sound and the games do not change. | Detiene todo lo que se mueve y pide menos imágenes a la FM-1 y al teléfono. El sonido y los juegos no cambian. | Para tudo o que se move e pede menos imagens à FM-1 e ao telefone. O som e os jogos não mudam. | Hält alles Bewegte an und verlangt weniger Bilder von FM-1 und Telefon. Klang und Spiele bleiben gleich. | Ferma tutto ciò che si muove e chiede meno immagini alla FM-1 e al telefono. Suono e giochi non cambiano. | Останавливает всё движение и снижает число кадров на FM-1 и телефоне. Звук и игры не меняются. | يوقف كل ما يتحرك ويقلل عدد الصور على FM-1 والهاتف. لا يتغير الصوت ولا الألعاب. | 关闭所有动画，降低 FM-1 和手机的帧率。声音和游戏不变。 | 動きをすべて止め、FM-1とスマホの描画回数を減らします。音とゲームは変わりません。
+Cartes sur le temps | Cards on the beat | Tarjetas al compás | Cartões ao ritmo | Karten im Takt | Schede a tempo | Карточки в такт | البطاقات مع الإيقاع | 卡片随节拍 | 拍に合わせたカード
+Le fond des cartes s'éclaire à chaque mesure | The cards' ground lights up on each bar | El fondo de las tarjetas se ilumina en cada compás | O fundo dos cartões ilumina-se a cada compasso | Der Kartengrund leuchtet bei jedem Takt auf | Lo sfondo delle schede si illumina a ogni battuta | Фон карточек загорается на каждом такте | تضيء خلفية البطاقات مع كل مازورة | 每小节卡片背景变亮 | 小節ごとにカードの背景が光ります
+Images des pistes | Tracks' pictures | Imágenes de las pistas | Imagens das pistas | Bilder der Spuren | Immagini delle tracce | Картинки дорожек | صور المسارات | 音轨图像 | トラックの絵
+Disque, barres et baguettes bougent à chaque note | Record, bars and sticks move on each note | Disco, barras y baquetas se mueven con cada nota | Disco, barras e baquetas movem-se a cada nota | Platte, Balken und Stöcke bewegen sich bei jeder Note | Disco, barre e bacchette si muovono a ogni nota | Пластинка, полосы и палочки движутся на каждой ноте | تتحرك الأسطوانة والأشرطة والعصي مع كل نغمة | 唱片、柱条和鼓棒随音符运动 | 音ごとにレコード、バー、スティックが動きます
+Niveaux | Levels | Niveles | Níveis | Pegel | Livelli | Уровни | المستويات | 电平 | レベル
+Les vumètres des pistes et du titre | The meters of the tracks and the title | Los vúmetros de las pistas y del título | Os vúmetros das pistas e do título | Die Pegelanzeigen der Spuren und des Titels | I vumetri delle tracce e del titolo | Индикаторы дорожек и заголовка | مؤشرات المسارات والعنوان | 音轨和标题的电平表 | トラックとタイトルのメーター
+Transitions et effets sur le téléphone | Transitions and effects on the phone | Transiciones y efectos en el teléfono | Transições e efeitos no telefone | Übergänge und Effekte auf dem Telefon | Transizioni ed effetti sul telefono | Переходы и эффекты на телефоне | الانتقالات والمؤثرات على الهاتف | 手机上的过渡和特效 | スマホの画面効果

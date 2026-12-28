@@ -43,7 +43,9 @@ UI_SMALL static int on_drum_page(void) { return cur_page()->scope == SC_DRUM; }
 
 /* ---------------------------------------------------------------- style --- */
 /* TE_G1 .. TE_G4: the greys (tiles, empty steps, labels, secondary text), gfx.c (2.7: on a theme's background) */
-#define TE_RED RGB(255, 44, 52)          /* recording, erasing */
+/* recording, erasing; grey too in a look all in greys */
+UI_SMALL __attribute__((noinline)) static uint16_t te_red(void) { return look_calm(128) ? RGB(150, 150, 150) : RGB(255, 44, 52); }
+#define TE_RED te_red()
 /* TE_COL, TE_MID, TE_DIM: the tracks' colours, gfx.c (2.7: a theme may set them) */
 #define TE_DRUM TE_COL[3]
 
@@ -54,20 +56,28 @@ UI_SMALL static void te_disc(int32_t cx, int32_t cy, int32_t r, uint16_t c)     
 /* a dial: a 270-degree ring (lit up to the value), a pointer; ratio 0..1000, -1 = a plain ring */
 UI_SMALL static void te_dial(int32_t cx, int32_t cy, int32_t r, int32_t ratio, uint16_t c, uint16_t dim)
 {
-    int32_t i, end = ratio < 0 ? 768 : ratio * 768 / 1000, p;
+    /* 0 a cap and its ring, 1 the ring alone, 2 a large cap, 3 points, 4 a needle, 5 a gauge */
+    int32_t i, end = ratio < 0 ? 768 : ratio * 768 / 1000, p, st = look ? look->dial : 0, dot = st == 3 ? 30 : st == 4 ? 14 : 21;
     uint16_t body = jg_mix(pal[0], c, 40);
-    vj_disc(cx, cy, r - 4, jg_mix(body, VJ_WHITE, 50), jg_mix(body, 0, 150));     /* the cap, lit from above */
-    for (p = 0; p < 2; p++)
-        for (i = p ? 0 : end; i <= (p ? end : 768); i += 14) {                 /* the groove, then the lit part */
+    if (st == 5) {
+        cv_gauge(cx - 22, cy, 44, ratio, c, 1);
+        return;
+    }
+    if (!st || st == 2)
+        vj_disc(cx, cy, r - 4 + st * 2, jg_mix(body, VJ_WHITE, 50), jg_mix(body, 0, 150));     /* the cap, lit from above */
+    for (p = 0; p < 2 && st != 2; p++)
+        for (i = p ? 0 : st == 3 ? 0 : end; i <= (p ? end : 768); i += st == 3 ? 96 : 14) {      /* the groove, then the lit part */
             uint32_t a = (uint32_t)(384 + i) & 1023u;
-            jg_oval(cx * 16 + 8 + (jg_cos(a) * r >> 11), cy * 16 + 8 + (jg_sin(a) * r >> 11), 21, 21, 0,
+            jg_oval(cx * 16 + 8 + (jg_cos(a) * r >> 11), cy * 16 + 8 + (jg_sin(a) * r >> 11), dot, dot, 0,
                     p ? jg_mix(jg_mix(c, pal_bg, 110), jg_mix(c, VJ_WHITE, 50), end ? i * 256 / end : 0) : jg_mix(dim, pal_bg, 90));
         }
     if (ratio >= 0) {
         uint32_t a = (uint32_t)(384 + end) & 1023u;
         int32_t co = jg_cos(a), si = jg_sin(a), ex = cx * 16 + 8 + (co * r >> 11), ey = cy * 16 + 8 + (si * r >> 11);
-        jg_line(cx * 16 + 8 + (co * (r - 9) >> 11), cy * 16 + 8 + (si * (r - 9) >> 11), cx * 16 + 8 + (co * (r - 5) >> 11), cy * 16 + 8 + (si * (r - 5) >> 11), 14, C_WHITE);
-        jg_oval(ex, ey, 26, 26, 0, C_WHITE);
+        p = st == 4 ? 0 : r - 9;
+        jg_line(cx * 16 + 8 + (co * p >> 11), cy * 16 + 8 + (si * p >> 11), cx * 16 + 8 + (co * (r - 5) >> 11), cy * 16 + 8 + (si * (r - 5) >> 11), 14, C_WHITE);
+        if (st < 3)
+            jg_oval(ex, ey, 26, 26, 0, C_WHITE);
     }
 }
 UI_SMALL static void te_play_icon(int32_t x, int32_t y, int playing, uint16_t c)
@@ -239,7 +249,7 @@ UI_SMALL static void vu_tick(void)                      /* once a frame: up at o
         a = a < 0 ? -a : a, b = b < 0 ? -b : b;
         pk = a > pk ? a : pk, pk = b > pk ? b : pk;
     }
-    v = vis_lvl(pk) * 48 / 1000;
+    v = look_calm(4) ? 0 : vis_lvl(pk) * 48 / 1000;
     if (v >= (int32_t)vu)
         vu = (uint8_t)v, t0 = fm1_ms;
     else if (fm1_ms - t0 >= 30u)
@@ -389,7 +399,7 @@ UI_SMALL __attribute__((noinline)) static void trk_tile(uint32_t i, int32_t x, i
     static const int8_t SIN[16] = {0, 3, 6, 7, 8, 7, 6, 3, 0, -3, -6, -7, -8, -7, -6, -3};
     uint32_t a = art_left[i], note = art_note[i], k, kind = TRK_ART[i];
     uint16_t bg = selected ? TE_COL[i] : TE_DIM[i], fg = selected ? C_INK : jg_mix(TE_COL[i], VJ_WHITE, 40);
-    cv_card(x, y, 26, 30, 5, bg);
+    cv_tile(x, y, 26, 30, bg);
     if (i == 0u) {                                     /* level bars: a note sends them up, higher ones more to the right */
         static const uint8_t REST[4] = {10, 18, 14, 7};
         for (k = 0; k < 4u; k++) {
@@ -475,7 +485,7 @@ UI_SMALL __attribute__((noinline)) static void tracks_meters(uint32_t fresh)    
         else
             trk[i].peak = 0;
         fm1_irq_on();
-        v = off ? 0 : vis_lvl(pk);
+        v = off || look_calm(4) ? 0 : vis_lvl(pk);
         v = lvl[i] = (int16_t)(v > lvl[i] * 7 / 8 ? v : lvl[i] * 7 / 8);
         x = v * fill / 1000;
         if (x == shown[i] && !((fresh >> i) & 1u && x))
@@ -606,6 +616,8 @@ UI_SMALL __attribute__((noinline)) static void studio_tracks_draw(void)
         fresh |= 1u << i;
     }
     tracks_meters(fresh);
+    if (look_calm(2))
+        art_hit = 0;
     for (i = 0; i < NTRK; i++) {                       /* the pictures: only their tile is drawn again */
         uint32_t hit = (art_hit >> i) & 1u;
         if (hit) {
@@ -809,7 +821,7 @@ UI_SMALL __attribute__((noinline)) static void drum_screen_draw(void)
             for (i = 0; i < DRUM_LANES; i++) {
                 int32_t x = 2 + (int32_t)(i % 4u) * 60, y = (int32_t)(i / 4u) * 25;
                 if (drum_page == 2u && i == drum_lane)
-                    cv_card(x - 1, y, 58, 24, 5, C_WHITE);
+                    cv_tile(x - 1, y, 58, 24, C_WHITE);
                 if (pad_lit[i])
                     cv_tile(x, y + 1, 56, 22, TE_DRUM);
                 else

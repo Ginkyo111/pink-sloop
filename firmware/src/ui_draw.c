@@ -1122,7 +1122,7 @@ UI_SMALL static void beat_glow(void)
     if (at != was)
         was = at, d0 = fm1_ms;
     d = fm1_ms - d0;
-    cv_glow = !song.playing || ui.menu || ui.hold_kind || rec_wait || ft_on ? 0u : at & 3u ? d < 50u : d < 60u ? 2u : d < 95u;
+    cv_glow = look_calm(1) || !song.playing || ui.menu || ui.hold_kind || rec_wait || ft_on ? 0u : at & 3u ? d < 50u : d < 60u ? 2u : d < 95u;
 #if FELUCCA_ARRANGER
     if (on_song_page())
         cv_glow = 0;

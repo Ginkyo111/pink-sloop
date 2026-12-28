@@ -287,7 +287,7 @@ UI_SMALL static void param_format(const param_desc_t *d, int32_t v, char *val, c
         *unit = "%";
         break;
     case F_TIME: {
-        uint32_t ms10 = TIME_MS_X10[v & 127];
+        uint32_t ms10 = (121720000u + ENV_LIN[v & 127] / 2u) / ENV_LIN[v & 127];     /* (the steps' own times, not kept twice) */
         if (ms10 < 100u) {
             fmt_fix(val, (int32_t)ms10, 1);
             *unit = "ms";
@@ -303,7 +303,7 @@ UI_SMALL static void param_format(const param_desc_t *d, int32_t v, char *val, c
         break;
     }
     case F_LFOHZ: {
-        uint32_t h = LFO_HZ_X100[v & 127];
+        uint32_t h = (LFO_INC[v & 127] + 15583u) / 31163u;
         if (h < 1000u)
             fmt_fix(val, (int32_t)h, 2);
         else
@@ -312,7 +312,8 @@ UI_SMALL static void param_format(const param_desc_t *d, int32_t v, char *val, c
         break;
     }
     case F_CUTOFF: {
-        uint32_t h = CUTOFF_HZ[v & 127];
+        uint32_t q = (uint32_t)(v & 127) * 61556u >> 8, i = q >> 8;             /* 30 Hz .. 16 kHz: read between the LFO's steps, exponential too */
+        uint32_t h = (LFO_INC[i] + ((LFO_INC[i + 1u] - LFO_INC[i]) >> 8) * (q & 255u) + 2597u) / 5194u;
         if (h < 1000u) {
             fmt_int(val, (int32_t)h);
             *unit = "Hz";
@@ -328,11 +329,11 @@ UI_SMALL static void param_format(const param_desc_t *d, int32_t v, char *val, c
     case F_DB:
         if (v <= 0) {
             str_cpy(val, "OFF", 6);
-        } else if (LEVEL_DB_X10[v] > -100) {
-            fmt_fix(val, LEVEL_DB_X10[v], 1);
+        } else if (v > 92) {
+            fmt_fix(val, (v - 112) * 5, 1);
             *unit = "dB";
         } else {
-            fmt_int(val, (LEVEL_DB_X10[v] - 5) / 10);   /* "-12 dB": five characters leave no room for the unit */
+            fmt_int(val, ((v - 112) * 5 - 5) / 10);   /* "-12 dB": five characters leave no room for the unit */
             *unit = "dB";
         }
         break;

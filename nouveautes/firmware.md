@@ -1,4 +1,6 @@
 - IMPORTANT : au premier démarrage, cette version efface une fois tous les morceaux et remet les réglages d'origine. Les sons (échantillons, presets, banques) restent. Une copie est faite avant l'installation
+- JEUX et VISUALISEURS : dessin nettement plus rapide (fonds, dégradés, lueurs, fondus)
+- STYLE : potards, cartes et touches au choix, animations à couper, économie ultra (depuis l'application)
 - TURNTABLE : redessinée sur fond noir ; la musique revient dès que tu lâches le disque
 - STYLE : couleurs, police, coins et écran de démarrage au choix, depuis la page Style de l'application
 - STYLE : les cartes suivent la couleur du fond
@@ -10,6 +12,8 @@
 
 <!-- (the same lines, for the app in the other languages)
 en - IMPORTANT: on its first start, this version erases all the songs once and restores the original settings. The sounds (samples, presets, banks) stay. A backup is made before installing
+en - GAMES and VISUALISERS: much faster drawing (grounds, gradients, glows, fades)
+en - STYLE: knobs, cards and keys of your choice, animations to turn off, ultra saving (with the app)
 en - TURNTABLE: redrawn on black; the music is back as soon as you let go of the record
 en - STYLE: colours, letters, corners and start-up screen of your choice, from the app's Style page
 en - STYLE: the cards follow the background colour
@@ -19,6 +23,8 @@ en - GAMES and VISUALISERS: KNOB 1 works in the visualisers too, a very short ta
 en - GAMES: they can draw their characters and scenes larger
 en - TURNTABLE: a real scratch, back and forth, with the groove's noise; the sound stops while you hold the record
 es - IMPORTANTE: en su primer arranque, esta versión borra una vez todas las canciones y restablece los ajustes. Los sonidos (muestras, presets, bancos) se quedan. Se hace una copia antes de instalar
+es - JUEGOS y VISUALIZADORES: dibujo mucho más rápido (fondos, degradados, brillos, fundidos)
+es - ESTILO: potenciómetros, tarjetas y teclas a elegir, animaciones que se apagan, ahorro ultra (con la aplicación)
 es - TURNTABLE: redibujado sobre negro; la música vuelve en cuanto sueltas el disco
 es - ESTILO: colores, letra, esquinas y pantalla de arranque a tu gusto, desde la página Estilo de la aplicación
 es - ESTILO: las tarjetas siguen el color del fondo
@@ -28,6 +34,8 @@ es - JUEGOS y VISUALIZADORES: KNOB 1 funciona también en los visualizadores, un
 es - JUEGOS: pueden agrandar sus personajes y decorados
 es - TURNTABLE: un scratch de verdad, adelante y atrás, con el ruido del surco; el sonido se detiene al sujetar el disco
 pt - IMPORTANTE: no primeiro arranque, esta versão apaga uma vez todas as músicas e repõe os ajustes. Os sons (amostras, presets, bancos) ficam. É feita uma cópia antes de instalar
+pt - JOGOS e VISUALIZADORES: desenho muito mais rápido (fundos, gradientes, brilhos, transições)
+pt - ESTILO: botões rotativos, cartões e teclas à escolha, animações a desligar, poupança ultra (com a aplicação)
 pt - TURNTABLE: redesenhado sobre preto; a música volta assim que largas o disco
 pt - ESTILO: cores, letra, cantos e ecrã de arranque à escolha, na página Estilo da aplicação
 pt - ESTILO: os cartões seguem a cor do fundo
@@ -37,6 +45,8 @@ pt - JOGOS e VISUALIZADORES: o KNOB 1 funciona também nos visualizadores, um to
 pt - JOGOS: podem ampliar as personagens e os cenários
 pt - TURNTABLE: um scratch a sério, para a frente e para trás, com o ruído do sulco; o som para quando seguras o disco
 de - WICHTIG: Beim ersten Start löscht diese Version einmalig alle Songs und setzt die Einstellungen zurück. Die Klänge (Samples, Presets, Bänke) bleiben. Vor der Installation wird eine Sicherung gemacht
+de - SPIELE und VISUALIZER: deutlich schnelleres Zeichnen (Flächen, Verläufe, Leuchten, Blenden)
+de - STIL: Regler, Karten und Tasten nach Wahl, abschaltbare Animationen, Ultra-Sparen (mit der App)
 de - TURNTABLE: neu gezeichnet auf Schwarz; die Musik ist sofort zurück, wenn du die Platte loslässt
 de - STIL: Farben, Schrift, Ecken und Startbildschirm nach Wahl, auf der Seite Stil der App
 de - STIL: die Karten folgen der Hintergrundfarbe
@@ -46,6 +56,8 @@ de - SPIELE und VISUALIZER: KNOB 1 wirkt auch in den Visualizern, ein sehr kurze
 de - SPIELE: Figuren und Kulissen können größer gezeichnet werden
 de - TURNTABLE: echtes Scratchen, vor und zurück, mit dem Geräusch der Rille; hältst du die Platte fest, verstummt sie
 it - IMPORTANTE: al primo avvio questa versione cancella una volta tutti i brani e ripristina le impostazioni. I suoni (campioni, preset, banchi) restano. Prima dell'installazione viene fatta una copia
+it - GIOCHI e VISUALIZZATORI: disegno molto più veloce (sfondi, sfumature, bagliori, dissolvenze)
+it - STILE: manopole, schede e tasti a scelta, animazioni da spegnere, risparmio ultra (con l'app)
 it - TURNTABLE: ridisegnato su nero; la musica torna appena lasci il disco
 it - STILE: colori, carattere, angoli e schermata di avvio a scelta, dalla pagina Stile dell'app
 it - STILE: le schede seguono il colore dello sfondo
@@ -55,6 +67,8 @@ it - GIOCHI e VISUALIZZATORI: KNOB 1 funziona anche nei visualizzatori, un tocco
 it - GIOCHI: possono ingrandire personaggi e scenari
 it - TURNTABLE: un vero scratch, avanti e indietro, con il rumore del solco; il suono si ferma quando tieni il disco
 ru - ВАЖНО: при первом включении эта версия один раз удаляет все песни и сбрасывает настройки. Звуки (сэмплы, пресеты, банки) остаются. Перед установкой делается копия
+ru - ИГРЫ и ВИЗУАЛИЗАТОРЫ: гораздо более быстрая отрисовка (фоны, градиенты, свечение, затухание)
+ru - СТИЛЬ: ручки, карточки и клавиши на выбор, отключаемая анимация, ультраэкономия (через приложение)
 ru - TURNTABLE: перерисован на чёрном; музыка возвращается, как только отпускаешь пластинку
 ru - СТИЛЬ: цвета, шрифт, углы и заставка на выбор, на странице Стиль приложения
 ru - СТИЛЬ: карточки в тон фону
@@ -64,6 +78,8 @@ ru - ИГРЫ и ВИЗУАЛИЗАТОРЫ: KNOB 1 работает и в ви�
 ru - ИГРЫ: персонажи и декорации могут быть крупнее
 ru - TURNTABLE: настоящий скрэтч вперёд и назад, с шумом дорожки; звук замирает, пока держишь пластинку
 ar - مهم: عند أول تشغيل يمسح هذا الإصدار كل الأغاني مرة واحدة ويعيد الإعدادات الأصلية. تبقى الأصوات (العينات والإعدادات المسبقة والبنوك). تُحفظ نسخة قبل التثبيت
+ar - الألعاب والمؤثرات: رسم أسرع بكثير (الخلفيات والتدرجات والتوهج والتلاشي)
+ar - النمط: مقابض وبطاقات ومفاتيح حسب اختيارك، وحركات يمكن إيقافها، وتوفير فائق (عبر التطبيق)
 ar - TURNTABLE: أُعيد رسمه على خلفية سوداء، وتعود الموسيقى فور ترك الأسطوانة
 ar - المظهر: الألوان والخط والزوايا وشاشة البدء حسب اختيارك من صفحة المظهر في التطبيق
 ar - المظهر: البطاقات تتبع لون الخلفية
@@ -73,6 +89,8 @@ ar - الألعاب والمؤثرات المرئية: يعمل KNOB 1 في ال
 ar - الألعاب: يمكنها تكبير الشخصيات والمشاهد
 ar - TURNTABLE: سكراتش حقيقي إلى الأمام والخلف مع صوت الأخدود، ويتوقف الصوت حين تمسك الأسطوانة
 zh - 重要：此版本首次启动时会一次性清空所有歌曲并恢复默认设置。声音（采样、预设、音色库）保留。安装前会自动备份
+zh - 游戏和可视化：绘制速度大幅提升（背景、渐变、光晕、淡出）
+zh - 风格：可选旋钮、卡片和按键样式，可关闭动画，超级省电（通过应用）
 zh - TURNTABLE：在黑底上重新绘制；松开唱片音乐立即恢复
 zh - 风格：在应用的风格页选择颜色、字体、圆角和启动画面
 zh - 风格：卡片跟随背景颜色
@@ -82,6 +100,8 @@ zh - 游戏和可视化：KNOB 1 在可视化中也有效，极短的按键也�
 zh - 游戏：角色和场景可以放大显示
 zh - TURNTABLE：真正的搓碟，可前后搓动，带有沟槽噪声；按住唱片时声音停止
 ja - 重要：このバージョンは最初の起動時に一度だけ、すべての曲を消して設定を初期化します。音（サンプル、プリセット、バンク）は残ります。インストール前にバックアップします
+ja - ゲームとビジュアライザー：描画を大幅に高速化（背景、グラデーション、光、フェード）
+ja - スタイル：ノブ、カード、キーの形を選択、アニメーションのオフ、ウルトラ省電力（アプリから）
 ja - TURNTABLE：黒地に描き直し、レコードを離すとすぐ音楽が戻ります
 ja - スタイル：アプリのスタイルページで色、文字、角、起動画面を選べます
 ja - スタイル：カードが背景色に合います

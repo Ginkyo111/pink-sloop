@@ -5,8 +5,12 @@
 void *memset(void *d, int c, unsigned n)
 {
     unsigned char *p = d;
-    while (n--)
-        *p++ = (unsigned char)c;
+    unsigned w = (unsigned char)c * 0x01010101u;
+    while (n)
+        if (n > 3u && !((unsigned)(unsigned long)p & 3u))
+            *(unsigned *)(void *)p = w, p += 4, n -= 4u;       /* (four at a time: the screens are filled with it) */
+        else
+            *p++ = (unsigned char)w, n--;
     return d;
 }
 
