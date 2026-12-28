@@ -1,3 +1,4 @@
+- NITRO TOWN : la voiture tourne autour de son milieu
 - NITRO TOWN : bâtiments et rues bien plus grands, quatre bâtiments dans chaque parcelle, presque plus de parcs, plus d'hélicoptères
 - L'application met la musique de la FM-1 en pause avant tout envoi, et avant de jouer quelque chose elle-même
 - Style : 15 écrans de démarrage gardés, dont quatre refaits en images animées (note, diamant, palmier, feuille)

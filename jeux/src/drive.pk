@@ -45,7 +45,7 @@ fn draw() {
   // the job: fetch it, bring it there, before the time is up
   if (on != 2) { time_--; if (abs(w(tx - x)) < 26 && abs(w(ty - y)) < 26) { job = !job; msg = 40; if (!job) { score += 10 + time_ / 60; time_ = min(time_ + 900, 3000); hp = min(hp + 15, 100); if (on) heat += 60; } else time_ += 240; spot(); } }
   if (heat > 0 && t & 32) heat--; if (time_ <= 0 || hp <= 0) { if (on == 1) lose(); }
-  X2 = x - (cos(a) * sp >> 9) - rnd(bl + 1) - 120; Y2 = y - (sin(a) * sp >> 9) - rnd(bl + 1) - 120; gx = x - X2; gy = y - Y2;
+  X2 = x - rnd(bl + 1) - 120; Y2 = y - rnd(bl + 1) - 120; gx = x - X2; gy = y - Y2;
   // the ground, the streets
   cls(0x88); zoom(120, 116, 320);
   for (i = 0; i < 2; i++) for (j = 0; j < 2; j++) { X = i * 256 - (X2 & 255); Y = j * 256 - (Y2 & 255); px = X; py = Y; u = (X2 >> 8) + i; v = (Y2 >> 8) + j;
