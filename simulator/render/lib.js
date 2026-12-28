@@ -156,7 +156,7 @@ twice(go,'Tout effacer pour de bon ?',async()=>{if(flashing)return;if(!isOn())re
       if(on.r){/* its own wiring, learned by the machine (32 bytes at 16), stays as it is */
         const L=await ask(34,[],undefined,5000,1);let len=0;for(let i=0,k=2;i<L[1];i++,k+=11)if(L[k]===1)len=d35(L,k+1);const d=F.get(1).slice();if(len!==d.length)throw new Error('mets d\'abord la FM-1 à jour');
         const g=await ask(35,[1,...e35(0),len&127,len>>7],r=>r[0]===1);if(g[1])throw new Error('lecture interrompue, recommence');const w=u7(g.subarray(9));if(w.length!==len||w[16]!==0x35||w[17]!==0x4E||w[18]!==0x41||w[19]!==0x50)throw new Error('lecture incomplète, recommence');d.set(w.subarray(16,48),16);m.set(1,d);
-        const q=new Uint8Array(40);q.set([1,2,3,10,2],32);m.set(10,q);m.set(11,none)}
+        const q=new Uint8Array(40);q.set([1,2,3,10,2],32);m.set(10,q);m.set(11,none);m.set(12,none)}
       if(on.s){for(const k of[6,7,8,...SMPS])m.set(k,none);m.set(9,F.get(9))}
       say3('Remise à zéro, ne débranche rien…');bar3(0);await restore({f:{},m},bar3)});for(const k in nameCache)delete nameCache[k];say3('Fait : la FM-1 est remise à zéro. La copie est dans Ma musique, Copies.')}
   catch(e){say3("Ça n'a pas marché : "+(e.message||e)+'.')}

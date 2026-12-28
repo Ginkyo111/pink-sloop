@@ -1,0 +1,40 @@
+name "ROBO DISCO";
+palette #000000 #ff4f9a #3ad8ff #ffd43a #8aff5a #a05aff #c8d0e0 #5a6478 #ffffff #1a1030 #ff8a3a #301a50 #ff3a3a #ffffff #ffffff #ffffff;
+var t, a, ph, sw, k, ar;
+fn limb(x, y, x2, y2, c) { var i; for (i = -2; i < 4; i++) line(x + i, y, x2 + i, y2, i < 0 ? c + 11 : i < 2 ? c + 9 : c + 6), line(x, y + i, x2, y2 + i, c + 9); disc(x2, y2, 4, c + 12); }
+fn bot(X, Y, z, c, p) {                             // p: its own step in the dance
+  var s, b, h, m, i, u, v;
+  m = (beat >> 9) + p & 3; s = sin((beat << 1) + p * 256); b = abs(sin(beat * 2 + 256)) >> 5; h = Y - 62 + b;
+  u = s >> 4; rect(X - 26, Y + 1, 52, 4, 0x91); rect(X - 20, Y + 5, 40, 2, 0x91);
+  limb(X - 10, h + 22, X - 16 - (m == 1) * 6, Y - 14 + (s > 0) * 0, 0x70); limb(X - 16 - (m == 1) * 6, Y - 14, X - 14, Y - (m == 2 && s > 0 ? 8 : 0), 0x70);
+  limb(X + 10, h + 22, X + 16 + (m == 1) * 6, Y - 14, 0x70); limb(X + 16 + (m == 1) * 6, Y - 14, X + 14, Y - (m == 2 && s < 0 ? 8 : 0), 0x70);
+  rect(X - 21, Y - 1 - (m == 2 && s > 0 ? 8 : 0), 14, 5, c + 8); rect(X + 7, Y - 1 - (m == 2 && s < 0 ? 8 : 0), 14, 5, c + 8);
+  u = u * 3 / 4; X += u / 2;
+  // the arms
+  if (m == 0) { limb(X - 17, h - 6, X - 32, h + 6 - u, 0x60); limb(X - 32, h + 6 - u, X - 30 + u, h - 14 - u, 0x60); limb(X + 17, h - 6, X + 32, h + 6 + u, 0x60); limb(X + 32, h + 6 + u, X + 30 + u, h - 14 + u, 0x60); }
+  else if (m == 1) { limb(X - 17, h - 6, X - 30, h - 24, 0x60); limb(X - 30, h - 24, X - 24 + u, h - 44, 0x60); limb(X + 17, h - 6, X + 30, h - 24, 0x60); limb(X + 30, h - 24, X + 24 + u, h - 44, 0x60); }
+  else if (m == 2) { limb(X - 17, h - 6, X - 34, h - 6 + u, 0x60); limb(X - 34, h - 6 + u, X - 50, h - 6 - u, 0x60); limb(X + 17, h - 6, X + 34, h - 6 - u, 0x60); limb(X + 34, h - 6 - u, X + 50, h - 6 + u, 0x60); }
+  else { limb(X - 17, h - 6, X - 30, h + 10, 0x60); limb(X - 30, h + 10, X - 15, h + 17, 0x60); limb(X + 17, h - 6, X + 30, h - 26, 0x60); limb(X + 30, h - 26, X + 38 + u / 2, h - 42, 0x60); }
+  // the body, its meter
+  rect(X - 18, h - 12, 36, 34, 0x68); rect(X - 18, h - 12, 32, 31, 0x6b); rect(X - 18, h - 12, 36, 3, 0x6d); rect(X - 14, h - 5, 28, 15, 0x91); for (i = 0; i < 7; i++) { v = 2 + bar[i * 4 + p] / 9; rect(X - 12 + i * 4, h + 8 - v, 3, v, c + 12); } disc(X - 10, h + 16, 2, 0xcb); disc(X - 3, h + 16, 2, 0x3b); disc(X + 4, h + 16, 2, 0x4b);
+  // the head nods
+  v = h - 38 + (kick >> 6) + (m == 3) * 1; X += u / 3; rect(X - 4, h - 17, 8, 6, 0x77); rect(X - 17, v - 1, 34, 23, 0x68); rect(X - 17, v - 1, 31, 20, 0x6b); rect(X - 17, v - 1, 34, 2, 0x6e); rect(X - 14, v + 3, 28, 13, 0x91);
+  if ((t >> 6) % 50 > 1) { disc(X - 7, v + 8, 4, c + 12); disc(X + 7, v + 8, 4, c + 12); rect(X - 8 + u / 4, v + 6, 3, 3, 0x8f); rect(X + 6 + u / 4, v + 6, 3, 3, 0x8f); } else rect(X - 10, v + 8, 7, 2, c + 12), rect(X + 4, v + 8, 7, 2, c + 12);
+  i = lvl[4] / 14; rect(X - i, v + 13, i * 2 + 1, 2, c + 13); rect(X - 21, v + 5, 4, 9, c + 8); rect(X + 17, v + 5, 4, 9, c + 8); rect(X - 1, v - 9, 2, 8, 0x77); disc(X, v - 10, 3 + (snare >> 7), 0xc8 + (snare >> 6));
+}
+fn start() { }
+fn draw() {
+  var i, j, x, y, c, s, w;
+  t += dt; k = kick >> 5;
+  grad(0, 0, 240, 150, 9, 60, 190);
+  // the light beams
+  for (i = 0; i < 5; i++) { s = 256 + (sin((beat >> 1) + i * 210) * 130 >> 8); c = (i + (beat >> 8)) % 5 + 1; for (j = 9; j > 0; j--) { x = 120 + (i - 2) * 6; line(x, 26, x + mul(cos(s + j - 5), 250), 26 + mul(sin(s + j - 5), 250), c * 16 + 2 + (flash[i & 3] >> 1)); } }
+  for (i = 0; i < 8; i++) { w = 8 + bar[i * 4] * 9 / 10; rect(i < 4 ? i * 14 : 184 + (i - 4) * 14, 150 - w, 12, w, 0xb5); for (j = 0; j < w; j += 5) rect(i < 4 ? i * 14 : 184 + (i - 4) * 14, 150 - j - 4, 12, 3, (j > 60 ? 0xc0 : j > 40 ? 0x30 : 0x20) + 8); }
+  // the ball
+  rect(119, 0, 2, 10, 0x79); glow(120, 26, 40, 8, 5 + k); disc(120, 26, 18, 0x67);
+  for (i = -3; i < 4; i++) { w = sqrt(324 - i * i * 25); for (j = 0; j < 7; j++) { s = j * 73 + (t >> 3) % 73; x = 120 - mul(cos(s), w); rect(x - 2, 26 + i * 5 - 2, 4, 4, ((i * 3 + j + (t >> 7)) % 7 == 0 ? 0x8f : (i + j & 1 ? 0x6b : 0x69)) - (s > 330) * 3); } }
+  // the floor
+  for (i = 0; i < 5; i++) { y = 150 + i * i * 3 + i * 6; c = 150 + (i + 1) * (i + 1) * 3 + (i + 1) * 6; for (j = -5; j < 5; j++) { w = (y - 96) / 2 + 2; s = (c - 96) / 2 + 2; quad(120 + j * w, y, 120 + (j + 1) * w, y, 120 + (j + 1) * s, c, 120 + j * s, c, (((i * 3 + j * 5 + 40 + (beat >> 8) * 7) % 5) + 1) * 16 + ((i + j + (beat >> 8)) & 1 ? 8 + (bar[(j + 5) * 3] >> 5) : 3)); line(120 + j * w, y, 120 + j * s, c, 0x91); } line(0, y, 239, y, 0x91); }
+  for (i = 0; i < 18; i++) { s = i * 57 + (t >> 4); x = 120 + mul(cos(s), 70 + i * 6); y = 70 + (i * 53 + (t >> 6)) % 150; rect(x, y, 2, 2, 0x8a); }
+  bot(54, 186, 1, 0x20, 1); bot(186, 186, 1, 0x40, 3); bot(120, 222, 1, 0x10, 0);
+}

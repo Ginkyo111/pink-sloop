@@ -1,0 +1,17 @@
+/* what the games share: nobody plays (0), somebody does (1), it is over (2) */
+var on, score, best, over, turn, shade;
+fn game() {
+  turn = knob[0];
+  if (over) { over--; if (!over) { on = 0; fresh(); } }
+  if (on != 1 && over < 110 && (turn || hit)) { on = 1; over = 0; score = 0; turn = 0; fresh(); }
+}
+fn lose() { if (on == 1) { on = 2; over = 150; if (score > best) best = score; } else if (!on) fresh(); }
+fn hud(c) {
+  if (on == 1) num(-120, 5, score, 2, c);
+  if (!on && beat & 256) { text(77, 169, "TURN KNOB 1", 1, shade); text(76, 168, "TURN KNOB 1", 1, c); }
+  if (on == 2) {
+    rect(28, 78, 184, 82, 0); rect(28, 78, 184, 2, c); rect(28, 158, 184, 2, c);
+    text(-120, 84, "GAME OVER", 2, c); num(-120, 110, score, 2, c - 2);
+    text(78, 142, "BEST", 1, c - 5); num(122, 142, best, 1, c - 2);
+  }
+}

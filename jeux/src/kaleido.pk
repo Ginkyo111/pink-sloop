@@ -1,0 +1,33 @@
+name "KALEIDO";
+palette #000000 #ff3a8a #ff7a3a #ffd23a #a0ff4a #3affa0 #3ad8ff #4a7aff #9a4aff #ff4ae0 #ffffff #ffffff #ffffff #ffffff #ffffff #ffffff;
+var t, n, h;
+fn m(x, y, z, w, c) {      // a line, six times
+  var i, a, u, v, p, q;
+  for (i = 0; i < 6; i++) {
+    a = i * 1024 / 6; u = cos(a); v = sin(a); p = i & 1 ? -y : y; q = i & 1 ? -w : w;
+    line(120 + mul(x, u) - mul(p, v), 120 + mul(x, v) + mul(p, u), 120 + mul(z, u) - mul(q, v), 120 + mul(z, v) + mul(q, u), c);
+  }
+}
+fn p(x, y, r, c) {
+  var i, a, u, v, q;
+  for (i = 0; i < 12; i++) { a = (i >> 1) * 1024 / 6; u = cos(a); v = sin(a); q = i & 1 ? -y : y; disc(120 + mul(x, u) - mul(q, v), 120 + mul(x, v) + mul(q, u), r, c); }
+}
+fn start() { h = 1; }
+fn draw() {
+  var i, x, y, a, b, c;
+  t += dt; n++;
+  grow(248 - (kick >> 5)); if (n % 3 == 0) fade(1);
+  h = (beat >> 10) % 9;
+  // two arms turning in the wedge
+  for (i = 0; i < 4; i++) {
+    a = (t >> 3) * (i & 1 ? 1 : -1) + i * 256 + 90; b = 18 + lvl[i] * 7 / 10; c = ((h + i * 2) % 9 + 1) * 16;
+    x = 58 + i * 9 + mul(cos(a), b / 2); y = mul(sin(a), 24) + 14;
+    p(x, y, 2 + (flash[i] >> 1), c + 13);
+    m(x, y, 58 + i * 9 - mul(cos(a), b / 2), 14 - mul(sin(a), 24), c + 10);
+  }
+  a = 8;
+  for (i = 1; i < 12; i++) { b = wave[i * 24] / 9; m(i * 10 - 10, a, i * 10, b, ((h + i / 3) % 9 + 1) * 16 + 11); a = b; }
+  for (i = 0; i < 6; i++) if (bar[i * 5 + 1] > 52) p(16 + i * 17, 3, bar[i * 5 + 1] >> 4, ((h + i) % 9 + 1) * 16 + 12);
+  if (snare > 200) for (i = 0; i < 5; i++) p(rnd(112), rnd(50), 1 + rnd(3), 0xaf);
+  disc(120, 120, 7 + (kick >> 5), 0xaf); disc(120, 120, 4 + (kick >> 5), ((h + 4) % 9 + 1) * 16 + 11);
+}

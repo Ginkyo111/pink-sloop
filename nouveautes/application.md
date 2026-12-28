@@ -1,5 +1,3 @@
-- Banques : un kit ou un instrument peut s'installer à la place d'un son d'origine, et « Remettre » ramène l'original (firmware à mettre à jour)
-- Son, Qui joue ? : nouveau choix « FM-1 seule »
-- « Remettre la FM-1 à zéro » est maintenant dans Réglages, toujours visible : morceaux, réglages et sons enregistrés
-- Les six morceaux tout faits et la catégorie Vidéo sont supprimés ; le générateur de morceaux reste
-- Les banques ont une adresse de secours si le premier serveur ne répond pas
+- Jouer, Jeux : 9 mini-jeux et 12 visualiseurs pour l'écran de la FM-1, à essayer en plein écran avec de la musique, puis à envoyer en quelques secondes (firmware à mettre à jour)
+- « Remettre ROUTE » ramène le jeu d'origine du visualiseur
+- Le jeu ou visuel installé est gardé dans les copies de la FM-1

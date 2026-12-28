@@ -40,7 +40,7 @@ UI_SMALL static uint32_t ed_dsyn_store(void)
 #endif
 }
 
-UI_SMALL static int ed_dsyn_handle(uint32_t cmd, const uint8_t *a, uint32_t n)
+UI_SMALL __attribute__((noinline)) static int ed_dsyn_handle(uint32_t cmd, const uint8_t *a, uint32_t n)
 {
     uint8_t b[2u + DS_LANES * sizeof(dsnd_t)];
     uint32_t i, rc;

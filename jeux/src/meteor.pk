@@ -1,0 +1,58 @@
+name "METEORS";
+palette #000000 #8a6a5a #ff7a3a #ffc83a #3affd0 #3a9aff #a04aff #ffffff #ff3a5a #141c40 #ff4fb0 #5a4a8a #ffffff #ffffff #ffffff #ffffff;
+use "game";
+bytes P = 10,9,8,10,7,9,10,8;
+int mx[14], my[14], mv[14], mr[14], sx[16], sy[16], px[44], py[44], vx[44], vy[44];
+byte pl[44];
+var x, tl, sh, sn, pn, t, wave_, lb, inv, ux, uy, uh, gun;
+fn fresh() { var i; for (i = 0; i < 14; i++) mr[i] = 0; x = 120; sh = 3; wave_ = 0; uh = 0; gun = 0; inv = 60; }
+fn start() { var i; for (i = 0; i < 16; i++) sy[i] = -9; fresh(); }
+fn puff(X, Y, n, h) { var i; for (i = 0; i < n; i++) { pn = (pn + 1) % 44; px[pn] = X * 16; py[pn] = Y * 16; vx[pn] = rnd(81) - 40; vy[pn] = rnd(81) - 40; pl[pn] = h * 32 + 12 + rnd(18); } }
+fn put(X, Y, r, v) { var i; for (i = 0; i < 14; i++) if (!mr[i]) { mr[i] = r; mx[i] = X * 16; my[i] = Y * 16; mv[i] = v; return; } }
+fn shoot(X) { sn = (sn + 1) % 16; sx[sn] = X; sy[sn] = 196; }
+fn rock(X, Y, r, a, c) {
+  var i, s, u, v, p, q;
+  for (i = 0; i < 9; i++) { s = i * 128 + a; u = X + mul(cos(s), r * P[i & 7] / 10); v = Y + mul(sin(s), r * P[i & 7] / 10); if (i) { quad(X, Y, p, q, u, v, u, v, c + 7 + (sin(s + 640) >> 6)); line(p, q, u, v, c + 13); } p = u; q = v; }
+  disc(X - r / 3, Y - r / 4, r / 5, c + 4); disc(X + r / 3, Y + r / 5, r / 7, c + 5); disc(X, Y + r / 2, r / 8, c + 4);
+}
+fn draw() {
+  var i, j, k, c, y, r;
+  game(); t += dt;
+  grad(0, 0, 240, 240, 9, 20, 130);
+  for (i = 0; i < 54; i++) { k = i % 3 + 1; y = (i * 53 + (t * k >> 5)) % 240; rect((i * 97 + 13) % 240, y, 1, k > 2 ? 3 : 1, 0x70 + 3 + k * 3); }
+  glow(52, 60, 60, 6, 6 + (kick >> 6)); disc(52, 60, 24, 0xb7); disc(49, 57, 20, 0xb9); disc(46, 53, 14, 0xbb); for (i = 0; i < 5; i++) line(16, 70 + i, 88, 48 + i, i == 2 ? 0x02 : 0xa8 + i / 2);
+  // it aims by itself when nobody does
+  if (on != 1) { k = -1; for (i = 0; i < 14; i++) if (mr[i] && (k < 0 || my[i] > my[k])) k = i; if (k >= 0) { k = (mx[k] >> 4) + rnd(9) - x; turn = k > 7 ? 1 : k < -7 ? -1 : 0; } }
+  if (on != 2) { x = max(14, min(226, x + turn * (on == 1 ? 10 : 5))); }
+  tl += (turn * 6 - tl) / 4;
+  // two shots a beat, and one a key
+  k = beat >> 7; if ((k != lb || hit) && on != 2) { if (gun > 0) gun--, shoot(x - 11), shoot(x + 11); shoot(x); } 
+  if (k != lb) { wave_++; if (wave_ % max(1, 3 - score / 60) == 0) put(20 + rnd(200), -24, 9 + rnd(3) * 7, 12 + rnd(10) + min(score / 8, 30)); if (wave_ % 48 == 40) uh = 6, ux = -20, uy = 40; }
+  lb = k;
+  for (i = 0; i < 16; i++) if (sy[i] > 0) { sy[i] -= 9; rect(sx[i] - 1, sy[i], 3, 10, 0x4b); rect(sx[i], sy[i], 1, 8, 0x4f); }
+  for (i = 0; i < 14; i++) if (mr[i]) {
+    r = mr[i]; my[i] += mv[i]; mx[i] += sin(i * 99 + (t >> 4)) >> 5; k = mx[i] >> 4; y = my[i] >> 4;
+    rock(k, y, r, (t >> 3) * (i & 1 ? 1 : -1), i % 3 == 0 ? 0x10 : i % 3 == 1 ? 0xb0 : 0x60);
+    for (j = 0; j < 16; j++) if (sy[j] > 0 && abs(sx[j] - k) < r + 2 && abs(sy[j] - y) < r) {
+      sy[j] = -9; score++; puff(k, y, r, 1 + i % 3); mr[i] = 0;
+      if (r > 15) { put(k - 9, y, r - 7, mv[i] + 4); put(k + 9, y, r - 7, mv[i] + 2); }
+      break;
+    }
+    if (mr[i] && y > 196 && abs(k - x) < r + 9 && y < 226) { mr[i] = 0; puff(k, y, 24, 2); if (inv <= 0) { sh--; inv = 60; if (sh <= 0) { puff(x, 208, 30, 3); lose(); } } }
+    if (y > 270) mr[i] = 0;
+  }
+  if (uh > 0) {                                     // the saucer: it leaves a better gun
+    ux += 2; y = uy + (sin(t >> 1) >> 4); if (ux > 262) uh = 0;
+    glow(ux, y + 6, 22, 10, 8); quad(ux - 18, y, ux + 18, y, ux + 9, y + 7, ux - 9, y + 7, 0xa9); disc(ux, y - 3, 7, 0x4a); disc(ux - 2, y - 5, 2, 0x4e); rect(ux - 18, y - 1, 36, 2, 0xad); for (i = 0; i < 4; i++) disc(ux - 12 + i * 8, y + 3, 1, (t >> 7 & 3) == i ? 0x3f : 0x38);
+    for (j = 0; j < 16; j++) if (sy[j] > 0 && abs(sx[j] - ux) < 19 && abs(sy[j] - y) < 9) { sy[j] = -9; uh--; puff(ux, y, 5, 5); if (!uh) { score += 10; gun = 60; puff(ux, y, 30, 5); } }
+  }
+  for (i = 0; i < 44; i++) if (pl[i] & 31) { pl[i] = pl[i] - 1; px[i] += vx[i]; py[i] += vy[i]; k = pl[i] & 31; c = pl[i] >> 5; c = (c == 5 ? 4 : c == 3 ? 6 : c == 1 ? 1 : c) * 16; rect(px[i] >> 4, py[i] >> 4, 1 + k / 9, 1 + k / 9, k > 14 ? 0x3d : c + 3 + k * 2 / 3); }
+  if (inv > 0) inv--;
+  if (on != 2 && !(inv & 4)) {
+    y = 208; k = tl; glow(x, y + 13, 13 + rnd(5), 2, 12); rect(x - 2, y + 9, 4, 7 + rnd(5), 0x3d);
+    quad(x - 1, y - 14, x + 2, y - 14, x + 7, y + 10, x - 6, y + 10, 0x7a); quad(x - 5, y, x - 18, y + 9 - k, x - 16, y + 13 - k, x - 4, y + 9, 0x59); quad(x + 6, y, x + 18, y + 9 + k, x + 16, y + 13 + k, x + 5, y + 9, 0x57);
+    rect(x - 19, y + 3 - k, 2, 11, 0x8b); rect(x + 18, y + 3 + k, 2, 11, 0x8b); disc(x, y - 2, 2, 0x4d); line(x - 1, y - 13, x - 5, y + 9, 0x7e);
+  }
+  for (i = 0; i < sh; i++) quad(12 + i * 14, 8, 16 + i * 14, 18, 12 + i * 14, 15, 8 + i * 14, 18, 0x4b);
+  hud(0x7f);
+}

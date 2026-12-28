@@ -1,0 +1,54 @@
+name "WARP";
+palette #000000 #ff3a8a #ff7a3a #ffc83a #7aff5a #3affc0 #3ab8ff #6a6aff #b04aff #ffffff #ff3030 #30ffe0 #ffffff #203040 #ffffff #ffffff;
+use "game";
+const N = 11;
+int ob[11], px[12], py[12], qx[12], qy[12];
+var a, to, d, v, lap, t, bang, tilt, near;
+fn fresh() { var i; for (i = 0; i < N; i++) ob[i] = 0; v = 0; near = 0; }
+fn start() { fresh(); }
+fn block() { var m, k, i; k = rnd(12); m = 0; near++;
+  if (near % 5 == 4) { m = 0x555 << (k & 1); return m; }
+  for (i = 0; i < 4 + min(4, score / 25) + rnd(2); i++) m |= 1 << ((k + i) % 12);
+  if (score > 20 && rnd(3) == 0) m = (0x7 | 0x7 << 6) << (k % 6) | (0xE07 >> (12 - k % 6)) * (k % 6 > 3);
+  return m & 0xFFF; }
+fn draw() {
+  var i, k, q, r, s, c, x, y, z, u, w, b, e;
+  game(); t += dt; cls(0);
+  if (on != 1) {                                  // it flies by itself: to the nearest way through
+    for (k = 1; k < 5; k++) if (ob[k]) break;
+    if (k < 5) for (i = 0; i < 7; i++) { q = ((256 - to) & 1023) * 12 / 1024; if (!(ob[k] >> ((q + i) % 12) & 1)) { if (i) turn = -1; break; } if (!(ob[k] >> ((q + 12 - i) % 12) & 1)) { turn = 1; break; } }
+  }
+  to += turn * 42; a += (to - a) / 3; tilt = (to - a) / 3;
+  if (over < 1 || on != 2) { v = min(v + 1, 60 + score / 3); d += dt * (v + 30) / 11; }
+  while (d >= 256) {
+    d -= 256; lap++;
+    if (ob[1]) { i = ((256 - to + 12) & 1023) * 12 / 1024; k = ((256 - to - 12) & 1023) * 12 / 1024; if (ob[1] >> i & ob[1] >> k & 1) { bang = 24; lose(); } else score++; }
+    for (i = 0; i < N - 1; i++) ob[i] = ob[i + 1];
+    ob[N - 1] = lap % (score > 40 ? 3 : 4) ? 0 : block();
+  }
+  // from the far end to here
+  for (k = N - 1; k >= 0; k--) {
+    q = k * 256 - d + 250; r = 30000 / max(q, 90); c = ((lap + k) / 4 % 8 + 1) * 16; u = sin((lap + k) * 60 + (t >> 4)) * k >> 8; w = cos((lap + k) * 44 + (t >> 5)) * k >> 8;
+    for (i = 0; i < 12; i++) { s = i * 1024 / 12 + a; px[i] = 120 + u + mul(cos(s), r); py[i] = 116 + w + mul(sin(s), r); }
+    b = max(1, 9 - k * 2 / 3);
+    if (k < N - 1) for (i = 0; i < 12; i++) {
+      e = (i + 1) % 12; z = 2 + bar[i * 2 + 3] * b / 110;
+      quad(px[i], py[i], px[e], py[e], qx[e], qy[e], qx[i], qy[i], c + ((lap + k + i) & 1 ? z : z * 2 / 5 + 1));
+      line(px[i], py[i], qx[i], qy[i], c + b / 2 + 1); line(px[i], py[i], px[e], py[e], c + min(b + ((lap + k) % 4 == 0) * 4, 14));
+    }
+    if (ob[k]) for (i = 0; i < 12; i++) if (ob[k] >> i & 1) {
+      e = (i + 1) % 12; x = (px[i] * 5 + (120 + u) * 3) / 8; y = (py[i] * 5 + (116 + w) * 3) / 8; z = (px[e] * 5 + (120 + u) * 3) / 8; s = (py[e] * 5 + (116 + w) * 3) / 8;
+      if (k < N - 1) quad(x, y, z, s, qx[e] * 5 + (120 + u) * 3 >> 3, qy[e] * 5 + (116 + w) * 3 >> 3, qx[i] * 5 + (120 + u) * 3 >> 3, qy[i] * 5 + (116 + w) * 3 >> 3, 0xa0 + max(b - 4, 2));
+      quad(px[i], py[i], px[e], py[e], z, s, x, y, 0xa0 + b + 1); line(x, y, z, s, 0xa0 + b + 6); line(px[i], py[i], x, y, 0xa0 + b + 4); line(px[e], py[e], z, s, 0xa0 + b + 4);
+    }
+    for (i = 0; i < 12; i++) qx[i] = px[i], qy[i] = py[i];
+  }
+  // the ship
+  if (on != 2) {
+    x = 120 - tilt / 3; y = 200 + (sin(t >> 1) >> 7); s = tilt / 5;
+    glow(x, y + 12, 16 + rnd(5), 6, 11); glow(x, y + 9, 7, 9, 13);
+    quad(x, y - 16, x + 20, y + 10 + s, x, y + 5, x - 20, y + 10 - s, 0xb7); quad(x, y - 16, x + 6, y + 6, x, y + 9, x - 6, y + 6, 0xbd); line(x, y - 16, x + 20, y + 10 + s, 0xbf); line(x, y - 16, x - 20, y + 10 - s, 0xbf); disc(x, y - 1, 2, 0x1e);
+  }
+  if (bang > 0) { bang--; if (on == 2) for (i = 0; i < 12; i++) { s = i * 85 + bang * 9; r = (24 - bang) * 5; disc(120 + mul(cos(s), r), 200 + mul(sin(s), r), bang / 4, (i & 1 ? 0x30 : 0xa0) + 9 + bang / 4); } if (bang > 22 && on == 2) cls(0xaf); }
+  hud(0x9f);
+}

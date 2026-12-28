@@ -1,0 +1,42 @@
+name "SUNSET";
+palette #000000 #2a1458 #7a2a8a #ff5a8a #ff9a4a #ffd860 #143a7a #1f7ab8 #48d8ff #ffffff #0c0a20 #ff3a7a #b05cff #60ffd8 #ffc0a0 #301040;
+var t, r, bx;
+int g[8];
+fn start() { r = 52; bx = 400; }
+fn gull(x, y, s, f) { line(x - s, y - f, x, y, 0xab); line(x, y, x + s, y - f, 0xab); line(x - s, y - f + 1, x, y + 1, 0xab); line(x, y + 1, x + s, y - f + 1, 0xab); }
+fn draw() {
+  var i, y, w, x, k, h, l;
+  t += dt; k = kick >> 4;
+  grad(0, 0, 240, 60, 1, 60, 170); grad(0, 60, 240, 45, 2, 90, 190); grad(0, 105, 240, 35, 3, 100, 200);
+  for (i = 0; i < 24; i++) rect((i * 89 + 11) % 240, (i * 37 + 3) % 62, 1, 1, 0x95 + (sin(i * 77 + (t >> 1)) >> 6));
+  glow(120, 112, 92 + k, 4, 5 + (kick >> 6));
+  // the sun, cut by its bands
+  r = 50 + (k >> 1);
+  for (y = -r; y < 30; y++) {
+    if (y > -6 && (y + 60) % 9 < (y + 12) / 7) continue;
+    w = sqrt(r * r - y * y); i = (y + r) * 40 / (r + 30);
+    rect(120 - w, 110 + y, w * 2, 1, i < 12 ? 0x5e - i / 4 : i < 26 ? 0x4d - (i - 12) / 5 : 0x3c);
+  }
+  // clouds
+  for (i = 0; i < 5; i++) { x = (i * 71 + (t >> 7) * (i % 3 + 1)) % 320 - 50; y = 40 + i * 14; rect(x, y, 60 - i * 6, 3, 0xe6); rect(x + 9, y - 3, 34 - i * 4, 3, 0xe5); rect(x - 7, y + 3, 76 - i * 7, 2, 0xe4); }
+  // the hills are the spectrum
+  for (i = 0; i < 32; i++) { h = 6 + bar[i] * 2 / 5; x = i < 16 ? i * 6 : 240 - (32 - i) * 6; w = i < 16 ? 16 - i : i - 15; h = h * w / 14 + w / 2; rect(x, 140 - h, 6, h, 0xf9); rect(x, 140 - h, 6, 1, 0xbc); }
+  // the sea
+  grad(0, 140, 240, 40, 7, 130, 100); grad(0, 180, 240, 60, 6, 150, 50);
+  for (i = 0; i < 26; i++) {
+    y = 141 + i * i / 7; if (y > 238) break;
+    w = 60 - i + (sin((t >> 1) + i * 190) >> 3) + k; x = 120 + (sin((t >> 2) + i * 333) >> 5);
+    rect(x - w / 2, y, w, 1 + i / 9, (i < 9 ? 0x50 : i < 18 ? 0x40 : 0x30) + 11 - i / 4);
+  }
+  for (l = 0; l < 5; l++) {
+    y = 152 + l * l * 4 + l * 4; h = 1 + l + lvl[3] / 40;
+    for (i = 0; i < 24; i++) { x = y + mul(sin(i * (90 - l * 10) + (t >> 1) * (l & 1 ? 1 : -1) + l * 200), h); rect(i * 10, x, 10, 1 + (l >> 1), 0x87 + l); }
+  }
+  // the boat on the bass
+  bx -= dt >> 4; if (bx < -50) bx = 290;
+  y = 176 + (sin(t >> 1) >> 6) - lvl[0] / 30; x = bx;
+  quad(x - 24, y, x + 26, y, x + 17, y + 11, x - 17, y + 11, 0xa9); rect(x - 23, y, 48, 2, 0xbd); rect(x, y - 46, 2, 46, 0xab);
+  quad(x + 3, y - 44, x + 3, y - 4, x + 26, y - 4, x + 14, y - 26, 0xed); quad(x - 1, y - 38, x - 1, y - 4, x - 20, y - 4, x - 9, y - 22, 0xba);
+  for (i = 0; i < 6; i++) rect(x - 16 + (sin((t >> 1) + i * 200) >> 5), y + 13 + i * 3, 34 - i * 4, 1, 0xa8 - i);
+  for (i = 0; i < 4; i++) gull((i * 60 + (t >> 4) * (i % 2 + 1)) % 280 - 20, 66 + i * 9 + (sin((t >> 2) + i * 99) >> 6), 5 + i, 3 + (sin((t >> 1) * (2 + (i & 1)) + i * 250) >> 6));
+}

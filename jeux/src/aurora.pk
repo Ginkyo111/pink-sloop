@@ -1,0 +1,35 @@
+name "AURORA";
+palette #000000 #0c1c40 #1c4a6a #2affa0 #3ad8ff #a45cff #ff5ab0 #ffffff #06101c #0e2438 #ffb040 #ff6a30 #ffe8a0 #5a3a24 #16402c #24303c;
+var t, a, n;
+byte lx[24], ly[24], ll[24];
+fn start() { var i; for (i = 0; i < 24; i++) ll[i] = 0; }
+fn draw() {
+  var i, j, k, x, y, h, c, l, b;
+  t += dt; a += dt * (2 + lvl[4] / 30); n++;
+  grad(0, 0, 240, 90, 1, 30, 110); grad(0, 90, 240, 60, 2, 60, 120);
+  for (i = 0; i < 46; i++) rect((i * 97 + 13) % 240, (i * 53 + 7) % 120, 1, 1, 0x76 + (sin(i * 90 + (t >> 2)) >> 6));
+  // three curtains, each on its own instruments
+  for (k = 0; k < 3; k++) for (i = 0; i < 60; i += 2) {
+    x = i * 4; b = bar[(k * 9 + 2 + (i + (a >> 9)) % 60 / 6) & 31];
+    y = 78 - k * 17 + (sin(i * (13 + k * 4) + (a >> 5) + k * 300) >> 4) + (sin(i * 29 - (a >> 6)) >> 5);
+    h = 26 + b * 2 / 5 + (sin(i * 47 + (a >> 4)) >> 5); c = k == 0 ? 3 : k == 1 ? 4 : 5; l = 40 + b + (sin(i * 23 + (a >> 5) + k * 200) >> 3);
+    if (l < 25) continue;
+    grad(x, y - h, 8, h, c == 5 ? 6 : c == 3 ? 4 : 5, 0, l); grad(x, y, 8, 7, c, l + 20, 10);
+  }
+  // mountains, the snow on them
+  for (i = 0; i < 80; i++) {
+    h = 24 + (sin(i * 25 + 100) >> 4) + (sin(i * 61) >> 5) + (sin(i * 145) >> 6);
+    rect(i * 3, 156 - h, 3, h, 0x99); if (h > 26) rect(i * 3, 156 - h, 3, (h - 22) / 2 + (i * 7 & 3), 0x7c - (i & 1) * 3);
+  }
+  for (i = 0; i < 30; i++) { h = 12 + (i * 7) % 11; x = i * 8 + (i * 5) % 5; for (j = 0; j < 3; j++) quad(x, 160 - h + j * h / 4, x, 160 - h + j * h / 4, x + 3 + j, 160 - h + (j + 2) * h / 4, x - 3 - j, 160 - h + (j + 2) * h / 4, 0xe7 - (i & 3)); }
+  // the lake holds it all, trembling
+  for (j = 0; j < 68; j += 3) { y = 156 - j * 9 / 5; x = sin(j * 60 + (t >> 1)) >> 7; y = max(y, 0); for (i = 0; i < 240; i += 6) { c = pget(i + 1 + x, y); rect(i, 160 + j, 6, 3, (c & 15) > 2 ? c - 2 : 0x11); } }
+  // the shore and the fire
+  for (i = 0; i < 60; i++) { h = 10 + (sin(i * 21 + 700) >> 5); rect(i * 4, 240 - h, 4, h, 0x89); }
+  glow(62, 220, 44 + (kick >> 3), 11, 7 + (kick >> 5));
+  quad(28, 230, 50, 198, 54, 198, 40, 232, 0xaa); quad(16, 230, 50, 198, 40, 232, 40, 232, 0xb7); line(50, 198, 53, 193, 0xda);
+  line(54, 230, 72, 225, 0xdb); line(54, 225, 72, 230, 0xdb); line(54, 231, 72, 226, 0xd8);
+  for (i = 0; i < 5; i++) { h = 7 + (kick >> 5) + (sin(t + i * 230) >> 5) + (i == 2) * 5; x = 57 + i * 3; quad(x - 2, 226, x + (sin(t * 2 + i * 99) >> 6), 226 - h, x + 1, 226 - h + 2, x + 3, 226, 0xbc); quad(x - 1, 226, x, 226 - h * 2 / 3, x, 226 - h * 2 / 3, x + 2, 226, i == 2 ? 0xcd : 0xac); }
+  for (i = 0; i < 4; i++) if (flash[i] == 8) { j = (n * 3 + i * 5) % 24; lx[j] = 58 + rnd(10); ly[j] = 212; ll[j] = 40 + rnd(30); }
+  for (i = 0; i < 24; i++) if (ll[i]) { ll[i] = ll[i] - 1; ly[i] = max(ly[i] - 2, 0); lx[i] = lx[i] + rnd(3) - 1 + (ll[i] & 1); rect(lx[i], ly[i], 1 + (i & 1), 1, ll[i] > 20 ? 0xcf : 0xbb); }
+}

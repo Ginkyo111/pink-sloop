@@ -1316,9 +1316,9 @@ UI_SMALL __attribute__((noinline)) static void ui_input(void)
         if (panel_enc(EN_SELECT))
             vis_select();
         if ((s = panel_enc(EN_K1)) != 0 && (vis_style & 1u))
-            gm_turn(s);                             /* (ROUTE: the wheel) */
+            gm_turn(s), vm_knob[0] = (int16_t)(vm_knob[0] + s);    /* (ROUTE: the wheel; vis_vm.c: all four) */
         for (k = 1; k < 4u; k++)
-            panel_enc(EN_K1 + k);
+            vm_knob[k] = (int16_t)(vm_knob[k] + panel_enc(EN_K1 + k));
     }
     if ((s = panel_enc(EN_SELECT)) != 0 && (rec_wait || ft_on || !page_walk(s))) {   /* SELECT: the pages of the
                                                      * family shown, else (and on the REC screen) the tempo */

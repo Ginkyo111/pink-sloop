@@ -1,0 +1,45 @@
+/* ------ games and visualisers (the repository's jeux/) for the FM-1's visualiser, in ROUTE's place: tried here on the whole screen, music playing, then sent ------ */
+const JEUX=@JEUX@;
+{const box=$('jx'),wide1=$('jx-in'),cv=$('jx-c'),g2=cv.getContext('2d'),pic=g2.createImageData(240,240),strip1=$('jx-k'),D=j=>j.bin||(j.bin=unb64(j.b)),none=new Uint8Array(0);
+let at=-1,was12=null,there=false,onIt=null,jxBusy=false,song9=null,turnBy=0;
+const m0=made1;made1=n=>n===999?song9:m0(n);
+/* its object, 12: a game's name is in it at 10 */
+const nameOf=d=>{let s='';for(let i=10;i<24&&d[i];i++)s+=String.fromCharCode(d[i]);return s};
+const put12=async(d,bar)=>{const q=async(a,o={})=>{const r=await talk(36,a,{same:r=>r[0]===a[0]&&r[1]===12,ms:1500,tries:2,...o});return r[2]},bad=r=>{if(r)throw new Error(r===3?'arrête la musique sur la FM-1, puis recommence':r===1||r===5?'mets d\'abord la FM-1 à jour':'écriture refusée (code '+r+')')};
+  bad(await q([0,12,...v35(d.length),...v35(sum32(d))]));for(let o=0;o<d.length;o+=256){bad(await q([1,12,...v35(o),...pack(d.subarray(o,o+256))]));if(bar)bar(Math.min(1,(o+256)/d.length))}bad(await q([2,12],{ms:5000,tries:1}))};
+const has=async()=>{const L=await talk(34,[],{ms:5000,tries:1});if(L[0])return'';let n=0;for(let i=0,k=2;i<L[1];i++,k+=11)if(L[k]===12)n=n35(L,k+1);if(!n)return'';const m=Math.min(n,64);return nameOf(unpack((await talk(35,[12,...v35(0),m&127,m>>7],{same:r=>r[0]===12})).slice(9)))};
+/* the page */
+const out=$('jx-t'),bar1=$('jx-l'),bi=$('jx-p');
+const card=(j,i)=>{const b=el('button','jc'),im=el('img'),t=el('b','',j.n);im.src='data:image/webp;base64,'+j.v;im.alt='';im.loading='lazy';t.translate=false;b.append(im,t,el('small','',j.d));b.onclick=()=>tryIt(i);j.card=b;return b};
+for(const [g,t] of[[1,'Mini-jeux'],[0,'Visualiseurs']]){const z=el('div','jg');z.append(...JEUX.map((j,i)=>j.g===g?card(j,i):'').filter(Boolean));box.append(el('h3','',t),z)}
+const mark=()=>{for(const j of JEUX)j.card.classList.toggle('on',onIt===j.n);const z=$('jx-o');z.hidden=!onIt;if(onIt){z.children[0].textContent=(real()?'Sur la FM-1 : ':'Dans le simulateur : ')+onIt;$('jx-r').disabled=false}};
+const look3=async()=>{if(jxBusy||at>=0)return;try{onIt=await has()}catch(e){onIt=null}mark()};
+seen.jx=()=>{out.textContent='';onIt=null;mark();setTimeout(look3,250)};
+const send=async(d,said)=>{if(jxBusy)return;jxBusy=true;$('jx-r').disabled=true;bar1.hidden=false;bi.style.transform='scaleX(0)';out.textContent='Envoi, ne débranche rien…';$('s-jx').scrollTop=0;
+  const f=async()=>{await talk(77,[1,0],{tries:1}).catch(()=>{});await nap(400);await put12(d,v=>bi.style.transform='scaleX('+v+')')};
+  try{await(real()&&wire.hush?wire.hush(f):f());out.textContent=said;norOut(true)}catch(e){out.textContent="Ça n'a pas marché : "+(e.message||e)+'.'}
+  bar1.hidden=true;jxBusy=false;await look3()};
+$('jx-r').onclick=()=>send(none,'ROUTE est de retour dans le visualiseur.');
+/* tried: the whole screen; the simulator plays a song made for it, what was in it comes back after */
+const newSong=async()=>{const S=GEN.ALL.filter(s=>s.bpm!==undefined||s.n),st1=S[Math.floor(Math.random()*S.length)].n;const m=await shop1(),s=GEN.write({style:st1,mood:0,force:2,whole:true,bpm:0,key:-1,kit:-1,snd:['','',''],tune:2,seeds:{h:rnd1(),d:rnd1(),b:rnd1(),c:rnd1(),l:rnd1()}});
+  return{name:st1,parts:GEN.bake(m,s).map(d=>{let q='';for(let i=0;i<d.length;i+=8192)q+=String.fromCharCode(...d.subarray(i,i+8192));return btoa(q)})}},rnd1=()=>1+Math.floor(Math.random()*1e6);
+let shop2=null;const shop1=async()=>{if(!shop2){const m=(await WebAssembly.instantiate(bytes,{})).instance.exports;new Uint8Array(m.memory.buffer).fill(255,m.sim_nor(),m.sim_nor()+0x100000);m.sim_init();for(let i=0;i<130;i++)m.sim_frame();shop2=m}return shop2};
+const say9=t=>{$('jx-w').textContent=t;$('jx-w').hidden=!t};
+const load=async()=>{const j=JEUX[at];$('jx-n').textContent=j.n;strip1.hidden=!j.g;$('jx-q').hidden=!j.g;wide1.classList.toggle('vz',!j.g);await transport(false);if(!simPut(D(j),12))throw new Error('refusé');await transport(true);if(song9.parts.length>1)simAsk(77,[9,8,0,0,1,1,2,2,3,3])};
+async function tryIt(i){if(jxBusy||!x)return;if(typeof songBusy!=='undefined'&&songBusy)return;jxBusy=true;there=real();at=i;$('jx-n').textContent=JEUX[i].n;$('jx-s').textContent=there?'Mettre sur la FM-1':'Mettre dans le simulateur';g2.clearRect(0,0,240,240);wide1.hidden=false;say9('Je prépare la musique…');sound();
+  try{await nap(30);if(!song9)song9=await newSong();if(song1!==999){if(song1>=0)await songEnd();past();try{was12=simTake(12)}catch(e){was12=none}await songPlay(999)}if(song1!==999)throw new Error('refusé');await load();say9('');requestAnimationFrame(pict)}
+  catch(e){say9('');jxBusy=false;await shut1();return say("Ça n'a pas marché : "+(e.message||e))}jxBusy=false}
+const step=async d=>{if(jxBusy)return;jxBusy=true;const g=JEUX[at].g,n=JEUX.length;do at=(at+d+n)%n;while(JEUX[at].g!==g);try{await load()}catch(e){say(String(e.message||e))}jxBusy=false};
+async function shut1(){if(at<0)return;at=-1;clearInterval(turnBy);wide1.hidden=true;await transport(false);simPut(was12||none,12);x.sim_button(6,1);await nap(60);x.sim_button(6,0);await nap(60);await songEnd()}
+let shown9=0;const pict=t=>{if(at<0)return;requestAnimationFrame(pict);if(t-shown9<30||!x)return;shown9=t;woke=performance.now();pic.data.set(new Uint8Array(x.memory.buffer,x.sim_rgba(),230400));g2.putImageData(pic,0,0)};
+$('jx-x').onclick=async()=>{if(jxBusy)return;jxBusy=true;await shut1();jxBusy=false;look3()};
+$('jx-a').onclick=()=>step(-1);$('jx-z').onclick=()=>step(1);
+$('jx-m').onclick=async()=>{if(jxBusy)return;jxBusy=true;say9('Je prépare la musique…');try{await nap(30);song9=await newSong();const h=song1;await transport(false);const P=song9.parts.map(unb64);await fill1([[0,P[0]],...(P.length>1?P.map((d,k)=>[2+k,d]):[])]);await nap(250);await load()}catch(e){say(String(e.message||e))}say9('');jxBusy=false};
+$('jx-s').onclick=async()=>{if(jxBusy)return;const j=JEUX[at],to=there;jxBusy=true;await shut1();for(let k=0;k<25&&to&&!real();k++)await nap(200);jxBusy=false;if(to&&!real())return out.textContent='La FM-1 est débranchée.';await send(D(j),(j.g?'C\'est prêt : tourne KNOB 1 pour jouer.':'C\'est prêt, il est à l\'écran.')+' Pour le retrouver : deux appuis sur HOME, puis SELECT.')};
+/* KNOB 1: a finger slides on the strip; the picture touched, a key */
+{let x0=null,acc=0,pos=0;const mv=d=>{acc+=d;pos+=d;strip1.style.setProperty('--x',pos+'px');while(Math.abs(acc)>=11){const s=Math.sign(acc);acc-=s*11;x.sim_knob(3,s);if(navigator.vibrate&&!eco)try{navigator.vibrate(4)}catch(e){}}};
+  strip1.onpointerdown=e=>{e.preventDefault();x0=e.clientX;acc=0;strip1.setPointerCapture(e.pointerId);strip1.classList.add('on')};strip1.onpointermove=e=>{if(x0===null)return;mv(e.clientX-x0);x0=e.clientX};strip1.onpointerup=strip1.onpointercancel=()=>{x0=null;strip1.classList.remove('on')};
+  let k0=-1;cv.onpointerdown=e=>{e.preventDefault();if(k0>=0)return;k0=[7,10,12,14,17][Math.floor(e.offsetX/cv.clientWidth*5)]||7;cv.setPointerCapture(e.pointerId);x.sim_key(k0,1)};cv.onpointerup=cv.onpointercancel=()=>{if(k0>=0)x.sim_key(k0,0);k0=-1}}
+{const b=window.back;window.back=()=>{if(at>=0){$('jx-x').onclick();return true}return b()}}
+addEventListener('keydown',e=>{if(at<0)return;const d=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;if(d)x.sim_knob(3,d)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&at>=0&&!jxBusy)$('jx-x').onclick()})}

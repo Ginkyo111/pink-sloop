@@ -40,7 +40,7 @@ UI_SMALL static uint32_t ed_fm6_bank_write(uint32_t k, const uint8_t *pk)
 #endif
 }
 
-UI_SMALL static int ed_fm6_handle(uint32_t cmd, const uint8_t *a, uint32_t n)
+UI_SMALL __attribute__((noinline)) static int ed_fm6_handle(uint32_t cmd, const uint8_t *a, uint32_t n)
 {
     uint8_t pk[FM6_PACKED];
     uint32_t i, rc;

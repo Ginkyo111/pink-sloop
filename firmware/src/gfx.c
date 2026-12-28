@@ -230,6 +230,7 @@ static inline void cv_pset(int32_t x, int32_t y, uint16_t c)
         cv_px[(uint32_t)y * cv_w + (uint32_t)x] = swap16(c);
 }
 
+static uint8_t cv_8;                /* the canvas holds a byte a point (vis_vm.c), c that byte */
 static void cv_rect(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c)
 {
     int32_t x1 = x + w, y1 = y + h + cv_oy, i;
@@ -243,6 +244,11 @@ static void cv_rect(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c)
         x1 = (int32_t)cv_w;
     if (y1 > (int32_t)cv_h)
         y1 = (int32_t)cv_h;
+    if (cv_8) {
+        for (; y < y1 && x < x1; y++)
+            memset((uint8_t *)cv_px + (uint32_t)y * cv_w + (uint32_t)x, (uint8_t)c, (uint32_t)(x1 - x));
+        return;
+    }
     for (; y < y1; y++) {                   /* (two points at a time) */
         uint16_t *p = cv_px + (uint32_t)y * cv_w + (uint32_t)x;
         i = x1 - x;
@@ -262,7 +268,10 @@ UI_SMALL static void cv_line(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uin
     int32_t err = dx + dy, guard = 2000;
     while (guard--) {                       /* bounded: a line is never longer than 480 px */
         int32_t e2 = 2 * err;               /* both tests use the same error value */
-        cv_pset(x0, y0, c);
+        if (cv_8)
+            cv_rect(x0, y0, 1, 1, c);
+        else
+            cv_pset(x0, y0, c);
         if (x0 == x1 && y0 == y1)
             break;
         if (e2 >= dy) {

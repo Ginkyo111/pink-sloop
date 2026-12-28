@@ -216,7 +216,7 @@ UI_SMALL static void ed_dstep_from_old(dstep_t *d, const uint8_t *a)
         dstep_set(d, lane_of_note(a[1 + i] & 0x7Fu), (a[6] & SF_ACCENT) ? LV_HARD : LV_NORM, 0);
 }
 /* a step's bytes, as STEP_GET sends them (v5: + level, ratchet) */
-UI_SMALL static void ed_step_out(const track_t *t, uint32_t i)
+UI_SMALL __attribute__((noinline)) static void ed_step_out(const track_t *t, uint32_t i)
 {
     uint32_t k;
     if (is_drum(t)) {
@@ -298,7 +298,7 @@ UI_SMALL static void ed_known(uint32_t k, uint32_t id)            /* the editor'
             ed_w.tv[k * 3u + j] = trk[k].p[id];
 }
 
-UI_SMALL static void ed_sync(void)                                /* main loop */
+UI_SMALL __attribute__((noinline)) static void ed_sync(void)                                /* main loop */
 {
     uint32_t i, n = 0, now = fm1_ms;
     if (!ed_w.on || now - ed_w.run_ms < 5u)
@@ -412,7 +412,7 @@ UI_SMALL static uint32_t ed_bk_r32(const uint8_t *a)
     return (uint32_t)a[0] | (uint32_t)a[1] << 7 | (uint32_t)a[2] << 14 | (uint32_t)a[3] << 21 | (uint32_t)a[4] << 28;
 }
 
-UI_SMALL static const uint8_t *ed_bk_obj(uint32_t id, uint32_t *len)   /* 0 = no such object; *len 0 = empty */
+UI_SMALL __attribute__((noinline)) static const uint8_t *ed_bk_obj(uint32_t id, uint32_t *len)   /* 0 = no such object; *len 0 = empty */
 {
     *len = 0;
     if (id == 0u) {
@@ -457,6 +457,8 @@ UI_SMALL static const uint8_t *ed_bk_obj(uint32_t id, uint32_t *len)   /* 0 = no
             *len = sizeof theme;
         return (const uint8_t *)&theme;
     }
+    if (id == 12u)                                        /* the game or visualiser (vis_vm.c), listed only when there is one */
+        return vm_mod ? st_xip(OBJ_VIS, len) : (const uint8_t *)&theme;
     if (id >= 32u && id < 32u + SMP_USER_SLOTS) {
         const smp_user_hdr_t *h = (const smp_user_hdr_t *)smp_user_xip(id - 32u);
         if (h->magic == SMP_USER_MAGIC && h->version == 1u && h->nz && h->nz <= 16u &&
@@ -466,16 +468,16 @@ UI_SMALL static const uint8_t *ed_bk_obj(uint32_t id, uint32_t *len)   /* 0 = no
     }
     return 0;
 }
-static const uint8_t ED_BK_IDS[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 32, 33, 34, 35};   /* 11: your theme (2.7) */   /* 35: USR4 (2.4), 9: SYN kits (2.5),
+static const uint8_t ED_BK_IDS[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 32, 33, 34, 35};   /* 11: your theme (2.7) */   /* 35: USR4 (2.4), 9: SYN kits (2.5),
                                                                                       * 10: MIDI LEARN (2.6) */
 
 /* a flash erase silences the audio for ~50 ms and stalls USB: only while stopped (as the panel) */
 UI_SMALL static uint32_t ed_flash_busy(void) { return song.playing || transport_req; }
 
-UI_SMALL static uint32_t ed_bk_commit(void)
+UI_SMALL __attribute__((noinline)) static uint32_t ed_bk_commit(void)
 {
     uint8_t *raw = ED_BK_RAW;
-    uint32_t id = ed_bk_id, n = ed_bk_len;
+    uint32_t id = ed_bk_id, n = ed_bk_len, rc12;
     if (ed_bk_pos != n || st_crc32(raw, n) != ed_bk_crc)
         return 2;
     if (id == 1u)
@@ -504,6 +506,18 @@ UI_SMALL static uint32_t ed_bk_commit(void)
         fm6_bank_scan();
         fm6_bank_changed();
         return 0;
+    }
+    if (id == 12u) {                                      /* the game or visualiser (n 0: ROUTE again) */
+        if (ed_flash_busy())
+            return 3;
+        if (n && !vm_ok(raw, n))
+            return 2;
+        vm_mod = 0;
+        rc12 = !flash_ok || st_save(OBJ_VIS, raw, n) ? 4u : 0u;
+        vm_scan();
+        if (vm_mod)                                       /* there it is: on the screen */
+            vis_style |= 1u, settings_later = 1, go_home(), vis_open();
+        return rc12;
     }
     if (id == 9u) {                                       /* SLOOP 2.5: the SYN drum kits, written with the settings */
         persist_t p;
@@ -565,7 +579,7 @@ UI_SMALL static uint32_t ed_bk_commit(void)
     return 1;
 }
 
-UI_SMALL static int ed_backup(uint32_t cmd, const uint8_t *a, uint32_t na)   /* 1: a backup command (reply built) */
+UI_SMALL __attribute__((noinline)) static int ed_backup(uint32_t cmd, const uint8_t *a, uint32_t na)   /* 1: a backup command (reply built) */
 {
     uint32_t i, len, rc;
     const uint8_t *p;
@@ -580,10 +594,10 @@ UI_SMALL static int ed_backup(uint32_t cmd, const uint8_t *a, uint32_t na)   /* 
         }
         ed_b(rc);
         ed_b(rc ? 0u : (uint32_t)sizeof ED_BK_IDS - (ed_bk_obj(10u, &len) && !len ? 1u : 0u) -
-                           (ed_bk_obj(11u, &len) && !len ? 1u : 0u));
+                           (ed_bk_obj(11u, &len) && !len ? 1u : 0u) - (ed_bk_obj(12u, &len) && !len ? 1u : 0u));
         for (i = 0; !rc && i < sizeof ED_BK_IDS; i++) {
             p = ed_bk_obj(ED_BK_IDS[i], &len);
-            if ((ED_BK_IDS[i] == 10u || ED_BK_IDS[i] == 11u) && !len)
+            if (ED_BK_IDS[i] >= 10u && ED_BK_IDS[i] <= 12u && !len)
                 continue;                                 /* (nothing learned / no theme: not in the list) */
             ed_b(ED_BK_IDS[i]);
             ed_bk_u32(len);
@@ -611,7 +625,7 @@ UI_SMALL static int ed_backup(uint32_t cmd, const uint8_t *a, uint32_t na)   /* 
         rc = 1;
         if (!flash_ok) {
             rc = 4;
-        } else if (op == 0u && na == 12u && (id <= 11u)) {  /* begin: id, length (5), CRC-32 (5) */
+        } else if (op == 0u && na == 12u && (id <= 12u)) {  /* begin: id, length (5), CRC-32 (5) */
             len = ed_bk_r32(a + 2);
             if (id >= 2u || len) {                        /* (the working project and the settings are never empty) */
                 if (len <= sizeof proj_tmp) {
@@ -673,7 +687,7 @@ UI_SMALL static int ed_backup(uint32_t cmd, const uint8_t *a, uint32_t na)   /* 
 #if FELUCCA_MIRROR
 #include "editor_mirror.c"
 #endif
-UI_SMALL static void ed_handle(const uint8_t *f, uint32_t n)   /* f: the bytes between F0 and F7 */
+UI_SMALL __attribute__((noinline)) static void ed_handle(const uint8_t *f, uint32_t n)   /* f: the bytes between F0 and F7 */
 {
     uint32_t cmd = f[3], i;
     const uint8_t *a = f + 4;

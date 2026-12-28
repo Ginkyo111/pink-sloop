@@ -40,6 +40,12 @@
 <div id="le-s"></div><button class="alt" id="he-b">À quoi sert chaque bouton ?</button>
 </section>
 
+<section id="s-jx" class="sheet" hidden>
+<p class="s">Touche une image pour l'essayer en plein écran, avec de la musique. Sur la FM-1, il prend la place de ROUTE dans le visualiseur.</p>
+<p id="jx-t" role="status"></p><div class="lv" id="jx-l" hidden><i id="jx-p"></i></div>
+<div id="jx-o" class="row" hidden><span></span><button class="alt" id="jx-r">Remettre ROUTE</button></div>
+<div id="jx"></div></section>
+
 <section id="s-songs" class="sheet" hidden>
 <h3>Créer un morceau</h3><label>Style<select id="mg-s"></select></label><label class="lg">Ambiance</label><div id="mg-m"></div><label class="lg">Énergie</label><div id="mg-e"></div><label class="lg">Forme</label><div id="mg-w"></div>
 <details class="more"><summary>Plus de réglages</summary><div id="mg-p"></div></details><button class="go" id="mg-b">Créer</button><div id="mg-r" hidden></div>
@@ -79,3 +85,7 @@
 <div id="studio" hidden><header id="st-h"><button class="x" id="st-x" aria-label="Fermer">@X@</button><div id="st-n" class="big" translate="no">124</div><div class="tr1"><span><i id="st-w" translate="no"></i><em id="st-s" translate="no">LOOP</em></span><span id="st-d"><u></u><u></u><u></u><u></u></span></div><nav><button data-k="motif">Motifs</button><button data-k="son">Sons</button><button data-k="mix">Mixage</button><button data-k="smp">Échantillons</button><button data-k="bnk">Banques</button></nav><button id="st-r" aria-label="Enregistrer"><i></i></button><button id="st-p" aria-label="Jouer"><svg class="i" viewBox="0 0 24 24"><path class="a" d="M8 5l11 7-11 7z"/><path class="b" d="M8 5v14M16 5v14"/></svg></button></header><div id="st-t"></div><canvas id="st-g"></canvas><div id="st-in"></div></div>
 <div id="bid" role="dialog" aria-label="FM-1 connectée" hidden><b>FM-1 connectée</b><button id="bi-a">Ouvrir le studio</button><button id="bi-b">Plus tard</button><button id="bi-c">Toujours ouvrir le studio</button></div>
 <div id="msg" role="status"></div>
+
+<div id="jx-in" hidden><header><button class="x" id="jx-x" aria-label="Fermer"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><button class="x" id="jx-a" aria-label="Précédent"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="jx-n" translate="no"></h2><button class="x" id="jx-z" aria-label="Suivant"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button class="x" id="jx-m" aria-label="Autre musique"><svg class="i" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/></svg></button></header>
+<div class="jx-v"><canvas id="jx-c" width="240" height="240"></canvas><p id="jx-w" role="status" hidden></p></div>
+<div class="jx-d"><div id="jx-k" aria-label="KNOB 1"><i></i><b translate="no">KNOB 1</b></div><p class="s" id="jx-q">Glisse le doigt sur la molette pour jouer. Un appui sur l'image joue une note.</p><button class="go" id="jx-s">Mettre sur la FM-1</button></div></div>

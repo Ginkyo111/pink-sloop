@@ -1,11 +1,11 @@
 /* ------ the simulator's memory, its rest, and one way to talk to it or to the real FM-1 ------ */
 /* its flash, kept by the browser: what the FM-1 would find again at power-on (project, sections, sounds, settings, samples) */
-const KEEP=[[0x97000,0xE0000],[0xE5000,0xFB000],[0xFC000,0xFF000]];
+const KEEP=[[0x97000,0xE0000],[0xE5000,0xFB000],[0xFC000,0xFF000],[0xFB000,0xFC000]];
 const bank=(mode,f)=>new Promise((ok,no)=>{try{const o=indexedDB.open('fm1-simulateur',1);o.onupgradeneeded=()=>o.result.createObjectStore('nor');o.onerror=()=>no(o.error);
   o.onsuccess=()=>{const d=o.result;try{const t=d.transaction('nor',mode),r=f(t.objectStore('nor'));t.oncomplete=()=>{d.close();ok(r&&r.result)};t.onerror=t.onabort=()=>{d.close();no(t.error)}}catch(e){d.close();no(e)}}}catch(e){no(e)}});
 let norAt=0,norBusy=false;
 async function norIn(m){const a=m.sim_nor(),U=new Uint8Array(m.memory.buffer);U.fill(255,a,a+0x100000);
-  try{const d=await Promise.race([bank('readonly',s=>s.get(0)),new Promise((_,n)=>setTimeout(n,2500))]);if(d&&d.length===KEEP.length&&d.every((p,i)=>p.length===KEEP[i][1]-KEEP[i][0]))d.forEach((p,i)=>U.set(p,a+KEEP[i][0]))}catch(e){}}
+  try{const d=await Promise.race([bank('readonly',s=>s.get(0)),new Promise((_,n)=>setTimeout(n,2500))]);if(d&&d.length>2&&d.length<=KEEP.length&&d.every((p,i)=>p.length===KEEP[i][1]-KEEP[i][0]))d.forEach((p,i)=>U.set(p,a+KEEP[i][0]))}catch(e){}}
 /* now: the song in progress is put in it first, playing or not */
 let lent=null;                                        /* what was in the simulator, while it plays a song of the lists: not kept, put back after */
 async function norOut(now){if(!x||norBusy||lent)return;if(now)x.sim_keep();const n=x.sim_nor_n();if(n===norAt)return;norBusy=true;const a=x.sim_nor(),U=new Uint8Array(x.memory.buffer);

@@ -1,0 +1,58 @@
+name "SKY JUMP";
+palette #000000 #ff8a3a #ffd86a #8a5aff #3ad8c8 #ff5a8a #6ab8ff #ffffff #2a3a8a #ff9ab0 #4a8a3a #7a5a3a #fff0c0 #b8e0ff #ff3a3a #1a1a40;
+use "game";
+int qx[14], qy[14];
+byte qt[14], qf[14];
+int px[20], py[20], vx[20], vy[20], pl[20];
+var x, y, v, tg, cam, top, sq, t, pn, face, hs, hy, el, gx, gy;
+fn plat(i, X, Y) { qx[i] = X; qy[i] = Y; qf[i] = 0; qt[i] = rnd(100) < min(45, Y / 160) ? (rnd(2) ? 1 : 2) : rnd(12) == 0 ? 3 : 0; }
+fn fresh() { var i; for (i = 0; i < 14; i++) plat(i, 24 + rnd(192), i * 26 + 10); qx[0] = 120; qt[0] = 0; top = 13 * 26 + 10; x = 120 * 16; tg = 120; y = 30 * 16; v = 110; cam = 0; hs = 0; hy = 700; el = 0; gx = 80; gy = 300; }
+fn start() { fresh(); }
+fn puff(X, Y, n, c) { var i; for (i = 0; i < n; i++) { pn = (pn + 1) % 20; px[pn] = X * 16; py[pn] = Y * 16; vx[pn] = rnd(41) - 20; vy[pn] = rnd(41) - 14; pl[pn] = c * 32 + 10 + rnd(10); } }
+fn cloud(X, Y, c) { disc(X, Y, 10, c); disc(X + 13, Y - 5, 13, c + 1); disc(X + 27, Y, 9, c); rect(X, Y + 1, 28, 9, c); }
+fn draw() {
+  var i, k, a, b, c, h, s, X, Y;
+  game(); t += dt; h = cam / 160;
+  // from the meadow up to space
+  grad(0, 0, 240, 240, h > 60 ? 15 : h > 30 ? 8 : 6, max(20, 115 - h * 2), max(90, 195 - h * 2));
+  if (h > 14) for (i = 0; i < 44; i++) rect((i * 97 + 13) % 240, ((i * 53 + 7) * 5 + cam / 9) % 240, 1 + (i % 9 == 0), 1, 0x70 + min(14, h / 3 + (i & 3)));
+  i = 50 + cam / 14 % 700; if (i < 280) { glow(188, i, 40, h > 34 ? 7 : 2, 8 + (kick >> 6)); disc(188, i, 17, h > 34 ? 0x7c : 0x2c); if (h > 34) disc(182, i - 4, 4, 0x7a), disc(193, i + 6, 3, 0x7a); }
+  for (i = 0; i < 5; i++) { k = (i * 83 + cam / 4) % 330 - 30; cloud((i * 67 + (t >> 6) * (1 + i % 2)) % 300 - 40, k, 0x70 + max(3, 12 - h / 4 - i % 3)); }
+  for (i = 0; i < 40; i++) { k = 214 + cam / 3 + (sin(i * 30) >> 5); if (k < 240) rect(i * 6, k, 6, 240 - k, 0xa6), rect(i * 6, k + 10 + (sin(i * 47) >> 6), 6, 60, 0xa9); k = 240 + cam - 6 - bar[i & 31] / 9; if (k < 240) rect(i * 6, k, 6, 40, 0xab), rect(i * 6 + 2, k - 3, 1, 4, 0xad); }
+  Y = y >> 4; X = x >> 4;
+  if (on != 1) { a = -1; b = Y - 6 + (v > 0 ? v * v / 170 : 0); for (i = 0; i < 14; i++) if (qt[i] != 2 && qt[i] < 9 && qy[i] < b && (a < 0 || qy[i] > qy[a])) a = i; if (a >= 0) tg += max(-9, min(9, qx[a] - tg)); }
+  else tg = max(6, min(234, tg + turn * 13));
+  if (on != 2) {
+    a = tg - X; if (abs(a) > 2) face = a > 0 ? 1 : -1; x += max(-100, min(100, a * 5));
+    b = Y; v -= 5; y += v; Y = y >> 4; X = x >> 4; if (sq) sq--;
+    if (v < 0) for (i = 0; i < 14; i++) if (qt[i] < 9 && b >= qy[i] && Y < qy[i] && abs(X - qx[i]) < 25) {
+      y = qy[i] * 16; v = 104 + (kick >> 4); sq = 8; qf[i] = 8; puff(X, qy[i], 5, 7);
+      if (qt[i] == 3) v = 190, puff(X, qy[i], 12, 5); if (qt[i] == 2) qt[i] = 9; break;
+    }
+    if (Y - cam > 120) cam += (Y - cam - 120) / 4 + 1; 
+    if (on == 1) score = max(score, cam / 26);
+    if (abs(gx - X) < 15 && abs(gy - Y - 12) < 18) { puff(gx, gy, 14, 2); if (on == 1) cam += 0; v = max(v, 120); gy = -99; }
+    if (gy < cam - 20) gx = 30 + rnd(180), gy = cam + 250 + rnd(200);
+    if (Y < cam - 16) { lose(); if (on != 1 && !over) fresh(); }
+  }
+  for (i = 0; i < 14; i++) {
+    if (qy[i] < cam - 12) { top += 24 + min(h / 3, 22) + rnd(8); plat(i, 24 + rnd(192), top); }
+    if (qt[i] == 1) qx[i] = 120 + (sin((t >> 3) + i * 220) * 90 >> 8);
+    k = 240 - (qy[i] - cam) + (qf[i] >> 1); if (qf[i]) qf[i] = qf[i] - 1; a = qx[i]; c = qt[i] == 1 ? 0x60 : qt[i] == 3 ? 0x50 : qt[i] ? 0xb0 : 0xa0; if (qt[i] > 8) { qy[i] -= 5; }
+    if (k < -20) continue;
+    quad(a - 18, k + 4, a + 18, k + 4, a + 9, k + 12, a - 9, k + 12, qt[i] == 1 ? 0x67 : 0xb7); rect(a - 20, k, 40, 5, c + 11); rect(a - 20, k, 40, 2, c + 13); if (!qt[i]) for (b = 0; b < 5; b++) rect(a - 17 + b * 8, k + 5, 3, 2 + (b & 1) * 2, 0xa9);
+    if (qt[i] == 3) for (b = 0; b < 3; b++) rect(a - 6, k - 3 - b * 3, 12, 2, 0x7c - b);
+    if (qt[i] == 2) line(a - 8, k, a - 3, k + 5, 0xb5), line(a + 6, k, a + 10, k + 5, 0xb5);
+  }
+  k = 240 - (gy - cam); if (k > -10 && k < 250) { glow(gx, k, 16, 2, 9); for (i = 0; i < 5; i++) { c = i * 205 + (t >> 2); quad(gx + mul(cos(c), 8), k + mul(sin(c), 8), gx + mul(cos(c + 102), 3), k + mul(sin(c + 102), 3), gx, k, gx + mul(cos(c - 102), 3), k + mul(sin(c - 102), 3), 0x2e); } }
+  for (i = 0; i < 20; i++) if (pl[i] & 31) { pl[i]--; px[i] += vx[i]; py[i] += vy[i]; vy[i] -= 2; k = pl[i] & 31; disc(px[i] >> 4, 240 - ((py[i] >> 4) - cam), k / 5, (pl[i] >> 5) * 16 + 12); }
+  // the little one: round, two feet, an antenna that follows
+  if (on != 2 || Y > cam - 30) {
+    k = 240 - (Y - cam); s = sq > 4 ? 3 : v > 60 ? -2 : 0; c = face * 2; el += ((X - c * 2) * 16 - el) / 3;
+    line(X - 5, k - 6, X - 7 - (v > 0), k - 1 + (v > 20) * 2, 0x17); line(X + 5, k - 6, X + 7, k - 1 + (v > 20) * 2, 0x17); rect(X - 10, k - 2 + (v > 20) * 2, 6, 3, 0x37); rect(X + 5, k - 2 + (v > 20) * 2, 6, 3, 0x37);
+    disc(X, k - 12 + s, 10, 0x19); disc(X, k - 14 + s, 10 - s / 3, 0x1b); disc(X - 3, k - 18 + s, 4, 0x1d); disc(X + c, k - 9 + s, 5, 0x1e);
+    line(X, k - 23 + s, el >> 4, k - 32 + s + (v < 0 ? -2 : 3), 0x17); disc(el >> 4, k - 33 + s + (v < 0 ? -2 : 3), 3, 0x2b + (kick >> 7) * 3);
+    disc(X - 3 + c, k - 16 + s, 3, 0x7f); disc(X + 4 + c, k - 16 + s, 3, 0x7f); rect(X - 3 + c + face, k - 17 + s, 2, 3, 0xf1); rect(X + 4 + c + face, k - 17 + s, 2, 3, 0xf1); rect(X - 1 + c, k - 10 + s, 4, v < 0 ? 3 : 1, 0x54);
+  }
+  hud(0x7f);
+}

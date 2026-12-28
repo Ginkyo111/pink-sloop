@@ -1,0 +1,42 @@
+name "AQUARIUM";
+palette #000000 #0a3a6a #1470a0 #38d8e8 #ff8a3a #ffd23a #ff5a8a #8a5aff #ffffff #2ad890 #147a50 #c8a060 #ff6a4a #6ab0ff #503018 #0a1a38;
+int fx[7], fy[7], fv[7], bx[20], by[20];
+var t, n, k;
+fn start() { var i; for (i = 0; i < 7; i++) fx[i] = rnd(260) * 16, fy[i] = 40 + i * 20, fv[i] = (i & 1 ? 1 : -1) * (10 + rnd(12)); for (i = 0; i < 20; i++) by[i] = -9; }
+fn fish(x, y, z, d, c, e, w) {
+  // d: its way; w: the tail's beat
+  quad(x - d * z, y, x - d * z * 2, y - z * 2 / 3 + w, x - d * z * 7 / 4, y, x - d * z * 2, y + z * 2 / 3 + w, e + 11);
+  quad(x - d * z / 2, y - z / 2, x - d * z / 3, y - z, x + d * z / 3, y - z * 3 / 4, x + d * z / 2, y - z / 2, e + 10);
+  quad(x - d * z * 5 / 4, y, x, y - z * 2 / 3, x + d * z * 5 / 4, y, x, y + z * 2 / 3, c + 10); disc(x + d * z / 5, y, z * 5 / 8, c + 11);
+  rect(x - 1, y - z * 5 / 8, 3, z * 5 / 4, 0x8d); rect(x + d * z / 2 - 1, y - z / 2, 2, z, 0x8d);
+  quad(x, y + 1, x - d * z / 2, y + z / 3 + w / 2, x - d * z / 3, y + z / 2, x + d, y + 3, e + 13);
+  disc(x + d * z * 3 / 4, y - z / 6, max(z / 7, 1), 0x8f); rect(x + d * z * 3 / 4 + (d > 0), y - z / 6, 1, 2, 0);
+}
+fn draw() {
+  var i, j, x, y, h, c, s, a, b;
+  t += dt; n++; k = kick >> 5;
+  grad(0, 0, 240, 110, 2, 170, 110); grad(0, 110, 240, 130, 1, 170, 60);
+  for (i = 0; i < 6; i++) { x = 20 + i * 44 + (sin((t >> 4) + i * 200) >> 4); s = 14 + (sin((t >> 3) + i * 330) >> 5); for (j = 0; j < 26; j++) if (j & 1 || i & 1) rect(x - j * 2, j * 6, s + j / 2, 3, 0x2b - j / 4 - (j & 1)); }
+  for (i = 0; i < 30; i++) rect(i * 8, 2 + (sin(i * 70 + (t >> 1)) >> 6), 8, 2, 0x3e);
+  // rocks and an arch far away
+  disc(196, 236, 52, 0x15); disc(150, 244, 38, 0x14); disc(196, 226, 22, 0x17); disc(40, 250, 46, 0x15);
+  // the sand
+  for (i = 0; i < 60; i++) { h = 22 + (sin(i * 24) >> 5) + (sin(i * 61) >> 6); rect(i * 4, 240 - h, 4, h, 0xb9); rect(i * 4, 240 - h, 4, 2, 0xbc); if (i % 3 == 0) rect(i * 4, 230 + (i * 7) % 9, 2, 1, 0xb6); }
+  // weeds: each a band
+  for (i = 0; i < 14; i++) {
+    x = 8 + i * 17 + (i * 7) % 9; y = 226; h = 5 + bar[i * 2 + 1] / 9; c = i % 3 == 0 ? 0x90 : i % 3 == 1 ? 0xa0 : 0x60;
+    for (j = 0; j < h; j++) { a = x + (sin((t >> 1) + j * 60 + i * 170) * j >> 10); line(x == a ? a : a, y - 6, a, y, c + 9 + j / 4); disc(a + (j & 1 ? 3 : -2), y - 5, 2 + (j == h - 1) * 2, c + 8 + j / 3); y -= 7; }
+  }
+  // the coral, on the four tracks
+  for (i = 0; i < 4; i++) { c = (i == 0 ? 6 : i == 1 ? 12 : i == 2 ? 7 : 5) * 16; for (j = 0; j < 5; j++) { s = 768 + (j - 2) * 70; h = 12 + lvl[i] / 8 + (j & 1) * 5; x = 34 + i * 58 + mul(cos(s), h); y = 232 + mul(sin(s), h); line(34 + i * 58, 232, x, y, c + 9); line(35 + i * 58, 232, x + 1, y, c + 10); disc(x, y, 2 + (flash[i] >> 1), c + 13); } }
+  // the fish: the beat gives them a push
+  for (i = 0; i < 7; i++) {
+    fx[i] += fv[i] * (dt * 2 + k * 6) >> 5; x = fx[i] >> 4; if (x > 280 && fv[i] > 0 || x < -40 && fv[i] < 0) fv[i] = -fv[i], fy[i] = 30 + rnd(140);
+    fish(x, fy[i] + (sin((t >> 2) + i * 140) >> 5), 9 + (i * 5) % 8, fv[i] > 0 ? 1 : -1, (i % 4 == 0 ? 4 : i % 4 == 1 ? 7 : i % 4 == 2 ? 6 : 13) * 16, (i & 1 ? 5 : 4) * 16, sin(t * 2 + i * 300) >> 6);
+  }
+  // a shoal
+  for (i = 0; i < 16; i++) { s = (t >> 3) + i * 20; x = (i * 13 + (t >> 5)) % 300 - 30 + (sin(s * 2) >> 5); y = 74 + (sin(s) >> 3) + i % 4 * 7; rect(x, y, 4, 2, 0xdd); rect(x - 2, y - (t >> 7 & 1), 2, 3, 0xda); }
+  // each note, a bubble
+  for (i = 0; i < 4; i++) if (flash[i] == 8 || flash[i] == 6) { j = (n + i * 5) % 20; bx[j] = 34 + i * 58 + rnd(9) - 4; by[j] = 214; }
+  for (i = 0; i < 20; i++) if (by[i] > 4) { by[i] -= 1 + (i & 1); x = bx[i] + (sin((t >> 1) + i * 99) >> 6); a = 2 + i % 4; disc(x, by[i], a, 0x3c); disc(x, by[i], a - 1, 0x29); rect(x - a / 2, by[i] - a / 2, 1, 1, 0x8f); }
+}

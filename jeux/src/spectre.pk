@@ -1,0 +1,38 @@
+// a sun of the 32 bands, its light flying outwards
+name "PRISM";
+palette #000000 #ff4f9a #ff7a5c #ffb03a #ffe45c #9dff6e #3dffb0 #35e0ff #3f9cff #6a6bff #a45cff #e04cff #ffffff #ff2d6b #223355 #ffd0e8;
+var a, n;
+int px[32], py[32], ps[32], pc[32];
+fn start() { a = 0; }
+fn draw() {
+  var i, r, x, y, h, c, s, k, q;
+  a += dt * (1 + (snare >> 6)); n++;
+  grow(244 - (kick >> 5));
+  if (n & 1) fade(1);
+  k = kick >> 4; r = 40 + k;
+  for (i = 0; i < 48; i++) {
+    q = i < 24 ? i : 47 - i;
+    h = 3 + bar[q + 2] * 4 / 5;
+    s = i * 1024 / 48 + (a >> 5); c = q * 11 / 24 + 1;
+    x = cos(s); y = sin(s);
+    line(120 + mul(x, r), 120 + mul(y, r), 120 + mul(x, r + h), 120 + mul(y, r + h), c * 16 + 12);
+    if (h > 14) disc(120 + mul(x, r + h), 120 + mul(y, r + h), 1 + (h >> 4), c * 16 + 14);
+  }
+  // sparks at each note
+  for (i = 0; i < 4; i++) if (flash[i] == 8) {
+    c = i * 8 + rnd(8); s = rnd(1024); px[c] = 120 * 16 + cos(s) * 3; py[c] = 120 * 16 + sin(s) * 3; ps[c] = s; pc[c] = 60;
+  }
+  for (i = 0; i < 32; i++) if (pc[i]) {
+    pc[i]--; px[i] += cos(ps[i]) >> 3; py[i] += sin(ps[i]) >> 3; ps[i] += 4;
+    disc(px[i] >> 4, py[i] >> 4, 1 + (pc[i] >> 4), (i >> 3) * 48 + 16 + 14);
+  }
+  disc(120, 120, r - 4, 0);
+  // the wave, round the heart
+  for (i = 0; i <= 32; i++) {
+    q = r - 14 + wave[(i & 31) * 6] / 24; s = i * 32 - (a >> 4);
+    c = 120 + mul(cos(s), q); k = 120 + mul(sin(s), q);
+    if (i) line(x, y, c, k, 0xcf);
+    x = c; y = k;
+  }
+  glow(120, 120, 16 + (kick >> 4), 1, 7 + (kick >> 5));
+}

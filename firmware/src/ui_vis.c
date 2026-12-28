@@ -466,12 +466,19 @@ UI_SMALL static void vis_message(void)
     cv_card(112 - text_w(&FONT_S, m) / 2, 6, text_w(&FONT_S, m) + 16, 18, 4, 0);
     cv_text(120 - text_w(&FONT_S, m) / 2, 7, &FONT_S, m, C_WHITE);
 }
+#include "vis_vm.c"
 /* the scene, a band at a time */
 UI_SMALL static void vis_scene(void)
 {
     uint16_t ground = pal_bg;
     uint32_t road = vis_style & 1u, pass, h = road ? RT_ROWS : PAN_ROWS, n = 240u / h, nod = 0, i;
     int32_t lit = 0;
+    if (vm_on()) {
+        vm_scene();
+        return;
+    }
+    if (pan_ok == 4u)
+        pan_ok = 0;
     if (road) {
         pal_bg = pal_night;                         /* (the pages are on black, the road in the theme's night) */
         vj_colours(1);
@@ -533,7 +540,7 @@ UI_SMALL static uint32_t vis_pace(uint32_t used)
         at++, late = calm = 0;
     else if (calm > 45u)
         at--, calm = 0;
-    return MS[at];
+    return vm_on() && at < 3u ? 33u : MS[at];       /* (vis_vm.c: 30 pictures a second) */
 }
 /* three minutes without a touch nor a sound: the panther sleeps, its head down, its eyes shut, breathing; any key, button or
  * knob wakes the screen, a button or a knob no more than that (ui_input.c: its page was not to be seen) */
@@ -576,6 +583,7 @@ UI_SMALL static int sleep_draw(void)
 UI_SMALL static void vis_select(void)
 {
     vis_style ^= 1u;
+    vm_state = 0;
     gm.on = 0, gm_fill();
     vis_name_t = 50;
     ui.force = 1;
@@ -584,6 +592,8 @@ UI_SMALL static void vis_select(void)
 /* the visualiser, as often as it can */
 UI_SMALL static void vis_draw(void)
 {
+    if (vm_on() && vis_shown_last && fm1_ms - vm_ms < 30u)
+        return;
     if (!vis_shown_last || ui.force) {
         vis_shown_last = 1;
         lcd_fill(0, 0, 240, 240, C_BLACK);

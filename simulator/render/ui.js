@@ -24,9 +24,9 @@ let spoken=()=>{};$('lg').onchange=()=>{try{localStorage.setItem('fm1-langue',$(
 const LOG=[],log1=t=>{LOG.push(new Date().toTimeString().slice(0,8)+' '+String(t).slice(0,300));if(LOG.length>80)LOG.shift()};
 addEventListener('error',e=>log1('ERREUR '+e.message+' '+(e.filename||'').slice(-20)+':'+e.lineno+':'+e.colno));addEventListener('unhandledrejection',e=>log1('REJET '+(e.reason&&(e.reason.stack||e.reason.message)||e.reason)));
 /* the pages beside the machine: one at a time, the machine keeps the room that is left; seen: what to refresh as each opens */
-const seen={},SHEET={acc:'s-acc',fm1:'s-fm1',test:'s-test',son:'rel',maj:'maj',jeu:'s-jeu',ecole:'s-ecole',songs:'s-songs',prises:'s-prises',sauve:'s-sauve',reg:'s-reg'};let page='',locked=()=>false;
+const seen={},SHEET={acc:'s-acc',fm1:'s-fm1',test:'s-test',son:'rel',maj:'maj',jeu:'s-jeu',jx:'s-jx',ecole:'s-ecole',songs:'s-songs',prises:'s-prises',sauve:'s-sauve',reg:'s-reg'};let page='',locked=()=>false;
 /* what each button of the bar holds, and its pages' names */
-const GROUP={jeu:['Jouer',['jeu','Touches'],['ecole','Leçons']],lib:['Ma musique',['songs','Morceaux'],['prises','Audio'],['sauve','Copies']],fm1:['Ma FM-1',['fm1','Connexion'],['son','Son'],['maj','Firmware']],reg:['Réglages',['reg','']]},LAST={},OF={test:'fm1'};
+const GROUP={jeu:['Jouer',['jeu','Touches'],['ecole','Leçons'],['jx','Jeux']],lib:['Ma musique',['songs','Morceaux'],['prises','Audio'],['sauve','Copies']],fm1:['Ma FM-1',['fm1','Connexion'],['son','Son'],['maj','Firmware']],reg:['Réglages',['reg','']]},LAST={},OF={test:'fm1'};
 for(const g in GROUP){const P=GROUP[g].slice(1).filter(([k])=>$(SHEET[k]));LAST[g]=P[0]&&P[0][0];for(const [k] of P)OF[k]=g}
 /* the head of each page: where one is, the pages beside it, the way out */
 for(const k in SHEET){const s=$(SHEET[k]);if(!s)continue;const h=document.createElement('header'),t=document.createElement('h2'),x=document.createElement('button'),g=OF[k];t.textContent=k==='acc'?'Bienvenue':k==='test'?'Vérifier ma FM-1':GROUP[g][0];x.className='x';x.setAttribute('aria-label','Fermer');x.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>';x.onclick=()=>show(page);

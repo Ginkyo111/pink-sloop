@@ -61,7 +61,7 @@ static uint32_t scope_w;
 /* ---- felucca.c's flash part, on the RAM image (as hal/fm1_flash.h: ranges, one page a program) */
 #define FL_DATA_LO 0x00097000u
 #define FL_DATA_HI 0x000E0000u
-#define FL_GLOB_LO 0x000FC000u
+#define FL_GLOB_LO 0x000FB000u
 #define FL_GLOB_HI 0x000FF000u
 #define FL_OTA_LO 0x000E0000u
 #define FL_OTA_HI 0x000E5000u

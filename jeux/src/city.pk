@@ -1,0 +1,52 @@
+name "NIGHT CITY";
+palette #000000 #2b2f8f #6d3bb8 #ffd77a #ff9a4a #ff4f8f #5cf0ff #fff4d0 #101534 #1c2450 #35e0a0 #ff3a4a #ffffff #7a86ff #c04cff #284a8a;
+bytes H = 62,88,54,102,74,118,66,92,132,80,58,110,70,96,64,84;
+bytes F = 40,52,70,46,84,60,76,50,90,66,44,72,56,80,48,62,38,58,68,42;
+bytes C = 3,6,3,14,3,5,4,3,6,3,13,3,4,14,3,10;
+int car[6];
+var t, sx, sy, sl, fly;
+fn start() { var i; for (i = 0; i < 6; i++) car[i] = rnd(300) * 16; }
+fn draw() {
+  var i, j, x, y, h, w, c, n, k, b;
+  t += dt;
+  grad(0, 0, 240, 100, 1, 10, 90); grad(0, 100, 240, 76, 2, 60, 130);
+  for (i = 0; i < 40; i++) {
+    x = (i * 97 + 13) % 240; y = (i * 53 + 7) % 110;
+    rect(x, y, 1, 1, 0xc0 + 5 + (sin(i * 90 + (t >> 2)) >> 6));
+    if (i % 9 == 0) { rect(x - 1, y, 3, 1, 0xca); rect(x, y - 1, 1, 3, 0xca); }
+  }
+  // the moon breathes with the kick
+  glow(188, 44, 48 + (kick >> 4), 7, 5 + (kick >> 6)); disc(188, 44, 19, 0x7d); disc(182, 39, 4, 0x7b); disc(193, 50, 5, 0x7b); disc(194, 38, 2, 0x7b);
+  if (snare > 200 && sl <= 0) { sx = rnd(150) + 60; sy = 10 + rnd(30); sl = 24; }
+  if (sl > 0) { sl--; for (i = 0; i < 12; i++) rect(sx + i * 2, sy - i, 2, 1, 0xc0 + 14 - i); sx -= 7; sy += 3; }
+  // far away
+  for (i = 0; i < 20; i++) rect(i * 12, 176 - F[i], 13, F[i], 0x23), rect(i * 12 + 3 + (i & 3), 176 - F[i] + 8, 2, 2, 0x37);
+  // the bands' towers
+  for (i = 0; i < 16; i++) {
+    h = H[i]; x = i * 15; y = 176 - h; c = C[i] << 4;
+    rect(x, y, 14, h, 0x8a); rect(x, y, 1, h, 0xf8); rect(x + 13, y, 2, h, 0x83);
+    if (i % 5 == 3) { rect(x + 6, y - 14, 2, 14, 0x99); disc(x + 6, y - 15, 1, (t >> 9 & 1) ? 0xbd : 0xb4); }
+    if (i % 5 == 0) rect(x + 3, y - 4, 7, 4, 0x89);
+    n = (h - 6) / 7; b = max(bar[i * 2], bar[i * 2 + 1]); k = b * n / 100;
+    for (j = 0; j < n; j++) {
+      y = 170 - j * 7;
+      if (j < k) rect(x + 2, y, 10, 4, c + 11 + (j == k - 1) * 3);
+      else rect(x + 2, y, 10, 4, 0x94), rect(x + 2 + (i * 7 + j * 5) % 3 * 4, y, 2, 4, (i * 5 + j * 3) % 7 < 2 ? 0x36 : 0x94);
+    }
+    rect(x + 4, 176 - h + 4, 2, h - 6, 0x8a); rect(x + 8, 176 - h + 4, 2, h - 6, 0x8a);
+    // in the water
+    w = k * 3 + 6;
+    for (j = 0; j < w && j < 44; j += 3) rect(x + 2 + (sin(j * 40 + (t >> 1) + i * 50) >> 7), 192 + j, 10, 2, c + 8 - j / 7);
+  }
+  // the quay and the cars
+  rect(0, 176, 240, 12, 0x86); rect(0, 176, 240, 1, 0xfa); rect(0, 188, 240, 2, 0x83);
+  for (i = 0; i < 6; i++) {
+    j = i & 1; car[i] += (dt * (12 + i * 3) + (kick >> 2)) >> 3; x = (car[i] >> 4) % 300 - 30;
+    if (j) x = 240 - x;
+    y = j ? 179 : 183;
+    rect(x - 6, y, 12, 3, (i + 11) % 16 * 16 + 8); rect(x - 3, y - 2, 7, 2, 0xf7);
+    rect(j ? x - 7 : x + 6, y + 1, 2, 1, 0x7f); rect(j ? x - 16 : x + 8, y + 1, 9, 1, 0x77); rect(j ? x + 6 : x - 7, y + 1, 1, 1, 0xbd);
+  }
+  rect(170, 194, 36, 2, 0x75 + (kick >> 6));
+  for (j = 0; j < 12; j++) { w = 30 - j * 2 + (sin((t >> 2) + j * 130) >> 5); rect(188 - w / 2, 197 + j * 3, w, 1, 0x79 - j / 2); }
+}

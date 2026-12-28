@@ -1,0 +1,29 @@
+name "FIREWORKS";
+palette #000000 #ff4f6a #ffb03a #ffe86a #6aff8a #4ac8ff #a06aff #ff6ae0 #ffffff #101838 #1c2a58 #2a1a40 #ffffff #ffffff #ffffff #ffffff;
+int X[90], Y[90], U[90], V[90];
+byte L[90], C[90];
+int rx[6], ry[6], ru[6], rt[6];
+var t, n, lb, fl, fc;
+fn start() { }
+fn burst(x, y, c, k) {
+  var i, a, s; fl = 8; fc = c; glow(x >> 4, y >> 4, 44, c, 11); disc(x >> 4, y >> 4, 5, 0x8f);
+  for (i = 0; i < 30; i++) { n = (n + 1) % 90; X[n] = x; Y[n] = y; a = k == 1 ? i * 34 : rnd(1024); s = k == 1 ? 46 : k == 2 ? 30 + (sin(i * 170) >> 3) : 12 + rnd(44); if (k == 2) a = i * 34; U[n] = cos(a) * s >> 8; V[n] = (sin(a) * s >> 8) - 6; L[n] = 40 + rnd(16); C[n] = k == 3 && i & 1 ? 8 : c; }
+}
+fn draw() {
+  var i, k, x, y, c, b, h;
+  t += dt;
+  fade(1); for (i = 0; i < 30; i++) rect((i * 97 + 13) % 240, (i * 53 + 7) % 150, 1, 1, 0x85 + (sin(i * 90 + (t >> 2)) >> 6));
+  b = beat >> 7;
+  if (b != lb || snare > 220) { lb = b; for (i = 0; i < 6; i++) if (!rt[i]) { rt[i] = 1; rx[i] = (30 + rnd(180)) * 16; ry[i] = 186 * 16; ru[i] = rnd(17) - 8; h = 0; break; } }
+  for (i = 0; i < 4; i++) if (flash[i] == 8) for (k = 0; k < 6; k++) if (rt[k] > 9) { burst(rx[k], ry[k], 1 + (rnd(2) + i * 2) % 7, i); rt[k] = 0; break; }
+  for (i = 0; i < 6; i++) if (rt[i]) { rt[i]++; rx[i] += ru[i]; ry[i] -= 130 - rt[i] * 3; disc(rx[i] >> 4, ry[i] >> 4, 1, 0x3c); rect((rx[i] >> 4) + rnd(3) - 1, (ry[i] >> 4) + 5, 1, 3, 0x2b); if (rt[i] > 26) burst(rx[i], ry[i], 1 + rnd(7), rnd(4)), rt[i] = 0; }
+  if (fl > 0) { fl--; }
+  for (i = 0; i < 90; i++) if (L[i]) {
+    L[i] = L[i] - 1; X[i] += U[i]; Y[i] += V[i]; U[i] -= U[i] / 24; V[i] += 1 - V[i] / 30; k = L[i]; x = X[i] >> 4; y = Y[i] >> 4; if (y > 188) continue;
+    c = C[i] * 16; if (k > 14 || k & 1) rect(x, y, 1 + (k > 9), 1 + (k > 9), c + (k > 38 ? 15 : k > 20 ? 12 : 9)); if (k == 20 && i % 5 == 0) disc(x, y, 2, 0x8f);
+  }
+  // the crowd's town, and the river where it all shines
+  for (i = 0; i < 20; i++) { h = 10 + (i * 37) % 26 + bar[i + 4] / 10; rect(i * 12, 192 - h, 11, h, 0x95 + (fl > 2) * 2); rect(i * 12, 192 - h, 11, 1, fl > 0 ? fc * 16 + 4 + fl : 0xa4); for (k = 0; k < 4; k++) if ((i * 5 + k * 3) % 7 < 3 && h > 8 + k * 7) rect(i * 12 + 2 + k * 5 % 7, 190 - k * 7 - 5, 2, 2, 0x28 + (kick >> 6)); }
+  for (i = 0; i < 24; i++) { y = 190 - i * 7; h = sin(i * 90 + (t >> 1)) >> 6; for (k = 0; k < 240; k += 10) { c = pget(k + 4 + h, y); rect(k, 192 + i * 2, 10, 2, (c & 15) > 1 ? c - 1 : 0x94 - (i > 12)); } }
+  rect(0, 191, 240, 1, 0xa7);
+}

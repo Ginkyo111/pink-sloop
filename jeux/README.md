@@ -1,0 +1,22 @@
+# Games and visualisers for the FM-1's screen
+
+Each file of `src/` is a small program that the app puts on the FM-1, in ROUTE's place in the visualiser (HOME twice, SELECT turned).
+At most 3,840 bytes, kept in one flash sector of its own (0xFB000, storage object `OBJ_VIS`, backup object 12). All drawings and code
+here are original and under the repository's licence (GPL-3.0).
+
+`python3 tools/pkv.py jeux/src/snake.pk snake.bin` compiles one; `python3 tools/jeux.py jeux.json` all those of `liste.txt` for the app.
+
+## The language
+
+C-like: `var`, `int a[n]`, `byte b[n]` (2,048 bytes in all), `const`, `bytes t = 1,2;`, `words t = ...;`, `fn f(a, b) { }`, `if`, `for`,
+`while`, `break`, `continue`, `return`. `fn start()` runs once, `fn draw()` for each picture (30 a second). `use "game";` brings `src/game.pk`.
+Numbers are 32-bit integers; `sin`/`cos` take 1024 a turn and give -255..255, `mul(a, b)` is `a * b >> 8`; `min max abs sqrt rnd`.
+
+The picture is 240 x 240 points of one byte, hue x 16 + light: 16 hues (`palette`), light 0 black, 11 the colour, 15 nearly white.
+`cls rect line disc quad text num sprite grad glow fade grow pget pal` draw in it; it stays from one picture to the next.
+
+From the music: `bar[0..31]` and `lvl[0..4]` (0..100), `flash[0..3]` (8 when a track's note starts, then down), `kick`, `snare` (255, then down),
+`wave[0..511]`, `beat` (1/256 of a beat), `bpm`, `playing`. From the hand: `knob[0..3]` (turned since the last picture), `keys`, `hit`. `dt`: ms.
+
+The machine is `firmware/src/vis_vm.c`: no pointer, every address kept inside the program's own memory, a limit of work for each picture
+(then it is stopped and ROUTE shows). `tests/vis_vm_test.c` runs them all, and broken ones.

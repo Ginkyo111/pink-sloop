@@ -160,7 +160,7 @@ const C32=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(
 const b64=d=>{let s='';for(let i=0;i<d.length;i+=8192)s+=String.fromCharCode(...d.subarray(i,i+8192));return btoa(s)};
 
 /* ------ the backups: the same files as SLOOP's own editor ------ */
-const ORDER=[6,7,8,9,10,11,2,3,4,5,0,1],SMPS=[32,33,34,35];
+const ORDER=[6,7,8,9,10,11,12,2,3,4,5,0,1],SMPS=[32,33,34,35];
 async function capture(bar){
   const L=await ask(34,[],undefined,5000,1);if(L[0])throw new Error('la FM-1 refuse (code '+L[0]+')');
   const it=[];for(let i=0,k=2;i<L[1];i++,k+=11)it.push({id:L[k],len:d35(L,k+1),crc:d35(L,k+6)});
@@ -181,7 +181,7 @@ async function restore({f,m},bar){
   const v=/(\d+)\.(\d+)(?:\.(\d+))?/.exec(f.firmware||'');if(!m.has(10)&&v&&(v[1]*1e4+v[2]*100+(+v[3]||0)>=20501)){const d=new Uint8Array(40);d.set([1,2,3,10,2],32);m.set(10,d)}
   const all=[...m.values()].reduce((s,d)=>s+d.length,0)||1;let done=0;const bad=(r,i)=>{if(r)throw new Error(r===3?'arrête la musique sur la FM-1, puis recommence':'écriture refusée (objet '+i+', code '+r+'), recommence')};
   for(const id of ORDER){const d=m.get(id);if(!d)continue;const same=op=>r=>r[0]===op&&r[1]===id;
-    let r=(await ask(36,[0,id,...e35(d.length),...e35(crc32(d))],same(0),1500,2))[2];if((r===1||r===5)&&id>7&&id<12)continue;bad(r,id);
+    let r=(await ask(36,[0,id,...e35(d.length),...e35(crc32(d))],same(0),1500,2))[2];if((r===1||r===5)&&id>7&&id<13)continue;bad(r,id);
     for(let o=0;o<d.length;o+=256){bad((await ask(36,[1,id,...e35(o),...p7(d.subarray(o,o+256))],same(1),1500,2))[2],id);done+=Math.min(256,d.length-o);bar(done/all)}
     bad((await ask(36,[2,id],same(2),5000,1))[2],id)}
   for(const id of SMPS){const d=m.get(id),k=id-32,same=r=>r[0]===k;if(!d)continue;

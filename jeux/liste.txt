@@ -1,0 +1,22 @@
+# file | name on the FM-1 | game (1) or visualiser (0) | picture kept as thumbnail (jeux/vues) | what it is, in French (the app's lang.txt has the other languages)
+tunnel | WARP | 1 | 0 | Fonce dans le tunnel et passe entre les murs.
+bricks | BRICKS | 1 | 5 | Casse toutes les briques et attrape les bonus.
+meteor | METEORS | 1 | 3 | Ton vaisseau tire en rythme sur les météores.
+road4 | BEAT ROAD | 1 | 5 | Attrape les notes qui arrivent sur le temps.
+ski | SLALOM | 1 | 2 | Passe les portes et évite les sapins.
+jump | SKY JUMP | 1 | 0 | Saute de plus en plus haut, jusqu'à l'espace.
+cave | DEEP CAVE | 1 | 4 | Un sous-marin dans une grotte que la musique dessine.
+tower | SKY TOWER | 1 | 3 | Empile les étages au bon moment.
+snake | SNAKE | 1 | 7 | Le serpent avance sur le tempo.
+spectre | PRISM | 0 | 3 | Un soleil de couleurs qui suit les fréquences.
+city | NIGHT CITY | 0 | 5 | Les fenêtres de la ville s'allument avec la musique.
+ocean | SUNSET | 0 | 3 | La mer, un voilier et des collines qui bougent.
+aurora | AURORA | 0 | 2 | Des aurores boréales au-dessus d'un lac.
+robot | ROBO DISCO | 0 | 0 | Trois robots dansent sur ta musique.
+kaleido | KALEIDO | 0 | 2 | Un kaléidoscope qui se dessine en rythme.
+vinyl | TURNTABLE | 0 | 1 | Un vinyle qui tourne au tempo.
+reef | AQUARIUM | 0 | 1 | Chaque note fait une bulle, les poissons suivent le rythme.
+works | FIREWORKS | 0 | 3 | Un feu d'artifice à chaque temps.
+galaxy | GALAXY | 0 | 5 | Une comète par piste autour du cœur de la galaxie.
+ridge | RIDGES | 0 | 5 | Un relief de lignes qui avance avec le son.
+lava | LAVA LAMP | 0 | 5 | Les basses chauffent la cire.

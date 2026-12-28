@@ -783,6 +783,16 @@ static persist_t persist_saved;
 UI_SMALL static void dsu_boot(void);
 #endif
 
+/* the app's game or visualiser (vis_vm.c), where it is in the flash */
+UI_SMALL __attribute__((noinline)) static void vm_scan(void)
+{
+#if FELUCCA_FLASH
+    uint32_t len = 0;
+    const uint8_t *p = st_xip(OBJ_VIS, &len);
+    vm_mod = p && vm_ok(p, len) ? p : 0;
+    vm_state = 0;
+#endif
+}
 UI_SMALL static void persist_boot(void)                    /* before settings_init / panel_init */
 {
 #if FELUCCA_ARRANGER
@@ -802,6 +812,7 @@ UI_SMALL static void persist_boot(void)                    /* before settings_in
         for (k = 0; k < SMP_USER_SLOTS; k++)
             smp_user_scan(k);
     }
+    vm_scan();
     {
         int n = st_load(OBJ_SETTINGS, &p, sizeof p);
         if (n == (int)PERSIST_SIZE_V22 && p.magic == PERSIST_MAGIC)

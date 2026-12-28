@@ -39,6 +39,11 @@ mkdir -p build/gen
 $CC -o "$OUT/storage_test" tests/storage_test.c
 run "flash storage (A/B, torn writes)" "$OUT/storage_test"
 
+mkdir -p build/jeux
+for f in jeux/src/*.pk; do n=$(basename "$f" .pk); [ "$n" = game ] || python3 tools/pkv.py "$f" "build/jeux/$n.bin" > /dev/null || fail=1; done
+$CC -O2 -w -fsanitize=address -Ibuild/gen -Ifirmware/src -Ifirmware/hal -o "$OUT/vis_vm_test" tests/vis_vm_test.c -lm
+run "the app's games and visualisers: each runs, none leaves its memory, broken ones neither" "$OUT/vis_vm_test" build/jeux/*.bin
+
 $CC -o "$OUT/recovery_test" tests/recovery_test.c
 run "application USB recovery and boot-loop guard" "$OUT/recovery_test"
 
