@@ -25,9 +25,39 @@ def ev(o, a, b):
                 'max': lambda: max(a, b), 'mul': lambda: w32(a * b) >> 8}[o]())
 
 
+def share(o):
+    """what comes back, the same steps with no jump into nor out of them, is written once and called: smaller, a little slower"""
+    o = list(o); size = lambda x: 0 if x[0] == 'l' else 3 if x[0] == 'j' else len(x); n = 0; tail = []
+    free = lambda x: isinstance(x, bytes) and x != b'\x87' or x[0] == 'j' and x[1] == 0x86
+    while True:
+        runs = []; i = 0
+        while i < len(o):
+            j = i
+            while j < len(o) and free(o[j]): j += 1
+            if j - i > 1: runs.append((i, j))
+            i = max(j, i + 1)
+        at = {}
+        for i, j in runs:
+            for p in range(i, j):
+                for q in range(p + 2, min(j, p + 40) + 1): at.setdefault(tuple(o[p:q]), []).append(p)
+        best = (2, None, None)
+        for k, P in at.items():
+            if len(P) < 2: continue
+            w = sum(map(size, k)); U = []
+            for p in P:
+                if not U or p >= U[-1] + len(k): U.append(p)
+            g = len(U) * w - len(U) * 3 - w - 1
+            if g > best[0]: best = (g, k, U)
+        if not best[1]: return o
+        g, k, U = best; n += 1; name = f'part {n}'
+        for p in reversed(U): o[p:p + len(k)] = [('j', 0x86, name)]
+        o += [('l', name), *k, b'\x87']
+
+
 class Pkv:
     def __init__(s, src, base='.'):
-        src = re.sub(r'^use "(\w+)";', lambda m: open(f'{base}/{m[1]}.pk', encoding='utf-8').read().replace('\n', ' ') if '//' not in m[0] else '', src, flags=re.M)
+        while re.search(r'^use "', src, re.M):
+            src = re.sub(r'^use "(\w+)";', lambda m: open(f'{base}/{m[1]}.pk', encoding='utf-8').read() if '//' not in m[0] else '', src, flags=re.M)
         s.t = []; p = 0
         while p < len(src):
             m = TOK.match(src, p)
@@ -332,6 +362,7 @@ class Pkv:
         o = s.o
         for i in range(len(o) - 1):
             if o[i][0] == 'j' and o[i][1] == 0x86 and o[i + 1] == b'\x87': o[i] = ('j', 0x84, o[i][2])
+        o = s.o = share(o)
         p = 56 + len(s.data); L = {}; q = p
         for x in o:
             if x[0] == 'l': L[x[1]] = q

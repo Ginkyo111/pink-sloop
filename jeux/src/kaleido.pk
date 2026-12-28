@@ -1,5 +1,7 @@
 name "KALEIDO";
 palette #000000 #ff3a8a #ff7a3a #ffd23a #a0ff4a #3affa0 #3ad8ff #4a7aff #9a4aff #ff4ae0 #ffffff #ffffff #ffffff #ffffff #ffffff #ffffff;
+const WH = 175;
+use "look";
 var t, n, h;
 fn m(x, y, z, w, c) {      // a line, six times
   var i, a, u, v, p, q;
@@ -15,7 +17,8 @@ fn p(x, y, r, c) {
 fn start() { h = 1; }
 fn draw() {
   var i, x, y, a, b, c;
-  t += dt; n++;
+  if (intro()) return; look();
+  t += dts; n++;
   grow(248 - (kick >> 5)); if (n % 3 == 0) fade(1);
   h = (beat >> 10) % 9;
   // two arms turning in the wedge

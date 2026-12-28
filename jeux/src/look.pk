@@ -1,0 +1,5 @@
+bytes C = "1SPEED", "2ZOOM", "TPLAY NOTES", "";
+use "intro";
+/* the ones that play by themselves: KNOB 1 their speed, KNOB 2 from how near */
+var ks, kz, dts;
+fn look() { ks = max(-4, min(20, ks + knob[0])); kz = max(0, min(24, kz + knob[1])); zoom(120, 120, 256 + kz * 16); dts = dt * (ks + 5) / 5; }

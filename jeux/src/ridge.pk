@@ -1,12 +1,15 @@
 name "RIDGES";
 palette #000000 #ff4f9a #ff8a5c #ffd45c #6effa0 #35e0ff #6a7bff #c05cff #ffffff #1a1440 #ff2d6b #3a2a80 #ffffff #ffffff #ffffff #ffffff;
+const WH = 143;
+use "look";
 byte z[272];            // 17 rows of 16 bands
 int s[17];
 var t, top, d;
 fn start() { top = 0; }
 fn draw() {
   var i, j, r, y, x, w, h, a, b, c, u, X;
-  t += dt; d += dt * bpm;
+  if (intro()) return; look();
+  t += dts; d += dts * bpm;
   while (d > 9000) { d -= 9000; top = (top + 16) % 17; for (i = 0; i < 16; i++) z[top * 16 + i] = max(bar[i * 2], bar[i * 2 + 1]) * (9 + i) / 12; s[top] = kick; }
   grad(0, 0, 240, 96, 9, 4, 130 + (kick >> 2));
   for (i = 0; i < 40; i++) rect((i * 89 + 11) % 240, (i * 37 + 3) % 88, 1, 1, 0x84 + (sin(i * 80 + (t >> 1)) >> 6));

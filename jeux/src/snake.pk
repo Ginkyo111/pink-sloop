@@ -1,5 +1,6 @@
 name "SNAKE";
 palette #000000 #ff4f9a #ff8a3a #ffd43a #6aff5a #3affc8 #3aa0ff #8a5aff #ff5af0 #ffffff #2f8a4a #3a9a54 #ff3a3a #ffffff #ffffff #ffffff;
+bytes C = "1TURN", "GTURN LEFT", "DTURN RIGHT", "";
 use "game";
 bytes DX = 1,0,255,0; bytes DY = 0,1,0,255;
 byte b[225], g[225];
@@ -28,7 +29,7 @@ fn step() {
 }
 fn draw() {
   var i, x, y, c, k, f, r, u, v, h;
-  game(); t += dt; h = score / 5 % 7;
+  game(); side(99); t += dt; h = score / 5 % 7;
   cls(0xa5); for (i = 0; i < 64; i++) { k = i * 4; disc(k, 8, 9, 0xa6 + (i * 7 & 3)); disc(k, 238, 6, 0xa6 + (i * 5 & 3)); disc(5, k, 8, 0xa6 + (i * 3 & 3)); disc(235, k, 8, 0xa6 + (i * 7 & 3)); if (i % 5 == 0) disc(k, 7 + i % 3 * 3, 2, (i % 3 ? 0x1c : 0x3c) + (kick >> 7)); }
   rect(13, 19, 214, 216, 0x84);
   // the floor beats

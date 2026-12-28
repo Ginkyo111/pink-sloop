@@ -1,5 +1,7 @@
 name "KEY RAIN";
 palette #000000 #ff3a7a #ff8a3a #ffd83a #6aff5a #3affc0 #3aaaff #7a6aff #e05aff #ffffff #10101e #24243a #ffffff #ffffff #ffffff #ffffff;
+const WH = 207;
+bytes C = "1FALL", "2WIDTH", "3ECHO", "4COLOUR", "TPLAY", "";
 use "dials";
 bytes N = "FALL   ", "WIDTH  ", "ECHO   ", "COLOUR ";
 bytes W = 0,2,4,6,7,9,11,12,14,16,18,19,21,23,24,26;                                 // the white keys, from F
@@ -11,6 +13,7 @@ fn kx(k) { var i; for (i = 0; i < 16; i++) { if (W[i] == k) return i * 15; if (W
 fn note(k, c) { var i; n = (n + 1) % 30; nx[n] = kx(k) + 7; ny[n] = 196 * 16; nh[n] = 14 * 16; nc[n] = c; on1[k] = n + 1; for (i = 0; i < 6; i++) { pn = (pn + 1) % 40; px[pn] = nx[n] * 16; py[pn] = 194 * 16; vx[pn] = rnd(50) - 25; vy[pn] = -20 - rnd(50); pl[pn] = 26; } }
 fn draw() {
   var i, k, x, y, w, c, h, s, b;
+  if (intro()) return;
   dials(); t += dt; grad(0, 0, 240, 196, 7, 6, 90); glow(120, 196, 118, 7, 5 + (kick >> 6)); for (i = 0; i < 40; i++) rect((i * 97 + 13) % 240, (i * 53 + 7) % 190, 1, 1, 0x95 + (sin(i * 90 + (t >> 1)) >> 6)); s = 10 + p[0] / 2; w = 3 + p[1] / 12;
   for (i = 0; i < 16; i++) { h = bar[i * 2] * 3 / 2; grad(i * 15, 196 - h, 14, h, i % 8 + 1, 0, 60); }
   for (i = 0; i < 16; i++) rect(i * 15 - 1, 0, 1, 196, 0xb3);

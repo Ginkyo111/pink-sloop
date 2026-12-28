@@ -1,5 +1,6 @@
 name "SKY JUMP";
 palette #000000 #ff8a3a #ffd86a #8a5aff #3ad8c8 #ff5a8a #6ab8ff #ffffff #2a3a8a #ff9ab0 #4a8a3a #7a5a3a #fff0c0 #b8e0ff #ff3a3a #1a1a40;
+bytes C = "1MOVE", "GLEFT", "DRIGHT", "";
 use "game";
 int qx[14], qy[14];
 byte qt[14], qf[14];
@@ -12,7 +13,7 @@ fn puff(X, Y, n, c) { var i; for (i = 0; i < n; i++) { pn = (pn + 1) % 20; px[pn
 fn cloud(X, Y, c) { disc(X, Y, 10, c); disc(X + 13, Y - 5, 13, c + 1); disc(X + 27, Y, 9, c); rect(X, Y + 1, 28, 9, c); }
 fn draw() {
   var i, k, a, b, c, h, s, X, Y;
-  game(); t += dt; h = cam / 160;
+  game(); side(3); t += dt; h = cam / 160;
   // from the meadow up to space
   grad(0, 0, 240, 240, h > 60 ? 15 : h > 30 ? 8 : 6, max(20, 115 - h * 2), max(90, 195 - h * 2));
   if (h > 14) for (i = 0; i < 44; i++) rect((i * 97 + 13) % 240, ((i * 53 + 7) * 5 + cam / 9) % 240, 1 + (i % 9 == 0), 1, 0x70 + min(14, h / 3 + (i & 3)));

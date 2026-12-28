@@ -1,11 +1,14 @@
 name "AURORA";
 palette #000000 #0c1c40 #1c4a6a #2affa0 #3ad8ff #a45cff #ff5ab0 #ffffff #06101c #0e2438 #ffb040 #ff6a30 #ffe8a0 #5a3a24 #16402c #24303c;
+const WH = 127;
+use "look";
 var t, a, n;
 byte lx[24], ly[24], ll[24];
 fn start() { var i; for (i = 0; i < 24; i++) ll[i] = 0; }
 fn draw() {
   var i, j, k, x, y, h, c, l, b;
-  t += dt; a += dt * (2 + lvl[4] / 30); n++;
+  if (intro()) return; look();
+  t += dts; a += dts * (2 + lvl[4] / 30); n++;
   grad(0, 0, 240, 90, 1, 30, 110); grad(0, 90, 240, 60, 2, 60, 120);
   for (i = 0; i < 46; i++) rect((i * 97 + 13) % 240, (i * 53 + 7) % 120, 1, 1, 0x76 + (sin(i * 90 + (t >> 2)) >> 6));
   // three curtains, each on its own instruments

@@ -1,5 +1,6 @@
 name "SKATE JAM";
 palette #000000 #35246e #7a3386 #cc4c80 #f87c6c #ffb878 #c4b2d4 #2c1846 #fff4e0 #4668b8 #eaa882 #22ccb8 #ffd04a #3c4c98 #ff4060 #ff5a9c;
+bytes C = "GJUMP, FLIP", "DGRAB", "1SPIN", "";
 use "game";
 byte H[64], K[64];                                  // the park, 4 points a column: its height; 1 a rail over it, 2 a hole, 3 a cone
 int sx[16], sy[16], su[16], sv[16]; byte sl[16];
@@ -16,7 +17,7 @@ fn col() {
 }
 fn clear() { var i; for (i = 0; i < 64; i++) H[i] = 0, K[i] = 0; hd = (off >> 6) + 63; kind = 0; len = 0; y = 0; v = 0; air = 0; rot = 0; flip = 0; grind = 0; }
 fn fresh() { clear(); sp = 66; bail = 0; lvs = 3; }
-fn start() { tip = "LEFT JUMP  RIGHT GRAB"; fresh(); }
+fn start() { fresh(); }
 fn bone(a, b, c, d, r, h) {                         // a limb: two round ends, its sides
   var u, w, n; u = c - a; w = d - b; n = sqrt(u * u + w * w) + 1; u = u * r / n; w = w * r / n;
   quad(a - w, b + u, c - w, d + u, c + w, d - u, a + w, b - u, h); disc(a, b, r - 1, h); disc(c, d, r - 1, h);
@@ -59,13 +60,12 @@ fn draw() {
   if (hip) hip--; b = max(0, (y >> 4) - 75); cam += (b - cam) / 3; h = cam;
   // the evening on the beach
   c = h / 6; rect(0, 0, 240, 30 + c, 0x1b); rect(0, 30 + c, 240, 30, 0x2b); rect(0, 60 + c, 240, 28, 0x3b); rect(0, 88 + c, 240, 24, 0x4b); rect(0, 112 + c, 240, 30, 0x5b);
-  for (i = 0; i < 9; i++) { a = (i * 61 - (off >> 9) + 6100) % 305 - 40; b = 28 + i * 47 % 76 + c; rect(a, b, 44, 3, 0x5a); }
-  glow(168, 112 + c, 62 + (kick >> 4), 5, 14); disc(168, 112 + c, 31, 0x5e); disc(168, 112 + c, 28, 0x8d);
+  disc(168, 112 + c, 31, 0x5e); disc(168, 112 + c, 28, 0x8d);
   for (i = 0; i < 16; i++) { b = 6 + bar[i * 2 + 1] / 4; a = (i * 20 - (off >> 8) + 3200) % 320 - 30; disc(a, 146 + c - b / 3, 13 + b / 3, 0x3a); }
   rect(0, 136 + c, 240, 30, 0x9b); for (i = 0; i < 9; i++) { a = 30 - i * 2 + (sin((t >> 1) + i * 200) >> 5); rect(168 - a, 138 + c + i * 2, a * 2, 1, 0x5d - i / 3); }
   for (i = 0; i < 3; i++) palm((i * 130 - (off >> 6) + 39000) % 390 - 60, 170 + c * 2, 84 + i * 11 % 25, i & 1 ? 2 : -2);
   c = 156 + h / 3; rect(0, c, 240, 90, 0x7a);
-  for (i = 0; i < 4; i++) { a = (i * 100 - (off * 3 >> 6) + 40000) % 400 - 80; k = (i == 0 ? 15 : i == 1 ? 11 : i == 2 ? 12 : 4) * 16; text(a, c + 5, i & 1 ? "SLOOP" : "RIDE", 2, k + 7 + flash[i]); rect(a - 14, c - 26, 2, 30, 0x7c); glow(a - 13, c - 28, 9, k >> 4, 12); }
+  for (i = 0; i < 4; i++) { a = (i * 100 - (off * 3 >> 6) + 40000) % 400 - 80; k = (i == 0 ? 15 : i == 1 ? 11 : i == 2 ? 12 : 4) * 16; text(a, c + 5, i & 1 ? "SLOOP" : "RIDE", 2, k + 7 + flash[i]); }
   // the park
   n = off >> 4 & 3; hx = 206 + h;
   for (i = 0; i < 61; i++) {
@@ -76,7 +76,7 @@ fn draw() {
     if (k == 3) { quad(f - 5, hx, f + 9, hx, f + 4, hx - 17, f, hx - 17, 0x4b); rect(f - 1, hx - 11, 7, 3, 0x8d); }
   }
   h = cam; cam = hx - (y >> 4);       // from here cam is where the board stands
-  b = hx - (g >> 4); a = bail ? b : cam; if (a < b) rect(76, b, 24, 2, 0x68);
+  b = hx - (g >> 4); a = bail ? b : cam;
   // the slope under the wheels, eased; in the air what is left of it, and the turn
   k = air || grind ? 0 : (H[(off >> 6) + 20 & 63] - H[(off >> 6) + 24 & 63]) * 9; lean += (max(-150, min(150, k)) - lean) / 3; sh = lean + rot;
   if (bail) { b = min(16, 44 - bail); c = 96 + b * 2; bone(c - 22, a - 5, c - 6, a - 4, 5, 0xda); bone(c - 6, a - 5, c + 12, a - 8, 6, 0xbb); disc(c + 21, a - 12, 7, 0xab); bone(62 - b * 5, a - b, 88 - b * 5, a - 8 - b, 2, 0xfb); }

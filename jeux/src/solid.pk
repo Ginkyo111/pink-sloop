@@ -1,5 +1,7 @@
 name "SOLID";
 palette #000000 #ff3a8a #ff8a3a #ffd83a #5aff8a #3ad8ff #5a7aff #b05aff #ffffff #101028 #ffffff #ffffff #ffffff #ffffff #ffffff #ffffff;
+const WH = 143;
+bytes C = "1TURN X", "2TURN Y", "3SHAPE", "4SIZE", "TPULSE", "";
 use "dials";
 bytes N = "TURN X ", "TURN Y ", "SHAPE  ", "SIZE   ";
 int PX[9], PY[9], PZ[9], QX[9], QY[9], QZ[9];
@@ -7,6 +9,7 @@ var t, ax, ay, vx, vy, pop, sh;
 fn start() { p[0] = 60; p[1] = 65; p[2] = 45; p[3] = 55; }
 fn draw() {
   var i, j, u, v, x, y, z, r, a, b, c, d, w, q, e, sx, cx1, sy, cy1, l;
+  if (intro()) return;
   dials(); t += dt; grad(0, 0, 240, 240, 9, 40, 150); for (i = 0; i < 40; i++) rect((i * 97 + 13) % 240, (i * 53 + 7 + (t >> 6)) % 240, 1, 1, 0x83 + (i & 7));
   ax += (p[0] - 50) * dt / 40; ay += (p[1] - 50) * dt / 40; if (hit) pop = 40; if (pop) pop--; sx = sin(ax >> 2); cx1 = cos(ax >> 2); sy = sin(ay >> 2); cy1 = cos(ay >> 2);
   glow(120, 114, 90 + (kick >> 4), 6, 4 + (kick >> 6)); q = 24 + p[3] * 6 / 10 + (kick >> 5) + pop / 2;

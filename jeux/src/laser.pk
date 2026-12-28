@@ -1,5 +1,7 @@
 name "LASER DESK";
 palette #000000 #ff2a6a #ff7a2a #ffd42a #5aff4a #2affd0 #2a9aff #7a5aff #e04aff #181828 #2a2a40 #ffffff #6a6a80 #ffffff #ffffff #ffffff;
+const WH = 191;
+bytes C = "1BEAMS", "2SPREAD", "3SPEED", "4COLOUR", "TFLASH", "";
 use "dials";
 bytes N = "BEAMS  ", "SPREAD ", "SPEED  ", "COLOUR ";
 int kx[8], kl[8];
@@ -7,6 +9,7 @@ var a, t, kn, i0;
 fn start() { p[0] = 40; p[1] = 55; p[2] = 40; p[3] = 20; }
 fn draw() {
   var i, j, n, s, c, x, y, w, X, Y, q;
+  if (intro()) return;
   dials(); t += dt; a += dt * (p[2] - 50) / 4; fade(2);
   // the hall: a crowd's heads, hands up on the kick
   n = 1 + p[0] / 9; w = 40 + p[1] * 5;

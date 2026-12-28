@@ -1315,10 +1315,12 @@ UI_SMALL __attribute__((noinline)) static void ui_input(void)
                                                          * screen's, out of sight) do nothing */
         if (panel_enc(EN_SELECT))
             vis_select();
-        if ((s = panel_enc(EN_K1)) != 0 && (vis_style & 1u))
-            gm_turn(s), vm_knob[0] = (int16_t)(vm_knob[0] + s);    /* (ROUTE: the wheel; vis_vm.c: all four) */
-        for (k = 1; k < 4u; k++)
-            vm_knob[k] = (int16_t)(vm_knob[k] + panel_enc(EN_K1 + k));
+        vm_new |= notes;                            /* (a tap shorter than a picture counts too) */
+        for (k = 0; k < 4u; k++) {                  /* vis_vm.c, in either place: all four; ROUTE: the first, its wheel */
+            s = panel_enc(EN_K1 + k), vm_knob[k] = (int16_t)(vm_knob[k] + s);
+            if (s && !k && (vis_style & 1u))
+                gm_turn(s);
+        }
     }
     if ((s = panel_enc(EN_SELECT)) != 0 && (rec_wait || ft_on || !page_walk(s))) {   /* SELECT: the pages of the
                                                      * family shown, else (and on the REC screen) the tempo */

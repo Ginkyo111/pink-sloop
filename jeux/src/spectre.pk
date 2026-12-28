@@ -1,12 +1,15 @@
 // a sun of the 32 bands, its light flying outwards
 name "PRISM";
 palette #000000 #ff4f9a #ff7a5c #ffb03a #ffe45c #9dff6e #3dffb0 #35e0ff #3f9cff #6a6bff #a45cff #e04cff #ffffff #ff2d6b #223355 #ffd0e8;
+const WH = 207;
+use "look";
 var a, n;
 int px[32], py[32], ps[32], pc[32];
 fn start() { a = 0; }
 fn draw() {
   var i, r, x, y, h, c, s, k, q;
-  a += dt * (1 + (snare >> 6)); n++;
+  if (intro()) return; look();
+  a += dts * (1 + (snare >> 6)); n++;
   grow(244 - (kick >> 5));
   if (n & 1) fade(1);
   k = kick >> 4; r = 40 + k;

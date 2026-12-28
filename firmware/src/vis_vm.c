@@ -285,7 +285,7 @@ UI_SMALL __attribute__((noinline)) static void vm_scene(void)
     vm_dt = now - vm_ms, vm_ms = now;
     if (vm_dt > 100u)
         vm_dt = 100u;
-    vm_new = keys & ~vm_keys, vm_keys = keys;
+    vm_keys = keys | vm_new;
     lcd_sync();
     cv_w = cv_h = 240, cv_8 = 1;
     if (pan_ok != 4u)                               /* (another screen was drawn there) */
@@ -297,7 +297,7 @@ UI_SMALL __attribute__((noinline)) static void vm_scene(void)
         vm_seed ^= now;
     }
     vm_state = (up ? vm_exec(m[6] | (uint32_t)m[7] << 8) : 1u) && vm_exec(m[8] | (uint32_t)m[9] << 8) ? 1u : 2u;
-    memset(vm_knob, 0, sizeof vm_knob);
+    memset(vm_knob, 0, sizeof vm_knob), vm_new = 0;
     if (vis_name_t || ui.msg_t) {
         const char *s = ui.msg_t ? ui.msg : (const char *)m + 10;
         for (i = 0; s[i]; i++)

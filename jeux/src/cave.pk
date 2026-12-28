@@ -1,5 +1,6 @@
 name "DEEP CAVE";
 palette #000000 #0a2a4a #0e5a7a #2ad0c8 #ff9a3a #ffd84a #ff5a7a #7a5aff #ffffff #162238 #2c4058 #46e08a #ff3a3a #b0f0ff #5a3a7a #c05aff;
+bytes C = "1UP, DOWN", "GUP", "DDOWN", "";
 use "game";
 byte up[62], dn[62], it[62], iy[62], bx[14], by[14];
 int py[8];
@@ -15,7 +16,7 @@ fn col() {                                          // the next column: the musi
 }
 fn draw() {
   var i, j, x, a, b, c, k, h;
-  game(); t += dt;
+  game(); side(2); t += dt;
   hue = n / 200 % 3; 
   grad(0, 0, 240, 240, hue == 0 ? 2 : hue == 1 ? 7 : 14, 140, 30);
   c = hue == 0 ? 3 : hue == 1 ? 7 : 15; for (i = 0; i < 4; i++) { x = (i * 90 - (off >> 4) / 3 + 3600) % 360 - 60; quad(x, 0, x + 22, 0, x - 30, 240, x - 78, 240, c * 16 + 3); glow(x, 90, 50, c, 5); }

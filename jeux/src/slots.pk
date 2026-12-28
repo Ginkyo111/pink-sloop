@@ -1,5 +1,8 @@
 name "LUCKY REELS";
 palette #000000 #ff3a5a #ffb02a #ffe86a #4aff8a #3ab8ff #a05aff #ff6ad0 #ffffff #2a1020 #5a1a3a #c8a050 #6a2a10 #3a8a3a #ff4060 #1a0a18;
+const WH = 0x8f;
+bytes C = "1SPIN", "2BET", "TSPIN", "";
+use "intro";
 int rp[3], rv[3], rs[3], cx[24], cy[24], cu[24], cv_[24];
 var credit, bet, state, stop_, win, show_, t, lev, best, n, coins, spun, lb, held, free_;
 fn start() { var i; credit = 100; bet = 1; for (i = 0; i < 3; i++) rp[i] = i * 700; best = 100; }
@@ -19,6 +22,7 @@ fn R(i, k) { return O[((k + i * 5) & 15)]; }
 fn shower(k) { coins = k; }
 fn draw() {
   var i, k, x, y, a, b, c, l;
+  if (intro()) return;
   t += dt; l = kick >> 6;
   if (knob[1]) bet = max(1, min(10, bet + knob[1]));
   a = knob[0] || hit;

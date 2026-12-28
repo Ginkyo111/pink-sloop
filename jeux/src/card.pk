@@ -1,0 +1,10 @@
+/* before all: its name, and what each control does. C, a line a control: 1..4 the knob, G the left keys, D the right ones, T any key, then the word */
+fn card(c) {
+  var i, j, k, y; text(-120, 14, 10, 2, c); rect(40, 46, 160, 1, c - 8); y = 60; i = 0;
+  while (C[i]) {
+    k = C[i];
+    if (k < 58) { disc(34, y + 6, 10, c - 4); num(30, y, k - 48, 1, 1); }
+    else for (j = 0; j < 7; j++) rect(13 + j * 6, y - 3, 5, 19, k == 84 || (j < 4) == (k == 71) && j != 3 ? c : c - 10);
+    text(66, y, C + i + 1, 1, c); while (C[i]) i++; i++; y += 30;
+  }
+}

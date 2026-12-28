@@ -1,3 +1,4 @@
+use "intro";
 /* the visualisers one plays: KNOB 1..4 turn p[0..3] (0..100), their names (8 letters each, in N) and values shown while they turn */
 int p[4];
 var dialt, dialk, dialy;

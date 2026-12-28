@@ -1,5 +1,6 @@
 name "SKY TOWER";
 palette #000000 #ff5a8a #ff8a4a #ffc84a #8aff6a #4affc8 #4ab8ff #7a7aff #c06aff #ffffff #1a2050 #3a3a8a #7a4a9a #ff8a7a #ffffff #ffffff;
+bytes C = "1DROP", "TDROP", "";
 use "game";
 int X[12], Z[12], W[12], D[12], rx[6], ry[6], rw[6], rd[6], rv[6];
 var fr, n, mv, ax, dir, cam, sh, t, rn, perf, fl, ph, wait;

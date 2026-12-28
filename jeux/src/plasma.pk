@@ -1,18 +1,21 @@
 name "PLASMA";
 palette #000000 #ff2a6a #ff6a2a #ffc02a #a0ff3a #2affa0 #2ad8ff #3a6aff #7a3aff #c83aff #ff3ad0 #ffffff #ffffff #ffffff #ffffff #ffffff;
+const WH = 191;
+bytes C = "1SCALE", "2WARP", "3SPEED", "4COLOUR", "TWAVE", "";
 use "dials";
 bytes N = "SCALE  ", "WARP   ", "SPEED  ", "COLOUR ";
-byte A[40], B[40], R[8], K[8];
+byte A[42], B[42], R[8], K[8];
 var t, rn, pk, hue;
 fn start() { p[0] = 40; p[1] = 45; p[2] = 45; p[3] = 30; }
 fn draw() {
   var i, j, s, w, v, c, x, y, d, q, l, k;
+  if (intro()) return;
   dials(); t += dt * (p[2] - 20) / 60 + (kick >> 4); s = 8 + p[0] / 3; w = p[1]; hue += dt * 2;
-  for (i = 0; i < 30; i++) A[i] = 128 + (sin(i * s + t) >> 2) + (sin(i * s / 2 - t / 2 + 300) >> 2), B[i] = 128 + (sin(i * s * 3 / 4 - t * 2 / 3) >> 2) + (sin(i * 21 + t / 3) >> 3);
+  for (i = 0; i < 42; i++) A[i] = 128 + (sin(i * s + t) >> 2) + (sin(i * s / 2 - t / 2 + 300) >> 2), B[i] = 128 + (sin(i * s * 3 / 4 - t * 2 / 3) >> 2) + (sin(i * 21 + t / 3) >> 3);
   if (hit) { rn = (rn + 1) & 7; for (i = 0; i < 27; i++) if (hit >> i & 1) K[rn] = i; R[rn] = 1; } if (snare > 220) rn = (rn + 1) & 7, R[rn] = 1, K[rn] = rnd(27);
   q = p[3] / 10 + (beat >> 11); 
   for (j = 0; j < 30; j++) for (i = 0; i < 30; i++) {
-    v = A[(i + (B[j] * w >> 11)) % 30] + B[(j + (A[i] * w >> 11)) % 30] + (hue >> 7); c = (v >> 5) + q; l = (v & 31) >> 2; if (v >> 5 & 1) l = 7 - l;
+    v = A[i + (B[j] * w >> 11)] + B[j + (A[i] * w >> 11)] + (hue >> 7); c = (v >> 5) + q; l = (v & 31) >> 2; if (v >> 5 & 1) l = 7 - l;
     rect(i * 8, j * 8, 8, 8, (c % 10 + 1) * 16 + 4 + l + (bar[i] > 70 - j) * 2);
   }
   for (i = 0; i < 8; i++) if (R[i]) { R[i] = R[i] + 1; d = R[i] * 5; if (d > 170) R[i] = 0; x = 10 + K[i] * 8; y = 120; for (k = 0; k < 32; k++) disc(x + mul(cos(k * 32), d), y + mul(sin(k * 32), d), 5 - d / 40, 0xbf - d / 24); }

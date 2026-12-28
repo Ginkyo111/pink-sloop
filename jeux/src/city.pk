@@ -1,5 +1,7 @@
 name "NIGHT CITY";
 palette #000000 #2b2f8f #6d3bb8 #ffd77a #ff9a4a #ff4f8f #5cf0ff #fff4d0 #101534 #1c2450 #35e0a0 #ff3a4a #ffffff #7a86ff #c04cff #284a8a;
+const WH = 207;
+use "look";
 bytes H = 62,88,54,102,74,118,66,92,132,80,58,110,70,96,64,84;
 bytes F = 40,52,70,46,84,60,76,50,90,66,44,72,56,80,48,62,38,58,68,42;
 bytes C = 3,6,3,14,3,5,4,3,6,3,13,3,4,14,3,10;
@@ -8,7 +10,8 @@ var t, sx, sy, sl, fly;
 fn start() { var i; for (i = 0; i < 6; i++) car[i] = rnd(300) * 16; }
 fn draw() {
   var i, j, x, y, h, w, c, n, k, b;
-  t += dt;
+  if (intro()) return; look();
+  t += dts;
   rect(0, 188, 240, 52, 0x81); grad(0, 0, 240, 100, 1, 10, 90); grad(0, 100, 240, 76, 2, 60, 130);
   for (i = 0; i < 40; i++) {
     x = (i * 97 + 13) % 240; y = (i * 53 + 7) % 110;
@@ -41,7 +44,7 @@ fn draw() {
   // the quay and the cars
   rect(0, 176, 240, 12, 0x86); rect(0, 176, 240, 1, 0xfa); rect(0, 188, 240, 2, 0x83);
   for (i = 0; i < 6; i++) {
-    j = i & 1; car[i] += (dt * (12 + i * 3) + (kick >> 2)) >> 3; x = (car[i] >> 4) % 300 - 30;
+    j = i & 1; car[i] += (dts * (12 + i * 3) + (kick >> 2)) >> 3; x = (car[i] >> 4) % 300 - 30;
     if (j) x = 240 - x;
     y = j ? 179 : 183;
     rect(x - 6, y, 12, 3, (i + 11) % 16 * 16 + 8); rect(x - 3, y - 2, 7, 2, 0xf7);

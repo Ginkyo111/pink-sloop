@@ -1,15 +1,18 @@
 /* what the games share: nobody plays (0), somebody does (1), it is over (2) */
-var on, score, best, over, turn, tip;
+use "card";
+var on, score, best, over, turn, held_;
 fn game() {
   turn = knob[0];
   if (over) { over--; if (!over) { on = 0; fresh(); } }
-  if (on != 1 && over < 110 && (turn || hit)) { on = 1; over = 0; score = 0; turn = 0; fresh(); }
+  if (on != 1 && over < 110 && (turn || hit || knob[1])) { on = 1; over = 0; score = 0; turn = 0; held_ = -9; fresh(); }
 }
+/* the keys as KNOB 1: left, right; held, again every so many pictures */
+fn side(n) { if (on == 1 && keys) { if (hit) held_ = 0; if (held_ >= 0 && held_ % n == 0) turn += keys >> 13 ? 1 : -1; held_++; } }
 fn hearts(n) { var i; for (i = 0; i < n; i++) { disc(12 + i * 15, 12, 3, 0xec); disc(17 + i * 15, 12, 3, 0xec); quad(9 + i * 15, 14, 20 + i * 15, 14, 15 + i * 15, 20, 14 + i * 15, 20, 0xec); rect(11 + i * 15, 10, 2, 2, 0xef); } }
 fn lose() { if (on == 1) { on = 2; over = 150; if (score > best) best = score; } else if (!on) fresh(); }
 fn hud(c) {
   if (on == 1) num(-122, 8, score, 2, 1), num(-120, 6, score, 2, c);
-  if (!on) { rect(0, 222, 240, 18, 1); text(-120, 225, tip && beat & 1024 ? tip : "TURN KNOB 1", 1, c); }
+  if (!on) { fade(11); card(c); text(-120, 206, "TOUCH TO PLAY", 1, c); }
   if (on == 2) {
     grad(30, 76, 180, 88, c >> 4, 52, 30); rect(30, 76, 180, 1, c); rect(30, 163, 180, 1, c);
     text(-120, 86, "GAME OVER", 1, c - 2); num(-120, 100, score, 3, c); text(82, 144, "BEST", 1, c - 5); num(124, 144, best, 1, c - 2);

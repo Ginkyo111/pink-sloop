@@ -1,5 +1,7 @@
 name "ROBO DISCO";
 palette #000000 #ff4f9a #3ad8ff #ffd43a #8aff5a #a05aff #c8d0e0 #5a6478 #ffffff #1a1030 #ff8a3a #301a50 #ff3a3a #ffffff #ffffff #ffffff;
+const WH = 143;
+use "look";
 var t, a, ph, sw, k, ar;
 fn limb(x, y, x2, y2, c) { var i; for (i = -2; i < 4; i++) line(x + i, y, x2 + i, y2, i < 0 ? c + 11 : i < 2 ? c + 9 : c + 6), line(x, y + i, x2, y2 + i, c + 9); disc(x2, y2, 4, c + 12); }
 fn bot(X, Y, z, c, p) {                             // p: its own step in the dance
@@ -25,7 +27,8 @@ fn bot(X, Y, z, c, p) {                             // p: its own step in the da
 fn start() { }
 fn draw() {
   var i, j, x, y, c, s, w;
-  t += dt; k = kick >> 5;
+  if (intro()) return; look();
+  t += dts; k = kick >> 5;
   grad(0, 0, 240, 150, 9, 60, 190);
   // the light beams
   for (i = 0; i < 5; i++) { s = 256 + (sin((beat >> 1) + i * 210) * 130 >> 8); c = (i + (beat >> 8)) % 5 + 1; for (j = 9; j > 0; j--) { x = 120 + (i - 2) * 6; line(x, 26, x + mul(cos(s + j - 5), 250), 26 + mul(sin(s + j - 5), 250), c * 16 + 2 + (flash[i & 3] >> 1)); } }

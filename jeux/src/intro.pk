@@ -1,0 +1,4 @@
+use "card";
+/* a visualiser: its controls first, some seconds or until one is touched */
+var wait_;
+fn intro() { if (wait_ > 130) return 0; wait_++; if (wait_ > 8 && (hit || knob[0] || knob[1] || knob[2] || knob[3])) wait_ = 131; cls(0); if (wait_ < 130) card(WH); return 1; }

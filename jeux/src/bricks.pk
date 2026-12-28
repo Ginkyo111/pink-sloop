@@ -1,5 +1,6 @@
 name "BRICKS";
 palette #000000 #ff4f9a #ff7a4a #ffc83a #7aff6a #3ad8ff #7a7aff #c05aff #ffffff #141030 #2a2060 #ff3a3a #ffffff #ffffff #ffffff #ffffff;
+bytes C = "1MOVE", "GLAUNCH, LEFT", "DLAUNCH, RIGHT", "";
 use "game";
 byte br[70];
 int px[40], py[40], vx[40], vy[40], pl[40], tx[12], ty[12];
@@ -29,7 +30,7 @@ fn step() {
 fn clamp1(v) { return max(-40, min(40, v * 72 / w + (rnd(5) - 2))); }
 fn draw() {
   var i, k, c, y, h;
-  game(); t += dt;
+  game(); side(2); t += dt;
   grad(0, 0, 240, 130, 7, 30, 90); grad(0, 130, 240, 110, 9, 200, 90); for (i = 0; i < 50; i++) rect((i * 97 + 13) % 240, (i * 53 + 7) % 200, 1, 1, 0x84 + (sin(i * 90 + (t >> 1)) >> 6));
   glow(120, 132, 96 + (kick >> 4), 1, 6 + (kick >> 6)); for (i = -46; i < 0; i++) if (i < -20 || i % 6) { k = sqrt(2116 - i * i); rect(120 - k, 132 + i, k * 2, 1, (i < -26 ? 0x3b : i < -12 ? 0x2a : 0x19) - (i & 1)); }
   rect(0, 132, 240, 108, 0x91);

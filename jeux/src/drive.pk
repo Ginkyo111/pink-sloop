@@ -1,5 +1,6 @@
 name "NITRO TOWN";
 palette #000000 #ff3a5a #ffb03a #ffe88a #3ad06a #3a9aff #a04aff #ffffff #2a2c3c #4a4e60 #6a5a4a #8a94a8 #ff7ad0 #1a4a2a #ff4060 #3ae0d0;
+bytes C = "1STEER", "GBRAKE, REVERSE", "DNITRO", "";
 use "game";
 int cx[8], cy[8], ca[8], cv_[8];                    // the others: 0..4 the traffic, 5..7 the police
 var dir, to, idle, x, y, a, sp, tx, ty, job, time_, heat, t, i0, ax, ay, hp, crash, cash, msg, bl, nit;
@@ -11,7 +12,7 @@ fn spot() { tx = rnd(32) * 128 + 22; ty = rnd(32) * 128 + 22; tx = x + w(tx - x)
 fn wall(X, Y) { X -= 41; Y -= 41; return (X & 127) < 90 && (Y & 127) < 90 && rnd1(X >> 7 & 31, Y >> 7 & 31) > 49; }   // a house there
 fn put(i) { var k; k = rnd(2); if (rnd(2)) { cx[i] = x + (k ? 180 : -180) & N - 1; cy[i] = (y + rnd(3) * 128 - 128 & N - 128) + 32 - k * 20; ca[i] = k * 512; } else { cy[i] = y + (k ? 180 : -180) & N - 1; cx[i] = (x + rnd(3) * 128 - 128 & N - 128) + 12 + k * 20; ca[i] = 256 + k * 512; } cv_[i] = 2 + rnd(2); }
 fn fresh() { var i; x = 16 * 128 + 22; y = 16 * 128 + 60; a = 256; sp = 0; hp = 100; heat = 0; job = 0; time_ = 2400; spot(); for (i = 0; i < 5; i++) put(i); for (i = 5; i < 8; i++) cv_[i] = 0; dir = 1; to = 256; }
-fn start() { tip = "LEFT BACK  RIGHT NITRO"; fresh(); }
+fn start() { fresh(); }
 fn car(X, Y, A, c, k) {                             // k: 1 the police, 2 ours
   var u, v, p, q; u = cos(A) * 13 >> 8; v = sin(A) * 13 >> 8; p = -v / 2; q = u / 2;
   quad(X + u + p + 2, Y + v + q + 3, X + u - p + 2, Y + v - q + 3, X - u - p + 2, Y - v - q + 3, X - u + p + 2, Y - v + q + 3, 0x82);

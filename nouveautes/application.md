@@ -1,3 +1,7 @@
+- Jeux et visualiseurs : un écran montre les commandes avant de commencer
+- WARP, SLALOM, SKY JUMP, DEEP CAVE, BEAT ROAD, SNAKE et BRICKS se jouent aussi avec les touches
+- Tous les visualiseurs : KNOB 1 règle la vitesse, KNOB 2 le zoom, s'ils n'ont pas leurs propres commandes
+- PLASMA : le motif va jusqu'aux bords
 - Démarrage : l'écran de chargement s'éloigne doucement avant la fin
 - NITRO TOWN : direction libre, le frein fait reculer
 - SKATE JAM : le personnage suit les tremplins et reste entier en l'air

@@ -1,11 +1,14 @@
 name "SPIROGRAPH";
 palette #000000 #ff3a8a #ff6a3a #ffb03a #e8ff4a #5aff7a #3affe0 #3a9aff #6a5aff #b04aff #ff4ae0 #ffffff #ffffff #ffffff #ffffff #ffffff;
+const WH = 191;
+bytes C = "1WHEEL A", "2WHEEL B", "3ZOOM", "4COLOUR", "TPATTERN", "";
 use "dials";
 bytes N = "WHEEL A", "WHEEL B", "ZOOM   ", "COLOUR ";
 var t, a, r2, n, ph;
 fn start() { p[0] = 35; p[1] = 60; p[2] = 55; p[3] = 0; }
 fn draw() {
   var i, k, x, y, u, v, A, B, c, r;
+  if (intro()) return;
   dials(); t += dt; n++; ph += 3 + lvl[1] / 25;
   if (p[2] > 52) grow(256 - (p[2] - 50) / 5 - (kick >> 6)); if (n % 3 == 0) fade(1);
   A = p[0] / 5 - 10; if (!A) A = 1; B = p[1] / 4 - 12; if (!B) B = 1; r = 58 + (kick >> 4);

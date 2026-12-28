@@ -1,5 +1,7 @@
 name "STAR SWARM";
 palette #000000 #ff3a7a #ff8a3a #ffe05a #6aff7a #3adcff #6a7aff #d05aff #ffffff #ffffff #ffffff #ffffff #ffffff #ffffff #ffffff #ffffff;
+const WH = 143;
+bytes C = "1MOVE X", "2MOVE Y", "3PULL", "4TRAIL", "TSPARKS", "";
 use "dials";
 bytes N = "MOVE X ", "MOVE Y ", "PULL   ", "TRAIL  ";
 int X[110], Y[110], U[110], V[110];
@@ -7,6 +9,7 @@ var t, gx, gy, n, pk, m;
 fn start() { var i; for (i = 0; i < 110; i++) X[i] = rnd(3840), Y[i] = rnd(3840), U[i] = rnd(60) - 30, V[i] = rnd(60) - 30; p[0] = 50; p[1] = 45; p[2] = 70; p[3] = 75; }
 fn draw() {
   var i, k, a, b, c, d, f, x, y;
+  if (intro()) return;
   dials(); t += dt; n++; if (p[3] < 97 && (n % (1 + p[3] / 20) == 0)) fade(p[3] < 25 ? 3 : 1);
   // the star that pulls (or pushes): KNOB 1, KNOB 2; it swings a little by itself
   a = p[0] * 38 + (sin(t >> 3) >> 1); b = p[1] * 38 + (cos(t * 3 >> 5) >> 1); gx += (a - gx) / 5; gy += (b - gy) / 5; f = p[2] - 40;

@@ -1,6 +1,7 @@
 name "LOST STATION";
 // an original first person game: a station gone wild, its rogue drones, a pulse beam, a lift out of each deck
 palette #000000 #3a8ac8 #30c8a0 #c86a3a #8a5ac8 #ffd45a #ff4a6a #e8f0ff #1c2438 #5a6a88 #40e8ff #7aff8a #a8b4c8 #ff9a3a #ff4060 #2a3050;
+bytes C = "1LOOK AROUND", "2WALK", "GWALK", "DFIRE", "";
 use "game";
 byte M[256], Z[60];                                 // the deck, 16 x 16: 0 floor, 1..4 a wall, 5 the lift; how far each column is
 int ex[10], ey[10], eh[10], et[10], ed[10], ek[10], o[10];
@@ -18,7 +19,7 @@ fn build() {                                        // rooms joined by corridors
   M[(py - 1) * 16 + px] = 0; while (!M[py * 16 + px]) px++; M[py * 16 + px] = 5; x = 2 * 256 + 128; y = 2 * 256 + 128; a = 60; msg = 60; left_ = 0;
 }
 fn fresh() { deck = 0; hp = 100; am = 40; hurt = 0; vx = 0; build(); }
-fn start() { tip = "LEFT GO  RIGHT FIRE"; fresh(); }
+fn start() { fresh(); }
 fn draw() {
   var i, j, k, c, s, d, u, v, X, Y, h, w, q, f, g, cx, cy;
   game(); t += dt; f = keys & 0x1FFF; g = hit >> 13; if (on != 1) f = 0, g = 0;

@@ -916,3 +916,7 @@ Explore une station spatiale et neutralise ses drones, à la première personne.
 Figures, rails et tremplins devant la mer, au coucher du soleil. | Tricks, rails and jumps by the sea, at sunset. | Trucos, barandillas y saltos frente al mar, al atardecer. | Manobras, corrimãos e saltos junto ao mar, ao pôr do sol. | Tricks, Rails und Sprünge am Meer, bei Sonnenuntergang. | Trick, rail e salti davanti al mare, al tramonto. | Трюки, перила и трамплины у моря, на закате. | حركات وقضبان وقفزات أمام البحر عند الغروب. | 夕阳下的海边：花式、滑杆与跳台。 | 夕日の海辺でトリック、レール、ジャンプ。
 Diriger | Steer | Dirigir | Dirigir | Lenken | Sterzare | Руль | توجيه | 转向 | ハンドル
 Freiner, reculer | Brake, reverse | Frenar, marcha atrás | Travar, marcha atrás | Bremsen, rückwärts | Frenare, retromarcia | Тормоз, задний ход | فرملة ورجوع | 刹车、倒车 | ブレーキ、バック
+Gauche, lancer | Left, launch | Izquierda, lanzar | Esquerda, lançar | Links, starten | Sinistra, lancia | Влево, пуск | يسار، إطلاق | 左、发球 | 左、発射
+Droite, lancer | Right, launch | Derecha, lanzar | Direita, lançar | Rechts, starten | Destra, lancia | Вправо, пуск | يمين، إطلاق | 右、发球 | 右、発射
+Descendre | Down | Bajar | Descer | Runter | Giù | Вниз | أسفل | 下 | 下
+Monter | Up | Subir | Subir | Hoch | Su | Вверх | أعلى | 上 | 上

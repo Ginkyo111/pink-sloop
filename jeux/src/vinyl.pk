@@ -1,9 +1,13 @@
 name "TURNTABLE";
 palette #000000 #ff4f9a #ffb03a #35e0ff #9dff6e #2a2a34 #4a4a5a #c8ccd8 #ffffff #181820 #7a3a20 #b05cff #ff2d2d #ffd45c #50281a #101016;
+const WH = 143;
+bytes C = "1SCRATCH", "2HOLD", "3SLOW SCRATCH", "TPLAY NOTES", "";
+use "intro";
 var t, a, v, n, hand, sp, dust, way;
 fn start() { v = 0; }
 fn draw() {
   var i, j, x, y, r, s, c, k, p, q;
+  if (intro()) return;
   t += dt; k = kick >> 6;
   v += playing ? (256 - v) / 8 : -v / 16; if (v < 8 && !playing) v = 0;
   // the hand on the record: KNOB 1, or finer (the app's finger) KNOB 3; KNOB 2 only says that it is there

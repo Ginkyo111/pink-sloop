@@ -1,5 +1,6 @@
 name "SLALOM";
 palette #000000 #e8f4ff #a8c8f0 #ff4a5a #3a8aff #1a6a4a #2a9a5a #6a4a30 #ffc84a #ff5ab0 #283a6a #ffffff #7ad0ff #ff8a3a #ff4a6a #ffffff;
+bytes C = "1STEER", "GLEFT", "DRIGHT", "";
 use "game";
 int ox[26], oy[26], ot[26];
 byte tr[52], tk[52];
@@ -17,7 +18,7 @@ fn tree(X, Y, z) {
 fn flag(X, Y, c) { rect(X, Y - 22, 2, 23, 0x76); quad(X + 2, Y - 22, X + 15, Y - 18 + (sin(t * 2 + X) >> 7), X + 13, Y - 11 + (sin(t * 2 + X) >> 7), X + 2, Y - 11, c); disc(X, Y + 1, 3, 0x27); }
 fn draw() {
   var i, j, k, a, b, c, y, d;
-  game(); t += dt;
+  game(); side(3); t += dt;
   cls(0x1b); for (i = 0; i < 14; i++) { y = (i * 41 - off / 16) % 270; if (y < -30) y += 270; a = (i * 83) % 240; for (j = 0; j < 4; j++) rect(a - 30 + j * 8, y + j * 2, 66 - j * 15, 2, 0x1a - (j == 3)); if (i & 1) rect(a, y + 14, 2, 1, 0xbf); }
   if (on != 1) {                                  // the next gate, round the trees
     a = gx; b = 9999; for (i = 0; i < 26; i++) { y = oy[i] >> 4; if (ot[i] > 3 && y > 70 && y < b) b = y, a = ox[i] + 28; }

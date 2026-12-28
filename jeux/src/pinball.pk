@@ -1,5 +1,6 @@
 name "FLIPPER";
 palette #000000 #ff3a8a #ffb03a #3ad8ff #8aff5a #5a3ac8 #a08aff #ffffff #1a1038 #2c2060 #c8d0e0 #ff5a3a #ffe06a #ffffff #ff4060 #ffffff;
+bytes C = "GLEFT FLIPPER", "DRIGHT FLIPPER", "1SHAKE", "";
 use "game";
 bytes S = 20,60,20,176, 220,60,220,176, 20,60,60,22, 60,22,180,22, 180,22,220,60, 20,176,74,208, 220,176,166,208, 48,150,48,176, 48,176,66,187, 192,150,192,176, 192,176,174,187, 90,44,90,58, 120,44,120,58, 150,44,150,58;
 bytes P = 84,92,1, 156,92,3, 120,128,2;
@@ -8,7 +9,7 @@ byte pl[24];
 var bx, by, dx, dy, fl, fr, ol, or, lvs, mult, t, lit, pn, sh, hold, b1, b2, b3, sv, cd, tr, k0;
 fn fresh() { lvs = 3; mult = 1; lit = 0; serve(); }
 fn serve() { bx = (104 + rnd(32)) * 256; by = 74 * 256; dx = rnd(300) - 150; dy = 0; hold = 30; sv = 260; }
-fn start() { tip = "LEFT / RIGHT KEYS FLIP"; fresh(); }
+fn start() { fresh(); }
 fn puff(X, Y, c) { var i; for (i = 0; i < 8; i++) { pn = (pn + 1) % 24; px[pn] = X * 16; py[pn] = Y * 16; vx[pn] = cos(i * 128) >> 3; vy[pn] = sin(i * 128) >> 3; pl[pn] = c * 16 + 14; } }
 // the ball against a line; f: how fast it comes at the ball (a flipper), 1/256 a step
 fn wall(a, b, c, d, f) {
