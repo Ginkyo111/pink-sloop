@@ -42,4 +42,5 @@ $('jx-s').onclick=async()=>{if(jxBusy)return;const j=JEUX[at],to=there;jxBusy=tr
   let k0=-1;cv.onpointerdown=e=>{e.preventDefault();if(k0>=0)return;k0=[7,10,12,14,17][Math.floor(e.offsetX/cv.clientWidth*5)]||7;cv.setPointerCapture(e.pointerId);x.sim_key(k0,1)};cv.onpointerup=cv.onpointercancel=()=>{if(k0>=0)x.sim_key(k0,0);k0=-1}}
 {const b=window.back;window.back=()=>{if(at>=0){$('jx-x').onclick();return true}return b()}}
 addEventListener('keydown',e=>{if(at<0)return;const d=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;if(d)x.sim_knob(3,d)});
+{const f=leave;leave=async g=>{if(at>=0||!wide1.hidden){while(jxBusy)await nap(40);if(at>=0){jxBusy=true;await shut1();jxBusy=false;look3()}if(g==='jeu')return''}return f(g)}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&at>=0&&!jxBusy)$('jx-x').onclick()})}

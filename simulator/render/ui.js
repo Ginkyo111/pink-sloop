@@ -35,8 +35,10 @@ for(const k in SHEET){const s=$(SHEET[k]);if(!s)continue;const h=document.create
 function show(id){if(page&&locked())return say('Patiente, la FM-1 travaille');if(id!==page&&id&&!$(SHEET[id]))id='';page=id===page?'':id;const g=OF[page]||'';if(g&&page!=='test')LAST[g]=page;for(const k in SHEET){const s=$(SHEET[k]);if(s)s.hidden=k!==page}
   for(const b of $('bar').children){const on=b.id==='t-'+(page?g:'mac');b.classList.toggle('sel',on);b.setAttribute('aria-expanded',on)}
   document.documentElement.classList.toggle('open',!!page);if(page){$(SHEET[page]).scrollTop=0;(seen[page]||(()=>{}))()}fit()}
+/* the bar works from anywhere: what is open over the machine closes first (jeu.js, studio.js); '': stay */
+let leave=async g=>g;const barAt=g=>{for(const b of $('bar').children){const on=b.id==='t-'+g;b.classList.toggle('sel',on);b.setAttribute('aria-expanded',on)}};
 const go1=g=>{if(g==='stu')studio();else if(g==='mac'){if(page)show(page)}else if(SHEET[g]&&!GROUP[g])show(g);else if(OF[page]===g){if(page==='test')show('fm1');else $(SHEET[page]).scrollTop=0}else show(LAST[g])};
-for(const b of $('bar').children){if(GROUP[b.id.slice(2)]&&!LAST[b.id.slice(2)])b.remove();else b.onclick=()=>go1(b.id.slice(2))}$('t-mac').classList.add('sel');
+for(const b of $('bar').children){if(GROUP[b.id.slice(2)]&&!LAST[b.id.slice(2)])b.remove();else b.onclick=()=>leave(b.id.slice(2)).then(g=>{if(g){if(Z.k>1.02)zoom(1,innerWidth/2,innerHeight/2);go1(g)}})}$('t-mac').classList.add('sel');
 /* the first time only: what for? */
 const hello=()=>{try{localStorage.setItem('fm1-accueil','1')}catch(e){}if(page!=='acc')show('acc')};for(const b of document.querySelectorAll('.hello button'))b.onclick=()=>{show('acc');const g=b.dataset.g;go1(g)};
 {let old='1';try{old=localStorage.getItem('fm1-accueil')||localStorage.getItem('fm1-build')||localStorage.getItem('fm1-vue')||localStorage.getItem('fm1-studio')}catch(e){}if(!old)setTimeout(()=>{if(!page)hello()},900)}

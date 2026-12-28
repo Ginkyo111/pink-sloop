@@ -10,10 +10,11 @@ const cmdErr=e=>say("Ça n'a pas marché : "+(e.message||e)+'.');
 /* a note heard now, on the track selected */
 function ping(n){const m=(a,b,c)=>{if(!toFm([a,b,c])&&x&&!live&&!grey){sound();voiced=performance.now();x.sim_midi(a,b,c)}};m(0x9F,n,96);setTimeout(()=>m(0x8F,n,0),260)}
 async function studio(tab){if(helping)help(false);endLesson();if(page)show(page);if(!x)return;if(!real()&&grey)return say(solo?'':'La FM-1 ne répond pas encore');
-  if(!real()){past();sound()}st.hidden=false;document.documentElement.classList.add('stu');S={lvn:0,tab:tab||mem('fm1-studio')||'motif',tr:0,pg:0,top:[30,30,30,0],put:[0,0,0,1],lvl:0,rat:0,len:[16,16,16,16],div:[2,2,2,2],steps:[[],[],[],[]],back:[],dirty:new Set(),L:null,real:real(),names:['','','',''],eng:[0,0,0,0],pre:[0,0,0,0]};
+  if(!real()){past();sound()}st.hidden=false;document.documentElement.classList.add('stu');barAt('stu');S={lvn:0,tab:tab||mem('fm1-studio')||'motif',tr:0,pg:0,top:[30,30,30,0],put:[0,0,0,1],lvl:0,rat:0,len:[16,16,16,16],div:[2,2,2,2],steps:[[],[],[],[]],back:[],dirty:new Set(),L:null,real:real(),names:['','','',''],eng:[0,0,0,0],pre:[0,0,0,0]};
   try{await meet();await tabTo(S.tab)}catch(e){if(S){cmdErr(e);}}
   resolo();clearInterval(pollN);pollN=setInterval(poll,90)}
-function studioOff(){if(st.hidden)return;stopMic();quiet();clearInterval(pollN);S=null;resolo();st.hidden=true;document.documentElement.classList.remove('stu');fit();norOut(true)}
+function studioOff(){if(st.hidden)return;stopMic();quiet();clearInterval(pollN);S=null;resolo();st.hidden=true;document.documentElement.classList.remove('stu');barAt(page&&OF[page]||'mac');fit();norOut(true)}
+{const f=leave;leave=async g=>{g=await f(g);if(!g||st.hidden)return g;if(g==='stu')return'';if(S&&S.busy){say('Patiente, la FM-1 travaille');return''}studioOff();return g}}
 /* who is there: its engines, its tracks */
 async function meet(){$('st-w').textContent=real()?'FM-1':'SIM';$('st-w').className=real()?'ok':'';
   const I=await talk(1);let i=I.indexOf(0)+1;const n=I[i],e0=I[i+4];i+=5;ENG=[];for(let k=0;k<n;k++){let t;[t,i]=str0(I,i);ENG.push(t)}
