@@ -65,7 +65,7 @@ class Pkv:
             if m.lastgroup: s.t.append((m.lastgroup, m[m.lastgroup], src.count('\n', 0, p) + 1))
             p = m.end()
         s.t.append(('e', '', 0)); s.p = 0
-        s.name = '?'; s.pal = [0xFFFF] * 16; s.const = {}; s.data = bytearray(); s.daddr = {'PAL': (-32, 'words')};      # PAL[i]: the module's own palette, 565
+        s.name = '?'; s.pal = [0xFFFF] * 16; s.const = {}; s.data = bytearray(); s.daddr = {'PAL': (-32, 'words'), 'MEM': (-56, 'bytes')};      # PAL[i]: the module's own palette, 565; MEM[i]: a byte of it, and of the flash after it
         s.strs = {}
         s.arr = {}; s.glob = {}; s.vars = []; s.fn = {}; s.use = {}
         while s.t[s.p][0] != 'e': s.top()

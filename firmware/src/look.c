@@ -110,7 +110,7 @@ UI_SMALL static uint16_t cv_ground(uint16_t c)          /* (its colour alone ris
 }
 UI_SMALL static void cv_panel(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c, int32_t t)
 {
-    cv_card(x, y, w, h, h < 12 ? 2 : 4, cv_ground(jg_mix(RGB(20,16,20), c, c == C_HI ? t / 4 : t * 3 / 4)));
+    cv_card(x, y, w, h, h < 12 ? 2 : 4, cv_ground(jg_mix(pal_bg ? TE_G1 : RGB(20,16,20), c, c == C_HI ? t / 4 : t * 3 / 4)));
 }
 /* the knob a card belongs to: 1..4 on a small key at its top left */
 UI_SMALL static void cv_knob(int32_t x, int32_t y, uint32_t k, uint16_t c)

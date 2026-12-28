@@ -269,8 +269,8 @@ UI_SMALL __attribute__((noinline)) static uint32_t vm_exec(uint32_t pc)
         case 0x89: S[sp++ & 31u] = b; break;
         case 0x8A: S[(sp - 1u) & 31u] = ((uint8_t *)vm.v)[b & 2047]; break;
         case 0x8B: S[(sp - 1u) & 31u] = vm.v[b & 511]; break;
-        case 0x8C: S[(sp - 1u) & 31u] = m[b & 4095]; break;
-        case 0x8D: S[(sp - 1u) & 31u] = (int16_t)(m[b & 4095] | m[(b + 1) & 4095] << 8); break;
+        case 0x8C: S[(sp - 1u) & 31u] = m[b & 16383]; break;           /* (.. 16 KiB from it on: a boot screen reads its picture in the sectors after its own) */
+        case 0x8D: S[(sp - 1u) & 31u] = (int16_t)(m[b & 16383] | m[(b + 1) & 16383] << 8); break;
         case 0x8E: S[(sp - 1u) & 31u] = -b; break;
         case 0x8F: S[(sp - 1u) & 31u] = !b; break;
         case 0x90: vm.v[VM_B(0)] += (int8_t)VM_B(1); pc += 2; break;

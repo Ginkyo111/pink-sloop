@@ -1,3 +1,6 @@
+- Style : la couleur du fond se choisit, avec toute palette
+- Style : 32 thèmes, dont GRIS, GRIS CLAIR, BETON, CITRON, MANDARINE, BLUEPRINT, JEAN, MENTHE et EMERAUDE
+- Style : potards et écritures nets sur les fonds clairs
 - Nouvelle page Style : 19 palettes, 14 polices, 38 logos animés et 18 visualiseurs pour le démarrage, avec aperçu en direct
 - Style : coins des boutons, un mot à toi et ta propre image au démarrage, bouton Surprise, retour à l'original
 - L'application et le studio prennent les couleurs et la police choisies, même en blanc ou en négatif

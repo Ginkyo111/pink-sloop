@@ -1,46 +1,63 @@
 /* ------ Style: the firmware's look, chosen here and seen at once on the simulator's screen, then put on the FM-1: its colours (the theme, object 11), its letters, its corners and its boot screen (the look, object 14: firmware gfx.c look_t). Whatever is chosen has the same place in the memory. The application takes the same colours and letters ------ */
 const LOOKS=@LOOKS@;
 {const cv=$('lk-c'),g2=cv.getContext('2d'),pic=g2.createImageData(240,240),none=new Uint8Array(0),hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),w565=([r,g,b])=>(r>>3)<<11|(g>>2)<<5|b>>3,neg1=c=>c.map(v=>255-v),mix=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k)),css=c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('');
-/* the colours: the four tracks, what is about all of them, the large type's top and foot, the tint of the greys; w: written dark on white; raw: the picture's negative as it is */
-const P=[['ROSE','#ff0078 #00e068 #ffaa00 #ff3800','#ff3caa #b05aff #4682ff #00cdff','#ff3caa','#00c8ff','#b2aeb8'],
-['BLACK','#ffffff #c4c4c4 #949494 #ff2a3a','#ffffff #d0d0d0 #a8a8a8 #808080','#ffffff','#8a8a8a','#b0b0b0'],
-['BLANC','#e6006c #009a4e #d97a00 #e03000','#e0208c #7a3ce0 #2060e0 #0090c0','#e0208c','#0090d0','#b0b0b8',1],
-['NEGATIF','#ff0078 #00e068 #ffaa00 #ff3800','#ff3caa #b05aff #4682ff #00cdff','#ff3caa','#00c8ff','#b2aeb8',2],
-['PAPIER','#c03a2a #4a7a4a #b8842a #3a5a8a','#a04a5a #6a5a9a #3a6a9a #3a8a8a','#c03a2a','#3a5a8a','#b8a890',1],
-['OCEAN','#0068ff #00f0d8 #a840ff #a8ff00','#286eff #00beff #00f0be #a0ff3c','#0078ff','#00ffb0','#a8b2bc'],
-['LAVE','#ff3000 #ff9400 #ffec00 #e00096','#ff4000 #ff7c00 #ffb400 #ffec50','#ff3800','#ffd000','#bcb0a6'],
-['NEON','#ff00d4 #00ffe0 #f4ff00 #7a00ff','#ff00d4 #b400ff #3c50ff #00ffe0','#ff00d4','#00ffe0','#a8a8c8'],
-['VAPEUR','#ff71ce #01cdfe #b967ff #05ffa1','#ff71ce #b967ff #7a8cff #01cdfe','#ff71ce','#01cdfe','#b8a8d0'],
-['AMBRE','#ffb000 #ff8a00 #ffd060 #ff5a00','#ffb000 #ff9a20 #ffc840 #e08000','#ffd060','#ff7a00','#c09a60'],
-['TERMINAL','#20ff60 #90ff40 #20d0a0 #d0ff80','#20ff60 #60e080 #20c0a0 #a0ff60','#a0ffb0','#00a840','#70b080'],
-['POCHE','#9bbc0f #8bac0f #c8d848 #5a8c30','#9bbc0f #a8c030 #7a9c20 #5a8c30','#d0e060','#4a7a30','#90a060'],
-['GLACE','#80e0ff #b0c8ff #e0f8ff #60a0ff','#80e0ff #a0c0ff #c0b0ff #a0fff0','#e0f8ff','#50a0ff','#a8b8c8'],
-['PASTEL','#ff9ab8 #9ae8b8 #ffd89a #a8b8ff','#ff9ab8 #d0a8ff #a8c8ff #9ae8e0','#ffb0c8','#a8c8ff','#c0b8c4'],
-['FORET','#6ad04a #d8a038 #3aa880 #e06030','#6ad04a #3aa880 #88b838 #d8a038','#b8e060','#2a8a60','#a8b098'],
-['OR','#ffd24a #f0a020 #fff0b0 #c87820','#ffd24a #f0b840 #e09030 #fff0b0','#fff0b0','#d08a18','#c0b090'],
-['SANG','#ff1830 #c81040 #ff6070 #ffffff','#ff1830 #d01848 #a01850 #ff8090','#ff6070','#a00020','#b0a0a4'],
-['BONBON','#ff5ad8 #5affd0 #ffe45a #ff7a5a','#ff5ad8 #a87aff #5ab4ff #5affd0','#ff5ad8','#ffe45a','#c4b0c8'],
-['CREPUSCULE','#ff6a4a #c850a0 #ffb45a #6a58d8','#ff6a4a #e05080 #a050c0 #6a58d8','#ffb45a','#8a48d0','#b8a8b8']]
- .map(([n,t,m,a,b,g,w=0])=>({n,t:t.split(' ').map(hx),m:m.split(' ').map(hx),a:hx(a),b:hx(b),g:hx(g),w}));
-const palOf=n=>P.find(p=>p.n===n)||P[0],fontOf=n=>LOOKS.fonts.find(f=>f.n===n)||LOOKS.fonts[0],bootOf=n=>LOOKS.boots.find(b=>b.id===n);
-const DEF={pal:'ROSE',font:'PINK',boot:'',r:0,txt:'',img:'',ic:0};let K={...DEF};try{K={...DEF,...JSON.parse(mem2('fm1-look')||'{}')}}catch(e){}
-const own=()=>K.pal!=='ROSE'||K.font!=='PINK'||K.boot||K.r;
+/* the colours: the four tracks, what is about all of them, the large type's top and foot, the ground (a light one: the panel in negative, dark writing) */
+const lum=c=>{const l=c.map(v=>(v/=255)<=.04?v/12.9:((v+.055)/1.055)**2.4);return .2126*l[0]+.7152*l[1]+.0722*l[2]},con=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)},K0=[0,0,0],W0=[255,255,255];
+const BASE=[['ROSE','#ff0078 #00e068 #ffaa00 #ff3800','#ff3caa #b05aff #4682ff #00cdff','#ff3caa','#00c8ff','#000000'],
+['BLACK','#ffffff #c4c4c4 #949494 #ff2a3a','#ffffff #d0d0d0 #a8a8a8 #808080','#ffffff','#8a8a8a','#000000'],
+['BLANC','#e6006c #009a4e #d97a00 #e03000','#e0208c #7a3ce0 #2060e0 #0090c0','#e0208c','#0090d0','#ffffff'],
+['GRIS','#ff4a9a #3ae08a #ffc040 #ff7a50','#ff6ab8 #b88aff #6aa8ff #4ad8f0','#ffffff','#a8d8ff','#3a3c42'],
+['GRIS CLAIR','#d00060 #007a48 #a85c00 #c42c00','#c01878 #6030c8 #1c50c8 #00789c','#c01878','#1c50c8','#c6c7cc'],
+['BETON','#b8004e #00583a #6e3a00 #a01c00','#a00c60 #4a1ca8 #0c3aa0 #00566e','#a00c60','#0c3aa0','#93959b'],
+['NEGATIF','#00a45c #e0187f #0050ff #0090c8','#00c355 #4fa500 #b97d00 #ff3200','#00c355','#ff3700','#f4f4f6'],
+['PAPIER','#c03a2a #4a7a4a #a8701a #3a5a8a','#a04a5a #6a5a9a #3a6a9a #3a8a8a','#c03a2a','#3a5a8a','#f3e8d4'],
+['SABLE','#b03060 #2a7a5a #b05a10 #5a4ab0','#b04a30 #8a4a90 #3a6a9a #2a8080','#b04a30','#2a6a80','#d9c29c'],
+['POCHE','#1f4a1c #3a6a20 #4a5a10 #7a3a18','#1f4a1c #2f6a3a #4a6a18 #5a5a10','#1f4a1c','#3a6a20','#bccb8c'],
+['MENTHE','#d02070 #007a60 #b06000 #5040c0','#c02880 #6a40c0 #1a60b0 #00807a','#00705a','#d02070','#bdf0de'],
+['GLACE','#e0206a #007890 #a06000 #5a40d0','#c03090 #6a4ad0 #1a60d0 #0080a0','#1a60d0','#0080a0','#d8eefa'],
+['PASTEL','#e0407a #2a9a6a #c07a20 #6a5ad8','#e0509a #9a60d8 #4a80e0 #20a0a8','#e0407a','#6a5ad8','#ffe6ee'],
+['BONBON','#d8007a #008a7a #c05000 #7020d0','#d8007a #9020d0 #3050e0 #0088a8','#d8007a','#7020d0','#ffc4e6'],
+['CITRON','#d8004a #006a48 #a03a00 #3a28c8','#c8005a #7018b0 #1c40c0 #00668a','#d8004a','#3a28c8','#ffe440'],
+['MANDARINE','#8a0040 #004a3a #5a1c00 #2a1888','#8a0048 #4a1090 #10308a #004a5a','#5a0028','#2a1888','#ff8a26'],
+['CERISE','#ffffff #ffd04a #ff9ab0 #7ae8ff','#ffb0c8 #ffd04a #ffffff #7ae8ff','#ffffff','#ffb0c0','#8c1030'],
+['BLUEPRINT','#ffffff #7ae8ff #ffe060 #ff9ad0','#a8d0ff #7ae8ff #ffffff #ffe060','#ffffff','#7ac8ff','#123f8c'],
+['JEAN','#ffb84a #ff8a6a #9ae0ff #f4f0e0','#ffb84a #ff9a7a #a8c8ff #9ae0ff','#ffe0a8','#ffb84a','#22385e'],
+['VIOLET','#ffd84a #5affc8 #ff8ad8 #ff9a4a','#ff8ad8 #ffd84a #8ad0ff #5affc8','#ffd84a','#ff8ad8','#4a2394'],
+['EMERAUDE','#ffd060 #a8ff8a #ff9a8a #8ae8ff','#ffd060 #a8ff8a #8ae8ff #ffb0e0','#ffe8a0','#8affb8','#0a5a46'],
+['CHOCOLAT','#ffb86a #ff8a7a #ffe0a8 #c8e07a','#ffb86a #ff9a8a #ffd89a #c8e07a','#ffe0b8','#e08a4a','#3c241a'],
+['OCEAN','#2a86ff #00f0d8 #b45aff #a8ff00','#3a80ff #00beff #00f0be #a0ff3c','#4aa0ff','#00ffb0','#04182e'],
+['LAVE','#ff4a18 #ff9400 #ffec00 #ff2aa8','#ff5a1a #ff7c00 #ffb400 #ffec50','#ff5a20','#ffd000','#200702'],
+['NEON','#ff00d4 #00ffe0 #f4ff00 #a04aff','#ff00d4 #c04aff #6a78ff #00ffe0','#ff00d4','#00ffe0','#100226'],
+['VAPEUR','#ff71ce #01cdfe #c88aff #05ffa1','#ff71ce #c88aff #8a9aff #01cdfe','#ff71ce','#01cdfe','#2c1452'],
+['AMBRE','#ffb000 #ff8a00 #ffd060 #ff6a10','#ffb000 #ff9a20 #ffc840 #e08000','#ffd060','#ff7a00','#150b00'],
+['TERMINAL','#20ff60 #90ff40 #20d0a0 #d0ff80','#20ff60 #60e080 #20c0a0 #a0ff60','#a0ffb0','#00c850','#001607'],
+['FORET','#6ad04a #d8a038 #3ac090 #f07a40','#6ad04a #3ac090 #88b838 #d8a038','#b8e060','#3aa870','#0e2116'],
+['OR','#ffd24a #f0a020 #fff0b0 #d88830','#ffd24a #f0b840 #e09030 #fff0b0','#fff0b0','#d08a18','#1c1306'],
+['SANG','#ff3048 #ff7a5a #ff8a98 #ffffff','#ff3048 #f0406a #d0407a #ff8090','#ff7080','#d01838','#1e0208'],
+['CREPUSCULE','#ff7a5a #e868b8 #ffb45a #8a78ff','#ff7a5a #f0609a #b868d8 #8a78ff','#ffb45a','#c060ff','#2b1038']];
+const GROUND='#000000 #26262b #4a4c54 #8f9198 #c6c7cc #ffffff #f3e8d4 #ffd9e6 #ffe440 #ff8a26 #c01c34 #6a1030 #4a2394 #123f8c #0a6a8a #0a5a46 #2f6a28 #3c241a'.split(' ');
+/* a colour that is read on the ground: darker, or lighter, until it is */
+const read1=(c,g,k)=>{const to=lum(g)>.2?K0:W0;for(let i=0;i<12&&con(c,g)<k;i++)c=mix(c,to,.12);return c};
+const made9=new Map,P=BASE.map(q=>q[0]),palOf=(n,bg=K.bg)=>{const q=BASE.find(q=>q[0]===n)||BASE[0],key=q[0]+bg;if(made9.has(key))return made9.get(key);const g=hx(bg||q[5]),w=lum(g)>.2?1:0,ink=w?mix(g,K0,.9):W0,f=c=>read1(hx(c),g,w?2.6:2.9),o={n:q[0],bg:g,w,ink,t:q[1].split(' ').map(f),m:q[2].split(' ').map(f),a:w?ink:read1(hx(q[3]),g,3),b:w?ink:read1(hx(q[4]),g,3),A:read1(hx(q[3]),g,w?3:2.5),own:!!bg&&hx(bg).join()!==hx(q[5]).join()};made9.set(key,o);return o};
+const fontOf=n=>LOOKS.fonts.find(f=>f.n===n)||LOOKS.fonts[0],bootOf=n=>LOOKS.boots.find(b=>b.id===n);
+const DEF={pal:'ROSE',bg:'',font:'PINK',boot:'',r:0,txt:'',img:'',ic:0};let K={...DEF};try{K={...DEF,...JSON.parse(mem2('fm1-look')||'{}')}}catch(e){}
+const own=()=>K.pal!=='ROSE'||palOf(K.pal).own||K.font!=='PINK'||K.boot||K.r;
 /* letters drawn here from the FM-1's own points */
-const bits=f=>f.d||(f.d=unb64(f.b)),pix=(c,f,x,y,s,z,col)=>{const d=bits(f);for(const ch of s.toUpperCase()){let k=ch.charCodeAt(0)-32;if(k<0||k>63)k=31;for(let j=0;j<13;j++){c.fillStyle=typeof col==='function'?col(j):col;for(let i=0;i<8;i++)if(d[k*13+j]>>7-i&1)c.fillRect(x+i*z,y+j*z,z,z)}x+=8*z}},grad1=p=>j=>css(mix([255,255,255],j<5?p.a:p.b,Math.min(1,Math.abs(j-5)*.24)));
+const bits=f=>f.d||(f.d=unb64(f.b)),pix=(c,f,x,y,s,z,col)=>{const d=bits(f);for(const ch of s.toUpperCase()){let k=ch.charCodeAt(0)-32;if(k<0||k>63)k=31;for(let j=0;j<13;j++){c.fillStyle=typeof col==='function'?col(j):col;for(let i=0;i<8;i++)if(d[k*13+j]>>7-i&1)c.fillRect(x+i*z,y+j*z,z,z)}x+=8*z}},grad1=p=>j=>css(p.w?p.ink:mix(W0,j<5?p.a:p.b,Math.min(1,Math.abs(j-5)*.24)));
 /* what goes on the FM-1 */
-const shades=p=>[.18,.5,.8,.92].map(k=>mix([0,0,0],p.g,Math.min(1,k*1.05))).concat([[255,255,255]]);
-const theme1=()=>{const p=palOf(K.pal);if(p.n==='ROSE')return none;const f=p.w===1?neg1:c=>c,d=new Uint8Array(40),v=new DataView(d.buffer);d.set([72,77],2);v.setUint32(0,0x324D4854,true);[...p.n].slice(0,8).forEach((c,i)=>d[4+i]=c.charCodeAt(0));
-  [...shades(p),...p.t.map(f)].forEach((c,i)=>v.setUint16(12+2*i,w565(c),true));v.setUint16(30,0,true);v.setUint16(32,0xFFFF,true);v.setUint32(36,sum32(d.subarray(0,36)),true);return d};
+const shades=p=>[.2,.5,.78,.9,1].map(k=>mix(p.bg,p.ink,k));
+const theme1=()=>{const p=palOf(K.pal);if(p.n==='ROSE'&&!p.own)return none;const f=p.w?neg1:c=>c,d=new Uint8Array(40),v=new DataView(d.buffer);v.setUint32(0,0x324D4854,true);[...p.n].slice(0,8).forEach((c,i)=>d[4+i]=c.charCodeAt(0));
+  [...shades(p),...p.t,p.bg,p.ink].forEach((c,i)=>v.setUint16(12+2*i,w565(f(c)),true));v.setUint32(36,sum32(d.subarray(0,36)),true);return d};
 /* a boot screen with the chosen colours, the owner's words, his picture */
 const program=()=>{const b=bootOf(K.boot);if(!b)return new Uint8Array(4);const d=unb64(b.b).slice(),v=new DataView(d.buffer),p=palOf(K.pal);
-  if(b.v!==1){[p.a,[255,255,255],p.b,...p.t,...p.m].forEach((c,i)=>v.setUint16(26+2*i,w565(c),true));v.setUint16(52,w565(K.ic===1?p.a:K.ic===2?p.b:K.ic===3?p.t[1]:[255,255,255]),true)}
+  if(b.v!==1){const raw=BASE.find(q=>q[0]===p.n);[hx(raw[3]),W0,hx(raw[4]),...raw[1].split(' ').map(hx),...raw[2].split(' ').map(hx)].map(c=>read1(c,K0,3)).forEach((c,i)=>v.setUint16(26+2*i,w565(c),true));v.setUint16(52,w565(K.ic===1?read1(p.A,K0,3):K.ic===2?read1(p.m[3],K0,3):K.ic===3?read1(p.t[1],K0,3):W0),true)}
   const at=q=>{for(let i=56;i<d.length-q.length;i++)if(q.every((c,k)=>d[i+k]===c))return i;return-1};let i=at(Array(20).fill(32));if(i>0)[...K.txt.padEnd(20)].slice(0,20).forEach((c,k)=>d[i+k]=c.charCodeAt(0)>31&&c.charCodeAt(0)<127?c.charCodeAt(0):32);if(i>0){let n=K.txt.trim().length;d[i+n]=0}
   if(b.v===2&&K.img){i=at([72,56,0,0,0,0,0,0]);if(i>0)d.set(unb64(K.img).subarray(0,1008),i+2)}return d};
-const look1=()=>{if(!own())return none;const p=palOf(K.pal),f=p.w===1?neg1:c=>c,q=program(),d=new Uint8Array(964+q.length),v=new DataView(d.buffer),dim=(c,k)=>c.map(x=>Math.round(x*k));d.set([80,75,86,49]);
-  [...shades(p),...p.t.map(f),dim(p.a,.11),[255,255,255],...p.m.map(f),f(p.a),f(p.b),dim(p.m[1],.16),p.a,p.b,p.t[2],p.m[1]].forEach((c,i)=>v.setUint16(4+2*i,w565(c),true));d[4]=1;d[48]=p.w?1:0;d[49]=K.r;d.set(bits(fontOf(K.font)),64);d.set(q,964);return d};
+const look1=()=>{if(!own())return none;const p=palOf(K.pal),f=p.w?neg1:c=>c,q=program(),d=new Uint8Array(964+q.length),v=new DataView(d.buffer),lit=c=>read1(c,K0,4);d.set([80,75,86,49]);
+  [...shades(p).map(f),...p.t.map(f),p.w?mix(K0,p.A,.1):mix(K0,p.bg,.5),f(p.ink),...p.m.map(f),f(p.a),f(p.b),mix(K0,p.m[1],.16),lit(p.A),lit(p.m[3]),lit(p.t[2]),lit(p.m[1])].forEach((c,i)=>v.setUint16(4+2*i,w565(c),true));d[4]=1;d[48]=p.w;d[49]=K.r;d.set(bits(fontOf(K.font)),64);d.set(q,964);return d};
 /* the application, in the same colours and letters */
-let fam=null;const dress=()=>{const p=palOf(K.pal),r=document.documentElement;p.t.forEach((c,i)=>{TC[i]=css(c);DK[i]=css(mix([0,0,0],c,.17));DM[i]=css(mix([0,0,0],c,.11))});p.m.forEach((c,i)=>MC[i]=css(c));
-  r.style.setProperty('--g1',css(p.a));r.style.setProperty('--g2',css(p.b));r.style.setProperty('--pink',css(mix(p.a,[255,255,255],p.n==='ROSE'?.42:.2)));r.classList.toggle('neg',!!p.w);r.style.setProperty('--cr',['4px','0px','10px'][K.r]);
+let fam=null;const dress=()=>{const p=palOf(K.pal),r=document.documentElement,f=p.w?neg1:c=>c,set=(k,c)=>r.style.setProperty(k,css(f(c))),plain=p.n==='ROSE'&&!p.own;p.t.forEach((c,i)=>{TC[i]=css(f(c));DK[i]=css(mix(f(p.bg),f(c),.17));DM[i]=css(mix(f(p.bg),f(c),.11))});p.m.forEach((c,i)=>MC[i]=css(f(c)));
+  set('--g1',p.a);set('--g2',p.b);set('--gm',p.ink);r.style.setProperty('--pink',css(f(plain?hx('#ff86bd'):p.w?p.A:mix(p.A,W0,.2))));r.style.setProperty('--page',css(p.bg));set('--bg',p.bg);set('--sheet',plain?hx('#131214'):mix(p.bg,p.ink,.06));set('--card',plain?hx('#1f1d20'):mix(p.bg,p.ink,.13));set('--line',plain?hx('#343136'):mix(p.bg,p.ink,.24));r.classList.toggle('neg',!!p.w);if(plain)r.style.removeProperty('--bk');else set('--bk',p.bg);$('studio').style.setProperty('--tc',TC[S?S.tr:0]);r.classList.toggle('tint',!plain);r.style.setProperty('--cr',['4px','0px','10px'][K.r]);
   if(!fam){fam=el('style');document.head.append(fam)}fam.textContent=K.font==='PINK'?'':"@font-face{font-family:'Pink Sloop';src:url(data:font/woff;base64,"+fontOf(K.font).w+") format('woff')}"};
 /* on the simulator, at once */
 let busy9=false,again9=0;const put9=async boot=>{if(!x)return;if(busy9){again9=boot?2:Math.max(again9,1);return}busy9=true;try{if(x.sim_playing())await transport(false);for(let i=0;i<4;i++)x.sim_audio();
@@ -52,11 +69,10 @@ const run=t=>{if(page!=='look')return;requestAnimationFrame(run);if(t-seen9<33||
 const press=async L=>{for(const b of L){x.sim_button(b,1);for(let i=0;i<3;i++){if(!ticking())step9();await nap(34)}x.sim_button(b,0);for(let i=0;i<3;i++){if(!ticking())step9();await nap(34)}}};
 /* the page */
 let tab9='col';const box=$('lk-b');
-const ground=c=>palOf(K.pal).w?'#fff':'#000';
 const cards={
- col:()=>P.map(p=>{const b=el('button','lk'+(K.pal===p.n?' on':'')),c=el('canvas');c.width=132;c.height=84;const g=c.getContext('2d'),W=p.w;g.fillStyle=W?'#fff':'#000';g.fillRect(0,0,132,84);pix(g,fontOf(K.font),6,2,p.n.slice(0,7),2,W===2?j=>css(neg1(mix([255,255,255],j<5?p.a:p.b,Math.min(1,Math.abs(j-5)*.24)))):W?j=>css(mix([0,0,0],j<5?p.a:p.b,Math.min(1,Math.abs(j-5)*.24))):grad1(p));
-   p.t.forEach((q,i)=>{const k=W===2?neg1(q):q;g.fillStyle=css(mix(W?[255,255,255]:[0,0,0],k,.3));g.fillRect(6,32+i*9,86,7);g.fillStyle=css(k);g.fillRect(6,32+i*9,[70,48,60,34][i],7)});p.m.forEach((q,i)=>{g.fillStyle=css(W===2?neg1(q):q);g.fillRect(100+(i&1)*14,32+(i>>1)*18,12,16)});b.append(c,el('small','',p.n));b.lastChild.translate=false;b.onclick=()=>set({pal:p.n});b.setAttribute('aria-pressed',K.pal===p.n);return b}),
- fnt:()=>LOOKS.fonts.map(f=>{const b=el('button','lk wd'+(K.font===f.n?' on':'')),c=el('canvas'),p=palOf(K.pal);c.width=208;c.height=66;const g=c.getContext('2d');g.fillStyle=p.w?'#fff':'#000';g.fillRect(0,0,208,66);const ink=p.w?j=>css(mix([0,0,0],p.w===2?neg1(j<5?p.a:p.b):j<5?p.a:p.b,Math.min(1,Math.abs(j-5)*.24))):grad1(p);pix(g,f,6,0,f.n,3,ink);pix(g,f,8,42,'ABC DEF 0123 124 BPM',1,p.w?'#444':'#cfccd4');b.append(c);b.onclick=()=>set({font:f.n});b.setAttribute('aria-label',f.n);b.setAttribute('aria-pressed',K.font===f.n);return b}),
+ col:()=>[H1('Fond'),(()=>{const z=el('div','lk-g'),one=(c,n)=>{const b=el('button',(K.bg===c?'on':'')+(c?'':' auto'),n||'');if(c)b.style.background=c;b.setAttribute('aria-label',c||'Auto');b.onclick=()=>set({bg:c});return b};z.append(one('','Auto'),...GROUND.map(c=>one(c)));const i=el('input');i.type='color';i.value=css(palOf(K.pal).bg);i.setAttribute('aria-label','Autre couleur');i.onchange=()=>set({bg:i.value});z.append(i);return z})(),H1('Thèmes'),...P.map(n=>{const p=palOf(n,''),b=el('button','lk'+(K.pal===n?' on':'')),c=el('canvas');c.width=132;c.height=84;const g=c.getContext('2d');g.fillStyle=css(p.bg);g.fillRect(0,0,132,84);pix(g,fontOf(K.font),6,2,n.slice(0,7),2,grad1(p));
+   p.t.forEach((q,i)=>{g.fillStyle=css(mix(p.bg,q,.3));g.fillRect(6,32+i*9,86,7);g.fillStyle=css(q);g.fillRect(6,32+i*9,[70,48,60,34][i],7)});p.m.forEach((q,i)=>{g.fillStyle=css(q);g.fillRect(100+(i&1)*14,32+(i>>1)*18,12,16)});b.append(c,el('small','',n));b.lastChild.translate=false;b.onclick=()=>set({pal:n,bg:''});b.setAttribute('aria-pressed',K.pal===n);return b})],
+ fnt:()=>LOOKS.fonts.map(f=>{const b=el('button','lk wd'+(K.font===f.n?' on':'')),c=el('canvas'),p=palOf(K.pal);c.width=208;c.height=66;const g=c.getContext('2d');g.fillStyle=css(p.bg);g.fillRect(0,0,208,66);pix(g,f,6,0,f.n,3,grad1(p));pix(g,f,8,42,'ABC DEF 0123 124 BPM',1,css(mix(p.bg,p.ink,.8)));b.append(c);b.onclick=()=>set({font:f.n});b.setAttribute('aria-label',f.n);b.setAttribute('aria-pressed',K.font===f.n);return b}),
  bot:()=>{const one=(id,src,name)=>{const b=el('button','lk bt'+(K.boot===id?' on':'')),i=el('img');i.src=src;i.alt='';i.loading='lazy';b.append(i);if(name){b.append(el('small','',name));b.lastChild.translate=false}else b.setAttribute('aria-label',id);b.onclick=()=>id==='image'&&!K.img?$('lk-f').click():set({boot:id},true);return b},im=b=>'data:image/webp;base64,'+b.p;
    return[H1('Logos'),one('',PAN9,'PANTHERE'),...LOOKS.boots.filter(b=>!b.v).map(b=>one(b.id,im(b))),H1('Visualiseurs'),...LOOKS.boots.filter(b=>b.v===1).map(b=>one(b.id,im(b),b.n))]},
  det:()=>{const w=el('div','lk-d'),t=el('input');t.type='text';t.maxLength=20;t.value=K.txt;t.placeholder=tr('Ton nom, une phrase');t.oninput=()=>{K.txt=t.value.normalize('NFD').replace(/[^\x20-\x7E]/g,'');clearTimeout(t.w);t.w=setTimeout(()=>{if(!K.boot&&K.txt){K.boot='star';say('Il s\'affiche avec un logo : choisis-le dans Démarrage')}set0({txt:K.txt},true)},700)};
@@ -67,7 +83,7 @@ const gauge=()=>{const n=own()?look1().length:0;$('lk-m').textContent=tr('Mémoi
 const rows=()=>{const s=$('s-look').scrollTop;if(tab9!=='det'&&box.contains($('cols')))$('lk-k').append($('cols'));box.className='lk-'+tab9;box.replaceChildren(...cards[tab9]());for(const b of $('lk-t').children)b.classList.toggle('on',b.dataset.k===tab9);$('s-look').scrollTop=s;gauge()};
 for(const b of $('lk-t').children)b.onclick=()=>{tab9=b.dataset.k;rows();$('s-look').scrollTop=0;if(tab9==='bot')put9(true)};
 $('lk-v').replaceChildren(...[['HOME',[9,6]],['SEQ',[6,9]],['FX',[6,0]],['START',null]].map(([n,L])=>{const b=el('button','alt',n);b.translate=false;b.onclick=()=>L?press(L):put9(true);return b}));
-$('lk-r').onclick=()=>{const R=L=>L[Math.floor(Math.random()*L.length)],b=R(LOOKS.boots.filter(q=>q.v<2));set({pal:R(P).n,font:R(LOOKS.fonts).n,boot:b.id,r:R([0,1,2])},true)};
+$('lk-r').onclick=()=>{const R=L=>L[Math.floor(Math.random()*L.length)],b=R(LOOKS.boots.filter(q=>q.v<2));set({pal:R(P),bg:'',font:R(LOOKS.fonts).n,boot:b.id,r:R([0,1,2])},true)};
 twice2($('lk-o'),'Sûr ?',()=>set({...DEF,img:K.img}));
 /* the owner's picture: 72 x 56 points of three lights */
 $('lk-f').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const u=URL.createObjectURL(f),i=new Image;i.src=u;await i.decode();const c=el('canvas');c.width=72;c.height=56;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';const k=Math.min(72/i.width,56/i.height),w=i.width*k,h=i.height*k;g.drawImage(i,(72-w)/2,(56-h)/2,w,h);URL.revokeObjectURL(u);
@@ -82,4 +98,4 @@ let back9=0;setInterval(async()=>{const q=mem2('fm1-look-fm');if(!q||back9||!rea
 seen.look=()=>{rows();requestAnimationFrame(run);if(own())put9()};{const h=show;show=id=>{const was=page;h(id);if(was==='look'&&page!=='look'&&x&&!live)press([9,6]).catch(()=>{})}}
 dress();
 /* the live picture of an FM-1 in negative: its panel turns the colours after the picture is sent */
-setInterval(()=>{let q=null;try{q=JSON.parse(mem2('fm1-look-fm')||'null')}catch(e){}document.documentElement.classList.toggle('lneg',!!(live&&q&&palOf(q.pal).w))},900)}
+setInterval(()=>{let q=null;try{q=JSON.parse(mem2('fm1-look-fm')||'null')}catch(e){}document.documentElement.classList.toggle('lneg',!!(live&&q&&palOf(q.pal,q.bg||'').w))},900)}
