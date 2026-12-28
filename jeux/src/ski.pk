@@ -1,11 +1,11 @@
 name "SLALOM";
-palette #000000 #e8f4ff #a8c8f0 #ff4a5a #3a8aff #1a6a4a #2a9a5a #6a4a30 #ffc84a #ff5ab0 #283a6a #ffffff #7ad0ff #ff8a3a #ffffff #ffffff;
+palette #000000 #e8f4ff #a8c8f0 #ff4a5a #3a8aff #1a6a4a #2a9a5a #6a4a30 #ffc84a #ff5ab0 #283a6a #ffffff #7ad0ff #ff8a3a #ff4a6a #ffffff;
 use "game";
 int ox[26], oy[26], ot[26];
 byte tr[52], tk[52];
 int fx[26], fy[26];
-var x, hd, tgt, sp, off, next_, gx, t, th, com, fall, bnk, shk, msg, gn;
-fn fresh() { var i; for (i = 0; i < 26; i++) ot[i] = 0; for (i = 0; i < 52; i++) tr[i] = 0; x = 120 * 16; tgt = 0; hd = 0; sp = 20; next_ = 0; gx = 120; com = 0; fall = 0; gn = 0; }
+var x, hd, tgt, sp, off, next_, gx, t, th, com, fall, lvs, shk, msg, gn;
+fn fresh() { var i; for (i = 0; i < 26; i++) ot[i] = 0; for (i = 0; i < 52; i++) tr[i] = 0; x = 120 * 16; tgt = 0; hd = 0; sp = 20; next_ = 0; gx = 120; com = 0; fall = 0; gn = 0; lvs = 3; }
 fn start() { var i; shade = 0x1f; for (i = 0; i < 26; i++) fx[i] = rnd(240), fy[i] = rnd(240); fresh(); }
 fn put(X, k) { var i; for (i = 0; i < 26; i++) if (!ot[i]) { ot[i] = k; ox[i] = X; oy[i] = 262 * 16; return; } }
 fn tree(X, Y, z) {
@@ -40,7 +40,7 @@ fn draw() {
   b = x >> 4;
   for (i = 0; i < 26; i++) if (ot[i]) {
     d = oy[i] >> 4; oy[i] -= sp; y = oy[i] >> 4; a = ox[i];
-    if (ot[i] == 1 && abs(a - b) < 9 && abs(y - 92) < 7 && !fall && on != 2) { shk = 12; fall = 30; com = 0; if (on == 1) lose(); }
+    if (ot[i] == 1 && abs(a - b) < 9 && abs(y - 92) < 7 && !fall && on != 2) { shk = 12; fall = 30; com = 0; ot[i] = 0; if (on == 1) { lvs--; if (lvs <= 0) lose(); } }
     if (ot[i] == 2 && abs(a - b) < 11 && abs(y - 92) < 6) { score += 3; ot[i] = 0; msg = 20; continue; }
     if (ot[i] > 3 && y <= 92 && d > 92) { if (b > a - 4 && b < a + 60) { com++; score += min(com, 9); msg = 24; } else com = 0, msg = -24; }
     if (y < -30) ot[i] = 0;
@@ -69,5 +69,6 @@ fn draw() {
   for (i = 0; i < 26; i++) { fy[i] -= (sp >> 4) - 2 - (i & 1); fx[i] = (fx[i] + 240 + (i & 1) - hd / 60) % 240; if (fy[i] < 0) fy[i] += 240; if (fy[i] > 239) fy[i] -= 240; rect(fx[i], fy[i], 1 + (i & 1), 1 + (i & 1), 0xbf); }
   if (msg > 0) { msg--; num(b + 14, 62 + msg / 2, min(max(com, 1), 9), 1, 0x39); text(b + 7, 62 + msg / 2, "+", 1, 0x39); }
   if (msg < 0) { msg++; text(b + 10, 62, "X", 1, 0x39); }
+  if (on == 1) hearts(lvs);
   hud(on == 2 ? 0xbf : 0xa5);
 }

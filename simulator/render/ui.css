@@ -206,7 +206,7 @@ html:not(.wide) .sheet{height:min(66%,640px)}.open:not(.wide) #stage{bottom:calc
 html:not(.wide) #st-in.son .lst{max-height:196px!important;flex:none!important}
 .eco *{animation-duration:0s!important}
 html:not(.wide) #st-in.motif{flex-wrap:wrap;overflow:visible;gap:8px 12px}html:not(.wide) #st-in.motif>.picks~.picks{order:5}html:not(.wide) #st-in.motif>.picks:first-child{flex:1 1 auto}
-html:not(.wide) #bar{gap:0}html:not(.wide) #bar button{flex:1 1 auto}html:not(.wide) #bar button::before{inset:3px 0}
+html:not(.wide) #bar{gap:0}#bar button{flex:1 1 0;min-width:0}html:not(.wide) #bar button{max-width:none}html:not(.wide) #bar button::before{inset:3px 1px}#bar button span{max-width:100%;font-size:10.500px;letter-spacing:-.01em}
 .wide #st-in.motif>.picks:first-child .cl{display:none}.wide #st-in.motif{gap:10px}.wide #studio .picks button{width:32px}
 #studio .lst .row{flex-wrap:wrap}#studio .lst .row .nm{flex:1 0 100%;min-height:26px}#studio .lst .row .alt{flex:1}
 @media(max-width:800px){.wide #st-in.motif .cl{display:none}}@media(max-height:370px){.tl1{gap:3px;padding:5px 7px 4px}.ramp{height:12px}}
@@ -250,10 +250,16 @@ html:not(.wide) .bk-f .two{flex-wrap:wrap}html:not(.wide) #studio .bk-f .two>*{f
 #jx-in .jx-v{position:relative;flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;container-type:size}#jx-c{width:min(100cqw,100cqh);height:min(100cqw,100cqh);image-rendering:pixelated}
 #jx-w{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;margin:0;color:#d6d2d5}#jx-w[hidden]{display:none}
 .jx-d{padding:10px max(16px,calc(var(--K)*.7)) max(14px,calc(var(--K)*.6));display:flex;flex-direction:column;gap:10px}.jx-d p{margin:0;text-align:center;color:var(--dim);font-size:13px}.jx-d .go{margin:0}
-#jx-k{position:relative;height:92px;border-radius:18px;overflow:hidden;background:#1d1a1e;touch-action:none;cursor:ew-resize}#jx-k i{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#4a444d 0 2px,transparent 2px 22px) var(--x,0) 0;-webkit-mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}#jx-k b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;letter-spacing:.08em;pointer-events:none}#jx-k b::before{content:'';position:absolute;width:88px;height:32px;border-radius:16px;background:#1d1a1e;z-index:-1}#jx-k b{z-index:1}#jx-k.on{background:#2a232a}#jx-k.on i{filter:brightness(1.6)}#jx-k[hidden],#jx-q[hidden]{display:none}
-@media(orientation:landscape){#jx-in{flex-direction:row;flex-wrap:nowrap}#jx-in header{position:absolute;right:var(--R);top:var(--T);width:min(36%,300px);z-index:1}#jx-in .jx-v{order:1}.jx-d{order:2;width:min(36%,300px);justify-content:flex-end}#jx-in.vz .jx-d{justify-content:flex-end}#jx-k{height:min(120px,34vh)}}
+#jx-k{display:grid;gap:8px}#jx-k.k2,#jx-k.k3,#jx-k.k4{grid-template-columns:1fr 1fr}#jx-k:empty,#jx-b:empty{display:none}
+.jk{position:relative;height:88px;border-radius:18px;overflow:hidden;background:#1d1a1e;touch-action:none;cursor:ew-resize;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;outline:none}.k3 .jk,.k4 .jk{height:62px}.jk i{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#4a444d 0 2px,transparent 2px 22px) var(--x,0) 0;-webkit-mask:linear-gradient(90deg,#000,transparent 34%,transparent 66%,#000);mask:linear-gradient(90deg,#000,transparent 34%,transparent 66%,#000)}.jk b,.jk span{position:relative;pointer-events:none;text-align:center;line-height:1.15}.jk b{font-size:11px;font-weight:600;letter-spacing:.08em;color:var(--dim)}.jk span{font-size:14px;color:var(--ink);padding:0 10px}.jk.on{background:#2a232a}.jk.on i{filter:brightness(1.7)}
+#jx-b{display:flex;gap:8px}#jx-b button{flex:1 1 0;min-width:0;height:64px;border:0;border-radius:18px;background:#312b33;color:var(--ink);font:600 15px system-ui;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}#jx-b button small{font-weight:400;font-size:11px;color:var(--dim)}#jx-b button.on{background:#ff4f9a;color:#000}#jx-b button.on small{color:#000}
+@media(orientation:landscape){#jx-in{flex-direction:row;flex-wrap:nowrap}#jx-in header{position:absolute;right:var(--R);top:var(--T);width:min(36%,300px);z-index:1}#jx-in .jx-v{order:1}.jx-d{order:2;width:min(36%,300px);justify-content:flex-end}#jx-in.vz .jx-d{justify-content:flex-end}#jx-k,#jx-k.k2,#jx-k.k3,#jx-k.k4{grid-template-columns:1fr 1fr}#jx-k.k1{grid-template-columns:1fr}.jk,.k3 .jk,.k4 .jk{height:min(72px,18vh)}#jx-b button{height:min(60px,16vh)}}
 
 /* the bar is always there: what covers the machine stops at its edge */
 .wide #studio{inset:0 0 0 calc(76px + var(--L));padding-left:8px;padding-bottom:calc(var(--B)*.6)}.wide #jx-in{inset:0 0 0 calc(76px + var(--L));padding-left:0;padding-bottom:var(--B)}
 html:not(.wide) .jx-d{padding-bottom:12px}
 .wide #bar{box-shadow:-40px 0 #000,0 -40px #000,0 40px #000}
+
+/* the start: the boot screen alone, then the machine appears around it */
+#base{transition:opacity .7s}.intro #dev{filter:none!important}.intro #dev>:not(#c):not(#blk):not(#glass){opacity:0!important}.intro #alert,.intro #msg,.intro #stat,.intro #go{visibility:hidden}
+:lang(ru) #bar button span{font-size:9.500px;letter-spacing:-.03em}

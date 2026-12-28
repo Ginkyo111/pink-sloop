@@ -13,8 +13,8 @@ static uint8_t vm_state;                            /* 0 to be started, 1 it run
 static int16_t vm_knob[4];                          /* turned since the last picture */
 static uint16_t vm_pal[16];
 static uint32_t vm_used, vm_keys, vm_new, vm_ms, vm_dt, vm_seed = 77777u;
-#define vm_lut ((uint16_t *)(void *)(main_scratch.st + sizeof main_scratch.vis))       /* (the snapshot is before it) */
-_Static_assert(sizeof main_scratch.vis + 512u <= sizeof main_scratch.st, "the colours fit in the scratch");
+#define vm_lut ((uint32_t *)(void *)(main_scratch.st + sizeof main_scratch.vis))       /* (the snapshot is before it) */
+_Static_assert(sizeof main_scratch.vis + 1024u <= sizeof main_scratch.st, "the colours fit in the scratch");
 _Static_assert(240u * 240u + 1920u <= CV_MAX * 2u, "the picture and two strips of two rows fit the canvas");
 
 UI_SMALL static int vm_ok(const uint8_t *p, uint32_t len)
@@ -38,6 +38,12 @@ UI_SMALL __attribute__((noinline)) static void vm_text(int32_t x, int32_t y, con
                 if (g[gy] << gx & 128)
                     cv_rect(x + gx * z, y + gy * z, z, z, (uint16_t)c);
     }
+}
+/* the order in which 4 x 4 points take the next light, 0..15: a gradient's grain */
+static int32_t vm_grain(uint32_t x, uint32_t y)
+{
+    x ^= y;
+    return (int32_t)((x & 1u) << 3 | (y & 1u) << 2 | (x & 2u) | (y & 2u) >> 1);
 }
 UI_SMALL static int32_t vm_in(uint32_t i)
 {
@@ -64,8 +70,8 @@ UI_SMALL static int32_t vm_in(uint32_t i)
 }
 /* what the program asks of the machine: how many numbers it gives (+ 16: one comes back) */
 enum { VS_CLS, VS_RECT, VS_LINE, VS_DISC, VS_PGET, VS_QUAD, VS_TEXT, VS_NUM, VS_SPR, VS_FADE, VS_GROW, VS_GLOW, VS_GRAD, VS_SIN,
-       VS_RND, VS_SQRT, VS_IN, VS_PAL, VS_N };
-static const uint8_t VS_ARGS[VS_N] = {1, 5, 5, 4, 18, 9, 5, 5, 5, 1, 1, 5, 7, 17, 17, 17, 17, 2};
+       VS_RND, VS_SQRT, VS_IN, VS_PAL, VS_SCR, VS_N };
+static const uint8_t VS_ARGS[VS_N] = {1, 5, 5, 4, 18, 9, 5, 5, 5, 1, 1, 5, 7, 17, 17, 17, 17, 2, 1};
 UI_SMALL __attribute__((noinline)) static uint32_t vm_sys(uint32_t k, uint32_t sp)
 {
     int32_t a[9], i, x, y, r = 0, n;
@@ -136,7 +142,7 @@ UI_SMALL __attribute__((noinline)) static uint32_t vm_sys(uint32_t k, uint32_t s
                 if (l <= 0 || X >= 240u || Y >= 240u)
                     continue;
                 l = l * (4096 / n) / n * a[4] >> 8;             /* 1/16 of a light */
-                l = (l * l / (a[4] * 16 + 1) + ((x * 3 + y * 5) & 15)) >> 4;
+                l = (l * l / (a[4] * 16 + 1) + vm_grain(X, Y)) >> 4;
                 if (l > 15)
                     l = 15;
                 if (l > (fb[Y * 240u + X] & 15))
@@ -149,7 +155,7 @@ UI_SMALL __attribute__((noinline)) static uint32_t vm_sys(uint32_t k, uint32_t s
                 uint32_t X = (uint32_t)(a[0] + x), Y = (uint32_t)(a[1] + y);
                 int32_t l = a[5] + (a[6] - a[5]) * y / a[3];
                 if (X < 240u && Y < 240u)
-                    fb[Y * 240u + X] = (uint8_t)(a[4] << 4 | clamp((l + ((X * 7u ^ Y * 5u) * 3u & 15u)) >> 4, 0, 15));
+                    fb[Y * 240u + X] = (uint8_t)(a[4] << 4 | clamp((l + (uint32_t)vm_grain(X, Y)) >> 4, 0, 15));
             }
         break;
     case VS_SIN: r = isin((uint32_t)a[0]) >> 7; break;
@@ -160,6 +166,13 @@ UI_SMALL __attribute__((noinline)) static uint32_t vm_sys(uint32_t k, uint32_t s
     case VS_SQRT: r = a[0] > 0 ? (int32_t)jg_isqrt((uint32_t)a[0]) : 0; break;
     case VS_IN: r = vm_in((uint32_t)a[0]); break;
     case VS_PAL: vm_pal[a[0] & 15] = (uint16_t)a[1]; break;
+    case VS_SCR:                                    /* the mix as a record under the hand, a[0] / 256 its speed, until not asked again */
+        if (punch.req < 0 || punch.scr) {
+            punch.sv = a[0] * 256;
+            punch.scr = 200;                        /* (146 ms) */
+            punch.req = PX_RWD;
+        }
+        break;
     }
     if (VS_ARGS[k] & 16)
         vm.s[sp++ & 31u] = r;
@@ -278,12 +291,28 @@ UI_SMALL __attribute__((noinline)) static void vm_scene(void)
     }
     cv_8 = 0;
     for (i = 0; i < 256u; i++)
-        l = i & 15u, vm_lut[i] = swap16(l < 12u ? jg_mix(0, vm_pal[i >> 4], (int32_t)(l * 256u / 11u)) : jg_mix(vm_pal[i >> 4], 0xFFFFu, (int32_t)(l - 11u) * 56));
+        l = i & 15u, y = l < 12u ? jg_mix(0, vm_pal[i >> 4], (int32_t)(l * 256u / 11u)) : jg_mix(vm_pal[i >> 4], 0xFFFFu, (int32_t)(l - 11u) * 56),
+        vm_lut[i] = (y | y << 16) & 0x07E0F81Fu;    /* (its three parts apart: four can be added) */
     cv_free = 1;
     for (y = 0; y < 240u; y += 2u) {
         uint16_t *to = cv_px + 240u * 120u + (y & 2u ? 480u : 0u);
-        for (i = 0; i < 480u; i++)                  /* (the strip before is on its way: this one is the other) */
-            to[i] = vm_lut[VM_FB[y * 240u + i]];
+        for (i = 0; i < 480u; i++) {                /* (the strip before is on its way: this one is the other) */
+            const uint8_t *p = VM_FB + y * 240u + i;
+            uint32_t c = p[0], u, d, e;
+            uint32_t v = vm_lut[c] * 4u;
+            if (y + i / 240u - 1u <= 237u) {        /* (nothing above the first row, nor under the last) */
+                u = p[-240], d = p[240];
+                /* a gradient: its grain, a light apart, makes the shades between (the mean of four points) */
+                if ((uint32_t)p[1] - c + 1u < 3u && d - c + 1u < 3u && (uint32_t)p[241] - c + 1u < 3u)
+                    v = vm_lut[c] + vm_lut[p[1]] + vm_lut[d] + vm_lut[p[241]];
+                else {                              /* the steps of a slanted edge: a corner between two points alike takes half of them */
+                    e = p[-1] == u && p[1] != d ? u : p[1] == d && p[-1] != u ? d : p[-1] == d && p[1] != u ? d : p[1] == u && p[-1] != d ? u : c;
+                    v = (vm_lut[c] + vm_lut[e]) * 2u;
+                }
+            }
+            v = v >> 2 & 0x07E0F81Fu;
+            to[i] = swap16((uint16_t)(v | v >> 16));
+        }
         lcd_sync();
         lcd_blit(0, y, 240, 2, to);
     }

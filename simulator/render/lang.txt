@@ -840,3 +840,67 @@ Suivant | Next | Siguiente | Seguinte | Weiter | Successivo | Далее | ال�
 Précédent | Previous | Anterior | Anterior | Zurück | Precedente | Назад | السابق | 上一个 | 前へ
 La FM-1 est débranchée. | The FM-1 is unplugged. | La FM-1 está desconectada. | A FM-1 está desligada do cabo. | Die FM-1 ist nicht angeschlossen. | La FM-1 è scollegata. | FM-1 отключена. | FM-1 غير موصولة. | FM-1 已断开连接。 | FM-1が接続されていません。
 mets d'abord la FM-1 à jour | update the FM-1 first | actualiza primero la FM-1 | atualiza primeiro a FM-1 | aktualisiere zuerst die FM-1 | aggiorna prima la FM-1 | сначала обнови FM-1 | حدّث FM-1 أولاً | 请先更新 FM-1 | 先にFM-1を更新してください
+Musique | Music | Música | Música | Musik | Musica | Музыка | الموسيقى | 音乐 | 音楽
+Visualiseurs à jouer | Playable visualisers | Visualizadores para tocar | Visualizadores para tocar | Spielbare Visualizer | Visualizzatori da suonare | Визуализаторы для игры | مؤثرات تتحكم بها | 可操控的可视化 | 演奏できるビジュアル
+Touches de gauche | Left keys | Teclas izquierdas | Teclas da esquerda | Linke Tasten | Tasti a sinistra | Левые клавиши | المفاتيح اليسرى | 左侧琴键 | 左側の鍵盤
+Touches de droite | Right keys | Teclas derechas | Teclas da direita | Rechte Tasten | Tasti a destra | Правые клавиши | المفاتيح اليمنى | 右侧琴键 | 右側の鍵盤
+Une touche | Any key | Cualquier tecla | Qualquer tecla | Eine Taste | Un tasto | Любая клавиша | أي مفتاح | 任意琴键 | どの鍵盤でも
+C'est prêt : à toi de jouer. Pour le retrouver : deux appuis sur HOME, puis SELECT. | Ready: your turn to play. To find it again: press HOME twice, then turn SELECT. | Listo: te toca jugar. Para volver a verlo: pulsa HOME dos veces y gira SELECT. | Pronto: é a tua vez de jogar. Para o reencontrar: carrega duas vezes em HOME e roda SELECT. | Fertig: Du bist dran. Wiederfinden: zweimal HOME drücken, dann SELECT drehen. | Pronto: tocca a te giocare. Per ritrovarlo: premi due volte HOME, poi gira SELECT. | Готово: твой ход. Чтобы найти снова: дважды нажми HOME, затем поверни SELECT. | جاهز: حان دورك للعب. للعثور عليه مجددًا: اضغط HOME مرتين ثم أدر SELECT. | 完成：开始玩吧。再次打开：按两次 HOME，再转动 SELECT。 | 完了：遊んでみましょう。もう一度開くには、HOMEを2回押してSELECTを回します。
+Volant | Steering | Volante | Volante | Lenkrad | Volante | Руль | المقود | 方向盘 | ハンドル
+Freiner | Brake | Frenar | Travar | Bremsen | Frena | Тормоз | فرملة | 刹车 | ブレーキ
+Nitro | Nitro | Nitro | Nitro | Nitro | Nitro | Нитро | نيترو | 氮气 | ニトロ
+Tourner en l'air | Spin in the air | Girar en el aire | Rodar no ar | In der Luft drehen | Ruota in aria | Вращение в воздухе | الدوران في الهواء | 空中旋转 | 空中で回転
+Sauter | Jump | Saltar | Saltar | Springen | Salta | Прыжок | اقفز | 跳跃 | ジャンプ
+Attraper la planche | Grab the board | Agarrar la tabla | Agarrar a prancha | Brett greifen | Afferra la tavola | Схватить доску | أمسك اللوح | 抓板 | ボードをつかむ
+Courir | Run | Correr | Correr | Laufen | Corri | Бег | اركض | 奔跑 | 走る
+Marcher | Walk | Caminar | Andar | Gehen | Cammina | Ходьба | امشِ | 行走 | 歩く
+Avancer, reculer | Forward, back | Adelante, atrás | Frente, trás | Vor, zurück | Avanti, indietro | Вперёд, назад | تقدّم، تراجع | 前进、后退 | 手前と奥
+Poing | Punch | Puño | Soco | Faust | Pugno | Кулак | لكمة | 出拳 | パンチ
+Pied | Kick | Patada | Pontapé | Tritt | Calcio | Нога | ركلة | 踢腿 | キック
+Lancer | Launch | Lanzar | Lançar | Start | Lancia | Запуск | أطلق | 启动 | スタート
+Mise | Bet | Apuesta | Aposta | Einsatz | Puntata | Ставка | الرهان | 下注 | ベット
+Secouer | Nudge | Empujar | Empurrar | Rütteln | Scuoti | Толчок | هز | 推台 | 揺らす
+Gauche | Left | Izquierda | Esquerda | Links | Sinistra | Влево | يسار | 左 | 左
+Droite | Right | Derecha | Direita | Rechts | Destra | Вправо | يمين | 右 | 右
+Tourner | Turn | Girar | Virar | Drehen | Gira | Поворот | أدر | 转向 | 曲がる
+Raquette | Paddle | Raqueta | Raquete | Schläger | Racchetta | Ракетка | المضرب | 挡板 | パドル
+Piloter | Fly | Pilotar | Pilotar | Steuern | Pilota | Полёт | قُد | 驾驶 | 操縦
+Tirer | Fire | Disparar | Disparar | Schießen | Spara | Огонь | أطلق النار | 射击 | 撃つ
+Changer de voie | Change lane | Cambiar de carril | Mudar de faixa | Spur wechseln | Cambia corsia | Сменить полосу | غيّر المسار | 换道 | レーン移動
+Se déplacer | Move | Moverse | Mover | Bewegen | Muoviti | Движение | تحرّك | 移动 | 移動
+Monter, descendre | Up, down | Subir, bajar | Subir, descer | Hoch, runter | Su, giù | Вверх, вниз | صعود، نزول | 上升、下降 | 上下
+Poser | Drop | Soltar | Largar | Ablegen | Posa | Поставить | ضع | 放下 | 置く
+Scratcher | Scratch | Scratch | Scratch | Scratchen | Scratch | Скрэтч | سكراتش | 搓碟 | スクラッチ
+Faisceaux | Beams | Haces | Feixes | Strahlen | Fasci | Лучи | الأشعة | 光束 | ビーム
+Ouverture | Spread | Apertura | Abertura | Öffnung | Apertura | Раскрытие | الاتساع | 张角 | 広がり
+Couleur | Colour | Color | Cor | Farbe | Colore | Цвет | اللون | 颜色 | 色
+Éclair | Flash | Destello | Flash | Blitz | Flash | Вспышка | وميض | 闪光 | フラッシュ
+Horizontal | Horizontal | Horizontal | Horizontal | Horizontal | Orizzontale | По горизонтали | أفقي | 水平 | 左右
+Vertical | Vertical | Vertical | Vertical | Vertikal | Verticale | По вертикали | عمودي | 垂直 | 上下方向
+Attraction | Pull | Atracción | Atração | Anziehung | Attrazione | Притяжение | الجذب | 引力 | 引力
+Traînée | Trail | Estela | Rasto | Spur | Scia | След | الأثر | 拖尾 | 残像
+Étincelles | Sparks | Chispas | Faíscas | Funken | Scintille | Искры | شرارات | 火花 | 火花
+Roue A | Wheel A | Rueda A | Roda A | Rad A | Ruota A | Колесо A | العجلة A | 轮 A | ホイールA
+Roue B | Wheel B | Rueda B | Roda B | Rad B | Ruota B | Колесо B | العجلة B | 轮 B | ホイールB
+Zoom | Zoom | Zoom | Zoom | Zoom | Zoom | Масштаб | التكبير | 缩放 | ズーム
+Rosace | Rosette | Rosetón | Rosácea | Rosette | Rosone | Розетка | وردة | 花饰 | ロゼット
+Axe X | X axis | Eje X | Eixo X | X-Achse | Asse X | Ось X | المحور X | X 轴 | X軸
+Axe Y | Y axis | Eje Y | Eixo Y | Y-Achse | Asse Y | Ось Y | المحور Y | Y 轴 | Y軸
+Taille | Size | Tamaño | Tamanho | Größe | Dimensione | Размер | الحجم | 大小 | 大きさ
+Impulsion | Pulse | Impulso | Impulso | Impuls | Impulso | Импульс | نبضة | 脉冲 | パルス
+Largeur | Width | Anchura | Largura | Breite | Larghezza | Ширина | العرض | 宽度 | 幅
+Échelle | Scale | Escala | Escala | Maßstab | Scala | Масштаб | المقياس | 比例 | スケール
+Déformation | Warp | Deformación | Deformação | Verzerrung | Deformazione | Искажение | التشويه | 扭曲 | ゆがみ
+Roule où tu veux en ville, livre des colis, sème la police. | Drive anywhere in town, deliver parcels, shake off the police. | Conduce por la ciudad, entrega paquetes y despista a la policía. | Conduz pela cidade, entrega encomendas e despista a polícia. | Fahre frei durch die Stadt, liefere Pakete, hänge die Polizei ab. | Guida dove vuoi in città, consegna pacchi, semina la polizia. | Катайся по городу, развози посылки, уходи от полиции. | قُد أينما شئت في المدينة، سلّم الطرود واهرب من الشرطة. | 在城里随意驾驶，送包裹，甩掉警察。 | 街を自由に走り、荷物を届け、警察をまこう。
+Rampes, rails et figures au coucher du soleil. | Ramps, rails and tricks at sunset. | Rampas, barandillas y trucos al atardecer. | Rampas, corrimãos e manobras ao pôr do sol. | Rampen, Rails und Tricks im Sonnenuntergang. | Rampe, rail e trick al tramonto. | Рампы, перила и трюки на закате. | منحدرات وقضبان وحركات عند الغروب. | 夕阳下的坡道、滑杆与花式。 | 夕日の中のランプ、レール、トリック。
+Cours, saute et ramasse les cristaux avec Kit le chat. | Run, jump and collect crystals with Kit the cat. | Corre, salta y recoge cristales con el gato Kit. | Corre, salta e apanha cristais com o gato Kit. | Laufe, springe und sammle Kristalle mit Kater Kit. | Corri, salta e raccogli cristalli con il gatto Kit. | Беги, прыгай и собирай кристаллы с котом Китом. | اركض واقفز واجمع البلورات مع القط كيت. | 和小猫 Kit 一起奔跑、跳跃、收集水晶。 | ネコのキットと走って跳んでクリスタルを集めよう。
+Beat them all : nettoie la rue, vague après vague. | Beat 'em up: clean up the street, wave after wave. | Beat 'em up: limpia la calle, oleada tras oleada. | Beat 'em up: limpa a rua, vaga após vaga. | Beat 'em up: Räume die Straße auf, Welle um Welle. | Picchiaduro: ripulisci la strada, ondata dopo ondata. | Избей всех: очисти улицу, волна за волной. | لعبة قتال: نظّف الشارع موجة بعد موجة. | 横版格斗：一波接一波，清理街头。 | ベルトスクロールアクション：次々来る敵を倒そう。
+Machine à sous, avec des crédits pour rire. | Slot machine, with play credits only. | Tragaperras, con créditos de mentira. | Slot machine, com créditos a brincar. | Spielautomat, nur mit Spielgeld. | Slot machine, con crediti per finta. | Игровой автомат, кредиты понарошку. | ماكينة حظ برصيد وهمي فقط. | 老虎机，仅用虚拟点数。 | スロット。クレジットは遊び用です。
+Garde la bille en jeu et allume les quatre lampes. | Keep the ball in play and light the four lamps. | Mantén la bola en juego y enciende las cuatro luces. | Mantém a bola em jogo e acende as quatro luzes. | Halte die Kugel im Spiel und zünde die vier Lampen an. | Tieni la pallina in gioco e accendi le quattro luci. | Держи шарик в игре и зажги четыре лампы. | أبقِ الكرة في اللعب وأشعل المصابيح الأربعة. | 别让球掉下去，点亮四盏灯。 | ボールを落とさず、4つのランプを灯そう。
+Fais tourner le disque avec le doigt : la musique scratche. | Spin the record with your finger: the music scratches. | Gira el disco con el dedo: la música hace scratch. | Roda o disco com o dedo: a música faz scratch. | Drehe die Platte mit dem Finger: Die Musik scratcht. | Gira il disco con il dito: la musica fa scratch. | Крути пластинку пальцем: музыка скрэтчит. | أدر الأسطوانة بإصبعك: الموسيقى تخدش. | 用手指转动唱片，音乐随之搓碟。 | 指でレコードを回すと、音楽がスクラッチします。
+Deux lyres laser et un éventail par touche. | Two laser heads and a fan for every key. | Dos cabezales láser y un abanico por tecla. | Duas cabeças laser e um leque por tecla. | Zwei Laserköpfe und ein Fächer pro Taste. | Due teste laser e un ventaglio per ogni tasto. | Две лазерные головы и веер на каждую клавишу. | رأسا ليزر ومروحة لكل مفتاح. | 两个激光头，每个琴键一把光扇。 | 2台のレーザーと、鍵盤ごとの光の扇。
+Un essaim d'étoiles attiré par ton astre. | A swarm of stars drawn to yours. | Un enjambre de estrellas atraído por tu astro. | Um enxame de estrelas atraído pelo teu astro. | Ein Sternenschwarm, den dein Gestirn anzieht. | Uno sciame di stelle attratto dal tuo astro. | Рой звёзд, притянутый твоим светилом. | سرب نجوم ينجذب إلى نجمك. | 被你的星体吸引的星群。 | あなたの星に引き寄せられる星の群れ。
+Des rosaces qui se dessinent à l'infini. | Rosettes that draw themselves for ever. | Rosetones que se dibujan sin fin. | Rosáceas que se desenham sem fim. | Rosetten, die sich endlos zeichnen. | Rosoni che si disegnano all'infinito. | Розетки, рисующиеся бесконечно. | ورود ترتسم بلا نهاية. | 无尽绘制的花饰。 | どこまでも描かれるロゼット。
+Un objet en 3D à tourner et à déformer. | A 3D object to turn and bend. | Un objeto 3D para girar y deformar. | Um objeto 3D para rodar e deformar. | Ein 3D-Objekt zum Drehen und Verformen. | Un oggetto 3D da girare e deformare. | 3D-объект: вращай и деформируй. | جسم ثلاثي الأبعاد تديره وتشوّهه. | 可旋转、变形的 3D 物体。 | 回して変形できる3Dオブジェクト。
+Joue : tes notes montent dans le ciel. | Play: your notes rise into the sky. | Toca: tus notas suben al cielo. | Toca: as tuas notas sobem ao céu. | Spiel: Deine Noten steigen in den Himmel. | Suona: le tue note salgono in cielo. | Играй: твои ноты поднимаются в небо. | اعزف: نغماتك تصعد إلى السماء. | 弹奏吧，音符会升上天空。 | 弾くと、音が空へ昇っていきます。
+Des couleurs liquides, une onde par touche. | Liquid colours, a wave for every key. | Colores líquidos, una onda por tecla. | Cores líquidas, uma onda por tecla. | Flüssige Farben, eine Welle pro Taste. | Colori liquidi, un'onda per ogni tasto. | Жидкие цвета, волна на каждую клавишу. | ألوان سائلة وموجة لكل مفتاح. | 流动的色彩，每个琴键一道波纹。 | 流れる色、鍵盤ごとの波紋。

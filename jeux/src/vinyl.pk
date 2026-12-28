@@ -1,12 +1,14 @@
 name "TURNTABLE";
 palette #000000 #ff4f9a #ffb03a #35e0ff #9dff6e #2a2a34 #4a4a5a #c8ccd8 #ffffff #181820 #7a3a20 #b05cff #ff2d2d #ffd45c #50281a #101016;
-var t, a, v, n;
+var t, a, v, n, hand, sp;
 fn start() { v = 0; }
 fn draw() {
   var i, j, x, y, r, s, c, k, p, q;
   t += dt; k = kick >> 6;
   v += playing ? (256 - v) / 8 : -v / 16; if (v < 8 && !playing) v = 0;
-  a += dt * v * bpm / 100;
+  // KNOB 1: the hand on the record, heard as well
+  if (knob[0]) { hand = 7; sp += (knob[0] * 640 - sp) / 2; } else sp = sp * 5 / 8;
+  if (hand) { hand--; scratch(sp); a += sp * dt * 7 / 8; } else a += dt * v * bpm / 100;
   // the wood and the deck
   for (i = 0; i < 12; i++) rect(0, i * 20, 240, 20, 0xe9 + (i * 5 & 3)), rect(0, i * 20 + 19, 240, 1, 0xe4);
   rect(10, 14, 220, 176, 0x53); rect(8, 12, 220, 176, 0x5a); rect(8, 12, 220, 2, 0x6b); rect(10, 186, 218, 2, 0x55);
@@ -18,12 +20,13 @@ fn draw() {
     c = bar[(74 - r) / 2]; 
     for (i = 0; i < 20; i++) { s = i * 51 + 8; q = abs(((i * 51) & 511) - 330); if (q < 110) { p = 11 - q / 12 + c / 20; line(99 + mul(cos(s), r), 99 + mul(sin(s), r), 99 + mul(cos(s + 50), r), 99 + mul(sin(s + 50), r), 0x60 + min(p, 13)); } else line(99 + mul(cos(s), r), 99 + mul(sin(s), r), 99 + mul(cos(s + 50), r), 99 + mul(sin(s + 50), r), 0x52 + c / 14); }
   }
+  if (hand) glow(99, 99, 90, 1, 5);
   // its label turns
   disc(99, 99, 27, 0x1b); disc(99, 99, 25 + k, 0x1c);
   for (i = 0; i < 3; i++) { s = i * 341 + (a >> 9); quad(99, 99, 99 + mul(cos(s), 25), 99 + mul(sin(s), 25), 99 + mul(cos(s + 85), 28), 99 + mul(sin(s + 85), 28), 99 + mul(cos(s + 170), 25), 99 + mul(sin(s + 170), 25), i == 0 ? 0xdc : i == 1 ? 0xbb : 0x3b); }
   disc(99, 99, 11, 0x8d); disc(99, 99, 3, 0x57); disc(98, 98, 1, 0x8f);
   // the arm rides the groove
-  s = 330 + (beat >> 7) % 60 + (rnd(3) - 1) * (lvl[3] > 60); if (!v) s = 268;
+  s = 330 + (beat >> 7) % 60 + (hand ? sp >> 7 : (rnd(3) - 1) * (lvl[3] > 60)); if (!v) s = 268;
   disc(200, 40, 17, 0x55); disc(199, 39, 15, 0x69); disc(199, 39, 10, 0x66);
   x = 199 + mul(cos(s), 118); y = 39 + mul(sin(s), 118);
   for (i = -1; i < 3; i++) line(199 + i, 39, x + i, y, i < 0 ? 0x65 : i == 2 ? 0x67 : 0x7c);

@@ -1,14 +1,15 @@
 /* what the games share: nobody plays (0), somebody does (1), it is over (2) */
-var on, score, best, over, turn, shade;
+var on, score, best, over, turn, shade, hint;
 fn game() {
   turn = knob[0];
   if (over) { over--; if (!over) { on = 0; fresh(); } }
   if (on != 1 && over < 110 && (turn || hit)) { on = 1; over = 0; score = 0; turn = 0; fresh(); }
 }
+fn hearts(n) { var i; for (i = 0; i < n; i++) { disc(12 + i * 15, 12, 3, 0xec); disc(17 + i * 15, 12, 3, 0xec); quad(9 + i * 15, 14, 20 + i * 15, 14, 15 + i * 15, 20, 14 + i * 15, 20, 0xec); rect(11 + i * 15, 10, 2, 2, 0xef); } }
 fn lose() { if (on == 1) { on = 2; over = 150; if (score > best) best = score; } else if (!on) fresh(); }
 fn hud(c) {
   if (on == 1) num(-120, 5, score, 2, c);
-  if (!on && beat & 256) { text(77, 169, "TURN KNOB 1", 1, shade); text(76, 168, "TURN KNOB 1", 1, c); }
+  if (!on && beat & 256) { text(77, 169 + hint, "TURN KNOB 1", 1, shade); text(76, 168 + hint, "TURN KNOB 1", 1, c); }
   if (on == 2) {
     rect(28, 78, 184, 82, 0); rect(28, 78, 184, 2, c); rect(28, 158, 184, 2, c);
     text(-120, 84, "GAME OVER", 2, c); num(-120, 110, score, 2, c - 2);

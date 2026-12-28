@@ -7,7 +7,7 @@ var y, vy, off, head, sp, t, u, d, n, air, tl, hue, bn, boom, dst;
 fn fresh() { var i; for (i = 0; i < 62; i++) up[i] = 18, dn[i] = 220, it[i] = 0; y = 120; vy = 0; sp = 0; u = 18; d = 220; air = 100; n = 0; dst = 0; }
 fn start() { var i; for (i = 0; i < 14; i++) by[i] = 0; fresh(); }
 fn col() {                                          // the next column: the music draws the cave
-  var g, a, b; n++; head = (head + 1) % 62; g = max(64, 118 - n / 14);
+  var g, a, b; n++; head = (head + 1) % 62; g = max(82, 126 - n / 30);
   a = 120 + (sin(n * 9) * 44 >> 8) + (sin(n * 23) * 18 >> 8); 
   u += (a - g / 2 - bar[n % 14 + 14] / 5 - u) / 3; d += (a + g / 2 + bar[n % 14] / 5 - d) / 3;
   up[head] = max(20, u); dn[head] = min(236, d); it[head] = 0;
@@ -17,15 +17,15 @@ fn draw() {
   var i, j, x, a, b, c, k, h;
   game(); t += dt;
   hue = n / 200 % 3; 
-  grad(0, 0, 240, 240, hue == 0 ? 2 : hue == 1 ? 7 : 14, 90, 20);
+  grad(0, 0, 240, 240, hue == 0 ? 2 : hue == 1 ? 7 : 14, 140, 30);
   for (i = 0; i < 5; i++) { x = (i * 60 - (off >> 4) / 3 + 960) % 300 - 30; for (j = 0; j < 12; j++) rect(x - j * 3, j * 14, 12 + j, 14, (hue == 0 ? 0x20 : hue == 1 ? 0x70 : 0xe0) + 7 - j / 2); }
   if (on != 1) { k = (head + 62 - 40) % 62; a = (up[k] + dn[k]) / 2 - y; turn = a > 5 ? 1 : a < -5 ? -1 : 0; }
-  if (on != 2) { vy += turn * (on == 1 ? 34 : 12); y += vy >> 5; vy -= vy / 6; sp = min(sp + 1, 40 + n / 24); off += sp * dt / 12; }
+  if (on != 2) { vy += turn * (on == 1 ? 34 : 12); y += vy >> 5; vy -= vy / 6; sp = min(sp + 1, 34 + n / 50); off += sp * dt / 12; }
   while (off >= 64 * 1) { off -= 64; col(); dst++; if (dst % 16 == 0 && on == 1) score++, air = max(air - 2, 0); }
   // the rock, column by column
   for (i = 0; i < 62; i++) {
     k = (head + 1 + i) % 62; x = i * 4 - (off >> 4); a = up[k]; b = dn[k]; c = (n + i) * 7 & 31; h = hue == 0 ? 0xa0 : hue == 1 ? 0x90 : 0xe0;
-    rect(x, 0, 4, a, h + 4); rect(x, a - 7 - c / 5, 4, 7 + c / 5, h + 7); rect(x, a - 2, 4, 3, 0xb0 + 5 + bar[c] / 14); rect(x, b, 4, 240 - b, h + 4); rect(x, b, 4, 6 + c / 6, h + 7); rect(x, b - 1, 4, 3, 0xb0 + 6 + bar[c] / 14);
+    grad(x, 0, 4, a, h >> 4, 40, 100); rect(x, a - 7 - c / 5, 4, 7 + c / 5, h + 7); rect(x, a - 2, 4, 3, 0xb0 + 5 + bar[c] / 14); grad(x, b, 4, 240 - b, h >> 4, 100, 40); rect(x, b, 4, 6 + c / 6, h + 7); rect(x, b - 1, 4, 3, 0xb0 + 6 + bar[c] / 14);
     if (c == 7) { j = 12 + (n + i) % 5 * 4; quad(x - 4, a - 1, x + 6, a - 1, x + 1, a + j, x + 1, a + j, h + 9); } 
     if (c == 14) for (j = 0; j < 5; j++) disc(x + (sin((t >> 1) + j * 70 + i * 40) * j >> 9), b - j * 4, 1, (i & 1 ? 0x60 : 0xb0) + 8 + j);
   }
@@ -36,9 +36,9 @@ fn draw() {
     if (it[k] == 1) { glow(x, a, 12, 5, 8 + (kick >> 6)); disc(x, a, 4, 0x5c); disc(x - 1, a - 1, 1, 0x5f); }
     if (it[k] == 2) { disc(x, a, 8, 0x96); for (j = 0; j < 8; j++) { c = j * 128 + (t >> 3); line(x, a, x + mul(cos(c), 12), a + mul(sin(c), 12), 0x9b); } disc(x, a, 7, 0x99); disc(x, a, 2, (t >> 8 & 1) ? 0xcd : 0xc6); glow(x, a, 12, 12, (t >> 8 & 1) * 6 + 3); }
     if (it[k] == 3) { disc(x, a, 8, 0xd6); disc(x, a, 6, 0xd9); text(x - 7, a - 6, "O", 1, 0x8f); disc(x - 3, a - 3, 1, 0x8f); }
-    if (abs(x - 62) < 18 && abs(a - y) < 13) { if (it[k] == 1) score += 3; if (it[k] == 3) air = 100; if (it[k] == 2) air = 0; it[k] = 0; }
+    if (abs(x - 62) < 18 && abs(a - y) < 13) { if (it[k] == 1) score += 3; if (it[k] == 3) air = 100; if (it[k] == 2) air = max(air - 40, 0), boom = 14; it[k] = 0; }
   }
-  for (i = 0; i < 4; i++) { k = (head + 1 + 12 + i * 2) % 62; if (y - 9 < up[k] || y + 10 > dn[k]) { air = max(air - 3, 0); vy = y < 128 ? 40 : -40; boom = 6; } }
+  for (i = 0; i < 4; i++) { k = (head + 1 + 12 + i * 2) % 62; if (y - 9 < up[k] || y + 10 > dn[k]) { air = max(air - 1, 0); vy = y < 128 ? 40 : -40; boom = 6; } }
   if (air <= 0 && on != 2) { boom = 30; if (on) lose(); else fresh(); }
   if (t >> 7 & 1 || flash[1] == 8) { bn = (bn + 1) % 14; bx[bn] = 38; by[bn] = max(4, y - 2); }
   for (i = 0; i < 14; i++) if (by[i] > 3) { by[i] = by[i] - 1 - (i & 1); bx[i] = max(bx[i] - 2, 2); disc(bx[i], by[i], 1 + i % 3, 0xda); }

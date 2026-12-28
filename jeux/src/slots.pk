@@ -1,0 +1,65 @@
+name "LUCKY REELS";
+palette #000000 #ff3a5a #ffb02a #ffe86a #4aff8a #3ab8ff #a05aff #ff6ad0 #ffffff #2a1020 #5a1a3a #c8a050 #6a2a10 #3a8a3a #ff4060 #1a0a18;
+int rp[3], rv[3], rs[3], cx[24], cy[24], cu[24], cv_[24];
+var credit, bet, state, stop_, win, show_, t, lev, best, n, coins, spun, lb, held, free_;
+fn start() { var i; credit = 100; bet = 1; for (i = 0; i < 3; i++) rp[i] = i * 700; best = 100; }
+fn sym(k, x, y) {                                // seven pictures, about 36 points
+  var i, a;
+  if (k == 0) { line(x - 7, y + 4, x + 2, y - 13, 0xdb); line(x + 8, y + 6, x + 3, y - 13, 0xdb); quad(x + 3, y - 13, x + 12, y - 17, x + 16, y - 11, x + 7, y - 9, 0xdc); disc(x - 8, y + 8, 7, 0x1b); disc(x + 9, y + 10, 7, 0x1a); disc(x - 10, y + 6, 2, 0x1f); disc(x + 7, y + 8, 2, 0x1f); }
+  if (k == 1) { disc(x - 3, y, 11, 0x3b); disc(x + 4, y, 11, 0x3b); disc(x + 14, y, 3, 0x3a); disc(x - 14, y, 3, 0x3a); disc(x - 5, y - 5, 3, 0x3e); }
+  if (k == 2) { for (i = 0; i < 14; i++) rect(x - 4 - i * 2 / 3, y - 13 + i * 3 / 2, 8 + i * 4 / 3, 2, 0x2b - (i > 9)); rect(x - 15, y + 8, 30, 4, 0x2d); disc(x, y + 14, 4, 0x29); rect(x - 5, y - 7, 2, 12, 0x2f); }
+  if (k == 3) for (i = 0; i < 5; i++) { a = i * 205 - 256; quad(x + mul(cos(a), 17), y + mul(sin(a), 17), x + mul(cos(a + 102), 7), y + mul(sin(a + 102), 7), x, y, x + mul(cos(a - 102), 7), y + mul(sin(a - 102), 7), 0x3b + (i & 1)); }
+  if (k == 4) { quad(x - 16, y - 4, x - 9, y - 13, x + 9, y - 13, x + 16, y - 4, 0x5d); quad(x - 16, y - 4, x + 16, y - 4, x + 1, y + 15, x - 1, y + 15, 0x5a); quad(x - 6, y - 4, x + 6, y - 4, x + 1, y + 15, x - 1, y + 15, 0x5c); quad(x - 6, y - 4, x - 3, y - 13, x + 3, y - 13, x + 6, y - 4, 0x5f); }
+  if (k == 5) { rect(x - 7, y - 14, 3, 24, 0x6c); rect(x + 10, y - 17, 3, 23, 0x6c); quad(x - 7, y - 14, x + 13, y - 18, x + 13, y - 11, x - 7, y - 7, 0x6d); disc(x - 9, y + 10, 6, 0x6b); disc(x + 8, y + 7, 6, 0x6b); }
+  if (k == 6) { quad(x - 13, y - 15, x + 13, y - 15, x + 13, y - 8, x - 13, y - 8, 0x1d); quad(x + 5, y - 9, x + 13, y - 9, x + 1, y + 15, x - 8, y + 15, 0x1b); line(x - 12, y - 14, x + 11, y - 14, 0x1f); }
+}
+bytes O = 0,1,5,2,0,3,1,4, 0,2,1,5,3,0,6,1;         // what stands on a reel
+bytes G = 3,4,6,10,20,8,50;                         // three the same: so many times the bet
+fn R(i, k) { return O[((k + i * 5) & 15)]; }
+fn shower(k) { coins = k; }
+fn draw() {
+  var i, k, x, y, a, b, c, l;
+  t += dt; l = kick >> 6;
+  if (knob[1]) bet = max(1, min(10, bet + knob[1]));
+  a = knob[0] || hit;
+  if (credit <= 0 && !state && !win) { if (a) credit = 100, best = 100; a = 0; }
+  if (a && !state && !held) { bet = min(bet, credit); credit -= bet; win = 0; show_ = 0; state = 1; stop_ = 0; spun = 0; lev = 14; for (i = 0; i < 3; i++) rv[i] = 330 + i * 40 + rnd(90); held = 12; }
+  if (held && !a) held--; if (lev) lev--;
+  if (state) {
+    spun++;
+    for (i = 0; i < 3; i++) if (rv[i]) {
+      rp[i] = (rp[i] + rv[i]) & 16383;
+      if (spun > 28 + i * 16 && (i == 0 || !rv[i - 1])) { rv[i] = max(70, rv[i] - 26); if (rv[i] <= 90 && (rp[i] & 1023) < 110) rp[i] &= 15360, rv[i] = 0, rs[i] = 6; }
+    }
+    if (!rv[2]) {
+      state = 0; for (i = 0; i < 3; i++) cu[i] = R(i, rp[i] >> 10);
+      if (cu[0] == cu[1] && cu[1] == cu[2]) win = G[cu[0]] * bet; else if (cu[0] == cu[1] || cu[1] == cu[2] || cu[0] == cu[2]) win = cu[1] == 0 || cu[0] == 0 && cu[2] == 0 ? bet * 2 : bet; else win = 0;
+      credit += win; best = max(best, credit); if (win >= bet * 3) shower(min(24, 8 + win / bet)); show_ = win ? 70 : 0;
+    }
+  }
+  // the room's light, the cabinet
+  grad(0, 0, 240, 240, 9, 40, 130); for (i = 0; i < 9; i++) { x = i * 30; k = bar[i * 3 + 2]; grad(x, 0, 14, 60 + k, 6, 20 + k, 0); }
+  quad(22, 38, 200, 38, 208, 240, 14, 240, 0xa9); quad(28, 44, 194, 44, 200, 234, 22, 234, 0x18); rect(16, 200, 190, 40, 0x17); rect(16, 200, 190, 3, 0xbd);
+  quad(30, 38, 52, 6, 170, 6, 192, 38, 0x6a); quad(36, 35, 55, 9, 167, 9, 186, 35, 0x64 + l); text(-111, 16, "LUCKY REELS", 1, 0x3e);
+  for (i = 0; i < 13; i++) { c = (i + (beat >> 7)) % 3 == 0 || show_ && t >> 6 & 1; x = 36 + i * 25 / 2; disc(x, 38, 3, c ? 0x3f : 0x27); if (c) glow(x, 38, 8, 3, 8); }
+  for (i = 0; i < 12; i++) { c = (i + (beat >> 7)) % 3 == 1; disc(24 - i / 2, 54 + i * 12, 2, c ? 0x3e : 0x26); disc(198 + i / 2, 54 + i * 12, 2, c ? 0x3e : 0x26); }
+  // the reels
+  rect(32, 56, 158, 116, 0xb9); rect(34, 58, 154, 112, 0xbd); rect(37, 61, 148, 106, 0);
+  for (i = 0; i < 3; i++) {
+    x = 39 + i * 49; rect(x, 62, 46, 104, 0x8d); if (rs[i]) rs[i]--;
+    k = rp[i] >> 10; b = (rp[i] & 1023) * 40 >> 10; b += rs[i] & 2;
+    for (a = -2; a < 3; a++) { y = 114 + a * 40 + b; if (y > 36 && y < 192) { if (rv[i] > 200) { c = R(i, k - a); c = (c == 0 ? 1 : c == 1 ? 3 : c == 2 ? 2 : c == 3 ? 3 : c == 4 ? 5 : c == 5 ? 6 : 1) * 16; b = max(y - 20, 58); k = min(y + 20, 170) - b; if (k > 0) rect(x + 8, b, 30, k, c + 14), rect(x + 14, b, 18, k, c + 12); k = rp[i] >> 10; b = (rp[i] & 1023) * 40 >> 10; } else sym(R(i, k - a), x + 23, y); } }
+    for (a = 0; a < 9; a++) rect(x, 62 + a, 46, 1, 0x87 + a * 2 / 3), rect(x, 165 - a, 46, 1, 0x87 + a * 2 / 3);
+  }
+  rect(32, 40, 158, 16, 0x18); rect(32, 172, 158, 22, 0x18); rect(32, 56, 158, 6, 0xb9); rect(32, 166, 158, 6, 0xb9); rect(34, 58, 154, 2, 0xbe);
+  c = show_ && t >> 6 & 1 ? 0x3f : 0x1c; rect(35, 113, 152, 2, c); quad(28, 108, 36, 114, 36, 115, 28, 120, 0x3d); quad(194, 108, 186, 114, 186, 115, 194, 120, 0x3d);
+  // the lever
+  y = 92 + (lev > 7 ? 14 - lev : lev) * 8; rect(208, 126, 12, 26, 0x8a); rect(208, 126, 4, 26, 0x8d); quad(212, 136, 216, 136, 222, y, 218, y, 0x8b); disc(220, y, 9, 0x1b); disc(217, y - 3, 3, 0x1f);
+  // the figures
+  rect(34, 176, 74, 18, 0xf1); text(38, 172, "CREDIT", 1, 0x2a); num(38, 184, max(credit, 0), 1, 0x4e); rect(114, 176, 32, 18, 0xf1); text(116, 172, "BET", 1, 0x2a); num(118, 184, bet, 1, 0x3e); rect(152, 176, 38, 18, 0xf1); text(154, 172, "WIN", 1, 0x2a); num(154, 184, win, 1, win ? 0x1e : 0x18);
+  rect(44, 212, 128, 20, 0xf0); rect(44, 212, 128, 2, 0xb8);
+  if (show_) { show_--; if (win >= bet * 3) text(-111, 90 - abs(sin(t)) / 32, win >= bet * 20 ? "JACKPOT" : "BIG WIN", 3, t >> 6 & 1 ? 0x3f : 0x1d); }
+  if (coins && n % 2 == 0) { coins--; i = coins; cx[i] = (100 + rnd(24)) * 16; cy[i] = 206 * 16; if (i > 2) cu[i] = rnd(60) - 30; cv_[i] = -40 - rnd(50); }
+  n++; for (i = 0; i < 24; i++) if (cy[i]) { cx[i] += i < 3 ? i * 9 - 9 : cu[i]; cy[i] += cv_[i]; cv_[i] += 5; x = cx[i] >> 4; y = cy[i] >> 4; if (y > 246) cy[i] = 0; else { k = abs(sin(t * 2 + i * 90)) >> 6; quad(x - 1 - k, y - 5, x + 2 + k, y - 5, x + 2 + k, y + 5, x - 1 - k, y + 5, 0x2c); rect(x, y - 3, 1, 6, 0x3f); } }
+  if (!state && !win && beat & 256) text(-108, 216, credit > 0 ? "KNOB 1  SPIN" : "PLAY AGAIN", 1, 0x3e); else text(-108, 216, "KNOB 2  BET", 1, 0x2a);
+}

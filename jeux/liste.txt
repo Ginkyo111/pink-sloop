@@ -1,20 +1,33 @@
-# file | name on the FM-1 | game (1) or visualiser (0) | picture kept as thumbnail (jeux/vues) | what it is, in French (the app's lang.txt has the other languages)
-tunnel | WARP | 1 | 0 | Fonce dans le tunnel et passe entre les murs.
-bricks | BRICKS | 1 | 5 | Casse toutes les briques et attrape les bonus.
-meteor | METEORS | 1 | 3 | Ton vaisseau tire en rythme sur les météores.
-road4 | BEAT ROAD | 1 | 5 | Attrape les notes qui arrivent sur le temps.
-ski | SLALOM | 1 | 2 | Passe les portes et évite les sapins.
-jump | SKY JUMP | 1 | 0 | Saute de plus en plus haut, jusqu'à l'espace.
-cave | DEEP CAVE | 1 | 4 | Un sous-marin dans une grotte que la musique dessine.
-tower | SKY TOWER | 1 | 3 | Empile les étages au bon moment.
-snake | SNAKE | 1 | 7 | Le serpent avance sur le tempo.
+# file | name on the FM-1 | 1 game, 2 visualiser one plays, 0 visualiser | picture kept as thumbnail (jeux/vues) | what it is, in French | its controls: 1..4 the knobs, G the left keys, D the right ones, T any key, X the picture itself
+# (the app's lang.txt has the other languages)
+drive | NITRO TOWN | 1 | 5 | Roule où tu veux en ville, livre des colis, sème la police. | 1 Volant; G Freiner; D Nitro
+skate | SKATE JAM | 1 | 3 | Rampes, rails et figures au coucher du soleil. | 1 Tourner en l'air; G Sauter; D Attraper la planche
+kit | PIXEL TRAIL | 1 | 3 | Cours, saute et ramasse les cristaux avec Kit le chat. | 1 Courir; T Sauter
+fists | NEON FISTS | 1 | 4 | Beat them all : nettoie la rue, vague après vague. | 1 Marcher; 2 Avancer, reculer; G Poing; D Pied
+slots | LUCKY REELS | 1 | 1 | Machine à sous, avec des crédits pour rire. | 1 Lancer; 2 Mise; T Lancer
+pinball | FLIPPER | 1 | 3 | Garde la bille en jeu et allume les quatre lampes. | 1 Secouer; G Gauche; D Droite
+tunnel | WARP | 1 | 4 | Fonce dans le tunnel et passe entre les murs. | 1 Tourner
+bricks | BRICKS | 1 | 5 | Casse toutes les briques et attrape les bonus. | 1 Raquette; T Lancer
+meteor | METEORS | 1 | 3 | Ton vaisseau tire en rythme sur les météores. | 1 Piloter; T Tirer
+road4 | BEAT ROAD | 1 | 3 | Attrape les notes qui arrivent sur le temps. | 1 Changer de voie
+ski | SLALOM | 1 | 2 | Passe les portes et évite les sapins. | 1 Tourner
+jump | SKY JUMP | 1 | 0 | Saute de plus en plus haut, jusqu'à l'espace. | 1 Se déplacer
+cave | DEEP CAVE | 1 | 1 | Un sous-marin dans une grotte que la musique dessine. | 1 Monter, descendre
+tower | SKY TOWER | 1 | 1 | Empile les étages au bon moment. | 1 Poser; T Poser
+snake | SNAKE | 1 | 3 | Le serpent avance sur le tempo. | 1 Tourner
+vinyl | TURNTABLE | 2 | 1 | Fais tourner le disque avec le doigt : la musique scratche. | 1 Scratcher; X Scratcher
+laser | LASER DESK | 2 | 1 | Deux lyres laser et un éventail par touche. | 1 Faisceaux; 2 Ouverture; 3 Vitesse; 4 Couleur; T Éclair
+swarm | STAR SWARM | 2 | 2 | Un essaim d'étoiles attiré par ton astre. | 1 Horizontal; 2 Vertical; 3 Attraction; 4 Traînée; T Étincelles
+spiro | SPIROGRAPH | 2 | 3 | Des rosaces qui se dessinent à l'infini. | 1 Roue A; 2 Roue B; 3 Zoom; 4 Couleur; T Rosace
+solid | SOLID | 2 | 2 | Un objet en 3D à tourner et à déformer. | 1 Axe X; 2 Axe Y; 3 Forme; 4 Taille; T Impulsion
+piano | KEY RAIN | 2 | 1 | Joue : tes notes montent dans le ciel. | 1 Vitesse; 2 Largeur; 3 Écho; 4 Couleur; T Jouer
+plasma | PLASMA | 2 | 3 | Des couleurs liquides, une onde par touche. | 1 Échelle; 2 Déformation; 3 Vitesse; 4 Couleur; T Onde
 spectre | PRISM | 0 | 3 | Un soleil de couleurs qui suit les fréquences.
 city | NIGHT CITY | 0 | 5 | Les fenêtres de la ville s'allument avec la musique.
 ocean | SUNSET | 0 | 3 | La mer, un voilier et des collines qui bougent.
 aurora | AURORA | 0 | 2 | Des aurores boréales au-dessus d'un lac.
 robot | ROBO DISCO | 0 | 0 | Trois robots dansent sur ta musique.
 kaleido | KALEIDO | 0 | 2 | Un kaléidoscope qui se dessine en rythme.
-vinyl | TURNTABLE | 0 | 1 | Un vinyle qui tourne au tempo.
 reef | AQUARIUM | 0 | 1 | Chaque note fait une bulle, les poissons suivent le rythme.
 works | FIREWORKS | 0 | 3 | Un feu d'artifice à chaque temps.
 galaxy | GALAXY | 0 | 5 | Une comète par piste autour du cœur de la galaxie.

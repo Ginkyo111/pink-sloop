@@ -1,4 +1,5 @@
-- La barre de boutons reste toujours visible : dans le studio, pendant un jeu et quand la machine est agrandie
-- Jouer, Jeux : 9 mini-jeux et 12 visualiseurs pour l'écran de la FM-1, à essayer en plein écran avec de la musique, puis à envoyer en quelques secondes (firmware à mettre à jour)
-- « Remettre ROUTE » ramène le jeu d'origine du visualiseur
-- Le jeu ou visuel installé est gardé dans les copies de la FM-1
+- Jeux a son bouton dans la barre du bas, et tous les boutons ont la même largeur
+- Six nouveaux jeux : conduite en ville, skate, plateforme, beat them all, machine à sous, flipper
+- Sept visualiseurs à jouer avec les KNOB et les touches ; le vinyle se scratche avec le doigt
+- WARP, SKY TOWER et d'autres jeux sont plus faciles ; graphismes retravaillés
+- L'application s'ouvre sur l'écran de démarrage de la FM-1, puis la machine apparaît

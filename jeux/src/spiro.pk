@@ -1,0 +1,18 @@
+name "SPIROGRAPH";
+palette #000000 #ff3a8a #ff6a3a #ffb03a #e8ff4a #5aff7a #3affe0 #3a9aff #6a5aff #b04aff #ff4ae0 #ffffff #ffffff #ffffff #ffffff #ffffff;
+use "dials";
+bytes N = "WHEEL A", "WHEEL B", "ZOOM   ", "COLOUR ";
+var t, a, r2, n, ph;
+fn start() { p[0] = 35; p[1] = 60; p[2] = 55; p[3] = 0; }
+fn draw() {
+  var i, k, x, y, u, v, A, B, c, r;
+  dials(); t += dt; n++; ph += 3 + lvl[1] / 25;
+  if (p[2] > 52) grow(256 - (p[2] - 50) / 5 - (kick >> 6)); if (n % 3 == 0) fade(1);
+  A = p[0] / 5 - 10; if (!A) A = 1; B = p[1] / 4 - 12; if (!B) B = 1; r = 58 + (kick >> 4);
+  for (i = 0; i <= 96; i++) {
+    k = i * 1024 / 96; u = k + ph; x = mul(cos(u), r) + mul(cos(k * A + (ph >> 1)), 24 + lvl[2] / 5) + mul(cos(k * B), 8 + bar[i % 24 + 4] / 5); y = mul(sin(u), r) + mul(sin(k * A + (ph >> 1)), 24 + lvl[2] / 5) + mul(sin(k * B), 8 + bar[i % 24 + 4] / 5);
+    x += 120; y += 118; if (i) line(a, v, x, y, ((i / 10 + p[3] / 10 + (beat >> 10)) % 10 + 1) * 16 + 11 + (kick >> 7)); a = x; v = y;
+  }
+  for (i = 0; i < 27; i++) if (keys >> i & 1) { k = i * 38 - 256; for (c = 0; c < 6; c++) { u = k + c * 171; disc(120 + mul(cos(u), 96), 118 + mul(sin(u), 96), 6, ((i + p[3] / 10) % 10 + 1) * 16 + 13); line(120 + mul(cos(u), 96), 118 + mul(sin(u), 96), 120 + mul(cos(u + 170), 96), 118 + mul(sin(u + 170), 96), ((i + c) % 10 + 1) * 16 + 11); } }
+  disc(120, 118, 9, 0); disc(120, 118, 2 + (kick >> 6), 0xbd); dialhud(N);
+}

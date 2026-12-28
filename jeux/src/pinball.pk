@@ -1,0 +1,58 @@
+name "FLIPPER";
+palette #000000 #ff3a8a #ffb03a #3ad8ff #8aff5a #5a3ac8 #a08aff #ffffff #1a1038 #2c2060 #c8d0e0 #ff5a3a #ffe06a #ffffff #ff4060 #ffffff;
+use "game";
+bytes S = 20,60,20,176, 220,60,220,176, 20,60,60,22, 60,22,180,22, 180,22,220,60, 20,176,74,208, 220,176,166,208, 48,150,48,176, 48,176,66,187, 192,150,192,176, 192,176,174,187, 90,44,90,58, 120,44,120,58, 150,44,150,58;
+bytes P = 84,92,1, 156,92,3, 120,128,2;
+int qx[4], qy[4], px[24], py[24], vx[24], vy[24];
+byte pl[24];
+var bx, by, dx, dy, fl, fr, ol, or, lvs, mult, t, lit, pn, sh, hold, b1, b2, b3, sv, cd, tr, k0;
+fn fresh() { lvs = 3; mult = 1; lit = 0; serve(); }
+fn serve() { bx = (104 + rnd(32)) * 256; by = 74 * 256; dx = rnd(300) - 150; dy = 0; hold = 30; sv = 260; }
+fn start() { hint = -12; fresh(); }
+fn puff(X, Y, c) { var i; for (i = 0; i < 8; i++) { pn = (pn + 1) % 24; px[pn] = X * 16; py[pn] = Y * 16; vx[pn] = cos(i * 128) >> 3; vy[pn] = sin(i * 128) >> 3; pl[pn] = c * 16 + 14; } }
+// the ball against a line; f: how fast it comes at the ball (a flipper), 1/256 a step
+fn wall(a, b, c, d, f) {
+  var u, v, w, s, k, l; u = c - a; v = d - b; w = u * u + v * v; s = ((bx >> 8) - a) * u + ((by >> 8) - b) * v; s = max(0, min(256, s * 256 / w));
+  a = bx - a * 256 - u * s; b = by - b * 256 - v * s; if (abs(a) > 1500 || abs(b) > 1500) return; a >>= 2; b >>= 2; l = sqrt(a * a + b * b) + 1; if (l >= 384) return;
+  a = a * 256 / l; b = b * 256 / l; k = 385 - l << 2; bx += a * k >> 8; by += b * k >> 8;
+  k = dx * a + dy * b >> 8; if (f) k -= f * (s + 40) >> 8; if (k < 0) { k = k * 7 >> 2; dx -= a * k >> 8; dy -= b * k >> 8; }
+}
+fn draw() {
+  var i, k, a, b, c, x, y, n, L, R;
+  game(); t += dt; L = (keys & 0x1FFF) != 0; R = keys >> 13 != 0;
+  if (on != 1) { x = bx >> 8; y = by >> 8; L = y > 188 && y < 222 && x < 122 && x > 78; R = y > 188 && y < 222 && x >= 116 && x < 162; if (on == 2) L = 0, R = 0; }
+  if (sv) sv--; if (hold) hold--;
+  if (!hold && on != 2) for (n = 0; n < 6; n++) {
+    ol = fl; or = fr; fl = max(-9, min(9, fl + (L ? 3 : -2))); fr = max(-9, min(9, fr + (R ? 3 : -2)));
+    dy += 6; if (n == 0 && on == 1) dx += turn * 34; dx = max(-1100, min(1100, dx)); dy = max(-1300, min(1200, dy)); bx += dx >> 2; by += dy >> 2;
+    for (i = 0; i < 56; i += 4) wall(S[i], S[i + 1], S[i + 2], S[i + 3], 0);
+    wall(76, 209, 76 + 36, 209 + 12 - (fl + 9) * 4 / 3, max(0, fl - ol) * 330); wall(164, 209, 164 - 36, 209 + 12 - (fr + 9) * 4 / 3, max(0, fr - or) * 330);
+    for (i = 0; i < 3; i++) {
+      a = bx - P[i * 3] * 256 >> 4; b = by - P[i * 3 + 1] * 256 >> 4; k = sqrt(a * a + b * b) + 1;
+      if (k < 336) { a = a * 256 / k; b = b * 256 / k; dx = a * 3; dy = b * 3; bx = P[i * 3] * 256 + a * 21; by = P[i * 3 + 1] * 256 + b * 21; score += 2 * mult; if (!i) b1 = 10; else if (i == 1) b2 = 10; else b3 = 10; puff(bx >> 8, by >> 8, P[i * 3 + 2]); }
+    }
+    x = bx >> 8; y = by >> 8; if (cd) cd--;
+    if (y > 44 && y < 58 && x > 60 && x < 180) { i = (x - 60) / 30; if (!(lit >> i & 1)) { lit |= 1 << i; score += 5 * mult; if (lit == 15) lit = 0, mult = min(mult + 1, 9), score += 25, sh = 30; } }
+    if (!cd && y > 146 && y < 178 && (x > 46 && x < 58 || x > 182 && x < 194)) { dx = x < 120 ? 700 : -700; dy = -500; cd = 40; score += mult; puff(x, y, x < 120 ? 3 : 1); }
+    if (by > 252 * 256) { if (sv && on == 1) serve(); else { lvs--; if (on == 1 && lvs <= 0) lose(); else serve(); if (!on && lvs <= 0) lvs = 3; } break; }
+   
+  }
+  // the table
+  grad(0, 0, 240, 240, 9, 60, 200); for (i = 0; i < 22; i++) { a = i < 11 ? 9 : 231; k = 14 + i % 11 * 21; c = (beat >> 6) % 11 == i % 11; disc(a, k, 3, c ? 0xcf : 0xc6); if (c) glow(a, k, 10, 12, 9); } quad(60, 22, 180, 22, 220, 60, 20, 60, 0x82); rect(20, 60, 200, 117, 0x82); quad(20, 176, 220, 176, 166, 208, 74, 208, 0x82); rect(74, 208, 92, 32, 0x92);
+  for (i = 0; i < 46; i++) rect((i * 97 + 13) % 190 + 25, (i * 53 + 7) % 140 + 40, 1, 1, 0x74 + (sin(i * 90 + (t >> 1)) >> 6)); glow(120, 112, 84 + (kick >> 4), 5, 6 + (kick >> 6)); glow(66, 160, 40, 3, 4); glow(174, 160, 40, 1, 4);
+  for (i = 0; i < 16; i++) { a = i * 64 + t / 12; k = 20 + bar[i * 2 & 31 ] / 3; line(120 + mul(cos(a), 24), 118 + mul(sin(a), 24), 120 + mul(cos(a), 24 + k), 118 + mul(sin(a), 24 + k), 0x56 + (i & 1) * 2); }
+  for (i = 0; i < 4; i++) { k = lit >> i & 1; c = (i + 1) * 16; x = 75 + i * 30; if (k) glow(x, 51, 13, i + 1, 10); disc(x, 51, 5, c + (k ? 14 : 5)); }
+  for (i = 0; i < 9; i++) { disc(30 + i * 5, 200 + i * 3, 1, i == (beat >> 6) % 9 ? 0xcf : 0xc6); disc(210 - i * 5, 200 + i * 3, 1, i == (beat >> 6) % 9 ? 0xcf : 0xc6); }
+  for (i = 0; i < 56; i += 4) { c = i >= 28 && i < 44 ? 0x3b : i > 43 ? 0xaa : 0x6b; line(S[i], S[i + 1], S[i + 2], S[i + 3], c); line(S[i] + 1, S[i + 1], S[i + 2] + 1, S[i + 3], c); line(S[i], S[i + 1] + 1, S[i + 2], S[i + 3] + 1, c - 3); }
+  quad(50, 152, 50, 174, 64, 184, 64, 184, 0x37 + cd / 8); quad(190, 152, 190, 174, 176, 184, 176, 184, 0x17 + cd / 8);
+  for (i = 0; i < 3; i++) { x = P[i * 3]; y = P[i * 3 + 1]; c = P[i * 3 + 2]; k = i == 0 ? b1 : i == 1 ? b2 : b3; k = max(k, flash[i] / 2); if (k) glow(x, y, 30, c, 6 + k / 2); disc(x, y + 2, 16, 0x82); disc(x, y, 16, c * 16 + 7 + k / 2); disc(x, y, 12, 0xad); disc(x, y - 1, 8, c * 16 + 9 + k / 2); disc(x - 2, y - 4, 2, 0x7f); }
+  if (b1) b1--; if (b2) b2--; if (b3) b3--;
+  for (i = -3; i < 4; i++) { line(76, 209 + i, 112, 221 - (fl + 9) * 4 / 3 + i / 2, i < 0 ? 0x2d : 0x2a); line(164, 209 + i, 128, 221 - (fr + 9) * 4 / 3 + i / 2, i < 0 ? 0x2d : 0x2a); } disc(76, 209, 5, 0xbb); disc(164, 209, 5, 0xbb); disc(75, 208, 1, 0xbf); disc(163, 208, 1, 0xbf);
+  if (sv && on != 2 && t & 128) text(-120, 226, "BALL SAVE", 1, 0x4d);
+  for (i = 3; i; i--) qx[i] = qx[i - 1], qy[i] = qy[i - 1]; qx[0] = bx >> 8; qy[0] = by >> 8; for (i = 3; i; i--) disc(qx[i], qy[i], 5 - i, 0xa8 - i);
+  if (on != 2) disc(qx[0] + 2, qy[0] + 3, 5, 0x81), disc(qx[0], qy[0], 6, 0xab), disc(qx[0] - 1, qy[0] - 1, 4, 0xad), disc(qx[0] - 2, qy[0] - 2, 1, 0x7f);
+  for (i = 0; i < 24; i++) if (pl[i] & 15) { if (t & 32) pl[i] = pl[i] - 1; px[i] += vx[i]; py[i] += vy[i]; rect(px[i] >> 4, py[i] >> 4, 2, 2, pl[i]); }
+  if (sh) { sh--; text(-120, 150, "MULTI", 2, sh & 2 ? 0xcf : 0x2d); } if (mult > 1) num(206, 14, mult, 2, 0xce), text(192, 20, "x", 1, 0xcc);
+  if (on == 1) hearts(lvs); if (!on && beat & 256) text(-120, 172, "LEFT / RIGHT KEYS FLIP", 1, 0x7f);
+  hud(0x7f);
+}

@@ -1,0 +1,92 @@
+name "PIXEL TRAIL";
+palette #000000 #3a9aff #ffb04a #5ac84a #7a4a2a #c88a4a #a05aff #ffffff #ffe04a #1a3a6a #ff5a7a #5ae0d0 #3a8a4a #ffd0a0 #ff4060 #2a2440;
+use "game";
+picture CAT
+"..11......11.."
+"..121....121.."
+"..1221111221.."
+"..1222222221.."
+"..1232222321.."
+"..1232222321.."
+"..1222332221.."
+"...12222221..."
+"....333333...."
+"...12222221..."
+"...12222221...";
+byte G[24], I[24], B[24], L[24];                    // a column of 16 points: the ground's height in rows (0 a hole), a thing on it, a block above
+int ex[6], ey[6], ev[6], pv[20], px[20], py[20], vx[20];
+var x, y, v, sx, tgt, cam, hd, n, h, left_, gnd, face, step_, lvs, inv, t, pn, jt, e, coins, hold, sq;
+fn fresh() { var i; for (i = 0; i < 24; i++) G[i] = 3, I[i] = 0, B[i] = 0; for (i = 0; i < 6; i++) ev[i] = 0; x = 60 * 16; y = 48 * 16; v = 0; tgt = 0; sx = 0; cam = 0; n = 24; h = 3; left_ = 5; lvs = 3; inv = 0; coins = 0; }
+fn start() { hint = -112; fresh(); }
+fn puff(X, Y, c, k) { var i; for (i = 0; i < k; i++) { pn = (pn + 1) % 20; px[pn] = X * 16; py[pn] = Y * 16; vx[pn] = rnd(60) - 30; pv[pn] = 20 + rnd(50) + c * 1024; } }
+fn col() {                                          // the way ahead, one column more
+  var i, k, d; i = n % 24; d = min(6, n / 90); left_--; I[i] = 0; B[i] = 0;
+  if (left_ <= 0) {
+    k = rnd(5); if (k == 0 && G[(n + 23) % 24]) { G[i] = 0; left_ = 1 + rnd(1 + min(2, d)); h = max(2, h - rnd(2)); if (left_ > 1) G[i] = 0; n++; return; }
+    h = max(2, min(7, h + (rnd(2) ? 1 : -1) * (1 + rnd(2)))); left_ = 4 + rnd(6);
+  } else if (!G[(n + 23) % 24] && left_ > 0 && rnd(3)) { G[i] = 0; n++; left_ = min(left_, 1); return; }
+  G[i] = h; k = rnd(12);
+  if (k < 3) I[i] = 1; else if (k == 3 && left_ > 1) I[i] = 2; else if (k == 4) I[i] = 4; else if (k == 5) I[i] = 5; else if (k == 6 && d > 0) I[i] = 3;
+  if (rnd(4) == 0) B[i] = 1; else if (n && B[(n + 23) % 24] && rnd(2)) B[i] = 1 + (rnd(3) == 0);
+  if (n % 9 == 4) for (k = 0; k < 6; k++) if (!ev[k]) { ex[k] = n * 256; ey[k] = h * 256; ev[k] = -6 - d; break; }
+  n++;
+}
+fn at(X) { return G[(X >> 8) % 24]; }
+fn hurt() { if (inv) return; inv = 60; puff(x >> 4, y >> 4, 10, 10); if (on == 1) { lvs--; if (lvs <= 0) lose(); } }
+fn draw() {
+  var i, k, a, b, c, X, Y, g, j, s;
+  game(); t += dt; j = keys != 0;
+  // far away: the sky, hills that breathe with the bands, clouds
+  grad(0, 0, 240, 170, 1, 110, 190); grad(0, 150, 240, 90, 11, 120, 150); glow(196, 44, 30 + (kick >> 4), 8, 11); disc(196, 44, 14, 0x8d);
+  for (i = 0; i < 4; i++) { a = (i * 90 - (cam >> 6) + 7200) % 360 - 60; b = 30 + i * 17 % 40; disc(a, b, 10, 0x7e); disc(a + 13, b - 5, 13, 0x7f); disc(a + 28, b, 10, 0x7e); rect(a, b + 2, 28, 9, 0x7e); }
+  for (i = 0; i < 6; i++) { a = (i * 64 - (cam >> 5) + 9600) % 384 - 70; disc(a, 236 - bar[i * 4 + 2] / 4, 58, 0xc6 + (i & 1)); }
+  for (i = 0; i < 9; i++) { a = (i * 40 - (cam * 3 >> 6) + 7200) % 360 - 50; b = 190 - i * 7 % 13; rect(a - 2, b, 4, 40, 0x46); disc(a, b - 4, 13, 0xc8); disc(a - 4, b - 8, 6, 0xca); }
+  // it runs by itself when nobody does
+  if (!on) { tgt = 3; a = at((x >> 4) * 16 + 420); b = at(x) ; if (!a || a > b || I[((x + 300) >> 8) % 24] == 2) j = 1; for (i = 0; i < 6; i++) if (ev[i] && ex[i] > x && ex[i] - x < 560) j = 1; }
+  else tgt = max(-4, min(5, tgt + turn));
+  if (on == 2) j = 0;
+  sx += (tgt * 13 - sx) / 4; if (abs(sx) < 3 && !tgt) sx = 0; if (sx) face = sx > 0 ? 1 : -1;
+  a = x + sx; g = y >> 8;
+  if (a > cam) { b = at(a + (sx > 0 ? 80 : -80)); if (b * 256 > y + 60) sx = 0; else x = a; }
+  if (j && !hold && (gnd || jt > 0)) v = 88, gnd = 0, jt = 0, sq = 6; hold = j; if (jt > 0) jt--;
+  v -= v > 0 && j ? 5 : 10; if (v < -110) v = -110; y += v; g = at(x);
+  b = B[(x >> 8) % 24]; k = (at(x) + 4) * 256;      // a block over the head, or under the feet
+  if (b && v > 0 && y + 230 > k && y + 230 < k + 200) { v = -10; if (b == 1) { B[(x >> 8) % 24] = 3; score += 2; puff((x >> 8) * 16 + 8, (k >> 4) + 20, 8, 5); } }
+  a = g * 256; if (b && y > k + 100 && v <= 0) a = k + 256;
+  if (gnd && y > a + 30) jt = 4;
+  gnd = 0; if (g || b && y > k + 100) if (y <= a && v <= 0) { if (y < a - 130 && !b) { x -= sx; } else { y = a; v = 0; gnd = 1; } }
+  if (y < -300) { hurt(); if (on != 2) { for (i = 0; i < 24 && !at(x); i++) x += 256; y = 14 * 256; v = 0; if (!on && inv < 2) fresh(); } }
+  if (on != 2) { a = x - 1300; if (a > cam) cam += (a - cam) / 5; if (x < cam + 128) x = cam + 128; }
+  while (n < (cam >> 8) + 18) { col(); }
+  if (inv) inv--; if (sq) sq--;
+  // the ground
+  for (i = 0; i < 17; i++) {
+    k = (cam >> 8) + i; X = i * 16 - (cam >> 4 & 15); g = G[k % 24]; Y = 240 - g * 16; if (B[k % 24]) { b = Y - 80; c = B[k % 24]; rect(X, b, 16, 16, c == 3 ? 0x46 : 0x4b); rect(X + 1, b + 1, 14, 14, c == 1 ? 0x89 : c == 3 ? 0x48 : 0x59); if (c == 1) { rect(X + 7, b + 3, 2, 8, 0x8f); disc(X + 6, b + 11, 2, 0x8f); rect(X + 9, b + 3, 3, 3, 0x8f); } else rect(X + 1, b + 7, 14, 1, 0x46), rect(X + 7, b + 1, 1, 6, 0x46); }
+    if (!g) { if (i & 1) rect(X, 236 + (sin(t + i * 200) >> 7), 16, 6, 0xbb); continue; }
+    rect(X, Y, 16, 240 - Y, 0x4a); rect(X, Y, 16, 5, 0x3b); rect(X, Y, 16, 2, 0x3d); rect(X + 2 + k % 3 * 3, Y + 5, 3, 3, 0x3a); for (b = Y + 14; b < 240; b += 13) rect(X + (k * 7 + b) % 11, b, 4, 2, 0x47); if (!G[(k + 23) % 24]) rect(X, Y, 2, 240 - Y, 0x47); if (!G[(k + 1) % 24]) rect(X + 14, Y, 2, 240 - Y, 0x47);
+    a = I[k % 24];
+    if (a == 1) { b = Y - 24 + (sin((t >> 1) + k * 90) >> 6); s = abs(cos((t >> 1) + k * 60)) >> 5; quad(X + 8 - s, b, X + 8, b - 9, X + 8 + s, b, X + 8, b + 9, 0xbc); line(X + 8, b - 8, X + 8 - s, b, 0xbf); if (abs(k * 256 + 128 - x) < 200 && abs((240 - b) * 16 - y - 128) < 240) { I[k % 24] = 0; score++; puff(k * 16 + 8, 240 - b, 11, 5); } }
+    if (a == 2) for (b = 0; b < 3; b++) quad(X + b * 5, Y, X + b * 5 + 5, Y, X + b * 5 + 3, Y - 10, X + b * 5 + 2, Y - 10, 0x6b + b); 
+    if (a == 2 && abs(k * 256 + 128 - x) < 170 && y < g * 256 + 130) { hurt(); v = 70; }
+    if (a == 3) { rect(X + 2, Y - 5, 12, 5, 0xa9); rect(X + 1, Y - 8, 14, 3, 0xad); if (abs(k * 256 + 128 - x) < 170 && y < g * 256 + 110 && v < 0) v = 138, puff(k * 16 + 8, g * 16, 10, 6); }
+    if (a == 4) { rect(X + 7, Y - 12, 2, 12, 0xc9); disc(X + 8, Y - 14, 4 + (kick >> 7), 0xab); disc(X + 8, Y - 14, 2, 0x8d); }
+    if (a == 5) for (b = 0; b < 4; b++) line(X + 3 + b * 3, Y, X + 1 + b * 4, Y - 5 - (b & 1) * 3, 0x3c);
+  }
+  // the jellies
+  for (i = 0; i < 6; i++) if (ev[i]) {
+    if (on != 2) { ex[i] += ev[i]; b = at(ex[i] + (ev[i] > 0 ? 110 : -110)); if (b != at(ex[i]) || !b) ev[i] = -ev[i]; } a = at(ex[i]); ey[i] = a * 256; X = (ex[i] - cam) >> 4; Y = 240 - (ey[i] >> 4); if (X < -20) { ev[i] = 0; continue; } if (X > 270) continue;
+    b = abs(sin((t >> 1) + i * 160)) >> 6; disc(X, Y - 6 + b, 8, 0x69); rect(X - 9, Y - 6 + b, 18, 6 - b, 0x69); disc(X - 2, Y - 9 + b, 4, 0x6c); rect(X - 4, Y - 9 + b, 3, 4, 0x7f); rect(X + 2, Y - 9 + b, 3, 4, 0x7f); rect(X - 4 + (ev[i] > 0) * 2, Y - 8 + b, 1, 2, 0xf1); rect(X + 2 + (ev[i] > 0) * 2, Y - 8 + b, 1, 2, 0xf1);
+    if (abs(ex[i] - x) < 220 && y - ey[i] < 200) { if (v < 0 && y > ey[i] + 60) { ev[i] = 0; v = 80; score += 5; puff(ex[i] >> 4, (ey[i] >> 4) + 8, 6, 12); } else hurt(); }
+  }
+  for (i = 0; i < 20; i++) if (pv[i] & 1023) { a = pv[i] & 1023; pv[i] = a > 4 ? pv[i] - 4 : 0; px[i] += vx[i]; py[i] += a - 34; rect((px[i] >> 4) - (cam >> 4), 240 - (py[i] >> 4), 2 + a / 30, 2 + a / 30, (pv[i] >> 10) * 16 + 12); }
+  // the cat, its scarf behind
+  if (on != 2 && !(inv & 4)) {
+    X = (x - cam) >> 4; Y = 240 - (y >> 4); s = gnd && sx ? sin(t * 4) >> 6 : gnd ? 0 : 3; b = sq ? 2 : 0;
+    line(X - face * 5, Y - 13, X - face * 11 - sx / 12, Y - 14 - (sin(t * 2) >> 6) + v / 24, 0xac); line(X - face * 5, Y - 13, X - face * 10 - sx / 12, Y - 11 - (sin(t * 2) >> 6) + v / 24, 0xa9);
+    line(X - face * 6, Y - 5, X - face * 12, Y - 9 - (sin(t) >> 7), 0x29); line(X - face * 12, Y - 9 - (sin(t) >> 7), X - face * 12, Y - 14, 0x2b);
+    rect(X - 5 + s, Y - 4, 4, 4, 0x29); rect(X + 2 - s, Y - 4, 4, 4, 0x2a); sprite(CAT, X - 7, Y - 24 - b, face, 0x2d); rect(X - 5, Y - 14 - b, 11, 2, 0xab);
+  }
+  if (on == 1) { hearts(lvs); for (i = -4; i < 6; i++) rect(196 + i * 7, 12, 5, 3, i && (i < 0) == (tgt < 0) && abs(i) <= abs(tgt) ? 0x8d : 0x74); }
+  if (!on && beat & 256) text(-120, 72, "KEYS  JUMP", 1, 0x7f);
+  hud(0x7f);
+}

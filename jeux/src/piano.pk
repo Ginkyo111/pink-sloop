@@ -1,0 +1,32 @@
+name "KEY RAIN";
+palette #000000 #ff3a7a #ff8a3a #ffd83a #6aff5a #3affc0 #3aaaff #7a6aff #e05aff #ffffff #10101e #24243a #ffffff #ffffff #ffffff #ffffff;
+use "dials";
+bytes N = "FALL   ", "WIDTH  ", "ECHO   ", "COLOUR ";
+bytes W = 0,2,4,6,7,9,11,12,14,16,18,19,21,23,24,26;                                 // the white keys, from F
+int nx[30], ny[30], nh[30], px[40], py[40], vx[40], vy[40];
+byte nc[30], pl[40], on1[27];
+var t, n, pn, lf, demo, dn;
+fn start() { dialy = -204; p[0] = 45; p[1] = 50; p[2] = 40; p[3] = 0; }
+fn kx(k) { var i; for (i = 0; i < 16; i++) { if (W[i] == k) return i * 15; if (W[i] > k) return i * 15 - 7; } return 232; }
+fn note(k, c) { var i; n = (n + 1) % 30; nx[n] = kx(k) + 7; ny[n] = 196 * 16; nh[n] = 14 * 16; nc[n] = c; on1[k] = n + 1; for (i = 0; i < 6; i++) { pn = (pn + 1) % 40; px[pn] = nx[n] * 16; py[pn] = 194 * 16; vx[pn] = rnd(50) - 25; vy[pn] = -20 - rnd(50); pl[pn] = 26; } }
+fn draw() {
+  var i, k, x, y, w, c, h, s, b;
+  dials(); t += dt; grad(0, 0, 240, 196, 7, 6, 90); glow(120, 196, 118, 7, 5 + (kick >> 6)); for (i = 0; i < 40; i++) rect((i * 97 + 13) % 240, (i * 53 + 7) % 190, 1, 1, 0x95 + (sin(i * 90 + (t >> 1)) >> 6)); s = 10 + p[0] / 2; w = 3 + p[1] / 12;
+  for (i = 0; i < 16; i++) { h = bar[i * 2] * 3 / 2; grad(i * 15, 196 - h, 14, h, i % 8 + 1, 0, 60); }
+  for (i = 0; i < 16; i++) rect(i * 15 - 1, 0, 1, 196, 0xb3);
+  if (keys) demo = 200; if (demo) demo--;
+  for (i = 0; i < 27; i++) { if (hit >> i & 1) note(i, (i + p[3] / 6) % 8 + 1); else if (on1[i] && !(keys >> i & 1) && !(!demo && t & 128)) on1[i] = 0; }
+  if (!demo) for (i = 0; i < 4; i++) if (flash[i] == 8) note((i * 7 + (beat >> 7) * 5 + (beat >> 9)) % 27, i * 2 + 1);       // nobody at the keys: the tracks play them
+  // the notes rise; what was let go goes on alone, and comes back lower on the sides
+  for (i = 0; i < 30; i++) if (nh[i]) {
+    k = 0; for (b = 0; b < 27; b++) if (on1[b] == i + 1) k = 1; ny[i] -= s; if (k) nh[i] += s; h = nh[i] >> 4; y = ny[i] >> 4; if (y + h < -4) { nh[i] = 0; continue; }
+    if (y + h > 196) h = 196 - y; if (h < 1) continue; x = nx[i]; c = nc[i] * 16; b = p[2] / 14; if (b) { rect(x - w - 14 - b * 2, y + 12, w, h, c + b); rect(x + 14 + b * 2, y + 12, w, h, c + b); }
+    glow(x, y + 4, w * 3, nc[i], 7 + (kick >> 6)); rect(x - w, y, w * 2, h, c + 9); rect(x - w + 1, y, w, h, c + 12); rect(x - w, y, w * 2, 2, c + 15);
+  }
+  for (i = 0; i < 40; i++) if (pl[i]) { pl[i] = pl[i] - 1; px[i] += vx[i]; py[i] += vy[i]; vy[i] += 3; rect(px[i] >> 4, py[i] >> 4, 1 + pl[i] / 12, 1 + pl[i] / 12, 0x90 + pl[i] / 2); }
+  // the keyboard
+  rect(0, 196, 240, 44, 0xb4); rect(0, 195, 240, 2, 0x18 + (kick >> 6));
+  for (i = 0; i < 16; i++) { k = on1[W[i]]; c = k ? nc[k - 1] * 16 + 13 : 0x9d; rect(i * 15, 199, 14, 41 - (k > 0) * -1, c); rect(i * 15, 235 + (k > 0) * 3, 14, 5, k ? c - 4 : 0x98); if (k) glow(i * 15 + 7, 200, 18, nc[k - 1], 12); }
+  for (i = 0; i < 27; i++) { for (k = 0; k < 16; k++) if (W[k] == i) break; if (k < 16) continue; k = on1[i]; x = kx(i); rect(x + 2, 197, 10, 26, k ? nc[k - 1] * 16 + 10 : 0xb1); rect(x + 3, 197, 7, 22, k ? nc[k - 1] * 16 + 13 : 0xb7); }
+  dialhud(N);
+}

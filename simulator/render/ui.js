@@ -26,7 +26,7 @@ addEventListener('error',e=>log1('ERREUR '+e.message+' '+(e.filename||'').slice(
 /* the pages beside the machine: one at a time, the machine keeps the room that is left; seen: what to refresh as each opens */
 const seen={},SHEET={acc:'s-acc',fm1:'s-fm1',test:'s-test',son:'rel',maj:'maj',jeu:'s-jeu',jx:'s-jx',ecole:'s-ecole',songs:'s-songs',prises:'s-prises',sauve:'s-sauve',reg:'s-reg'};let page='',locked=()=>false;
 /* what each button of the bar holds, and its pages' names */
-const GROUP={jeu:['Jouer',['jeu','Touches'],['ecole','Leçons'],['jx','Jeux']],lib:['Ma musique',['songs','Morceaux'],['prises','Audio'],['sauve','Copies']],fm1:['Ma FM-1',['fm1','Connexion'],['son','Son'],['maj','Firmware']],reg:['Réglages',['reg','']]},LAST={},OF={test:'fm1'};
+const GROUP={jeu:['Jouer',['jeu','Touches'],['ecole','Leçons']],jx:['Jeux',['jx','']],lib:['Ma musique',['songs','Morceaux'],['prises','Audio'],['sauve','Copies']],fm1:['Ma FM-1',['fm1','Connexion'],['son','Son'],['maj','Firmware']],reg:['Réglages',['reg','']]},LAST={},OF={test:'fm1'};
 for(const g in GROUP){const P=GROUP[g].slice(1).filter(([k])=>$(SHEET[k]));LAST[g]=P[0]&&P[0][0];for(const [k] of P)OF[k]=g}
 /* the head of each page: where one is, the pages beside it, the way out */
 for(const k in SHEET){const s=$(SHEET[k]);if(!s)continue;const h=document.createElement('header'),t=document.createElement('h2'),x=document.createElement('button'),g=OF[k];t.textContent=k==='acc'?'Bienvenue':k==='test'?'Vérifier ma FM-1':GROUP[g][0];x.className='x';x.setAttribute('aria-label','Fermer');x.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>';x.onclick=()=>show(page);
@@ -41,7 +41,7 @@ const go1=g=>{if(g==='stu')studio();else if(g==='mac'){if(page)show(page)}else i
 for(const b of $('bar').children){if(GROUP[b.id.slice(2)]&&!LAST[b.id.slice(2)])b.remove();else b.onclick=()=>leave(b.id.slice(2)).then(g=>{if(g){if(Z.k>1.02)zoom(1,innerWidth/2,innerHeight/2);go1(g)}})}$('t-mac').classList.add('sel');
 /* the first time only: what for? */
 const hello=()=>{try{localStorage.setItem('fm1-accueil','1')}catch(e){}if(page!=='acc')show('acc')};for(const b of document.querySelectorAll('.hello button'))b.onclick=()=>{show('acc');const g=b.dataset.g;go1(g)};
-{let old='1';try{old=localStorage.getItem('fm1-accueil')||localStorage.getItem('fm1-build')||localStorage.getItem('fm1-vue')||localStorage.getItem('fm1-studio')}catch(e){}if(!old)setTimeout(()=>{if(!page)hello()},900)}
+{let old='1';try{old=localStorage.getItem('fm1-accueil')||localStorage.getItem('fm1-build')||localStorage.getItem('fm1-vue')||localStorage.getItem('fm1-studio')}catch(e){}if(!old)setTimeout(()=>introDone(()=>{if(!page)hello()}),900)}
 window.back=()=>{if(Z.k>1.02){zoom(1,innerWidth/2,innerHeight/2);return true}if(!page)return false;show(page);return true};      /* (the phone's own back button) */
 addEventListener('keydown',e=>{if(e.key==='Escape')back()});
 function sw(id,on){$(id).setAttribute('aria-checked',!!on)}

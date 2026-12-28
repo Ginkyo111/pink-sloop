@@ -258,7 +258,7 @@ $('renew').onclick=()=>{const b=$('renew'),t='Remettre le simulateur à neuf';if
 /* the FM-1 is plugged in: the studio is offered (or opens by itself, as one likes); once a page that is open is closed, and not again for a cable that comes loose */
 {const V=['offre','ouvre','non'],how=()=>mem2('fm1-stu')||'offre',box=$('bid');let due=false,gone=-1e9,tm=0;
   const shut=()=>{due=false;clearInterval(tm);if(!box.hidden)box.hidden=true},
-    look=()=>{if(!due)return;if(!st.hidden)return shut();const free=(!page||page==='fm1')&&!helping&&les<0&&!document.hidden&&real();if(!free){if(!real()||page)box.hidden=true;return}
+    look=()=>{if(!due)return;if(!st.hidden)return shut();const free=(!page||page==='fm1')&&!helping&&les<0&&!document.hidden&&!intro&&real();if(!free){if(!real()||page)box.hidden=true;return}
       if(how()==='ouvre'){shut();studio();return}if(box.hidden)box.hidden=false};
   bid=on=>{if(!on){if(st.hidden&&!due)gone=performance.now();shut();return}if(how()==='non'||performance.now()-gone<15000)return;due=true;clearInterval(tm);tm=setInterval(look,300);look()};
   $('bi-a').onclick=()=>{shut();studio()};$('bi-b').onclick=shut;

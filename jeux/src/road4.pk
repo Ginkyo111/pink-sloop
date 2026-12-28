@@ -10,16 +10,17 @@ fn note(b) {                                        // what comes on this half b
   if (b & 1 && score < 60) return 0; if (b & 1 && (h >> 2 & 3)) return 0;
   if (b % 8 == 6 && score > 20) return r + 9; if (b % 32 == 16) return r + 17; return r + 1;
 }
-fn fresh() { var i; for (i = 0; i < 32; i++) nh[i] = 0; com = 0; en = 100; tx = 1; z0 = (beat >> 7) + 6; }
+fn fresh() { var i; for (i = 0; i < 32; i++) nh[i] = 0; com = 0; en = 100; tx = 1; z0 = (bpm > 125 ? beat >> 8 : beat >> 7) + 6; }
 fn start() { x = 60 * 16; fresh(); }
 fn X(l, y) { return 120 + (l - 2) * (y - 70) / 3; }   // the lanes' lines meet on the horizon
 fn draw() {
   var i, k, b, f, y, l, s, c, w, z, n;
-  game(); t += dt; b = beat >> 7; f = beat & 127;
+  game(); t += dt; b = beat; if (bpm > 125) b >>= 1; f = b & 127; b >>= 7;
   grad(0, 0, 240, 84, 6, 10, 130); glow(120, 82, 80 + (kick >> 4), 11, 6 + (kick >> 6));
+  for (i = -34; i < 2; i++) if (i < -12 || i % 5) { k = sqrt(1156 - i * i); rect(120 - k, 82 + i, k * 2, 1, (i < -20 ? 0x2c : 0x1b) - (i & 1)); }
   for (i = 0; i < 40; i++) rect((i * 97 + 13) % 240, (i * 53 + 7) % 76, 1, 1, 0x74 + (sin(i * 90 + (t >> 2)) >> 6));
   for (i = 0; i < 24; i++) { k = 6 + bar[i < 12 ? 23 - i : i] * 3 / 5; k = k * (abs(i * 2 - 23) + 6) / 24; rect(i * 10, 84 - k, 9, k, 0x93); rect(i * 10, 84 - k, 9, 2, (i % 4 + 1) * 16 + 11); for (l = 8; l < k; l += 6) rect(i * 10 + 2 + (l * i) % 5, 84 - l, 2, 2, 0x28); }
-  rect(0, 84, 240, 156, 0x91);
+  grad(0, 84, 240, 60, 6, 110, 16); rect(0, 144, 240, 96, 0x61); glow(120, 90, 60, 11, 6);
   // the lines of the ground run with the beat
   for (i = 0; i < 9; i++) { z = i * 128 - f + 60; y = 70 + 17000 / (z + 100); if (y < 240) line(0, y, 239, y, 0x66 + (i + b & 1) * 3); }
   quad(X(0, 85), 85, X(4, 85), 85, X(4, 239), 239, X(0, 239), 239, 0x52);

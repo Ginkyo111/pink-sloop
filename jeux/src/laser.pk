@@ -1,0 +1,27 @@
+name "LASER DESK";
+palette #000000 #ff2a6a #ff7a2a #ffd42a #5aff4a #2affd0 #2a9aff #7a5aff #e04aff #181828 #2a2a40 #ffffff #6a6a80 #ffffff #ffffff #ffffff;
+use "dials";
+bytes N = "BEAMS  ", "SPREAD ", "SPEED  ", "COLOUR ";
+int kx[8], kl[8];
+var a, t, kn, i0;
+fn start() { p[0] = 40; p[1] = 55; p[2] = 40; p[3] = 20; }
+fn draw() {
+  var i, j, n, s, c, x, y, w, X, Y, q;
+  dials(); t += dt; a += dt * (p[2] - 50) / 4; fade(2);
+  // the hall: a crowd's heads, hands up on the kick
+  n = 1 + p[0] / 9; w = 40 + p[1] * 5;
+  for (q = 0; q < 2; q++) for (i = 0; i < n; i++) {        // two heads, one on each side
+    s = 256 + (sin((a >> 3) + i * 1024 / n + q * 512) * w >> 9) + (q ? 60 : -60); c = ((p[3] / 12 + i * (p[3] % 12) / 6 + q + (beat >> 9)) & 7) + 1;
+    X = q ? 214 : 26; x = X + cos(s); y = 18 + sin(s) + 40; j = 6 + (flash[(i + q) & 3] >> 1) + (kick >> 6);
+    line(X, 18, x, y, c * 16 + min(j + 3, 15)); line(X + 1, 18, x + 3, y, c * 16 + j); line(X - 1, 18, x - 3, y, c * 16 + j);
+    disc(x, min(y, 214), 2 + (kick >> 7), c * 16 + 14);
+  }
+  // each key held: a white fan from the floor, where it is on the keyboard
+  for (i = 0; i < 27; i++) if (hit >> i & 1) { kx[kn] = 12 + i * 8; kl[kn] = 28; kn = (kn + 1) & 7; }
+  for (i = 0; i < 8; i++) if (kl[i]) { kl[i]--; if (keys) kl[i] = max(kl[i], 10); c = i % 8 + 1; for (j = -3; j < 4; j++) line(kx[i], 214, kx[i] + j * (34 - kl[i]), 10, j ? c * 16 + min(15, kl[i] / 2 + 2) : 0xb0 + min(15, kl[i] / 2 + 4)); glow(kx[i], 210, 24, c, kl[i] / 3 + 4); }
+  if (snare > 200) for (i = 0; i < 12; i++) line(rnd(240), 0, rnd(240), 210, 0xb5);
+  for (q = 0; q < 2; q++) { X = q ? 214 : 26; rect(X - 12, 6, 24, 10, 0xaa); disc(X, 18, 6, 0xc9); glow(X, 18, 20, 11, 6 + (kick >> 5)); }
+  rect(0, 4, 240, 3, 0xa8); for (i = 0; i < 16; i++) { c = i * 2; rect(i * 15 + 1, 1, 13, 3, (c >> 2) * 16 + 16 + 3 + bar[c] / 9); }
+  rect(0, 214, 240, 26, 0x91); for (i = 0; i < 20; i++) { x = i * 12 + (i * 7) % 5; y = 222 + (i * 5) % 9 - (kick >> 6) * (i & 1) - bar[i] / 30; disc(x, y, 6, 0x92 + (i & 1)); rect(x - 7, y + 7, 15, 20, 0x92 + (i & 1)); if (i % 3 == 0) line(x + 7, y + 8, x + 9, y - 9 - (kick >> 5), 0x93), line(x + 8, y + 8, x + 10, y - 9 - (kick >> 5), 0x93); }
+  dialhud(N);
+}

@@ -1,0 +1,5 @@
+/* the visualisers one plays: KNOB 1..4 turn p[0..3] (0..100), their names (8 letters each, in N) and values shown while they turn */
+int p[4];
+var dialt, dialk, dialy;
+fn dials() { var i; for (i = 0; i < 4; i++) if (knob[i]) { p[i] = max(0, min(100, p[i] + knob[i] * 4)); dialt = 45; dialk = i; } }
+fn dialhud(names) { var i; if (dialt > 0) { dialt--; for (i = 0; i < 4; i++) { rect(6 + i * 58, 208 + dialy, 54, 26, 0); text(9 + i * 58, 209 + dialy, names + i * 8, 1, i == dialk ? 0xff : 0xf8); rect(9 + i * 58, 226 + dialy, 48, 4, 0xf3); rect(9 + i * 58, 226 + dialy, p[i] * 48 / 100, 4, i == dialk ? 0xff : 0xf9); } } }

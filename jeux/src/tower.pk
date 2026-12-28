@@ -2,21 +2,22 @@ name "SKY TOWER";
 palette #000000 #ff5a8a #ff8a4a #ffc84a #8aff6a #4affc8 #4ab8ff #7a7aff #c06aff #ffffff #1a2050 #3a3a8a #7a4a9a #ff8a7a #ffffff #ffffff;
 use "game";
 int X[12], Z[12], W[12], D[12], rx[6], ry[6], rw[6], rd[6], rv[6];
-var n, mv, ax, dir, cam, sh, t, rn, perf, fl, ph, cx, cz;
+var fr, n, mv, ax, dir, cam, sh, t, rn, perf, fl, ph, wait;
 fn box3(x, y, z, w, h, d, c) {                      // on the slant: x to the right and down, z to the left and down
   var a, b, e, f, g, i;
   a = 120 + (x - z); b = y + (x + z) / 2; e = w; f = d;      // the back corner
   quad(a, b - h, a + e, b + e / 2 - h, a + e - f, b + (e + f) / 2 - h, a - f, b + f / 2 - h, c + 13);
   quad(a - f, b + f / 2 - h, a + e - f, b + (e + f) / 2 - h, a + e - f, b + (e + f) / 2, a - f, b + f / 2, c + 9);
   quad(a + e, b + e / 2 - h, a + e - f, b + (e + f) / 2 - h, a + e - f, b + (e + f) / 2, a + e, b + e / 2, c + 6);
+  for (i = 1; i < h - 1; i += 4) line(a - f, b + f / 2 - h + i, a + e - f, b + (e + f) / 2 - h + i, c + 8), line(a + e, b + e / 2 - h + i, a + e - f, b + (e + f) / 2 - h + i, c + 5);
   line(a - f, b + f / 2 - h, a + e - f, b + (e + f) / 2 - h, c + 15); line(a + e, b + e / 2 - h, a + e - f, b + (e + f) / 2 - h, c + 14);
 }
-fn fresh() { var i; for (i = 0; i < 12; i++) W[i] = 64, D[i] = 64, X[i] = -32, Z[i] = -32; n = 1; mv = -90; dir = 1; ax = 0; perf = 0; ph = 0; }
+fn fresh() { var i; for (i = 0; i < 12; i++) W[i] = 72, D[i] = 72, X[i] = -36, Z[i] = -36; n = 1; mv = -110; dir = 1; ax = 0; perf = 0; ph = 0; }
 fn start() { fresh(); }
 fn drop() {
   var p, q, o, k; p = (n - 1) % 12; q = n % 12; o = mv - (ax ? Z[p] : X[p]); k = ax ? D[p] : W[p];
   X[q] = X[p]; Z[q] = Z[p]; W[q] = W[p]; D[q] = D[p];
-  if (abs(o) < 4) { perf++; fl = 14; score += 1 + min(perf, 5); if (perf > 2 && k < 60) { if (ax) D[q] = D[p] + 4; else W[q] = W[p] + 4; } }
+  if (abs(o) < 7) { perf++; fl = 14; score += 1 + min(perf, 5); if (perf > 1 && k < 72) { if (ax) D[q] = min(72, D[p] + 6); else W[q] = min(72, W[p] + 6); } }
   else {
     perf = 0; if (abs(o) >= k) { if (on == 1) lose(); else fresh(); return; }
     score++; rn = (rn + 1) % 6; rv[rn] = 0; ry[rn] = n * 14 + 14;
@@ -24,19 +25,20 @@ fn drop() {
     else { W[q] = k - abs(o); X[q] = o > 0 ? mv : X[p]; rx[rn] = ((o > 0 ? X[p] + k : mv) << 8) + Z[p] + 128; rw[rn] = abs(o); rd[rn] = D[p]; }
     sh = 5;
   }
-  n++; ax = !ax; dir = n & 2 ? 1 : -1; mv = dir * -100;
+  n++; ax = !ax; dir = n & 2 ? 1 : -1; mv = -36 - dir * 84;
 }
 fn draw() {
   var i, k, y, c, p, h, a;
   if (on == 1) { a = hit; } else a = 0;
-  game(); if (on == 1 && !a) a = turn; t += dt;
+  game(); if (on == 1 && !a) a = turn; t += dt; if (wait) { if (wait > 1 || !turn) wait--; a = 0; } else if (a) wait = 9;
   cam += (n * 14 - cam) / 6; h = cam / 60;
   // the sky, from the evening to the stars
   grad(0, 0, 240, 240, h > 24 ? 10 : h > 14 ? 11 : h > 6 ? 12 : 13, 25, max(110, 185 - h * 2));
+  glow(186, 60, 50 + (kick >> 4), 9, 6 + (kick >> 6)); disc(186, 60, 21, 0x9d); disc(180, 54, 4, 0x9b); disc(192, 66, 5, 0x9b); disc(193, 53, 2, 0x9b);
   for (i = 0; i < 40; i++) if (i < h * 4 + 4) rect((i * 97 + 13) % 240, ((i * 53 + 7) * 3 + cam / 3) % 240, 1, 1, 0x95 + (sin(i * 90 + (t >> 2)) >> 6));
-  for (i = 0; i < 4; i++) { y = (i * 97 + cam / 2) % 330 - 40; k = (i * 73 + (t >> 6)) % 320 - 40; c = 0x90 + 6 - min(h / 4, 4); disc(k, y, 11, c); disc(k + 13, y - 5, 14, c + 1); disc(k + 28, y, 11, c); rect(k, y + 2, 28, 10, c); }
+  for (i = 0; i < 4; i++) { y = (i * 97 + cam / 2) % 330 - 40; k = (i * 73 + (t >> 6)) % 320 - 40; c = 0x90 + 6 - min(h / 4, 4); disc(k, y + 2, 11, c - 1); disc(k + 13, y - 5, 14, c + 2); disc(k + 9, y - 9, 6, c + 4); disc(k + 28, y, 11, c); rect(k, y + 2, 28, 10, c); }
   for (i = 0; i < 12; i++) { k = 236 + cam / 2 - 14 - bar[i * 2 + 2] / 2; if (k < 240) rect(i * 20, k, 18, 300, 0xc3 + (i & 1)), rect(i * 20, k, 18, 2, 0xd9); }
-  if (on != 2) { ph += dt; mv += dir * (dt * (9 + min(score / 6, 9)) >> 6) + dir; if (abs(mv + 32) > 100) dir = mv > -32 ? -1 : 1; }
+  if (on != 2) { ph += dt; fr += dt * (34 + min(score / 2, 50)); mv += dir * (fr >> 9); fr &= 511; if (abs(mv + 36) > 84) dir = mv > -36 ? -1 : 1; }
   if (on != 1) { p = (n - 1) % 12; k = mv - (ax ? Z[p] : X[p]); if (on == 0 && abs(k) < 5 + (n % 5 == 2) * 7) a = 1; }
   if (a && on != 2) drop();
   k = sh ? (sh & 1 ? 2 : -2) : 0; if (sh) sh--;

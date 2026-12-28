@@ -1,13 +1,33 @@
-- Le visualiseur accueille un jeu ou un visuel choisi dans l'application : 9 mini-jeux et 12 visualiseurs, à la place de ROUTE. ROUTE revient quand tu veux
+- Le visualiseur accueille maintenant 15 jeux et 18 visualiseurs de l'application, avec les quatre KNOB et les touches
+- Dégradés lisses et bords adoucis dans tous les jeux et visuels de l'application
+- TURNTABLE : KNOB 1 fait tourner le disque et scratche vraiment la musique
 
 <!-- (the same lines, for the app in the other languages)
-en - The visualiser can hold a game or a visual chosen in the app: 9 mini games and 12 visualisers, in ROUTE's place. ROUTE comes back whenever you want
-es - El visualizador admite un juego o un visual elegido en la aplicación: 9 minijuegos y 12 visualizadores, en lugar de ROUTE. ROUTE vuelve cuando quieras
-pt - O visualizador aceita um jogo ou um visual escolhido no aplicativo: 9 minijogos e 12 visualizadores, no lugar de ROUTE. ROUTE volta quando você quiser
-de - Der Visualizer nimmt ein Spiel oder eine Grafik aus der App auf: 9 Minispiele und 12 Visualizer anstelle von ROUTE. ROUTE kommt jederzeit zurück
-it - Il visualizzatore accoglie un gioco o una grafica scelti nell'app: 9 minigiochi e 12 visualizzatori, al posto di ROUTE. ROUTE torna quando vuoi
-ru - Визуализатор принимает игру или визуал из приложения: 9 мини-игр и 12 визуализаторов вместо ROUTE. ROUTE можно вернуть в любой момент
-ar - يستقبل العرض المرئي لعبة أو مؤثرًا تختاره من التطبيق: 9 ألعاب صغيرة و12 مؤثرًا مكان ROUTE. ويعود ROUTE متى شئت
-zh - 可视化界面可放入在应用中选择的游戏或效果：9 个小游戏和 12 个可视化效果，取代 ROUTE。随时可恢复 ROUTE
-ja - アプリで選んだゲームやビジュアルをROUTEの代わりに入れられます：ミニゲーム9種とビジュアライザー12種。ROUTEはいつでも戻せます
+en - The visualiser now takes the app's 15 games and 18 visualisers, with the four KNOBs and the keys
+en - Smooth gradients and softer edges in all the app's games and visuals
+en - TURNTABLE: KNOB 1 spins the record and really scratches the music
+es - El visualizador admite ahora los 15 juegos y 18 visualizadores de la aplicación, con los cuatro KNOB y las teclas
+es - Degradados suaves y bordes más limpios en todos los juegos y visuales de la aplicación
+es - TURNTABLE: KNOB 1 gira el disco y hace scratch de verdad con la música
+pt - O visualizador aceita agora os 15 jogos e 18 visualizadores do aplicativo, com os quatro KNOB e as teclas
+pt - Gradientes suaves e contornos mais limpos em todos os jogos e visuais do aplicativo
+pt - TURNTABLE: KNOB 1 roda o disco e faz mesmo scratch na música
+de - Der Visualizer nimmt jetzt die 15 Spiele und 18 Visualizer der App auf, mit den vier KNOBs und den Tasten
+de - Weiche Verläufe und geglättete Kanten in allen Spielen und Grafiken der App
+de - TURNTABLE: KNOB 1 dreht die Platte und scratcht die Musik wirklich
+it - Il visualizzatore accoglie ora i 15 giochi e i 18 visualizzatori dell'app, con i quattro KNOB e i tasti
+it - Sfumature morbide e bordi più puliti in tutti i giochi e le grafiche dell'app
+it - TURNTABLE: KNOB 1 gira il disco e fa davvero scratch sulla musica
+ru - Визуализатор теперь принимает 15 игр и 18 визуализаторов из приложения, с четырьмя KNOB и клавишами
+ru - Плавные градиенты и сглаженные края во всех играх и визуалах приложения
+ru - TURNTABLE: KNOB 1 крутит пластинку и по-настоящему скрэтчит музыку
+ar - يستقبل العرض المرئي الآن 15 لعبة و18 مؤثرًا من التطبيق، مع مقابض KNOB الأربعة والمفاتيح
+ar - تدرجات ناعمة وحواف أنعم في كل ألعاب التطبيق ومؤثراته
+ar - في TURNTABLE يدير KNOB 1 الأسطوانة ويخدش الموسيقى فعلًا
+zh - 可视化现支持应用中的 15 个游戏和 18 个可视化效果，可用四个 KNOB 和琴键操作
+zh - 应用的所有游戏和效果都有平滑渐变与柔化边缘
+zh - TURNTABLE：KNOB 1 转动唱片，真正对音乐搓碟
+ja - ビジュアライザーがアプリの15ゲームと18ビジュアルに対応、4つのKNOBと鍵盤で操作できます
+ja - アプリのすべてのゲームとビジュアルで、なめらかなグラデーションと輪郭になりました
+ja - TURNTABLE：KNOB 1でレコードを回すと、音楽が本当にスクラッチします
 -->

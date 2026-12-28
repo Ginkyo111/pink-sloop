@@ -19,8 +19,9 @@ fn draw() {
   var i, j, k, c, y, r;
   game(); t += dt;
   grad(0, 0, 240, 240, 9, 20, 130);
+  glow(190, 150, 80, 6, 4 + (kick >> 7)); glow(150, 200, 60, 10, 4); glow(60, 190, 50, 5, 4);
   for (i = 0; i < 54; i++) { k = i % 3 + 1; y = (i * 53 + (t * k >> 5)) % 240; rect((i * 97 + 13) % 240, y, 1, k > 2 ? 3 : 1, 0x70 + 3 + k * 3); }
-  glow(52, 60, 60, 6, 6 + (kick >> 6)); disc(52, 60, 24, 0xb7); disc(49, 57, 20, 0xb9); disc(46, 53, 14, 0xbb); for (i = 0; i < 5; i++) line(16, 70 + i, 88, 48 + i, i == 2 ? 0x02 : 0xa8 + i / 2);
+  glow(52, 60, 60, 6, 6 + (kick >> 6)); for (i = 0; i < 12; i++) disc(52 - i / 2, 60 - i / 2, 25 - i * 2, 0xb4 + i * 2 / 3); for (i = 0; i < 5; i++) line(16, 70 + i, 88, 48 + i, i == 2 ? 0x02 : 0xa8 + i / 2);
   // it aims by itself when nobody does
   if (on != 1) { k = -1; for (i = 0; i < 14; i++) if (mr[i] && (k < 0 || my[i] > my[k])) k = i; if (k >= 0) { k = (mx[k] >> 4) + rnd(9) - x; turn = k > 7 ? 1 : k < -7 ? -1 : 0; } }
   if (on != 2) { x = max(14, min(226, x + turn * (on == 1 ? 10 : 5))); }

@@ -44,6 +44,8 @@ static struct {
     int32_t cut;                  /* sweep, 0..127 << 8 */
     int32_t z[8][2];              /* kills: the SVF states (left 0..3, right 4..7) */
     int32_t v;                    /* REWIND: speed Q16 (signed) */
+    volatile int32_t sv;          /* the record scratched (vis_vm.c): the speed asked for, Q16, */
+    volatile uint8_t scr;         /* for as many blocks (0: not) */
     uint32_t fv;                  /* FADE OUT: level Q23 */
     int32_t mabs;                 /* the mix's mean level, |l| + |r| (FREEZE's target), ~0.2 s */
     int32_t fg;                   /* FREEZE: the held reverb's gain, Q10 */
@@ -236,6 +238,8 @@ static void punch_process(int32_t *l, int32_t *r, uint32_t n)
     uint32_t beat, step, echo_d, binc, fdec;
     static int32_t kl[CTL], kr[CTL];                    /* (static: the ISR stack is small) */
     tsvf_t c1, c2;
+    if (punch.scr && !--punch.scr)                      /* the hand left the record: the music again */
+        want = punch.req = -1;
     if (punch.cur != PX_FREEZE) {                       /* (2.6) the mix's level, for FREEZE (every 4th sample) */
         int32_t a = 0;
         for (i = 0; i < n; i += 4u)
@@ -303,7 +307,7 @@ static void punch_process(int32_t *l, int32_t *r, uint32_t n)
         int32_t x = l[i], y = r[i], wl = x, wr = y, m = (x + y) >> 1;
         int32_t fx = punch.cur;
         uint32_t target = want == fx ? 32767u : 0u;
-        if (!punch_owns(fx, punch.w))                   /* (a held loop keeps its material) */
+        if (!punch_owns(fx, punch.w) && !(fx == PX_RWD && punch.scr))                 /* (a held loop keeps its material) */
             punch_ring[punch.w & (PUNCH_N - 1u)] = (int16_t)clamp(m >> 3, -32768, 32767);
         switch (fx) {
         case PX_LPF:
@@ -352,6 +356,13 @@ static void punch_process(int32_t *l, int32_t *r, uint32_t n)
         case PX_RWD: {                                  /* the record pulled back: slows, stops, spins backwards */
             uint32_t back = (uint16_t)(punch.w - (punch.rp >> 16));   /* samples behind the writer */
             int32_t room = (int32_t)PUNCH_N - 512 - (int32_t)back, e;   /* before the writer's overwritten past */
+            if (punch.scr) {                            /* scratched: the ring stands still, read round and round */
+                room = (int32_t)((punch.rp >> 16) - punch.start) & (int32_t)(PUNCH_N - 1u);
+                if (room > (int32_t)PUNCH_N / 2)
+                    room = (int32_t)PUNCH_N - room;
+                room++;
+                punch.v += ((punch.sv - punch.v) >> 8) + PX_RWD_ACC;
+            }
             if (room <= 0) {                            /* all of it heard: silence until the key is up */
                 wl = wr = 0;
                 break;

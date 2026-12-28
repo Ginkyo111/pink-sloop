@@ -4,7 +4,7 @@ that firmware/src/vis_vm.c runs. Written for Pink Sloop; GPL-3.0-only."""
 import os, re, struct, sys
 SYS = {n: (i, a & 15, a >> 4) for i, (n, a) in enumerate([
     ('cls', 1), ('rect', 5), ('line', 5), ('disc', 4), ('pget', 18), ('quad', 9), ('text', 5), ('num', 5), ('sprite', 5),
-    ('fade', 1), ('grow', 1), ('glow', 5), ('grad', 7), ('sin', 17), ('rnd', 17), ('sqrt', 17), ('in', 17), ('pal', 2)])}
+    ('fade', 1), ('grow', 1), ('glow', 5), ('grad', 7), ('sin', 17), ('rnd', 17), ('sqrt', 17), ('in', 17), ('pal', 2), ('scratch', 1)])}
 INS = dict(dt=0, beat=1, playing=2, kick=3, snare=4, hit=5, keys=6, bpm=7)          # a word of its own
 INA = dict(knob=8, lvl=12, flash=20, bar=32, wave=64)                               # name[i]
 BIN = {'+': 0xA0, '-': 0xA1, '*': 0xA2, '/': 0xA3, '%': 0xA4, '&': 0xA5, '|': 0xA6, '^': 0xA7, '<<': 0xA8, '>>': 0xA9,
@@ -179,6 +179,7 @@ class Pkv:
 
     def un(s):
         if s.ok('-'): e = s.un(); return ('n', w32(-e[1])) if e[0] == 'n' else ('u', '-', e)
+        if s.ok('~'): return s.bin('^', s.un(), ('n', -1))
         if s.ok('!'): e = s.un(); return ('n', int(not e[1])) if e[0] == 'n' else ('u', '!', e)
         if s.ok('('): e = s.ex(); s.need(')'); return e
         k, v, _ = s.t[s.p]
@@ -215,6 +216,7 @@ class Pkv:
         k = x[0]
         if k == 'n':
             v = x[1]
+            if -256 < v < 0: s.e(('n', -v)); s.o.append(b'\x8e'); return
             s.o.append(bytes([0x60 + v]) if 0 <= v < 32 else bytes([0x82, v]) if 0 <= v < 256 else b'\x83' + struct.pack('<h', v) if -32768 <= v < 32768 else None)
             if s.o[-1] is None:
                 s.o.pop(); s.e(('n', v >> 15)); s.e(('n', 15)); s.o.append(b'\xa8')
@@ -230,6 +232,7 @@ class Pkv:
         elif k == 'b':
             if x[1] in ('&&', '||'):
                 f, z = s.lab(), s.lab(); s.br(x, f, False); s.e(('n', 1)); s.o += [('j', 0x84, z), ('l', f)]; s.e(('n', 0)); s.o.append(('l', z))
+            elif x[1] == '+' and x[3][0] == 'n' and -256 < x[3][1] < 0: s.e(x[2]); s.e(('n', -x[3][1])); s.o.append(b'\xa1')
             else: s.e(x[2]); s.e(x[3]); s.o.append(bytes([BIN[x[1]]]))
         elif k == '?':
             f, z = s.lab(), s.lab(); s.br(x[1], f, False); s.e(x[2]); s.o += [('j', 0x84, z), ('l', f)]; s.e(x[3]); s.o.append(('l', z))
