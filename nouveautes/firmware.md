@@ -1,13 +1,23 @@
-- Un visualiseur de l'application remplace maintenant PANTHERE, et un jeu remplace ROUTE : les deux restent sur la FM-1, SELECT passe de l'un à l'autre
+- IMPORTANT : au premier démarrage, cette version efface une fois tous les morceaux et remet les réglages d'origine. Les sons (échantillons, presets, banques) restent. Une copie est faite avant l'installation
+- TURNTABLE : un vrai scratch, en avant et en arrière, avec le bruit du sillon ; le son s'arrête quand tu tiens le disque
 
 <!-- (the same lines, for the app in the other languages)
-en - A visualiser from the app now replaces PANTHERE, and a game replaces ROUTE: both stay on the FM-1, SELECT goes from one to the other
-es - Un visualizador de la aplicación reemplaza ahora a PANTHERE y un juego a ROUTE: los dos quedan en la FM-1, SELECT pasa de uno a otro
-pt - Um visualizador do aplicativo substitui agora PANTHERE, e um jogo substitui ROUTE: os dois ficam na FM-1, SELECT passa de um ao outro
-de - Ein Visualizer aus der App ersetzt jetzt PANTHERE und ein Spiel ersetzt ROUTE: Beide bleiben auf der FM-1, SELECT wechselt zwischen ihnen
-it - Un visualizzatore dell'app sostituisce ora PANTHERE e un gioco sostituisce ROUTE: entrambi restano sulla FM-1, SELECT passa dall'uno all'altro
-ru - Визуализатор из приложения теперь заменяет PANTHERE, а игра — ROUTE: оба остаются на FM-1, SELECT переключает между ними
-ar - يحل الآن مؤثر من التطبيق محل PANTHERE وتحل لعبة محل ROUTE: يبقى الاثنان على FM-1 وينتقل SELECT بينهما
-zh - 应用中的可视化现在取代 PANTHERE，游戏取代 ROUTE：两者都保留在 FM-1 上，用 SELECT 切换
-ja - アプリのビジュアルがPANTHEREと、ゲームがROUTEと入れ替わります：両方ともFM-1に残り、SELECTで切り替えます
+en - IMPORTANT: on its first start, this version erases all the songs once and restores the original settings. The sounds (samples, presets, banks) stay. A backup is made before installing
+en - TURNTABLE: a real scratch, back and forth, with the groove's noise; the sound stops while you hold the record
+es - IMPORTANTE: en su primer arranque, esta versión borra una vez todas las canciones y restablece los ajustes. Los sonidos (muestras, presets, bancos) se quedan. Se hace una copia antes de instalar
+es - TURNTABLE: un scratch de verdad, adelante y atrás, con el ruido del surco; el sonido se detiene al sujetar el disco
+pt - IMPORTANTE: no primeiro arranque, esta versão apaga uma vez todas as músicas e repõe os ajustes. Os sons (amostras, presets, bancos) ficam. É feita uma cópia antes de instalar
+pt - TURNTABLE: um scratch a sério, para a frente e para trás, com o ruído do sulco; o som para quando seguras o disco
+de - WICHTIG: Beim ersten Start löscht diese Version einmalig alle Songs und setzt die Einstellungen zurück. Die Klänge (Samples, Presets, Bänke) bleiben. Vor der Installation wird eine Sicherung gemacht
+de - TURNTABLE: echtes Scratchen, vor und zurück, mit dem Geräusch der Rille; hältst du die Platte fest, verstummt sie
+it - IMPORTANTE: al primo avvio questa versione cancella una volta tutti i brani e ripristina le impostazioni. I suoni (campioni, preset, banchi) restano. Prima dell'installazione viene fatta una copia
+it - TURNTABLE: un vero scratch, avanti e indietro, con il rumore del solco; il suono si ferma quando tieni il disco
+ru - ВАЖНО: при первом включении эта версия один раз удаляет все песни и сбрасывает настройки. Звуки (сэмплы, пресеты, банки) остаются. Перед установкой делается копия
+ru - TURNTABLE: настоящий скрэтч вперёд и назад, с шумом дорожки; звук замирает, пока держишь пластинку
+ar - مهم: عند أول تشغيل يمسح هذا الإصدار كل الأغاني مرة واحدة ويعيد الإعدادات الأصلية. تبقى الأصوات (العينات والإعدادات المسبقة والبنوك). تُحفظ نسخة قبل التثبيت
+ar - TURNTABLE: سكراتش حقيقي إلى الأمام والخلف مع صوت الأخدود، ويتوقف الصوت حين تمسك الأسطوانة
+zh - 重要：此版本首次启动时会一次性清空所有歌曲并恢复默认设置。声音（采样、预设、音色库）保留。安装前会自动备份
+zh - TURNTABLE：真正的搓碟，可前后搓动，带有沟槽噪声；按住唱片时声音停止
+ja - 重要：このバージョンは最初の起動時に一度だけ、すべての曲を消して設定を初期化します。音（サンプル、プリセット、バンク）は残ります。インストール前にバックアップします
+ja - TURNTABLE：前後に動かす本物のスクラッチ。溝のノイズ付きで、レコードを押さえると音が止まります
 -->

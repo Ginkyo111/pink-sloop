@@ -10,7 +10,7 @@ fn rnd1(i, j) { return (i * 73 + j * 151 + (i * j & 31) * 37 & 255); }
 fn spot() { tx = rnd(32) * 128 + 22; ty = rnd(32) * 128 + 22; tx = x + w(tx - x) / 2 & N - 1; ty = y + w(ty - y) / 2 & N - 1; tx = (tx & ~127) + 22; ty = (ty & ~127) + 22; }
 fn put(i) { var k; k = rnd(2); if (rnd(2)) { cx[i] = x + (k ? 180 : -180) & N - 1; cy[i] = (y + rnd(3) * 128 - 128 & N - 128) + 32 - k * 20; ca[i] = k * 512; } else { cy[i] = y + (k ? 180 : -180) & N - 1; cx[i] = (x + rnd(3) * 128 - 128 & N - 128) + 12 + k * 20; ca[i] = 256 + k * 512; } cv_[i] = 2 + rnd(2); }
 fn fresh() { var i; x = 16 * 128 + 22; y = 16 * 128 + 60; a = 256; sp = 0; hp = 100; heat = 0; job = 0; time_ = 2400; spot(); for (i = 0; i < 5; i++) put(i); for (i = 5; i < 8; i++) cv_[i] = 0; dir = 1; want = 0; }
-fn start() { hint = -104; fresh(); }
+fn start() { tip = "ONE CLICK  ONE CORNER"; fresh(); }
 fn car(X, Y, A, c, k) {                             // k: 1 the police, 2 ours
   var u, v, p, q; u = cos(A) * 10 >> 8; v = sin(A) * 10 >> 8; p = -v / 2; q = u / 2;
   quad(X + u + p + 2, Y + v + q + 3, X + u - p + 2, Y + v - q + 3, X - u - p + 2, Y - v - q + 3, X - u + p + 2, Y - v + q + 3, 0x82);
@@ -52,7 +52,7 @@ fn draw() {
   }
   if (heat > 40 && t & 64) for (i = 5; i < 6 + heat / 150 && i < 8; i++) if (!cv_[i]) { put(i); cv_[i] = 3; }
   if (sp > 55) glow(x - X2 + 120 - (cos(a) >> 4), y - Y2 + 120 - (sin(a) >> 4), 12 + rnd(5), 2, 14);
-  car(x - X2 + 120, y - Y2 + 120, a, 0x10, 2); if (crash) { crash--; for (i = 0; i < 6; i++) rect(x - X2 + 120 + rnd(26) - 13, y - Y2 + 120 + rnd(26) - 13, 2, 2, 0x2e); }
+  glow(x - X2 + 120 + (cos(a) >> 3), y - Y2 + 120 + (sin(a) >> 3), 26, 3, 5); car(x - X2 + 120, y - Y2 + 120, a, 0x10, 2); if (crash) { crash--; for (i = 0; i < 6; i++) rect(x - X2 + 120 + rnd(26) - 13, y - Y2 + 120 + rnd(26) - 13, 2, 2, 0x2e); }
   // the houses rise from the middle outwards; their windows are the bands
   for (i = -1; i < 3; i++) for (j = -1; j < 3; j++) {
     X = i * 128 - (X2 - 120 & 127) + 52; Y = j * 128 - (Y2 - 120 & 127) + 52; r = rnd1((X2 - 120 >> 7) + i & 31, (Y2 - 120 >> 7) + j & 31);
@@ -70,6 +70,6 @@ fn draw() {
   rect(0, 224, 240, 16, 0x81); rect(7, 230, max(hp, 0) * 3 / 5, 4, hp > 30 ? 0x4b : 0x1c); rect(173, 230, nit * 2 / 3, 4, 0x5c); num(-120, 225, max(time_, 0) / 30, 1, time_ < 300 ? 0x1d : 0x7d);
   for (i = 0; i < 3; i++) { k = heat > i * 150 + 40; X = 200 + i * 14; for (j = 0; j < 5; j++) { u = j * 205 - 256; quad(X + mul(cos(u), 6), 14 + mul(sin(u), 6), X + mul(cos(u + 102), 3), 14 + mul(sin(u + 102), 3), X, 14, X + mul(cos(u - 102), 3), 14 + mul(sin(u - 102), 3), k ? 0x2d : 0x94); } }
   if (msg) { msg--; text(-120, 40, job ? "DELIVER IT" : "PAID", 2, job ? 0x4e : 0x3e); }
-  if (!on && beat & 256) text(-120, 80, "ONE CLICK  ONE CORNER", 1, 0x7f);
+ 
   hud(0x7f);
 }

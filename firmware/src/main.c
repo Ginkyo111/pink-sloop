@@ -255,8 +255,10 @@ UI_SMALL static void fm1_main(void)
     fm1_delay_ms(30);
     if ((fm1_in.buttons & 3u) == 3u) {
         panel_setup();                        /* OCT- + OCT+ held at power-on */
-        settings_save();
+        wiped = 1;
     }
+    if (wiped)
+        settings_save();
     {
         uint32_t f, t0 = fm1_ms;
         for (f = 1; (uint32_t)(fm1_ms - t0) < 3500u; f++) {   /* the jungle wakes up */

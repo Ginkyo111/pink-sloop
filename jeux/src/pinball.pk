@@ -8,7 +8,7 @@ byte pl[24];
 var bx, by, dx, dy, fl, fr, ol, or, lvs, mult, t, lit, pn, sh, hold, b1, b2, b3, sv, cd, tr, k0;
 fn fresh() { lvs = 3; mult = 1; lit = 0; serve(); }
 fn serve() { bx = (104 + rnd(32)) * 256; by = 74 * 256; dx = rnd(300) - 150; dy = 0; hold = 30; sv = 260; }
-fn start() { hint = -12; fresh(); }
+fn start() { tip = "LEFT / RIGHT KEYS FLIP"; fresh(); }
 fn puff(X, Y, c) { var i; for (i = 0; i < 8; i++) { pn = (pn + 1) % 24; px[pn] = X * 16; py[pn] = Y * 16; vx[pn] = cos(i * 128) >> 3; vy[pn] = sin(i * 128) >> 3; pl[pn] = c * 16 + 14; } }
 // the ball against a line; f: how fast it comes at the ball (a flipper), 1/256 a step
 fn wall(a, b, c, d, f) {
@@ -53,6 +53,6 @@ fn draw() {
   if (on != 2) disc(qx[0] + 2, qy[0] + 3, 5, 0x81), disc(qx[0], qy[0], 6, 0xab), disc(qx[0] - 1, qy[0] - 1, 4, 0xad), disc(qx[0] - 2, qy[0] - 2, 1, 0x7f);
   for (i = 0; i < 24; i++) if (pl[i] & 15) { if (t & 32) pl[i] = pl[i] - 1; px[i] += vx[i]; py[i] += vy[i]; rect(px[i] >> 4, py[i] >> 4, 2, 2, pl[i]); }
   if (sh) { sh--; text(-120, 150, "MULTI", 2, sh & 2 ? 0xcf : 0x2d); } if (mult > 1) num(206, 14, mult, 2, 0xce), text(192, 20, "x", 1, 0xcc);
-  if (on == 1) hearts(lvs); if (!on && beat & 256) text(-120, 172, "LEFT / RIGHT KEYS FLIP", 1, 0x7f);
+  if (on == 1) hearts(lvs);
   hud(0x7f);
 }

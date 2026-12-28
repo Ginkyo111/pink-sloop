@@ -37,6 +37,7 @@ API(sim_init) void sim_init(void)
     layers_init();
     go_home();
     ui.force = 1;
+    if (wiped) settings_save();
     sloop_splash();
 }
 static void to_rgba(void)

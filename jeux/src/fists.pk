@@ -22,7 +22,7 @@ fn man(X, Y, e, p, h, g, f) {
 }
 fn next() { wave_++; left_ = 2 + min(wave_, 7); msg = 50; }
 fn fresh() { var i; for (i = 0; i < 5; i++) eh[i] = 0, et[i] = 0; x = 100; tx = 100; z = 20; tz = 20; d = 1; hp = 100; act = 0; at = 0; combo = 0; cam = 0; wave_ = 0; food = 0; dn = 0; next(); }
-fn start() { hint = -100; fresh(); }
+fn start() { tip = "LEFT PUNCH  RIGHT KICK"; fresh(); }
 fn spark(X, Y) { hx = X; hy = Y; hs = 8; }
 fn draw() {
   var i, k, X, Y, a, b, u, w, q, n, A, B;
@@ -54,12 +54,12 @@ fn draw() {
   }
   if (!k && left_ < 1 || x > cam + 150) if (cam < x - 110) cam += min(4, x - 110 - cam);
   // the street at night
-  grad(0, 0, 240, 172, 8, 40, 170); for (i = 0; i < 10; i++) { a = (i * 36 - cam / 4 + 7200) % 360 - 50; b = 50 + (i * 53) % 50; rect(a, 150 - b, 34, b, 0x86); for (k = 0; k < 8; k++) rect(a + 4 + k % 4 * 8, 156 - b + k / 4 * 14, 4, 6, bar[(i * 3 + k) & 31] > 40 ? 0xd8 + (i & 1) : 0x83); }
+  grad(0, 0, 240, 172, 4, 30, 90); for (i = 0; i < 10; i++) { a = (i * 36 - cam / 4 + 7200) % 360 - 50; b = 50 + (i * 53) % 50; rect(a, 150 - b, 34, b, 0x86); for (k = 0; k < 8; k++) rect(a + 4 + k % 4 * 8, 156 - b + k / 4 * 14, 4, 6, bar[(i * 3 + k) & 31] > 40 ? 0xd8 + (i & 1) : 0x83); }
   for (i = 0; i < 4; i++) {
     a = (i * 110 - cam + 44000) % 440 - 110; k = (i % 3 == 0 ? 1 : i % 3 == 1 ? 3 : 9) * 16; b = 9 + (flash[i] >> 1); rect(a, 76, 100, 98, 0xf9); rect(a, 76, 100, 3, 0xfc); rect(a + 8, 112, 38, 62, 0x81); rect(a + 11, 115, 32, 40, k + 2 + (kick >> 6)); rect(a + 56, 112, 36, 40, 0x82); rect(a + 58, 114, 32, 36, (i & 1 ? 0xd0 : 0x40) + 4); line(a + 74, 114, a + 74, 150, 0x82);
     rect(a + 10, 84, 80, 18, 0x81); line(a + 10, 84, a + 90, 84, k + b); line(a + 10, 102, a + 90, 102, k + b); text(a + 18, 87, i == 0 ? "ARCADE" : i == 1 ? "CLUB 88" : i == 2 ? "NOODLES" : "VINYLS", 1, k + b + 2);
   }
-  rect(0, 172, 240, 10, 0x59); rect(0, 172, 240, 1, 0x5c); rect(0, 182, 240, 58, 0x54); for (i = 0; i < 6; i++) { a = (i * 60 - cam + 36000) % 360 - 60; quad(a + 18, 184, a + 20, 184, a, 239, a - 3, 239, 0x52); quad(a, 198, a + 22, 198, a + 18, 206, a - 5, 206, (i & 1 ? 0x10 : 0x30) + 2 + (kick >> 6)); }
+  rect(0, 172, 240, 10, 0x59); rect(0, 172, 240, 1, 0x5c); grad(0, 182, 240, 58, 5, 60, 130); for (i = 0; i < 6; i++) { a = (i * 60 - cam + 36000) % 360 - 60; quad(a + 18, 184, a + 20, 184, a, 239, a - 3, 239, 0x52); quad(a, 198, a + 22, 198, a + 18, 206, a - 5, 206, (i & 1 ? 0x10 : 0x30) + 2 + (kick >> 6)); }
   A = sh ? (sh & 1 ? 2 : -2) : 0; if (sh) sh--;
   if (food) { X = food - cam; Y = 194 + fz; glow(X, Y - 4, 13, 2, 8); disc(X, Y - 5, 6, 0xcb); disc(X - 2, Y - 7, 2, 0xce); }
   for (q = 0; q < 41; q += 2) {                     // from the back to the front
@@ -69,6 +69,6 @@ fn draw() {
   if (hs) { hs--; X = hx - cam; for (i = 0; i < 8; i++) { a = i * 128 + hs * 9; line(X + mul(cos(a), 16 - hs * 2), hy + mul(sin(a), 16 - hs * 2), X + mul(cos(a), 22 - hs), hy + mul(sin(a), 22 - hs), 0xdf); } disc(X, hy, hs / 2, 0x7f); }
   rect(8, 10, 72, 8, 0x81); rect(9, 11, max(0, hp) * 7 / 10, 6, hp > 30 ? 0x9b : 0xec); if (combo > 2 && ct) num(-206, 26, combo, 2, 0xde), text(-206, 48, "HITS", 1, 0xdb);
   if (msg) { msg--; text(-112, 52, "STREET", 2, 0x3d); num(182, 52, wave_, 2, 0x3f); }
-  if (!on && beat & 256) text(-120, 84, "LEFT PUNCH  RIGHT KICK", 1, 0x7f);
+ 
   hud(0x7f);
 }

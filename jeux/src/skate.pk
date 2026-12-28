@@ -16,7 +16,7 @@ fn col() {
 }
 fn clear() { var i; for (i = 0; i < 64; i++) H[i] = 0, K[i] = 0; hd = (off >> 6) + 63; kind = 0; len = 0; y = 0; v = 0; air = 0; rot = 0; flip = 0; grind = 0; }
 fn fresh() { clear(); sp = 66; bail = 0; lvs = 3; }
-fn start() { hint = -110; fresh(); }
+fn start() { tip = "LEFT JUMP  RIGHT GRAB"; fresh(); }
 fn bone(a, b, c, d, r, h) {                         // a limb: two round ends, its sides
   var u, w, n; u = c - a; w = d - b; n = sqrt(u * u + w * w) + 1; u = u * r / n; w = w * r / n;
   quad(a - w, b + u, c - w, d + u, c + w, d - u, a + w, b - u, h); disc(a, b, r - 1, h); disc(c, d, r - 1, h);
@@ -97,6 +97,6 @@ fn draw() {
   cam = h;
   for (i = 0; i < 7; i++) { a = (i * 52 - (off * 3 >> 5) + 36400) % 364 - 60; for (k = 0; k < 5; k++) quad(a + k * 6, 240, a + k * 6 + 5, 240, a + k * 9 - 6 + (sin(t / 4 + i * 90) >> 6), 218 + (k * 7 + i * 5) % 13, a + k * 9 - 6, 220, 0x78); }
   if (msg) { msg--; text(-120, 40 - (40 - msg) / 5, tr ? "GRIND" : tot > 2 ? "INSANE" : tot > 1 ? "360" : tot ? "KICKFLIP" : "STYLE", 2, 0xce); num(-120, 66 - (40 - msg) / 5, pts, 2, 0x8f); }
-  if (on == 1) hearts(lvs); if (!on && beat & 256) text(-120, 72, "LEFT JUMP  RIGHT GRAB", 1, 0x8f);
+  if (on == 1) hearts(lvs);
   hud(0x8f);
 }

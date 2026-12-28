@@ -4,6 +4,7 @@
  * Clipper left in the flash (SLOOP installed after Clipper): a part on an engine SLOOP does not have (HYBRID, 12 and
  * up) used to wrap round onto ANALOG with HYBRID's values: 808 BOOM without its TRN -24, two octaves high; it gets
  * its default sound now. Exit status: failed checks. */
+#define PINK_KEEP 1                                 /* (project.c persist_boot: no fresh start here, simulator/render/fresh.js has it) */
 #include "editor_host.c"
 static int fails;
 static void check(int c, const char *what) { printf("boot_sound: %-80s %s\n", what, c ? "ok" : "FAIL"); fails += !c; }

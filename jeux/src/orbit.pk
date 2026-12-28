@@ -18,7 +18,7 @@ fn build() {                                        // rooms joined by corridors
   M[(py - 1) * 16 + px] = 0; while (!M[py * 16 + px]) px++; M[py * 16 + px] = 5; x = 2 * 256 + 128; y = 2 * 256 + 128; a = 60; msg = 60; left_ = 0;
 }
 fn fresh() { deck = 0; hp = 100; am = 40; hurt = 0; vx = 0; build(); }
-fn start() { hint = -112; fresh(); }
+fn start() { tip = "LEFT GO  RIGHT FIRE"; fresh(); }
 fn draw() {
   var i, j, k, c, s, d, u, v, X, Y, h, w, q, f, g, cx, cy;
   game(); t += dt; f = keys & 0x1FFF; g = hit >> 13; if (on != 1) f = 0, g = 0;
@@ -61,5 +61,5 @@ fn draw() {
   line(114, 108, 117, 108, 0x7c); line(123, 108, 126, 108, 0x7c); line(120, 102, 120, 105, 0x7c); line(120, 111, 120, 114, 0x7c);
   rect(0, 220, 240, 20, 0x84); rect(0, 220, 240, 1, 0xaa); rect(8, 227, 62, 7, 0x81); rect(9, 228, max(0, hp) * 3 / 5, 5, hp > 30 ? 0xba : 0xec); num(-120, 224, am, 1, am > 5 ? 0xac : 0xec); for (i = 0; i < left_; i++) disc(168 + i * 9, 230, 3, 0x6b);
   if (msg) { msg--; text(-112, 60, "DECK", 2, 0x7d); num(166, 60, deck, 2, 0xad); }
-  if (hp <= 0) { if (on == 1) lose(); else if (!on) fresh(); } if (!on && beat & 256) text(-120, 72, "LEFT GO  RIGHT FIRE", 1, 0x7f); hud(0x7f);
+  if (hp <= 0) { if (on == 1) lose(); else if (!on) fresh(); } hud(0x7f);
 }

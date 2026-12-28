@@ -38,8 +38,8 @@ fn draw() {
     }
   }
   // the room's light, the cabinet
-  grad(0, 0, 240, 240, 9, 40, 130); for (i = 0; i < 9; i++) { x = i * 30; k = bar[i * 3 + 2]; grad(x, 0, 14, 60 + k, 6, 20 + k, 0); }
-  quad(22, 38, 200, 38, 208, 240, 14, 240, 0xa9); quad(28, 44, 194, 44, 200, 234, 22, 234, 0x18); rect(16, 200, 190, 40, 0x17); rect(16, 200, 190, 3, 0xbd);
+  grad(0, 0, 240, 240, 9, 60, 190); glow(110, 110, 118, 1, 5 + l); for (i = 0; i < 9; i++) { x = i * 30; k = bar[i * 3 + 2]; grad(x, 0, 14, 60 + k, 6, 20 + k, 0); }
+  quad(22, 38, 200, 38, 208, 240, 14, 240, 0xa9); quad(28, 44, 194, 44, 200, 234, 22, 234, 0x19); quad(28, 44, 44, 44, 40, 234, 22, 234, 0x1b); quad(182, 44, 194, 44, 200, 234, 184, 234, 0x16); rect(16, 206, 190, 34, 0x17); rect(16, 206, 190, 3, 0xbd);
   quad(30, 38, 52, 6, 170, 6, 192, 38, 0x6a); quad(36, 35, 55, 9, 167, 9, 186, 35, 0x64 + l); text(-111, 16, "LUCKY REELS", 1, 0x3e);
   for (i = 0; i < 13; i++) { c = (i + (beat >> 7)) % 3 == 0 || show_ && t >> 6 & 1; x = 36 + i * 25 / 2; disc(x, 38, 3, c ? 0x3f : 0x27); if (c) glow(x, 38, 8, 3, 8); }
   for (i = 0; i < 12; i++) { c = (i + (beat >> 7)) % 3 == 1; disc(24 - i / 2, 54 + i * 12, 2, c ? 0x3e : 0x26); disc(198 + i / 2, 54 + i * 12, 2, c ? 0x3e : 0x26); }
@@ -56,7 +56,7 @@ fn draw() {
   // the lever
   y = 92 + (lev > 7 ? 14 - lev : lev) * 8; rect(208, 126, 12, 26, 0x8a); rect(208, 126, 4, 26, 0x8d); quad(212, 136, 216, 136, 222, y, 218, y, 0x8b); disc(220, y, 9, 0x1b); disc(217, y - 3, 3, 0x1f);
   // the figures
-  rect(34, 176, 74, 18, 0xf1); text(38, 172, "CREDIT", 1, 0x2a); num(38, 184, max(credit, 0), 1, 0x4e); rect(114, 176, 32, 18, 0xf1); text(116, 172, "BET", 1, 0x2a); num(118, 184, bet, 1, 0x3e); rect(152, 176, 38, 18, 0xf1); text(154, 172, "WIN", 1, 0x2a); num(154, 184, win, 1, win ? 0x1e : 0x18);
+  text(34, 173, "CREDIT", 1, 0x2d); text(112, 173, "BET", 1, 0x2d); text(156, 173, "WIN", 1, 0x2d); rect(32, 186, 70, 15, 0xf0); num(38, 187, max(credit, 0), 1, 0x4e); rect(110, 186, 34, 15, 0xf0); num(114, 187, bet, 1, 0x3e); rect(152, 186, 38, 15, 0xf0); num(156, 187, win, 1, win ? 0x3f : 0x36);
   rect(44, 212, 128, 20, 0xf0); rect(44, 212, 128, 2, 0xb8);
   if (show_) { show_--; if (win >= bet * 3) text(-111, 90 - abs(sin(t)) / 32, win >= bet * 20 ? "JACKPOT" : "BIG WIN", 3, t >> 6 & 1 ? 0x3f : 0x1d); }
   if (coins && n % 2 == 0) { coins--; i = coins; cx[i] = (100 + rnd(24)) * 16; cy[i] = 206 * 16; if (i > 2) cu[i] = rnd(60) - 30; cv_[i] = -40 - rnd(50); }

@@ -1,3 +1,7 @@
+- Le simulateur repart à neuf une fois : morceaux vidés, réglages d'origine
+- Platine : le disque suit ton doigt en avant et en arrière, et s'arrête quand tu le tiens
+- Au démarrage, l'écran de chargement s'affiche seul ; la machine n'apparaît qu'au dézoom
+- Jeux : décors retravaillés, consignes regroupées sur une ligne en bas
 - Nouveau jeu LOST STATION : une station spatiale et ses drones, à la première personne
 - SKATE JAM entièrement refait : plage au coucher du soleil, tremplins, rails, kickflips
 - NITRO TOWN : la voiture suit la rue toute seule, un cran de KNOB 1 la fait tourner au prochain carrefour ; plus de temps, moins de chocs

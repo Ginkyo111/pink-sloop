@@ -6,7 +6,7 @@ byte tr[52], tk[52];
 int fx[26], fy[26];
 var x, hd, tgt, sp, off, next_, gx, t, th, com, fall, lvs, shk, msg, gn;
 fn fresh() { var i; for (i = 0; i < 26; i++) ot[i] = 0; for (i = 0; i < 52; i++) tr[i] = 0; x = 120 * 16; tgt = 0; hd = 0; sp = 20; next_ = 0; gx = 120; com = 0; fall = 0; gn = 0; lvs = 3; }
-fn start() { var i; shade = 0x1f; for (i = 0; i < 26; i++) fx[i] = rnd(240), fy[i] = rnd(240); fresh(); }
+fn start() { var i;  for (i = 0; i < 26; i++) fx[i] = rnd(240), fy[i] = rnd(240); fresh(); }
 fn put(X, k) { var i; for (i = 0; i < 26; i++) if (!ot[i]) { ot[i] = k; ox[i] = X; oy[i] = 262 * 16; return; } }
 fn tree(X, Y, z) {
   var j, h, c; h = 15 * z; 
@@ -70,5 +70,5 @@ fn draw() {
   if (msg > 0) { msg--; num(b + 14, 62 + msg / 2, min(max(com, 1), 9), 1, 0x39); text(b + 7, 62 + msg / 2, "+", 1, 0x39); }
   if (msg < 0) { msg++; text(b + 10, 62, "X", 1, 0x39); }
   if (on == 1) hearts(lvs);
-  hud(on == 2 ? 0xbf : 0xa5);
+  hud(on == 1 ? 0xa5 : 0xbf);
 }

@@ -167,9 +167,9 @@ UI_SMALL __attribute__((noinline)) static uint32_t vm_sys(uint32_t k, uint32_t s
     case VS_SQRT: r = a[0] > 0 ? (int32_t)jg_isqrt((uint32_t)a[0]) : 0; break;
     case VS_IN: r = vm_in((uint32_t)a[0]); break;
     case VS_PAL: vm_pal[a[0] & 15] = (uint16_t)a[1]; break;
-    case VS_SCR:                                    /* the mix as a record under the hand, a[0] / 256 its speed, until not asked again */
+    case VS_SCR:                                    /* the mix as a record under the hand, moved by a[0] / 1024 of a turn (33 a minute); not asked again: let go */
         if (punch.req < 0 || punch.scr) {
-            punch.sv = a[0] * 256;
+            punch.st += clamp(a[0], -999, 999) * (78 << 12);
             punch.scr = 200;                        /* (146 ms) */
             punch.req = PX_RWD;
         }

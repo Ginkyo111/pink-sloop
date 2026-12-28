@@ -261,5 +261,5 @@ html:not(.wide) .jx-d{padding-bottom:12px}
 .wide #bar{box-shadow:-40px 0 #000,0 -40px #000,0 40px #000}
 
 /* the start: the boot screen alone, then the machine appears around it */
-#base,#glass{transition:opacity .9s}.intro #dev{filter:none!important}.intro #dev>:not(#c):not(#blk){opacity:0!important}.intro #alert,.intro #msg,.intro #stat,.intro #go{visibility:hidden}
+html:not(.intro) #base,html:not(.intro) #glass{transition:opacity .9s}.intro #dev{filter:none!important}.intro #dev>:not(#c):not(#blk){opacity:0!important}.intro #alert,.intro #msg,.intro #stat,.intro #go{visibility:hidden}
 :lang(ru) #bar button span{font-size:9.500px;letter-spacing:-.03em}

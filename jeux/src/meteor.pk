@@ -18,8 +18,7 @@ fn rock(X, Y, r, a, c) {
 fn draw() {
   var i, j, k, c, y, r;
   game(); t += dt;
-  grad(0, 0, 240, 240, 9, 20, 130);
-  glow(190, 150, 80, 6, 4 + (kick >> 7)); glow(150, 200, 60, 10, 4); glow(60, 190, 50, 5, 4);
+  grad(0, 0, 240, 240, 9, 50, 190); for (i = 0; i < 5; i++) glow(20 + i * 52, 196 - i * 22 + (sin((t >> 5) + i * 170) >> 5), 78, i & 1 ? 6 : 10, 4 + (kick >> 7));
   for (i = 0; i < 54; i++) { k = i % 3 + 1; y = (i * 53 + (t * k >> 5)) % 240; rect((i * 97 + 13) % 240, y, 1, k > 2 ? 3 : 1, 0x70 + 3 + k * 3); }
   glow(52, 60, 60, 6, 6 + (kick >> 6)); for (i = 0; i < 12; i++) disc(52 - i / 2, 60 - i / 2, 25 - i * 2, 0xb4 + i * 2 / 3); for (i = 0; i < 5; i++) line(16, 70 + i, 88, 48 + i, i == 2 ? 0x02 : 0xa8 + i / 2);
   // it aims by itself when nobody does
@@ -51,8 +50,8 @@ fn draw() {
   if (inv > 0) inv--;
   if (on != 2 && !(inv & 4)) {
     y = 208; k = tl; glow(x, y + 13, 13 + rnd(5), 2, 12); rect(x - 2, y + 9, 4, 7 + rnd(5), 0x3d);
-    quad(x - 1, y - 14, x + 2, y - 14, x + 7, y + 10, x - 6, y + 10, 0x7a); quad(x - 5, y, x - 18, y + 9 - k, x - 16, y + 13 - k, x - 4, y + 9, 0x59); quad(x + 6, y, x + 18, y + 9 + k, x + 16, y + 13 + k, x + 5, y + 9, 0x57);
-    rect(x - 19, y + 3 - k, 2, 11, 0x8b); rect(x + 18, y + 3 + k, 2, 11, 0x8b); disc(x, y - 2, 2, 0x4d); line(x - 1, y - 13, x - 5, y + 9, 0x7e);
+    quad(x - 5, y - 3, x - 24, y + 10 - k, x - 22, y + 15 - k, x - 4, y + 9, 0x5a); quad(x + 6, y - 3, x + 24, y + 10 + k, x + 22, y + 15 + k, x + 5, y + 9, 0x57); quad(x - 1, y - 19, x + 2, y - 19, x + 8, y + 11, x - 7, y + 11, 0x79); quad(x - 1, y - 19, x + 1, y - 19, x - 1, y + 11, x - 7, y + 11, 0x7c);
+    rect(x - 25, y + 2 - k, 3, 13, 0x8b); rect(x + 23, y + 2 + k, 3, 13, 0x89); disc(x, y - 2, 2, 0x4d); 
   }
   for (i = 0; i < sh; i++) quad(12 + i * 14, 8, 16 + i * 14, 18, 12 + i * 14, 15, 8 + i * 14, 18, 0x4b);
   hud(0x7f);

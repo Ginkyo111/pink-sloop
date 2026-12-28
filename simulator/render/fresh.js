@@ -1,0 +1,11 @@
+// an FM-1 as the last build left it (songs, settings, samples), then this one's first power-on, then a second
+const fs=require('fs');(async()=>{const mk=async(w,nor)=>{const m=(await WebAssembly.instantiate(fs.readFileSync(w),{})).instance.exports,U=()=>new Uint8Array(m.memory.buffer);const a=m.sim_nor();if(nor)U().set(nor,a);else U().fill(255,a,a+0x100000);m.sim_init();
+ const go=n=>{for(let i=0;i<n;i++){m.sim_frame();for(let k=0;k<18;k++)m.sim_audio()}};go(140);const ask=(c,a=[])=>{const q=[0x7D,0x46,0x4C,c,...a];U().set(q,m.sim_req());const k=m.sim_ask(q.length),p=m.sim_rep();return[...U().slice(p+5,p+k-1)]};return{m,U,go,ask,nor:()=>U().slice(a,a+0x100000)}};
+const list=r=>{const o={};const d=(r,i)=>{let v=0;for(let k=0;k<5;k++)v+=r[i+k]*2**(7*k);return v};for(let i=0,k=2;i<r[1];i++,k+=11)o[r[k]]=d(r,k+1);return o},v14=v=>[(v+8192)&127,(v+8192)>>7];
+const steps=x=>[8,9,10,11].map(k=>x.m.sim_info(k)).join();
+let A=await mk('/tmp/sim/old.wasm');A.ask(3,[1,0,...v14(155)]);A.m.sim_keep();A.go(400);A.m.sim_keep();console.log('avant   pas',steps(A),'objets',JSON.stringify(list(A.ask(34))));let n=A.nor();n[0xA0000]=77;
+let B=await mk('/tmp/sim/sim.wasm',n);const s=B.nor();console.log('mise a jour: pas',steps(B),'objets',JSON.stringify(list(B.ask(34))),'son garde',s[0xA0000]===77,'joue',B.m.sim_playing());fs.writeFileSync('/tmp/sim/fr.raw',Buffer.from(B.U().slice(B.m.sim_rgba(),B.m.sim_rgba()+230400)));
+const song=JSON.parse(fs.readFileSync('/tmp/sim/retire/songs.json'));const e35=v=>[0,1,2,3,4].map(k=>Math.floor(v/2**(7*k))&127),p7=b=>{const o=[];for(let i=0;i<b.length;i+=7){const g=[...b.slice(i,i+7)];o.push(g.reduce((a,v,k)=>a|(v>>7)<<k,0),...g.map(v=>v&127))}return o},crc=b=>{let c=~0;for(const v of b){c^=v;for(let k=0;k<8;k++)c=c&1?0xEDB88320^c>>>1:c>>>1}return ~c>>>0};
+const put=(x,id,d)=>{x.ask(36,[0,id,...e35(d.length),...e35(crc(d))]);for(let o=0;o<d.length;o+=256)x.ask(36,[1,id,...e35(o),...p7(d.subarray(o,o+256))]);return x.ask(36,[2,id])[2]};const D=Buffer.from(song[0].data,'base64');console.log('restaure',put(B,2,D),put(B,0,D));B.go(300);B.m.sim_keep();
+let C=await mk('/tmp/sim/sim.wasm',B.nor());console.log('rallumee: pas',steps(C),'objets',JSON.stringify(list(C.ask(34))));
+let E=await mk('/tmp/sim/sim.wasm');console.log('neuve: pas',steps(E),'objets',JSON.stringify(list(E.ask(34))))})()

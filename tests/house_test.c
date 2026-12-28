@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* PINK SLOOP: the grooves as sections A to D (project.c groove_sections), on the flash image of editor_host.c:
  * put there once, never over a section saved by the player, not again after an ERASE */
+#define PINK_KEEP 1                                 /* (project.c persist_boot: no fresh start here, simulator/render/fresh.js has it) */
 #include "fm1_flash_id.h"
 #include "editor_host.c"
 static int fails;

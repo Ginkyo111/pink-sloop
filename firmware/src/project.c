@@ -729,6 +729,7 @@ UI_SMALL static void autosave_tick(void)                /* main loop */
 
 static uint8_t drch_seed;                           /* a settings object as 2.5 wrote it: the drum channel was the
                                                      * project's then (autosave_resume takes it from a 2.5 autosave) */
+UI_SMALL static void project_new(void);
 UI_SMALL static void autosave_resume(void)              /* power-on: the project as it was left (felucca_init) */
 {
 #if FELUCCA_FLASH
@@ -737,6 +738,10 @@ UI_SMALL static void autosave_resume(void)              /* power-on: the project
     if (!flash_ok)
         return;
     n = st_load(OBJ_AUTOSAVE, &proj_tmp, sizeof proj_tmp);
+    if (n == 0) {                                  /* emptied (persist_boot): a new song, not the first groove */
+        project_new();
+        goto sounds;
+    }
     if (!proj_import(q, &proj_tmp, n))
         return;
     autosave_hash = q->sum;
@@ -749,6 +754,7 @@ UI_SMALL static void autosave_resume(void)              /* power-on: the project
     proj_apply(q, 1);
     song.sel = (uint8_t)(q->sel < NTRK ? q->sel : 0u);
     proj_foreign_parts(q);                         /* (2.8.4) Clipper's working project: its own sounds, default */
+sounds:
     for (n = 0; n < NPART; n++)
         trk[n].engine = trk[n].eng_req;        /* (nothing sounds yet: no fade) */
 #endif
@@ -780,6 +786,7 @@ _Static_assert(__builtin_offsetof(persist_t, arrangement) == 48u && sizeof(arr_c
 #endif
 #if FELUCCA_FLASH
 static persist_t persist_saved;
+static uint8_t wiped;                                /* this power-on started afresh: its settings are written once all is up */
 UI_SMALL static void dsu_boot(void);
 #endif
 
@@ -815,7 +822,28 @@ UI_SMALL static void persist_boot(void)                    /* before settings_in
             smp_user_scan(k);
     }
     vm_scan();
-    {
+#ifndef PINK_KEEP
+    {   /* the first power-on with this firmware: the four sections, the working song and the settings go; what stays: the
+         * buttons as this FM-1 learned them, the sounds (samples, presets, banks, SYN kits), the app's game and visualiser */
+        st_hdr_t h;
+        int n = st_current(OBJ_SETTINGS, &h);
+        if (n < 0)                                      /* (the settings alone lost: not the songs with them) */
+            n = st_current(OBJ_AUTOSAVE, &h);
+        wiped = n < 0 || h.rsv[0] != ST_GEN;
+        if (wiped) {
+            const persist_t *q = (const persist_t *)(const void *)st_buf;
+            uint32_t i;
+            if (n >= 0 && q->panel.magic == PANEL_MAGIC)
+                panel = q->panel;
+            settings.magic = 0;
+            memset(proj_slot, 0, sizeof proj_slot);
+            for (i = 0; i < 4u; i++)
+                st_save(OBJ_PROJECT0 + i, &p, 0);
+            st_save(OBJ_AUTOSAVE, &p, 0);
+        }
+    }
+#endif
+    if (!wiped) {
         int n = st_load(OBJ_SETTINGS, &p, sizeof p);
         if (n == (int)PERSIST_SIZE_V22 && p.magic == PERSIST_MAGIC)
             p.lights = 0;                          /* from 2.2: backlight off */
@@ -1011,7 +1039,7 @@ UI_SMALL static void dsu_boot(void)                          /* the SYN kits (an
         memcpy(&dsu, st_buf + sizeof(persist_t), sizeof dsu);
         for (k = 0; k < DSU_N; k++)
             dsu_fix_kit(&dsu.k[k]);
-        if (h.len > len)
+        if (h.len > len && !wiped)
             midi_part_read(st_buf + len, h.len - len);
         drch_seed = h.len == len;
     }
