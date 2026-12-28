@@ -1,19 +1,8 @@
 name "PIXEL TRAIL";
 palette #000000 #8a6ae0 #ffb04a #2ac8a8 #5a2a5a #7a4a8a #ff6a5a #ffffff #ffe04a #1a3a6a #ff5a8a #ffb0a0 #3a4a9a #ffd0a0 #ff4060 #2a2440;
 bytes C = "1RUN", "TJUMP", "";
+bytes KB = 42,41,36,38,2,2,41,1, 36,38,35,30,2,2,43,1, 45,43,44,48,3,2,40,0, 55,43,56,48,3,2,40,2, 44,41,54,40,6,5,44,1, 45,43,45,48,3,2,43,2, 54,43,55,48,3,2,43,0, 58,32,58,32,8,8,44,1;
 use "game";
-picture CAT
-"..11......11.."
-"..121....121.."
-"..1221111221.."
-"..1222222221.."
-"..1232222321.."
-"..1232222321.."
-"..1222332221.."
-"...12222221..."
-"....333333...."
-"...12222221..."
-"...12222221...";
 byte G[24], I[24], B[24], L[24];                    // a column of 16 points: the ground's height in rows (0 a hole), a thing on it, a block above
 int ex[6], ey[6], ev[6], pv[20], px[20], py[20], vx[20];
 var x, y, v, sx, tgt, cam, hd, n, h, left_, gnd, face, step_, lvs, inv, t, pn, jt, e, coins, hold, sq;
@@ -31,6 +20,16 @@ fn col() {                                          // the way ahead, one column
   if (rnd(4) == 0) B[i] = 1; else if (n && B[(n + 23) % 24] && rnd(2)) B[i] = 1 + (rnd(3) == 0);
   if (n % 9 == 4) for (k = 0; k < 6; k++) if (!ev[k]) { ex[k] = n * 256; ey[k] = h * 256; ev[k] = -6 - d; break; }
   n++;
+}
+fn bone(a, b, c, d, r, s, h) {
+  var u, w, n; u = c - a; w = d - b; n = sqrt(u * u + w * w) + 1;
+  quad(a - w * r / n, b + u * r / n, c - w * s / n, d + u * s / n, c + w * s / n, d - u * s / n, a + w * r / n, b - u * r / n, h); disc(a, b, r - 1, h); disc(c, d, s - 1, h);
+}
+// the cat, its feet at (X, Y): q 1 its outline, 0 itself; s the step, u stretched by a jump
+fn cat(X, Y, q, s, u) {
+  var i, c;
+  for (i = 0; i < 64; i += 8) { c = KB[i + 2] - 50; bone(X + face * (KB[i] - 50), Y + KB[i + 1] - 50, X + face * (c + (KB[i + 7] - 1) * s + (c > 0 ? u : -u)), Y + KB[i + 3] - 50, KB[i + 4] + q, KB[i + 5] + q, q ? 0xf1 : KB[i + 6]); }
+  X += face * 8; Y -= 18; c = q ? 0xf1 : 0x2a; quad(X - 8 - q, Y, X - 7, Y - 11 - q, X, Y - 5, X, Y, c); quad(X + 8 + q, Y, X + 7, Y - 11 - q, X, Y - 5, X, Y, c + !q * 2);
 }
 fn at(X) { return G[(X >> 8) % 24]; }
 fn hurt() { if (inv) return; inv = 60; puff(x >> 4, y >> 4, 10, 10); if (on == 1) { lvs--; if (lvs <= 0) lose(); } }
@@ -77,19 +76,18 @@ fn draw() {
   // the jellies
   for (i = 0; i < 6; i++) if (ev[i]) {
     if (on != 2) { ex[i] += ev[i]; b = at(ex[i] + (ev[i] > 0 ? 110 : -110)); if (b != at(ex[i]) || !b) ev[i] = -ev[i]; } a = at(ex[i]); ey[i] = a * 256; X = (ex[i] - cam) >> 4; Y = 240 - (ey[i] >> 4); if (X < -20) { ev[i] = 0; continue; } if (X > 270) continue;
-    b = abs(sin((t >> 1) + i * 160)) >> 6; disc(X, Y - 6 + b, 8, 0x69); rect(X - 9, Y - 6 + b, 18, 6 - b, 0x69); disc(X - 2, Y - 9 + b, 4, 0x6c); rect(X - 4, Y - 9 + b, 3, 4, 0x7f); rect(X + 2, Y - 9 + b, 3, 4, 0x7f); rect(X - 4 + (ev[i] > 0) * 2, Y - 8 + b, 1, 2, 0xf1); rect(X + 2 + (ev[i] > 0) * 2, Y - 8 + b, 1, 2, 0xf1);
+    b = abs(sin((t >> 1) + i * 160)) >> 6; disc(X, Y - 6 + b, 9, 0xf1); rect(X - 10, Y - 7 + b, 20, 8 - b, 0xf1); disc(X, Y - 6 + b, 8, 0x69); rect(X - 9, Y - 6 + b, 18, 6 - b, 0x69); disc(X - 2, Y - 9 + b, 4, 0x6c); rect(X - 4, Y - 9 + b, 3, 4, 0x7f); rect(X + 2, Y - 9 + b, 3, 4, 0x7f); rect(X - 4 + (ev[i] > 0) * 2, Y - 8 + b, 1, 2, 0xf1); rect(X + 2 + (ev[i] > 0) * 2, Y - 8 + b, 1, 2, 0xf1);
     if (abs(ex[i] - x) < 220 && y - ey[i] < 200) { if (v < 0 && y > ey[i] + 60) { ev[i] = 0; v = 80; score += 5; puff(ex[i] >> 4, (ey[i] >> 4) + 8, 6, 12); } else hurt(); }
   }
   for (i = 0; i < 20; i++) if (pv[i] & 1023) { a = pv[i] & 1023; pv[i] = a > 4 ? pv[i] - 4 : 0; px[i] += vx[i]; py[i] += a - 34; rect((px[i] >> 4) - (cam >> 4), 240 - (py[i] >> 4), 2 + a / 30, 2 + a / 30, (pv[i] >> 10) * 16 + 12); }
   // the cat, its scarf behind
   if (on != 2 && !(inv & 4)) {
-    X = (x - cam) >> 4; Y = 240 - (y >> 4); s = gnd && sx ? sin(t * 4) >> 6 : gnd ? 0 : 3; b = sq ? 2 : 0;
-    line(X - face * 5, Y - 13, X - face * 11 - sx / 12, Y - 14 - (sin(t * 2) >> 6) + v / 24, 0xac); line(X - face * 5, Y - 13, X - face * 10 - sx / 12, Y - 11 - (sin(t * 2) >> 6) + v / 24, 0xa9);
-    line(X - face * 6, Y - 5, X - face * 12, Y - 9 - (sin(t) >> 7), 0x29); line(X - face * 12, Y - 9 - (sin(t) >> 7), X - face * 12, Y - 14, 0x2b);
-    rect(X - 5 + s, Y - 4, 4, 4, 0x29); rect(X + 2 - s, Y - 4, 4, 4, 0x2a); sprite(CAT, X * 7 / 5 - 14, 200 + (Y - 240) * 7 / 5 - b, face * 2, 0x2d); rect(X - 5, Y - 14 - b, 11, 2, 0xab);
+    X = (x - cam) >> 4; Y = 240 - (y >> 4); s = gnd && sx ? sin(t * 3) >> 6 : 0; b = gnd ? 0 : 2; j = face;
+    cat(X, Y, 1, s, b); bone(X + j * 2, Y - 13, X - j * 13 - sx / 12, Y - 15 - (sin(t * 2) >> 6) + v / 24, 3, 1, 0xaa); cat(X, Y, 0, s, b);
+    X += j * 8; Y -= 18; disc(X + j * 4, Y + 3, 3, 0x7d); rect(X + j * 5, Y + 1, 2, 2, 0xf1); rect(X + j * 3, Y - 3, 2, 4, 0xf1); rect(X - j * 2, Y - 3, 2, 4, 0xf1);
   }
   zoom(0, 0, 0);
-  if (on == 1) { hearts(lvs); for (i = -4; i < 6; i++) rect(196 + i * 7, 12, 5, 3, i && (i < 0) == (tgt < 0) && abs(i) <= abs(tgt) ? 0x8d : 0x74); }
+  if (on == 1) hearts(lvs);
  
   hud(0x7f);
 }

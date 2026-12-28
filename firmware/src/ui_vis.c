@@ -38,7 +38,7 @@ static void vis_send(uint32_t y)
 }
 #define VIS_N 2u
 static uint8_t vis_used;                            /* ms the last picture took (vis_pace) */
-static const char *const VIS_NAME[VIS_N] = {"PANTHERE", "ROUTE: KNOB 1"};
+static const char *const VIS_NAME[VIS_N] = {"NOD TILT LIGHT BARS", "ROUTE: KNOB 1"};
 /* vis_on, vis_shown_last, vis_name_t: ui_draw.c; vis_style: panel.c (kept with the settings) */
 #define VIS_FFT 512u
 static int16_t vis_re[VIS_FFT] __attribute__((section(".pool"))), vis_im[VIS_FFT] __attribute__((section(".pool")));
@@ -62,7 +62,7 @@ UI_SMALL static int vis_shown(void) { return vis_on && !ui.menu && cur_page()->s
 UI_SMALL static void vis_open(void)
 {
     vis_on = 1;
-    vis_name_t = 50;
+    vis_name_t = 120;
     ui.force = 1;
 }
 UI_SMALL static int32_t isin(uint32_t a) { return SINE[a & 1023u]; }          /* a: 1024 a turn; Q15 */
@@ -252,13 +252,15 @@ UI_SMALL static void vis_aim(void)
         every = (every * 3u + dt + 2u) / 4u;
     vis_ahead = vis_beat_q8() + (every + VIS_PANEL_MS) * (uint32_t)song.g[G_BPM] * 256u / 60000u;
 }
+/* KNOB 1..4 with the panther, 0 .. 8: its nod, the lights' lean, their strength, the bars */
+static uint8_t pan_kn[4] = {8, 4, 4, 4};
 /* the nod: down on the beat, then up, a wait, and down again to land on the next one: 0 (looking at you) .. 32 (down) */
 UI_SMALL static uint32_t vis_nod(void)
 {
     static const uint8_t at[32] = {32, 32, 32, 32, 32, 32, 31, 30, 27, 24, 21, 17, 14, 11, 8, 6,
                                    4, 2, 1, 0, 0, 0, 0, 0, 0, 0, 1, 3, 7, 13, 20, 27};
     uint32_t q = vis_ahead & 255u, a = at[q >> 3], b = at[((q >> 3) + 1u) & 31u];
-    return song.playing ? (a * (8u - (q & 7u)) + b * (q & 7u) + 4u) >> 3 : 0u;
+    return song.playing ? (a * (8u - (q & 7u)) + b * (q & 7u) + 4u) * pan_kn[0] >> 6 : 0u;
 }
 /* two colours mixed, k of 32; spread over 32 bits (g----r-b) one product does the three parts */
 #define PAN_MIX(a, b, k) ((((a) * (32u - (k)) + (b) * (k)) >> 5) & 0x07E0F81Fu)
@@ -288,15 +290,15 @@ UI_SMALL static void vis_spots(void)
     int32_t t, y;
     cv_rect(0, 1, 240, 2, RGB(62, 58, 70));
     for (t = 0; t < 4; t++) {
-        int32_t l = vs.lvl[t] > 1000 ? 1000 : vs.lvl[t], x0 = 30 + t * 60;
-        int32_t lean = 36 - t * 24 + (jg_sin(vis_beat_q8() + (uint32_t)t * 256u) * 16 >> 15);     /* (a sweep in four beats) */
+        int32_t l = clamp(vs.lvl[t] * pan_kn[2] >> 2, 0, 1000), x0 = 30 + t * 60;
+        int32_t lean = pan_kn[1] * 18 - 36 - t * 24 + (jg_sin(vis_beat_q8() + (uint32_t)t * 256u) * 16 >> 15);     /* (a sweep in four beats) */
         uint16_t c = jg_mix(TE_COL[t], VJ_WHITE, 16 + vs.flash[t] * 5);
         beam[t].l = l, beam[t].reach = 80 + l * 150 / 1000, beam[t].lean = lean, beam[t].x0 = x0;
         beam[t].B = (c | (uint32_t)c << 16) & 0x07E0F81Fu;
         for (y = 0; y < 33; y++)                    /* the beam on black, by its strength: most of it */
             beam[t].dark[y] = y > 31 ? swap16(c) : swap16(jg_fast(0, c, (uint32_t)y));
         for (y = 3 + cv_oy < 0 ? -cv_oy : 3; y < 19 && y + cv_oy < (int32_t)cv_h; y++) {      /* the lamp: its hook, its body lit from the left, its rim, the glass */
-            int32_t h = y < 6 ? 1 : y < 8 ? 4 : y < 15 ? 5 : y < 17 ? 7 : 6, a = (x0 * 16 + 8 + lean * (y - 3) / 8) >> 4;     /* (it hangs from row 3) */
+            int32_t h = y < 6 ? 1 : y < 17 ? 5 : 7, a = (x0 * 16 + 8 + lean * (y - 3) / 8) >> 4;     /* (it hangs from row 3) */
             cv_rect(a - h, y, 2 * h + 1, 1, y < 17 ? RGB(74, 70, 84) : jg_mix(TE_COL[t], VJ_WHITE, l * 170 / 1000));
             if (y >= 6 && y < 17)
                 cv_rect(a - h, y, 2, 1, RGB(150, 146, 160));
@@ -424,7 +426,7 @@ static void vis_panther(uint32_t nod, int lights)       /* lights: the beams beh
 }
 /* the equaliser along the foot of the screen, in front of the panther, which melts into the dark behind it: 20 bars, low
  * notes at the left */
-static void vis_eq(void)
+UI_SMALL static void vis_eq(void)
 {
     int32_t i, y;
     for (y = 0; y < (int32_t)cv_h; y++)
@@ -433,11 +435,11 @@ static void vis_eq(void)
             if (swap16(*p) & 0xC618u)               /* (not the last of the lights: they would stop at a line) */
             {
                 uint32_t c = swap16(*p), k = 256u - ((uint32_t)(y - cv_oy - 180) * 5u / 2u + ((uint32_t)(i * 3 + y * 5) & 7u));
-                *p = swap16(((c >> 11) * k >> 8) << 11 | ((c >> 5 & 63u) * k >> 8) << 5 | (c & 31u) * k >> 8);
+                *p = swap16(jg_fast(0, (uint16_t)c, k >> 3));
             }
         }
     for (i = 0; i < 20; i++) {                      /* (what is under 40 dB down only leaves its foot) */
-        int32_t h = clamp((vs.bar[i * 8 / 5] - 380) / 62, 0, 10);
+        int32_t h = clamp((vs.bar[i * 8 / 5] - 380) * pan_kn[3] / 248, 0, 10);
         if (!cv_oy)                                 /* (once a picture) its peak: up with it, then it falls slowly */
             vs.cap[i] = (uint8_t)(vs.cap[i] <= h * 16 + 19 ? h * 16 + 15 : vs.cap[i] - 4);
         for (y = 0; y <= 11; y++)
@@ -585,7 +587,7 @@ UI_SMALL static void vis_select(void)
     vis_style ^= 1u;
     vm_state = 0;
     gm.on = 0, gm_fill();
-    vis_name_t = 50;
+    vis_name_t = 120;
     ui.force = 1;
     settings_later = 1;                             /* (kept with the settings, once stopped) */
 }

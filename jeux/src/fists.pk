@@ -3,28 +3,23 @@ palette #000000 #ff3a8a #ffb03a #3ad8ff #7a5aff #4a4a66 #e8b088 #ffffff #1a1430 
 bytes C = "1WALK", "2NEAR, FAR", "GPUNCH", "DKICK", "";
 use "game";
 int ex[5], ez[5], eh[5], ea[5], et[5], ed[5], ek[5];
-var x, z, d, hp, act, at, combo, ct, tx, tz, cam, wave_, left_, t, hx, hy, hs, msg, walk, sh, food, fz, kills, dn;
-fn L(a, b, c, e, h) { var i; for (i = 0; i < 3; i++) line(a + i, b, c + i, e, h - i), line(a, b + i, c, e + i, h - i); }
-// a fighter, its feet at (X, Y): p 0 stands, 1 walks, 2 a punch, 3 a kick, 4 hit, 5 on the ground, 6 the big punch, 7 its arm back
-fn man(X, Y, e, p, h, g, f) {
-  var s, b, w; s = p == 1 ? sin(f * 60) >> 5 : 0; zoom(X, Y, 340); b = p ? 0 : sin(f * 14) >> 7;
-  rect(X - 13, Y - 1, 27, 4, 0x81);
-  if (p == 5) { L(X - 18, Y - 4, X, Y - 5, g + 9); L(X, Y - 6, X + 12, Y - 6, h + 11); disc(X + 18, Y - 6, 5, 0x6b); zoom(0, 0, 0); return; }
-  w = p == 4 ? -e * 6 : p == 2 ? e * 4 : p == 7 ? -e * 4 : 0; 
-  if (p == 3) { L(X - e * 2, Y - 20, X - e * 4, Y - 2, g + 8); L(X, Y - 21, X + e * 26, Y - 28, g + 10); disc(X + e * 28, Y - 28, 3, 0x7b); w = -e * 7; }
-  else { L(X, Y - 20, X - 6 - s, Y - 11, g + 8); L(X - 6 - s, Y - 11, X - 7 - s * 3 / 2, Y - 2, g + 8); L(X + 1, Y - 20, X + 6 + s, Y - 11, g + 10); L(X + 6 + s, Y - 11, X + 6 + s * 3 / 2, Y - 2, g + 10); rect(X - 9 - s * 3 / 2, Y - 3, 8, 4, 0x7a); rect(X + 4 + s * 3 / 2, Y - 3, 8, 4, 0x7c); }
-  quad(X - 6, Y - 19, X + 6, Y - 19, X + 9 + w, Y - 40 - b, X - 8 + w, Y - 40 - b, h + 10); quad(X, Y - 19, X + 6, Y - 19, X + 9 + w, Y - 40 - b, X + 2 + w, Y - 40 - b, h + 8); rect(X - 6, Y - 21, 13, 3, 0xd9);
-  X += w; Y -= 38 + b;
-  if (p == 2) { L(X + e * 6, Y, X + e * 24, Y - 1, 0x6a); disc(X + e * 26, Y, 4, 0xec); L(X - e * 6, Y, X - e * 5, Y + 10, 0x68); }
-  else if (p == 6) { L(X + e * 5, Y, X + e * 14, Y - 12, 0x6a); L(X + e * 14, Y - 12, X + e * 13, Y - 26, 0x6b); disc(X + e * 13, Y - 28, 5, 0xed); L(X - e * 6, Y, X - e * 9, Y + 9, 0x68); }
-  else if (p == 7) { L(X - e * 6, Y, X - e * 17, Y - 4, 0x69); L(X - e * 17, Y - 4, X - e * 10, Y - 12, 0x6a); disc(X - e * 9, Y - 13, 4, 0xec); L(X + e * 6, Y, X + e * 12, Y + 6, 0x68); }
-  else { L(X - e * 6, Y, X - e * 4, Y + 9, 0x68); L(X - e * 4, Y + 9, X + e * 6, Y + 3, 0x69); L(X + e * 6, Y + 1, X + e * 10, Y + 8, 0x69); L(X + e * 10, Y + 8, X + e * 17, Y, 0x6b); disc(X + e * 18, Y - 1, 3, 0xeb); }
-  disc(X + e, Y - 9, 6, 0x6b); rect(X - 6 + e, Y - 16, 13, 5, h + 7); rect(X - 6 + e, Y - 12, 13, 2, h + 14); rect(X + e * 4, Y - 9, 2, 2, 0xf1); zoom(0, 0, 0);
+var x, z, d, hp, act, at, combo, ct, tx, tz, cam, wave_, left_, t, kx, ky, hs, msg, walk, sh, food, fz, kills, dn;
+const ROT = 0, FIGS = 7, BONES = 70;
+bytes BO = 1,7,5,4,26, 7,8,4,3,8, 0,3,6,5,39, 3,4,5,3,39, 4,4,3,3,57, 1,0,9,7,27, 0,5,6,5,42, 5,6,5,3,42, 6,6,3,3,60, 2,2,9,9,11, 1,9,5,4,29, 9,10,4,3,11, 8,8,5,5,90, 10,10,6,6,92;
+bytes PO = 100,68,102,48,105,32,93,83,87,96,109,83,108,96,113,56,120,46,103,59,115,48, 100,69,102,49,105,33,109,81,114,95,95,84,85,94,113,57,120,47,103,60,115,49, 103,69,109,49,113,34,93,83,84,96,113,82,112,96,102,58,112,50,122,47,137,46, 98,67,89,49,87,33,96,83,94,96,115,63,135,58,98,56,108,50,80,58,84,46, 98,69,91,51,83,38,92,83,87,96,107,82,110,96,102,58,111,66,85,63,96,70, 96,92,115,91,130,91,82,86,69,95,83,92,67,96,110,95,101,96,122,96,113,97, 103,67,108,46,109,31,94,83,86,96,112,81,112,96,97,58,106,60,120,38,121,18, 98,69,96,49,100,33,92,83,85,96,108,82,111,96,109,58,117,51,80,50,86,39, 100,67,102,47,105,31,106,83,101,96,108,80,99,90,113,55,120,45,103,58,115,47, 100,69,102,49,105,33,95,84,85,94,109,81,114,95,113,57,120,47,103,60,115,49, 100,67,102,47,105,31,108,80,99,90,106,83,101,96,113,55,120,45,103,58,115,47;
+use "body";
+// a fighter, its feet at (X, Y): p 0 stands, 1 walks, 2 a punch, 3 a kick, 4 hit, 5 on the ground, 6 the big punch, 7 its arm back; w who it is
+fn man(X, Y, e, p, h, g, f, w) {
+  var i; rect(X - 17, Y - 2, 35, 5, 0x81); if (w == 9) zoom(X, Y, 300);
+  cl[0] = 6; cl[1] = h; cl[2] = g; cl[3] = 7; cl[5] = 14; fig(w == 9 ? 6 : w, p == 1 && f & 3 ? 7 + (f & 3) : p, X, Y + (!p && f & 8 ? 1 : 0), e);
+  i = hx - e * 2; disc(i, hy - 3, 7, h * 16 + 5); disc(hx + e * 2, hy + 1, 6, 0x6b); rect(i - 6, hy - 5, 14, 3, h * 16 + 14); if (w != 9) rect(i - e * 11, hy - 5, 7, 2, h * 16 + 12);
+  if (w & 1) quad(hx - 6, hy - 7, hx + 6, hy - 7, hx + 3 - e * 3, hy - 15, hx - 3 - e * 3, hy - 14, h * 16 + 11);
+  rect(hx + e * 5, hy - 1, 2, 3, 0xf1); zoom(0, 0, 0);
 }
 fn next() { wave_++; left_ = 2 + min(wave_, 7); msg = 50; }
 fn fresh() { var i; for (i = 0; i < 5; i++) eh[i] = 0, et[i] = 0; x = 100; tx = 100; z = 20; tz = 20; d = 1; hp = 100; act = 0; at = 0; combo = 0; cam = 0; wave_ = 0; food = 0; dn = 0; next(); }
 fn start() { fresh(); }
-fn spark(X, Y) { hx = X; hy = Y; hs = 8; }
+fn spark(X, Y) { kx = X; ky = Y; hs = 8; }
 fn draw() {
   var i, k, X, Y, a, b, u, w, q, n, A, B;
   game(); t += dt; A = hit & 0x1FFF; B = hit >> 13;
@@ -58,17 +53,17 @@ fn draw() {
   grad(0, 0, 240, 172, 4, 30, 90); for (i = 0; i < 10; i++) { a = (i * 36 - cam / 4 + 7200) % 360 - 50; b = 66 + (i * 53) % 70; rect(a, 150 - b, 34, b, 0x86); for (k = 0; k < 16; k++) rect(a + 4 + k % 4 * 8, 156 - b + k / 4 * 14, 4, 6, bar[(i * 3 + k) & 31] > 40 ? 0xd8 + (i & 1) : 0x83); }
   for (i = 0; i < 4; i++) {
     a = (i * 110 - cam + 44000) % 440 - 110; k = (i % 3 == 0 ? 1 : i % 3 == 1 ? 3 : 9) * 16; b = 9 + (flash[i] >> 1); rect(a, 76, 100, 98, 0xf9); rect(a, 76, 100, 3, 0xfc); rect(a + 8, 112, 38, 62, 0x81); rect(a + 11, 115, 32, 40, k + 2 + (kick >> 6)); rect(a + 56, 112, 36, 40, 0x82); rect(a + 58, 114, 32, 36, (i & 1 ? 0xd0 : 0x40) + 4);
-    rect(a + 10, 84, 80, 18, 0x81); line(a + 10, 84, a + 90, 84, k + b); line(a + 10, 102, a + 90, 102, k + b); text(a + 18, 87, i == 0 ? "ARCADE" : i == 1 ? "CLUB 88" : i == 2 ? "NOODLES" : "VINYLS", 1, k + b + 2);
+    rect(a + 10, 84, 80, 18, 0x81); line(a + 10, 84, a + 90, 84, k + b); line(a + 10, 102, a + 90, 102, k + b); text(a + 18, 87, i & 1 ? "CLUB 88" : "NOODLES", 1, k + b + 2);
   }
-  rect(0, 172, 240, 10, 0x59); rect(0, 172, 240, 1, 0x5c); grad(0, 182, 240, 58, 5, 60, 130); for (i = 0; i < 6; i++) { a = (i * 60 - cam + 36000) % 360 - 60; quad(a + 18, 184, a + 20, 184, a, 239, a - 3, 239, 0x52); quad(a, 198, a + 22, 198, a + 18, 206, a - 5, 206, (i & 1 ? 0x10 : 0x30) + 2 + (kick >> 6)); }
+  rect(0, 172, 240, 10, 0x59); grad(0, 182, 240, 58, 5, 60, 130); for (i = 0; i < 6; i++) { a = (i * 60 - cam + 36000) % 360 - 60; quad(a + 18, 184, a + 20, 184, a, 239, a - 3, 239, 0x52); }
   A = sh ? (sh & 1 ? 2 : -2) : 0; if (sh) sh--;
   if (food) { X = food - cam; Y = 194 + fz; glow(X, Y - 4, 13, 2, 8); disc(X, Y - 5, 6, 0xcb); }
   for (q = 0; q < 41; q += 2) {                     // from the back to the front
-    for (i = 0; i < 5; i++) if ((eh[i] > 0 || et[i]) && (ez[i] & ~1) == q && !(ea[i] == 5 && eh[i] <= 0 && et[i] < 12 && et[i] & 2)) { X = ex[i] - cam + A; Y = 196 + q; man(X, Y, x > ex[i] ? 1 : -1, ea[i], ek[i] ? 0xb0 : i & 1 ? 0x90 : 0x20, 0x50, t / 20 + i * 9); if (eh[i] > 0) rect(X - 12, Y - 80, 25, 3, 0x81), rect(X - 12, Y - 80, min(25, eh[i] / 2), 3, ek[i] ? 0xeb : 0xdb); }
-    if ((z & ~1) == q) man(x - cam + A, 196 + q, d, dn ? 5 : act ? act : walk, 0x10, 0xa0, t / 16);
+    for (i = 0; i < 5; i++) if ((eh[i] > 0 || et[i]) && (ez[i] & ~1) == q && !(ea[i] == 5 && eh[i] <= 0 && et[i] < 12 && et[i] & 2)) { X = ex[i] - cam + A; Y = 196 + q; man(X, Y, x > ex[i] ? 1 : -1, ea[i], ek[i] ? 11 : i & 1 ? 9 : 2, 5, (t >> 7) + i, ek[i] ? 9 : i); if (eh[i] > 0) rect(X - 12, Y - 86, 25, 3, 0x81), rect(X - 12, Y - 86, min(25, eh[i] / 2), 3, ek[i] ? 0xeb : 0xdb); }
+    if ((z & ~1) == q) man(x - cam + A, 196 + q, d, dn ? 5 : act ? act : walk, 1, 10, t >> 7, 5);
   }
-  if (hs) { hs--; X = hx - cam; for (i = 0; i < 8; i++) { a = i * 128 + hs * 9; line(X + mul(cos(a), 16 - hs * 2), hy + mul(sin(a), 16 - hs * 2), X + mul(cos(a), 22 - hs), hy + mul(sin(a), 22 - hs), 0xdf); } disc(X, hy, hs / 2, 0x7f); }
-  rect(8, 10, 72, 8, 0x81); rect(9, 11, max(0, hp) * 7 / 10, 6, hp > 30 ? 0x9b : 0xec); if (combo > 2 && ct) num(-206, 26, combo, 2, 0xde), text(-206, 48, "HITS", 1, 0xdb);
+  if (hs) { hs--; X = kx - cam; a = 26 - hs * 2; glow(X, ky, a, 13, 15); line(X - a, ky - a, X + a, ky + a, 0xdf); line(X - a, ky + a, X + a, ky - a, 0xdf); }
+  rect(8, 10, 72, 8, 0x81); rect(9, 11, max(0, hp) * 7 / 10, 6, hp > 30 ? 0x9b : 0xec);
   if (msg) { msg--; text(-112, 52, "STREET", 2, 0x3d); num(182, 52, wave_, 2, 0x3f); }
  
   hud(0x7f);

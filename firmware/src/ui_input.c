@@ -1318,7 +1318,9 @@ UI_SMALL __attribute__((noinline)) static void ui_input(void)
         vm_new |= notes;                            /* (a tap shorter than a picture counts too) */
         for (k = 0; k < 4u; k++) {                  /* vis_vm.c, in either place: all four; ROUTE: the first, its wheel */
             s = panel_enc(EN_K1 + k), vm_knob[k] = (int16_t)(vm_knob[k] + s);
-            if (s && !k && (vis_style & 1u))
+            if (!(vis_style & 1u))
+                pan_kn[k] = (uint8_t)clamp(pan_kn[k] + s, 0, 8);
+            else if (s && !k)
                 gm_turn(s);
         }
     }

@@ -265,6 +265,7 @@ class Pkv:
             elif x[1] == '+' and x[3][0] == 'n' and -256 < x[3][1] < 0: s.e(x[2]); s.e(('n', -x[3][1])); s.o.append(b'\xa1')
             else: s.e(x[2]); s.e(x[3]); s.o.append(bytes([BIN[x[1]]]))
         elif k == '?':
+            if x[1][0] == 'n': return s.e(x[2] if x[1][1] else x[3])
             f, z = s.lab(), s.lab(); s.br(x[1], f, False); s.e(x[2]); s.o += [('j', 0x84, z), ('l', f)]; s.e(x[3]); s.o.append(('l', z))
         elif k == 'c':
             if x[1] in s.fn:
@@ -319,6 +320,7 @@ class Pkv:
             s.e(x[1]); c = x[1][1]
             if s.fn[c][2] if c in s.fn else SYS[c][2]: s.o.append(b'\x88')
         elif k == 'if':
+            if x[1][0] == 'n': return s.s_(x[2]) if x[1][1] else s.s_(x[3]) if x[3] else None
             f = s.lab(); s.br(x[1], f, False); s.s_(x[2])
             if x[3]: z = s.lab(); s.o += [('j', 0x84, z), ('l', f)]; s.s_(x[3]); s.o.append(('l', z))
             else: s.o.append(('l', f))

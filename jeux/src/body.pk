@@ -1,0 +1,22 @@
+/* the figures: eleven joints (hip, chest, head, far knee, far foot, knee, foot, far elbow, far hand, elbow, hand) that glide to
+   the pose asked for (PO: x and y + 100, facing right), the bones between them (BO: from, to, how thick at each end, part * 16 +
+   light), round, in an outline. FIGS of them; cl[]: the hue of each part (3: a shoe, its toe ahead); hx, hy: where the head is;
+   ROT: fa is the turn of all */
+int jx[FIGS * 11], jy[FIGS * 11], ux[11], uy[11], cl[6];
+var fa, hx, hy;
+fn bone(a, b, c, d, r, s, h) {
+  var u, w, n; u = c - a; w = d - b; n = sqrt(u * u + w * w) + 1;
+  quad(a - w * r / n, b + u * r / n, c - w * s / n, d + u * s / n, c + w * s / n, d - u * s / n, a + w * r / n, b - u * r / n, h); disc(a, b, r - 1, h); disc(c, d, s - 1, h);
+}
+fn fig(k, p, X, Y, e) {
+  var i, q, a, b, h; k *= 11; p *= 22;
+  for (i = 0; i < 11; i++) {
+    a = k + i; b = p + i * 2; jx[a] += ((PO[b] - 100) * e * 16 - jx[a]) * 2 / 5; jy[a] += ((PO[b + 1] - 100) * 16 - jy[a]) * 2 / 5;
+    if (ROT) ux[i] = X + (mul(jx[a], cos(fa)) - mul(jy[a], sin(fa)) >> 4), uy[i] = Y + (mul(jx[a], sin(fa)) + mul(jy[a], cos(fa)) >> 4); else ux[i] = X + (jx[a] >> 4), uy[i] = Y + (jy[a] >> 4);
+  }
+  for (q = 1; q >= 0; q--) for (i = 0; i < BONES; i += 5) {
+    a = BO[i]; b = BO[i + 1]; h = BO[i + 4]; k = h >> 4;
+    bone(ux[a], uy[a], ux[b] + (k == 3) * (ROT ? mul(6, cos(fa)) : e * 6), uy[b] + (ROT ? (k == 3) * mul(6, sin(fa)) : 0), BO[i + 2] + q, BO[i + 3] + q, q ? 1 : cl[k] * 16 + (h & 15));
+  }
+  hx = ux[2]; hy = uy[2];
+}

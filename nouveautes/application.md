@@ -1,3 +1,5 @@
+- PIXEL TRAIL, SKATE JAM et NEON FISTS : personnages redessinés, avec de vrais mouvements
+- NITRO TOWN : quatre quartiers, dix sortes de blocs, immeubles en relief
 - Jeux et visualiseurs : un écran montre les commandes avant de commencer
 - WARP, SLALOM, SKY JUMP, DEEP CAVE, BEAT ROAD, SNAKE et BRICKS se jouent aussi avec les touches
 - Tous les visualiseurs : KNOB 1 règle la vitesse, KNOB 2 le zoom, s'ils n'ont pas leurs propres commandes
