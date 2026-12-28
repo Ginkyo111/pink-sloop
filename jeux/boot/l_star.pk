@@ -1,8 +1,0 @@
-name "ETOILE";
-use "logo";
-fn draw() {
-  var i, j, k, x, y, w, h, a, b, c;
-  go();
-  dots(0x20); glow(120, 76, 84, 6, 6 + (kick_() >> 6)); star(120, 78, 66, 27, 5, sin(t / 3) / 8 - 256, 0x68); star(120, 76, 58, 24, 5, sin(t / 3) / 8 - 256, 0x6b); star(120, 75, 32, 13, 5, sin(t / 3) / 8 - 256, 0x6e);
-  last();
-}

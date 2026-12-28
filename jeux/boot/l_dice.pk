@@ -1,8 +1,0 @@
-name "DES";
-use "logo";
-fn draw() {
-  var i, j, k, x, y, w, h, a, b, c;
-  go();
-  for (k = 0; k < 2; k++) { x = 82 + k * 74; y = 78 - abs(mul(sin(t / 2 + k * 300), 26 * max(0, 1800 - bt) / 1800)); rect(x - 29, y - 29, 58, 58, k ? 0x37 : 0x17); rect(x - 29, y - 29, 55, 55, k ? 0x3b : 0x1b); j = bt > 1800 ? 5 + k : (t / 110 + k * 2) % 6 + 1; if (j & 1) disc(x, y, 5, 0x2f); if (j > 1) disc(x - 16, y - 16, 5, 0x2f), disc(x + 16, y + 16, 5, 0x2f); if (j > 3) disc(x + 16, y - 16, 5, 0x2f), disc(x - 16, y + 16, 5, 0x2f); if (j == 6) disc(x - 16, y, 5, 0x2f), disc(x + 16, y, 5, 0x2f); }
-  last();
-}

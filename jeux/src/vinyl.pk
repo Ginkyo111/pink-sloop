@@ -1,48 +1,32 @@
 name "TURNTABLE";
-palette #000000 #ff4f9a #ffb03a #35e0ff #9dff6e #2a2a34 #4a4a5a #c8ccd8 #ffffff #181820 #7a3a20 #b05cff #ff2d2d #ffd45c #50281a #101016;
-const WH = 143;
+palette #000000 #ff3caa #ffb03a #00c8ff #9dff6e #1c0616 #746a78 #c8c4d0 #ffffff #b05aff #ff0078 #00e068 #ffaa00 #ff3800 #ffffff #ffffff;
+const WH = 143, CX = 108, CY = 128;
 bytes C = "1SCRATCH", "2HOLD", "3SLOW SCRATCH", "TPLAY NOTES", "";
 use "intro";
-var t, a, v, n, hand, sp, dust, way;
+var t, a, v, hand, sp, dust, way;
 fn start() { v = 0; }
+fn at(s, r, w, h, c) { rect(CX + mul(cos(s), r) - w / 2, CY + mul(sin(s), r) - h / 2, w, h, c); }
 fn draw() {
-  var i, j, x, y, r, s, c, k, p, q;
+  var i, j, k, x, y, r, s, c;
   if (intro()) return;
   t += dt; k = kick >> 6;
-  v += playing ? (256 - v) / 8 : -v / 16; if (v < 8 && !playing) v = 0;
-  // the hand on the record: KNOB 1, or finer (the app's finger) KNOB 3; KNOB 2 only says that it is there
-  i = knob[0] * 43 + knob[2] * 11; if (i || knob[1]) hand = 8; sp += (i - sp) / 2;
-  if (hand) { hand--; scratch(i); a += i << 9; if (abs(i) > 6) dust = 20, way = i > 0 ? 1 : -1; } else a += dt * v * bpm / 100;
-  // the wood and the deck
-  for (i = 0; i < 12; i++) rect(0, i * 20, 240, 20, 0xe9 + (i * 5 & 3)), rect(0, i * 20 + 19, 240, 1, 0xe4);
-  rect(10, 14, 220, 176, 0x53); rect(8, 12, 220, 176, 0x5a); rect(8, 12, 220, 2, 0x6b); rect(10, 186, 218, 2, 0x55);
-  disc(100, 100, 84, 0x54); disc(99, 99, 82, 0x68);
-  for (i = 0; i < 48; i++) { s = i * 1024 / 48 + (a >> 9); disc(99 + mul(cos(s), 80), 99 + mul(sin(s), 80), 1, i & 1 ? 0x7c : 0x64); }
-  // the record: its grooves shine, more where the sound is
-  disc(99, 99, 76, 0xf5);
-  for (r = 74; r > 28; r -= 4) {
-    c = bar[(74 - r) / 2]; 
-    for (i = 0; i < 20; i++) { s = i * 51 + 8; q = abs(((i * 51) & 511) - 330); if (q < 110) { p = 11 - q / 12 + c / 20; line(99 + mul(cos(s), r), 99 + mul(sin(s), r), 99 + mul(cos(s + 50), r), 99 + mul(sin(s + 50), r), 0x60 + min(p, 13)); } else line(99 + mul(cos(s), r), 99 + mul(sin(s), r), 99 + mul(cos(s + 50), r), 99 + mul(sin(s + 50), r), 0x52 + c / 14); }
-  }
-  if (dust) { dust--; for (i = 0; i < 4; i++) for (j = 0; j < 9; j++) { s = i * 256 + (a >> 9) - way * j * 9; r = 38 + i * 9; line(99 + mul(cos(s), r), 99 + mul(sin(s), r), 99 + mul(cos(s - way * 9), r), 99 + mul(sin(s - way * 9), r), 0x10 + max(1, min(14, dust - j * 2))); } }
-  // its label turns
-  disc(99, 99, 27, 0x1b); disc(99, 99, 25 + k, 0x1c);
-  for (i = 0; i < 3; i++) { s = i * 341 + (a >> 9); quad(99, 99, 99 + mul(cos(s), 25), 99 + mul(sin(s), 25), 99 + mul(cos(s + 85), 28), 99 + mul(sin(s + 85), 28), 99 + mul(cos(s + 170), 25), 99 + mul(sin(s + 170), 25), i == 0 ? 0xdc : i == 1 ? 0xbb : 0x3b); }
-  disc(99, 99, 11, 0x8d); disc(99, 99, 3, 0x57); disc(98, 98, 1, 0x8f);
+  v += playing ? (256 - v) / 6 : -v / 16; if (v < 8 && !playing) v = 0;
+  // the hand on the record: KNOB 1, or finer (the app's finger) KNOB 3; KNOB 2 says that it is there, many steps at once that it has left: the music at once
+  i = knob[0] * 43 + knob[2] * 11; if (i || knob[1]) hand = 3; if (knob[1] > 9 && hand) hand = 1, i = 0; sp += (i - sp) / 2;
+  if (hand) { hand--; scratch(hand ? i : 1000); a += i << 9; if (abs(i) > 6) dust = 20, way = i > 0 ? 1 : -1; v = 256; } else a += dt * v * bpm / 100;
+  // the record on the black, as at the start: its grooves lit by the music
+  cls(0); disc(CX, CY, 99, 0x73); disc(CX, CY, 97, 0x56);
+  for (i = 0; i < 7; i++) disc(CX, CY, 91 - i * 8, 0x72 + (i & 1) + (lvl[i & 3] > 55));
+  s = a >> 9;
+  for (i = 0; i < 2; i++) for (j = 38; j < 94; j += 3) { c = bar[(93 - j) / 2]; for (r = -3; r < 4; r++) at(s + i * 512 + r * 8, j, 2, 2, 0x70 + min(13, 9 - abs(r) * 2 + c / 16)); }
+  if (dust) { dust--; for (i = 0; i < 4; i++) for (j = 0; j < 10; j++) at(s + i * 256 - way * j * 8, 45 + i * 13, 4, 4, (i & 1 ? 0x30 : 0x10) + max(1, min(14, dust - j * 2))); }
+  // the notes: a point of each track's colour goes round with it
+  for (i = 0; i < 4; i++) if (flash[i]) { c = (i == 0 ? 10 : i == 1 ? 11 : i == 2 ? 12 : 13); glow(CX + mul(cos(s + i * 256), 84 - i * 13), CY + mul(sin(s + i * 256), 84 - i * 13), 9 + flash[i], c, flash[i] + 5); }
+  disc(CX, CY, 32 + k, 0x1b); disc(CX + mul(cos(s), 20), CY + mul(sin(s), 20), 6, 0x3b); at(s + 512, 20, 5, 5, 0x1f); disc(CX, CY, 4, 0);
   // the arm rides the groove
-  s = 330 + (beat >> 7) % 60 + (hand ? sp >> 3 : (rnd(3) - 1) * (lvl[3] > 60)); if (!v) s = 268;
-  disc(200, 40, 17, 0x55); disc(199, 39, 15, 0x69); disc(199, 39, 10, 0x66);
-  x = 199 + mul(cos(s), 118); y = 39 + mul(sin(s), 118);
-  for (i = -1; i < 3; i++) line(199 + i, 39, x + i, y, i < 0 ? 0x65 : i == 2 ? 0x67 : 0x7c);
-  quad(x - 5, y - 2, x + 6, y - 2, x + 2, y + 16, x - 8, y + 14, 0x69); quad(x - 6, y + 11, x + 3, y + 13, x + 1, y + 17, x - 8, y + 15, 0xcb);
-  disc(199, 39, 6, 0x7c); disc(198, 38, 3, 0x8e);
-  // the pitch, the start button
-  rect(206, 100, 8, 62, 0x53); rect(209, 103, 2, 56, 0x67); rect(203, 160 - bpm / 5, 14, 7, 0x7b); rect(203, 163 - bpm / 5, 14, 1, 0x1c);
-  disc(26, 170, 9, 0x55); disc(25, 169, 8, playing ? 0x4a + (((beat & 255) < 60) * 3) : 0x68);
-  // four meters, the tracks
-  for (i = 0; i < 4; i++) {
-    c = i + 1; rect(8 + i * 57, 198, 50, 34, 0x94); rect(10 + i * 57, 200, 46, 30, 0x58);
-    for (j = 0; j < 11; j++) { q = j * 9 < lvl[i]; rect(12 + i * 57 + j * 4, 226 - j * 2 - 3, 3, j * 2 + 3, (j > 8 ? 0xc0 : c * 16) + (q ? 12 : 3)); }
-    if (flash[i]) glow(33 + i * 57, 214, 30, c, flash[i] + 2);
-  }
+  i = (beat >> 8) % 24 / 2 + (hand ? sp >> 4 : (lvl[3] > 60) * (rnd(3) - 1)); if (!v) i = -26;
+  x = 168 - i; y = 152 - i / 2;
+  for (j = -1; j < 2; j++) line(222 + j, 34, 214 + j, 102, j ? 0x79 : 0x7c), line(214 + j, 102, x + j, y, j ? 0x79 : 0x7c);
+  disc(222, 34, 13, 0x77); disc(222, 34, 11, 0x79); disc(219, 31, 4, 0x7d);
+  quad(x - 8, y - 4, x + 5, y - 10, x + 11, y + 6, x - 2, y + 12, 0x3b); line(x - 8, y - 4, x + 5, y - 10, 0x3f);
 }

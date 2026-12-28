@@ -1,0 +1,12 @@
+name "NOTE";
+use "pic";
+/* liquid metal: it ripples in, its drops fall */
+fn draw() {
+  var i, y, k;
+  go(); wa = 2 + max(0, 1100 - bt) / 22; wk = 9;
+  glow(120, 74, 92, 1, 3 + (kick_() >> 6)); glow(150, 60, 60, 3, 3);
+  pic();
+  for (i = 0; i < 5; i++) { k = (t + i * 330) % 1100; y = (i == 0 ? 146 : i == 1 ? 138 : i == 2 ? 72 : i == 3 ? 52 : 66) + k * k / 9000 - 8; if (k > 200) { disc(i == 0 ? 81 : i == 1 ? 150 : i == 2 ? 152 : i == 3 ? 118 : 134, y, 2, 0x3b); rect(i == 0 ? 80 : i == 1 ? 149 : i == 2 ? 151 : i == 3 ? 117 : 133, y - 1, 1, 1, 0x3f); } }
+  if (bt > 1200) glare((bt - 1200) / 4 % 420 - 20);
+  last();
+}

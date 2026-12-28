@@ -1,8 +1,0 @@
-name "PAPILLON";
-use "logo";
-fn draw() {
-  var i, j, k, x, y, w, h, a, b, c;
-  go();
-  a = 200 + (abs(sin(t)) >> 2); for (i = 0; i < 2; i++) for (j = 0; j < 2; j++) { x = i * 2 - 1; c = j ? 0x1b : 0x17; k = a - j * 12; quad(120, 74, 120 + x * mul(60, k), 18 + j * 6, 120 + x * mul(74, k), 62, 120 + x * mul(20, k), 84, c); quad(120, 78, 120 + x * mul(56, k), 82, 120 + x * mul(44, k), 128 - j * 5, 120 + x * mul(10, k), 108, c + 32); if (j) disc(120 + x * mul(50, k), 48, 9, 0x6c), disc(120 + x * mul(36, k), 102, 6, 0x2f); } rect(117, 44, 6, 74, 0xe3); disc(120, 42, 6, 0xe5); line(120, 40, 106, 18, 0xe9); line(120, 40, 134, 18, 0xe9);
-  last();
-}

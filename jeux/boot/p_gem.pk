@@ -1,0 +1,13 @@
+name "DIAMANT";
+use "pic";
+/* light through it: rays that turn behind, glints on its edges */
+fn draw() {
+  var i, a, k;
+  go(); sy = sin(t / 3) >> 6; ey = bt / 5;
+  for (i = 0; i < 9; i++) { a = t / 14 + i * 114; k = 22 + (i & 1) * 12; quad(120, 76, 120 + mul(cos(a - k), 190), 76 + mul(sin(a - k), 190), 120 + mul(cos(a + k), 190), 76 + mul(sin(a + k), 190), 120, 76, 0x32 + (i & 1)); }
+  glow(120, 76, 100, 3, 7 + (kick_() >> 6)); dots(0x20);
+  pic(); if (ey < 150) { rect(30, ey, 180, 1, 0x3f); rect(50, ey + 1, 140, 1, 0x3b); }
+  k = bt % 900; k = k < 300 ? 13 - abs(k - 150) / 11 : 0; i = bt / 900 % 5;
+  if (bt > 900) { glint(i == 0 ? 60 : i == 1 ? 178 : i == 2 ? 120 : i == 3 ? 86 : 152, (i == 0 ? 62 : i == 1 ? 56 : i == 2 ? 132 : i == 3 ? 30 : 84) + sy, k); glare((bt - 900) / 3 % 500 - 20); }
+  last();
+}

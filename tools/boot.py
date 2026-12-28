@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""boot.py out.json: the boot screens one can choose (the app's Personnaliser page), each a program of vis_vm.c: jeux/boot/l_*.pk, and the
-visualisers of jeux/src with "PINK SLOOP by Ginkyo" and the bar over them, their music made up (jeux/boot/title.pk). At most BOOT bytes each."""
+"""boot.py out.json: the boot screens one can choose (the app's Personnaliser page), each a program of vis_vm.c: jeux/boot/l_*.pk, those with a picture
+p_*.pk (their pictures: boot/pics), and the visualisers of jeux/src with "PINK SLOOP by Ginkyo" and the bar over them, their music made up (jeux/boot/title.pk). At most BOOT bytes each."""
 import base64, colorsys, json, re, struct, subprocess, sys, tempfile
 from pathlib import Path
 R = Path(__file__).resolve().parent.parent; BOOT = 0xE00 - 964
@@ -57,7 +57,11 @@ def compile_(src, n):
 if __name__ == '__main__':
     out = []; V = [l.split('|') for l in (R / 'jeux/liste.txt').read_text().split('\n') if l and l[0] != '#']
     for p in sorted((R / 'jeux/boot').glob('l_*.pk')): b = compile_(p.read_text(), p.stem); out.append((p.stem[2:], 0, b))
+    for p in sorted((R / 'jeux/boot').glob('p_*.pk')):
+        d = json.loads((R / 'jeux/boot/pics' / (p.stem[2:] + '.json')).read_text()); src = p.read_text(); hue = lambda c: [int(c[i:i + 2], 16) for i in (1, 3, 5)]
+        g = 4 + max(range(12), key=lambda i: max(hue(d['pal'][i])) - min(hue(d['pal'][i])) + max(hue(d['pal'][i])) / 4)
+        out.append((p.stem[2:], 3, compile_(src.replace('use "pic";', 'const Y0 = %d, NY = %d, G1 = %d;\nuse "pic:%s";' % (d['y'], d['n'], g, ' '.join(d['pal']))), p.stem), d['s'])); assert len(d['s']) < 3 and all(len(base64.b64decode(q)) <= 0xE00 for q in d['s'])
     out.append(('image', 2, compile_((R / 'jeux/boot/image.pk').read_text().replace('@ZEROS@', ', '.join(['0'] * 1008)), 'image')))
     for l in V:
         if l[2].strip() != '1' : out.append((l[0].strip(), 1, compile_(visual(l[0].strip()), l[0].strip())))
-    print(len(out), 'boot screens, the largest', max(len(b) for *_, b in out), 'B of', BOOT); json.dump([dict(id=n, v=v, b=base64.b64encode(b).decode()) for n, v, b in out], open(sys.argv[1], 'w'))
+    print(len(out), 'boot screens, the largest', max(len(q[2]) for q in out), 'B of', BOOT); json.dump([dict(id=q[0], v=q[1], b=base64.b64encode(q[2]).decode(), **(dict(s=q[3]) if len(q) > 3 else {})) for q in out], open(sys.argv[1], 'w'))

@@ -185,7 +185,7 @@ UI_SMALL __attribute__((noinline)) static uint32_t vm_sys(uint32_t k, uint32_t s
     case VS_SCR:                                    /* the mix as a record under the hand, moved by a[0] / 1024 of a turn (33 a minute); not asked again: let go */
         if (punch.req < 0 || punch.scr) {
             punch.st += clamp(a[0], -999, 999) * (78 << 12);
-            punch.scr = 200;                        /* (146 ms) */
+            punch.scr = a[0] > 999 ? 1 : 100;       /* (73 ms; 1000: let go now) */
             punch.req = PX_RWD;
         }
         break;

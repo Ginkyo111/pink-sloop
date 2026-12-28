@@ -1,8 +1,0 @@
-name "PALMIER";
-use "logo";
-fn draw() {
-  var i, j, k, x, y, w, h, a, b, c;
-  go();
-  disc(120, 74, 60, 0x1b); for (i = 0; i < 6; i++) rect(56, 84 + i * 9, 130, 1 + i, 0); for (y = 0; y < 90; y++) { x = 116 - (90 - y) * (90 - y) / 420 + 8; rect(x - 4, 50 + y, 9, 1, y % 8 < 2 ? 0xe2 : 0xc9); } for (i = 0; i < 7; i++) { a = 540 + i * 72 + (sin(t / 2 + i * 60) >> 5); for (j = 0; j < 14; j++) { x = 105 + mul(cos(a), j * 4); y = 48 + mul(sin(a), j * 3) + j * j / 5; disc(x, y, 4 - j / 4, 0x57 + (i & 1) * 2); rect(x, y, 2, 3 + (14 - j) / 2, 0x58 + (i & 1) * 2); } } disc(102, 54, 4, 0x69); disc(110, 56, 4, 0x68); rect(20, 138, 200, 4, 0x3b);
-  last();
-}

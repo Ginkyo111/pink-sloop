@@ -6,7 +6,7 @@ async function putPart(id,d,bar){const same=op=>r=>r[0]===op&&r[1]===id,bad=r=>{
   bad((await ask(36,[2,id],same(2),5000,1))[2])}
 /* {d: its bytes, what: its name} into a place chosen there; the whole FM-1 is copied before, unless it just was */
 async function place(get,to,out,done){if(flashing)return;if(!isOn()){out("Branche d'abord la FM-1.");return}
-  try{const got1=await get(),PS=Array.isArray(got1)?got1:[[to,got1]];await hush(async()=>{if(Date.now()-(+pref('fm1-save')||0)>6e5){out('Copie de ce qui est dans la FM-1…');await keep1(svBar,' avant')}out('Envoi vers la FM-1…');svBar(0);for(const [k,[id,d]] of PS.entries())await putPart(id,d,v=>svBar((k+v)/PS.length))});
+  try{const got1=await get(),PS=Array.isArray(got1)?got1:[[to,got1]];await hush(async()=>{await pause9();if(Date.now()-(+pref('fm1-save')||0)>6e5){out('Copie de ce qui est dans la FM-1…');await keep1(svBar,' avant')}out('Envoi vers la FM-1…');svBar(0);for(const [k,[id,d]] of PS.entries())await putPart(id,d,v=>svBar((k+v)/PS.length))});
     out(PS.length>1?'Envoyé. Appuie sur PLAY. Pour enchaîner les sections : maintiens SAVE et appuie sur les touches blanches 1, 2, 3 et 4.':to?'Envoyé. Pour l\'écouter sur la FM-1 : maintiens SAVE et appuie sur la touche blanche '+(to-1)+'.':'Envoyé. Appuie sur PLAY sur la FM-1.')}
   catch(e){out("Ça n'a pas marché : "+(e.message||e)+'.')}svBar(null);if(done)done()}
 const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
@@ -54,7 +54,7 @@ const takes=(m,o={})=>window.Capacitor.nativePromise('Prises',m,o),clock=s=>Math
 let player=null,playing1=null,takesOk=false;
 function hush1(){if(player){player.pause();player.ontimeupdate=player.onended=null}if(playing1){playing1.textContent='Écouter';playing1=null}}
 function hear1(url,b,from=0,to=0,at){if(playing1===b){hush1();return}hush1();if(!player)player=new Audio();playing1=b;b.textContent='Arrêter';player.src=window.Capacitor.convertFileSrc?window.Capacitor.convertFileSrc(url):url;
-  const go=()=>{if(from)player.currentTime=from;player.play().catch(()=>{hush1();$('pr-t').textContent="Ce fichier ne s'ouvre pas."})};player.onended=hush1;player.ontimeupdate=()=>{if(at)at(player.currentTime);if(to&&player.currentTime>=to)hush1()};
+  const go=async()=>{const w=playing1;await hush9();if(playing1!==w||!w)return;if(from)player.currentTime=from;player.play().catch(()=>{hush1();$('pr-t').textContent="Ce fichier ne s'ouvre pas."})};player.onended=hush1;player.ontimeupdate=()=>{if(at)at(player.currentTime);if(to&&player.currentTime>=to)hush1()};
   if(from){player.onloadedmetadata=()=>{player.onloadedmetadata=null;go()};player.load()}else go()}
 async function takeRows(){let L;try{L=(await takes('list')).list||[];takesOk=true}catch(e){return}$('pr-z').hidden=!L.length;hush1();const out=t=>$('pr-t').textContent=t,err=e=>out("Ça n'a pas marché : "+(e.message||e)+'.');
   $('pr-s').replaceChildren(...L.map(k=>{const r=mk('div','row'),s=mk('span'),b=mk('button','alt','Écouter'),m=/(\d+)-(\d+)-(\d+) (\d+)[.h](\d+)/.exec(k.name);
@@ -96,7 +96,7 @@ $('bug-s').onclick=async()=>{const text=await report();tel('share',{text,title:'
 $('bug-c').onclick=async()=>{const text=await report();tel('clip',{text}).then(()=>say('Rapport copié')).catch(()=>say(OLDAPK))};
 
 /* ------ the studio reaches the FM-1, the recordings and the other apps from here ------ */
-wire={there:()=>!!port&&isOn()&&!flashing&&!solo||wire.on,ask:(c,a,same,ms,tries)=>ask(c,a,same,ms,tries),on:false,hush:async f=>{wire.on=true;try{return await hush(f)}finally{wire.on=false}}};
+wire={quiet:async()=>{if(port&&isOn()&&!flashing)await pause9('Musique de la FM-1 mise en pause')},there:()=>!!port&&isOn()&&!flashing&&!solo||wire.on,ask:(c,a,same,ms,tries)=>ask(c,a,same,ms,tries),on:false,hush:async f=>{wire.on=true;try{return await hush(f)}finally{wire.on=false}}};
 soundsKept={list:async()=>((await takes('list')).list||[]),bytes:async k=>{const r=await fetch(window.Capacitor.convertFileSrc?window.Capacitor.convertFileSrc(k.url):k.url);if(!r.ok)throw new Error('illisible');return r.arrayBuffer()}};
 const NEWAPK="Installe la dernière application depuis GitHub pour partager ce fichier.";
 hand=async(name,bytes,type)=>{if(!T||!(T.v>=2)){try{T=await tel('state')}catch(e){}}if(!T||!(T.v>=2))throw new Error(NEWAPK);
@@ -118,7 +118,7 @@ const cmdA=(c,a,n=1)=>ask(c,a,r=>a.slice(0,n).every((v,i)=>r[i]===v),1200,3);
 async function trial(){if(trying||flashing)return;if(!isOn()){teSay("Branche d'abord la FM-1.");return}trying=true;T1.length=0;$('te-l').replaceChildren();$('te-b').disabled=true;$('te-e').hidden=$('te-r').hidden=true;teSay('Essai en cours, une minute environ. Ce que je modifie est remis comme avant.');const eye0=eye;
   try{
     if(!await one1('La FM-1 répond',async()=>{const t=performance.now();for(let i=0;i<10;i++)await ask(25,[],undefined,800,2);const I=await ask(1,[]);if(!(I[I.length-1]>=12))throw new Error('Son firmware est trop ancien : mets-la à jour.');return'Réponse en '+Math.max(1,Math.round((performance.now()-t)/11))+' ms'}))return;
-    if(liveOf(await ask(77,[0],r=>r[0]===0)).on){tRow('bad','La FM-1 est arrêtée','Arrête la musique sur la FM-1, puis recommence.');return}
+    if(liveOf(await ask(77,[0],r=>r[0]===0)).on){await ask(77,[1,0],r=>r[0]===1,800,1).catch(()=>{});await nap(500);if(liveOf(await ask(77,[0],r=>r[0]===0)).on){tRow('bad','La FM-1 est arrêtée','Arrête la musique sur la FM-1, puis recommence.');return}}
     await one1('Batterie',async()=>{if(!(bat<=100)){await peek(3);await nap(700)}if(!(bat<=100))throw new Error('?Pas de réponse (firmware 119 ou plus récent).');if(bat<15)throw new Error('?'+bat+' % : charge-la bientôt.');return bat+' %'});
     await one1('Modifier un motif',async()=>{const get=()=>cmdA(33,[63]),a=[...await get()].slice(1),b=[...a];b[0]^=1;if(b[0]&1){b[3]&=124;b[8]&=124}let r;try{await ask(33,[63,...b],q=>q[0]===63);r=await get()}finally{await ask(33,[63,...a],q=>q[0]===63)}const z=await get();if((r[1]&1)!==(b[0]&1))throw new Error("La modification n'est pas arrivée.");if(a.some((v,i)=>v!==z[1+i]))throw new Error("Le pas 64 de la batterie n'a pas été remis comme avant : vérifie-le.");return'Écrit, relu, puis remis comme avant'});
     await one1('Régler un son',async()=>{const t=(await ask(27,[]))[0]%3,get=async()=>d14(await cmdA(31,[t,36],2),2),v=await get(),w=v>60?v-20:v+20;let r;try{await ask(31,[t,36,...v14(w)],q=>q[0]===t&&q[1]===36);r=await get()}finally{await ask(31,[t,36,...v14(v)],q=>q[0]===t&&q[1]===36)}if(r!==w||await get()!==v)throw new Error("Le réglage n'est pas arrivé.");return'Écrit, relu, puis remis comme avant'});
@@ -156,7 +156,7 @@ twice(go,'Tout effacer pour de bon ?',async()=>{if(flashing)return;if(!isOn())re
       if(on.r){/* its own wiring, learned by the machine (32 bytes at 16), stays as it is */
         const L=await ask(34,[],undefined,5000,1);let len=0;for(let i=0,k=2;i<L[1];i++,k+=11)if(L[k]===1)len=d35(L,k+1);const d=F.get(1).slice();if(len!==d.length)throw new Error('mets d\'abord la FM-1 à jour');
         const g=await ask(35,[1,...e35(0),len&127,len>>7],r=>r[0]===1);if(g[1])throw new Error('lecture interrompue, recommence');const w=u7(g.subarray(9));if(w.length!==len||w[16]!==0x35||w[17]!==0x4E||w[18]!==0x41||w[19]!==0x50)throw new Error('lecture incomplète, recommence');d.set(w.subarray(16,48),16);m.set(1,d);
-        const q=new Uint8Array(40);q.set([1,2,3,10,2],32);m.set(10,q);m.set(11,none);m.set(12,none);m.set(13,none);m.set(14,none)}
+        const q=new Uint8Array(40);q.set([1,2,3,10,2],32);m.set(10,q);m.set(11,none);m.set(12,none);m.set(13,none);m.set(14,none);m.set(15,none);m.set(16,none)}
       if(on.s){for(const k of[6,7,8,...SMPS])m.set(k,none);m.set(9,F.get(9))}
       say3('Remise à zéro, ne débranche rien…');bar3(0);await restore({f:{},m},bar3)});for(const k in nameCache)delete nameCache[k];say3('Fait : la FM-1 est remise à zéro. La copie est dans Ma musique, Copies.')}
   catch(e){say3("Ça n'a pas marché : "+(e.message||e)+'.')}

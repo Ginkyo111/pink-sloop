@@ -1,8 +1,0 @@
-name "NOTE";
-use "logo";
-fn draw() {
-  var i, j, k, x, y, w, h, a, b, c;
-  go();
-  b = sin(t / 2) >> 6; glow(120, 78, 66, 1, 6 + (kick_() >> 6)); rect(94, 26 + b, 9, 78, 0x2f); rect(152, 18 - b, 9, 76, 0x2f); quad(94, 26 + b, 161, 16 - b, 161, 36 - b, 94, 46 + b, 0x1b); for (i = 0; i < 2; i++) { x = 86 + i * 58; y = (i ? 95 - b : 105 + b); for (j = -4; j < 5; j++) disc(x + j * 2, y - j / 2, 13, i ? 0x3b : 0x1b); disc(x - 5, y - 4, 4, 0x2f); }
-  last();
-}

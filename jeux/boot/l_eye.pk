@@ -1,8 +1,0 @@
-name "OEIL";
-use "logo";
-fn draw() {
-  var i, j, k, x, y, w, h, a, b, c;
-  go();
-  glow(120, 74, 90, 8, 5); a = bt % 1700 < 140 ? 5 : 40; for (i = -78; i < 79; i++) { w = (6084 - i * i) * a / 6084; rect(120 + i, 74 - w - 4, 1, w * 2 + 8, 0x1b); rect(120 + i, 74 - w, 1, w * 2, 0x2e); } if (a > 9) { x = 120 + (sin(t / 2) >> 4); disc(x, 74, 30, 0x37); disc(x, 74, 27, 0x3b); for (i = 0; i < 24; i++) line(x, 74, x + mul(cos(i * 43 + t / 9), 26), 74 + mul(sin(i * 43 + t / 9), 26), 0x3d); disc(x, 74, 12 + (kick_() >> 6), 0xe0); disc(x - 9, 64, 6, 0x2f); }
-  last();
-}

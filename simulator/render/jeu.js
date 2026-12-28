@@ -45,14 +45,14 @@ $('jx-s').onclick=async()=>{if(jxBusy)return;const j=JEUX[at],to=there;jxBusy=tr
 const KN=[3,4,5,6],buzz=()=>{if(navigator.vibrate&&!eco)try{navigator.vibrate(4)}catch(e){}};let down9=new Set();
 const keyAt=(b,n)=>{let on=false;const off=()=>{if(!on)return;on=false;x.sim_key(n,0);down9.delete(off);b.classList.remove('on')};b.onpointerdown=e=>{e.preventDefault();if(on)return;b.setPointerCapture(e.pointerId);on=true;x.sim_key(n,1);down9.add(off);b.classList.add('on');buzz()};b.onpointerup=b.onpointercancel=off;b.oncontextmenu=e=>e.preventDefault()};
 /* a finger on the record: it is held there (KNOB 2, to and fro: the hand is on it), and followed finely (KNOB 3) */
-let onRec=0;const recHold=on=>{clearInterval(onRec);onRec=0;if(on){let f=1;const g=()=>{if(at>=0)x.sim_knob(4,f=-f)};g();onRec=setInterval(g,60)}};
+let onRec=0;const recHold=on=>{const was=onRec;clearInterval(onRec);onRec=0;if(!on&&was&&at>=0)x.sim_knob(4,20);if(on){let f=1;const g=()=>{if(at>=0)x.sim_knob(4,f=-f)};g();onRec=setInterval(g,60)}};
 function controls(j){recHold(false);cv.scr=j.c.some(([k])=>k==='X');for(const f of [...down9])f();const kz=$('jx-k'),bz=$('jx-b'),K=j.c.filter(([k])=>k>'0'&&k<'5');kz.className='k'+K.length;kz.replaceChildren(...K.map(([k,t])=>{const d=el('div','jk'),n=+k-1;let x0=null,acc=0,pos=0;const b=el('b','','KNOB '+k);b.translate=false;d.append(el('i'),b,el('span','',t));d.setAttribute('role','slider');d.setAttribute('aria-label','KNOB '+k+' '+tr(t));
     const mv=v=>{acc+=v;pos+=v;d.style.setProperty('--x',pos+'px');const st1=cv.scr?3:11;while(Math.abs(acc)>=st1){const s=Math.sign(acc);acc-=s*st1;x.sim_knob(cv.scr?5:KN[n],s);if(!cv.scr)buzz()}};
     d.onpointerdown=e=>{e.preventDefault();x0=e.clientX;acc=0;d.setPointerCapture(e.pointerId);d.classList.add('on');if(cv.scr)recHold(true)};d.onpointermove=e=>{if(x0===null)return;mv(e.clientX-x0);x0=e.clientX};d.onpointerup=d.onpointercancel=()=>{x0=null;d.classList.remove('on');recHold(false)};return d}));
   bz.replaceChildren(...j.c.filter(([k])=>'GDT'.includes(k)).map(([k,t])=>{const b=el('button','',t);b.append(el('small','',k==='G'?'Touches de gauche':k==='D'?'Touches de droite':'Une touche'));keyAt(b,k==='G'?5:k==='D'?19:12);return b}));
   cv.keys=!j.c.length||j.c.some(([k])=>k==='T')}
 /* the picture touched: the key there; or the record turned by the finger */
-{let k0=-1,a0=null,acc=0;const ang=e=>Math.atan2(e.offsetY/cv.clientHeight-99/240,e.offsetX/cv.clientWidth-99/240);
+{let k0=-1,a0=null,acc=0;const ang=e=>Math.atan2(e.offsetY/cv.clientHeight-128/240,e.offsetX/cv.clientWidth-108/240);
   cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);if(cv.scr){a0=ang(e);acc=0;recHold(true);return}if(k0>=0||!cv.keys)return;k0=Math.max(0,Math.min(26,Math.floor(e.offsetX/cv.clientWidth*27)));x.sim_key(k0,1)};
   cv.onpointermove=e=>{if(a0===null)return;const a=ang(e);let d=a-a0;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;a0=a;acc+=d*96/(2*Math.PI);while(Math.abs(acc)>=1){const s=Math.sign(acc);acc-=s;x.sim_knob(5,s)}};
   cv.onpointerup=cv.onpointercancel=()=>{a0=null;recHold(false);if(k0>=0)x.sim_key(k0,0);k0=-1}}

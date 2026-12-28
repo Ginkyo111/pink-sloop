@@ -1,0 +1,12 @@
+name "FEUILLE";
+use "pic";
+/* a neon sign: it strikes, buzzes, then holds; sparks when it catches */
+int X[16], Y[16], U[16], V[16], A[16];
+fn draw() {
+  var i, k;
+  go(); k = bt < 250 ? 10 : bt < 330 ? 1 : bt < 560 ? 9 : bt < 640 ? 0 : bt < 800 ? 8 : bt < 860 ? 3 : bt < 980 ? 6 : bt % 900 < 50 ? 3 : 0;
+  pic(); if (k) fade(k); else glow(120, 84, 108, G1, 7 + (kick_() >> 6));
+  if (!A[15] && bt > 980) for (i = 0; i < 16; i++) { X[i] = (90 + i * 4) * 16; Y[i] = (50 + rnd(70)) * 16; U[i] = rnd(120) - 60; V[i] = -20 - rnd(60); A[i] = 30 + rnd(14); }
+  for (i = 0; i < 16; i++) if (A[i] > 1) { A[i] = A[i] - 1; X[i] += U[i]; Y[i] += V[i]; V[i] += 6; rect(X[i] >> 4, Y[i] >> 4, 2, 2, G1 * 16 + min(15, 5 + A[i] / 3)); }
+  last();
+}

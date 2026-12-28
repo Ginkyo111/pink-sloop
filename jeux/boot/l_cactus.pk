@@ -1,8 +1,0 @@
-name "CACTUS";
-use "logo";
-fn draw() {
-  var i, j, k, x, y, w, h, a, b, c;
-  go();
-  disc(176, 40, 20, 0x6b); for (i = 0; i < 5; i++) rect(156, 40 + i * 5, 42, 1 + i / 3, 0); rect(0, 126, 240, 14, 0x68); rect(0, 126, 240, 2, 0x6c); k = sin(t / 2) >> 6; for (i = 0; i < 2; i++) { c = i ? 0x5b : 0x57; j = 13 - i * 3; disc(120, 34, j, c); rect(120 - j, 34, j * 2, 93, c); disc(80, 62 + k, j - 4, c); rect(84 - j, 62 + k, j * 2 - 8, 28 - k, c); disc(80, 90, j - 4, c); rect(80, 94 - j, 40, j * 2 - 8, c); disc(160, 50 - k, j - 4, c); rect(164 - j, 50 - k, j * 2 - 8, 26 + k, c); disc(160, 76, j - 4, c); rect(120, 80 - j, 40, j * 2 - 8, c); } for (i = 0; i < 9; i++) rect(114 + (i % 3) * 6, 38 + i * 9, 1, 4, 0x5f); disc(120, 20, 5, 0x1b); disc(114, 24, 4, 0x1d); disc(126, 24, 4, 0x1d);
-  last();
-}

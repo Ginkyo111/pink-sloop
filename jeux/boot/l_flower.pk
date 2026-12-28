@@ -1,8 +1,0 @@
-name "FLEUR";
-use "logo";
-fn draw() {
-  var i, j, k, x, y, w, h, a, b, c;
-  go();
-  a = t / 7; for (i = 0; i < 8; i++) { x = 120 + mul(cos(a + i * 128), 36); y = 76 + mul(sin(a + i * 128), 36); disc(x, y, 21, (i & 1 ? 0x17 : 0x87)); disc(x, y, 18, i & 1 ? 0x1b : 0x8b); disc(x + mul(cos(a + i * 128), 5), y + mul(sin(a + i * 128), 5), 8, i & 1 ? 0x1d : 0x8d); } disc(120, 76, 22, 0x67); disc(120, 76, 19 + (kick_() >> 6), 0x6b); for (i = 0; i < 12; i++) disc(120 + mul(cos(i * 85 - a), 11), 76 + mul(sin(i * 85 - a), 11), 1, 0x7b);
-  last();
-}

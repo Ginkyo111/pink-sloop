@@ -2,33 +2,38 @@ name "NITRO TOWN";
 palette #000000 #cc4a58 #cc9850 #d8cc98 #5e9666 #5a84b0 #7a6a9e #e8e6e0 #34363e #50545e #6e6458 #8c94a0 #b88aa0 #34503c #d45c68 #6eaca4;
 bytes C = "1STEER", "GBRAKE, REVERSE", "DNITRO", "";
 bytes CC = 0x20,0xc0,0xf0,0x60,0x40,0x70,0x70,0x70,0xa0,0xb0,0x60,0x90,0x50;
-bytes DS = 0,10,19,30,39,49,57,65,73,79,89;
-bytes TY = 8,6,8,5,2,1,8,6,9,9,0,9,3,9,0,9,4,4,7,0,9,4,7,1,5,7,5,1,5,0,2,7;
-bytes DT = 4,4,76,76,217,38,4,8,76,169,4,38,76,8,169,24,59,12,0,91,20,20,11,0,213,18,18,10,0,72,62,22,9,0,213,60,20,9,0,71,64,62,12,0,213,62,60,11,0,72,4,4,76,76,168,10,10,64,64,170,42,42,20,0,89,42,42,12,0,91,42,42,5,0,124,12,12,8,0,71,72,12,8,0,71,12,72,8,0,71,72,72,8,0,71,4,4,76,76,149,8,34,68,2,120,8,50,68,2,120,10,8,12,22,26,12,14,8,8,130,42,8,12,22,58,44,14,8,8,130,26,54,12,22,90,28,60,8,8,130,58,54,12,22,122,60,60,8,8,130,4,4,76,76,216,12,8,60,68,40,14,10,56,64,123,16,12,52,60,41,16,41,52,2,123,42,42,12,0,123,42,42,10,0,41,32,12,20,14,26,32,58,20,14,26,4,4,76,76,60,12,20,60,36,123,14,22,56,32,91,20,28,44,2,93,16,68,8,0,27,16,68,3,0,125,40,68,8,0,59,40,68,3,0,28,64,68,8,0,251,64,68,3,0,125,8,10,20,14,184,11,13,5,0,132,12,17,4,0,134,23,17,4,0,134,42,10,18,5,89,10,42,10,18,185,44,46,8,0,185,42,44,5,0,188,34,34,25,0,132,34,34,22,0,154,34,34,19,0,132,25,24,4,21,60,40,24,4,21,60,28,32,12,4,60,4,4,3,0,29,64,64,3,0,29,6,6,56,56,218,12,12,28,18,90,14,14,24,3,93,50,16,8,0,72,18,48,9,0,72,36,42,22,14,171,40,48,3,0,28,52,48,3,0,60,8,8,52,52,89,8,8,52,2,93,8,24,52,2,87,8,42,52,2,87,24,24,20,20,132,34,34,3,0,30,4,4,76,76,218,8,8,30,14,26,8,22,30,13,23,46,8,28,14,42,46,22,28,13,39,8,46,28,14,186,8,60,28,13,183,44,46,30,14,202,44,60,30,13,199,41,40,5,0,72;
+bytes DS = 0,10,19,27,35,41,46,54;
+bytes TY = 4,2,4,5,6,4,2,5,7,7,6,7,7,3,7,2,3,4,5,3,7,2,3,6,2,6,7,2,3,6,5,2;
+bytes DT = 4,4,76,76,217,38,4,8,76,169,4,38,76,8,169,24,59,12,0,91,20,20,11,0,213,18,18,10,0,72,62,22,9,0,213,60,20,9,0,71,64,62,12,0,213,62,60,11,0,72,4,4,76,76,216,12,8,60,68,40,14,10,56,64,123,16,12,52,60,41,16,41,52,2,123,42,42,12,0,123,42,42,10,0,41,32,12,20,14,26,32,58,20,14,26,8,10,20,14,184,11,13,5,0,132,12,17,4,0,134,23,17,4,0,134,42,10,18,5,89,10,42,10,18,185,44,46,8,0,185,42,44,5,0,188,6,6,56,56,218,12,12,28,18,90,14,14,24,3,93,50,16,8,0,72,18,48,9,0,72,36,42,22,14,171,40,48,3,0,28,52,48,3,0,60,8,8,52,52,89,8,8,52,2,93,8,24,52,2,87,8,42,52,2,87,24,24,20,20,132,34,34,3,0,30,6,8,24,22,87,34,8,28,22,87,6,36,24,24,87,34,36,28,24,87,30,8,4,52,132,18,20,14,0,132,18,19,12,0,172,18,19,4,0,167,40,10,20,26,91,42,12,7,22,94,51,12,7,22,93,12,46,46,12,132,14,44,42,10,185;
 use "game";
 int cx[8], cy[8], ca[8], cv_[8];                    // the others: 0..4 the traffic, 5..7 the police
-var rr, to, idle, x, y, a, sp, tx, ty, job, time_, heat, t, i0, ax, ay, hp, crash, cash, msg, bl, nit;
-const N = 4096;                                     // the town turns round: 32 blocks of 128
+var rr, to, idle, x, y, a, sp, tx, ty, job, time_, heat, t, i0, ax, ay, hp, crash, cash, msg, bl, nit, px, py, u, v;
+const N = 4096;                                     // the town turns round: 16 blocks of 256, a street of 60 on two sides, four buildings of 84 in each
 fn w(v) { return (v + 2048 + N & N - 1) - 2048; }     // the short way round
-fn ro(v) { return (v & 127) < 44; }                  // in a street, along one side
+fn ro(v) { return (v & 255) < 60; }                  // in a street, along one side
 fn rnd1(i, j) { return (i * 73 + j * 151 + (i * j & 31) * 37 & 255); }
-fn type(i, j) { i &= 31; j &= 31; rr = rnd1(i, j); return TY[((i >> 2) + (j >> 2) * 3 & 3) * 8 + (rr & 7)]; }   // four quarters, eight sorts of blocks in each
-fn spot() { tx = rnd(32) * 128 + 22; ty = rnd(32) * 128 + 22; tx = x + w(tx - x) / 2 & N - 1; ty = y + w(ty - y) / 2 & N - 1; tx = (tx & ~127) + 22; ty = (ty & ~127) + 22; }
-fn wall(X, Y) { X -= 41; Y -= 41; return (X & 127) < 90 && (Y & 127) < 90 && type(X >> 7, Y >> 7) > 4; }   // a house there
-fn put(i) { var k; k = rnd(2); if (rnd(2)) { cx[i] = x + (k ? 180 : -180) & N - 1; cy[i] = (y + rnd(3) * 128 - 128 & N - 128) + 32 - k * 20; ca[i] = k * 512; } else { cy[i] = y + (k ? 180 : -180) & N - 1; cx[i] = (x + rnd(3) * 128 - 128 & N - 128) + 12 + k * 20; ca[i] = 256 + k * 512; } cv_[i] = 2 + rnd(2); }
-fn fresh() { var i; x = 16 * 128 + 22; y = 16 * 128 + 60; a = 256; sp = 0; hp = 100; heat = 0; job = 0; time_ = 2400; spot(); for (i = 0; i < 5; i++) put(i); for (i = 5; i < 8; i++) cv_[i] = 0; to = 256; }
+fn type(i, j) { i &= 31; j &= 31; rr = rnd1(i, j); return TY[((i >> 2) + (j >> 2) * 3 & 3) * 8 + (rr & 7)]; }   // a building: four quarters, eight sorts in each
+fn park(i, j) { i &= 15; j &= 15; return (i * 5 + j * 3 + (i * j >> 2)) % 19 == 7; }   // the few blocks without buildings
+fn spot() { tx = rnd(16) * 256; ty = rnd(16) * 256; tx = x + w(tx - x) / 2 & N - 256; ty = y + w(ty - y) / 2 & N - 256; tx += 30; ty += 30; }
+fn wall(X, Y) { X -= 57; Y -= 57; return (X & 255) < 202 && (Y & 255) < 202 && !park(X >> 8, Y >> 8); }   // a building there
+fn rel(i) { u = w(cx[i] - x); v = w(cy[i] - y); }
+fn put(i) { var k; k = rnd(2); cx[i] = x + k * 360 - 180 & N - 1; cy[i] = (y + rnd(2) * 256 & N - 256) + 43 - k * 26; ca[i] = k * 512; if (rnd(2)) cx[i] = (x + rnd(2) * 256 & N - 256) + 17 + k * 26, cy[i] = y + k * 360 - 180 & N - 1, ca[i] += 256; cv_[i] = 2 + rnd(2); }
+fn fresh() { var i; x = 8 * 256 + 17; y = 8 * 256 + 90; a = 256; sp = 0; hp = 100; heat = 0; job = 0; time_ = 2400; spot(); for (i = 0; i < 5; i++) put(i); for (i = 5; i < 8; i++) cv_[i] = 0; to = 256; }
 fn start() { fresh(); }
+fn box(X, Y, u, v, p, q, c) { quad(X + u + p, Y + v + q, X + u - p, Y + v - q, X - u - p, Y - v - q, X - u + p, Y - v + q, c); }
 fn car(X, Y, A, c, k) {                             // k: 1 the police, 2 ours
   var u, v, p, q; u = cos(A) * 13 >> 8; v = sin(A) * 13 >> 8; p = -v / 2; q = u / 2;
-  quad(X + u + p + 2, Y + v + q + 3, X + u - p + 2, Y + v - q + 3, X - u - p + 2, Y - v - q + 3, X - u + p + 2, Y - v + q + 3, 0x82);
-  quad(X + u + p, Y + v + q, X + u - p, Y + v - q, X - u - p, Y - v - q, X - u + p, Y - v + q, c + 11); line(X + u + p, Y + v + q, X - u + p, Y - v + q, c + 14); line(X - u + p, Y - v + q, X - u - p, Y - v - q, 0x1b);
-  quad(X + (u + p) / 2, Y + (v + q) / 2, X + (u - p) / 2, Y + (v - q) / 2, X - (u + p) / 2, Y - (v + q) / 2, X - (u - p) / 2, Y - (v - q) / 2, k == 1 ? 0x7d : c + 7); line(X + (u * 5 + p * 4) / 8, Y + (v * 5 + q * 4) / 8, X + (u * 5 - p * 4) / 8, Y + (v * 5 - q * 4) / 8, 0xfa);
+  box(X + 2, Y + 3, u, v, p, q, 0x82); box(X, Y, u, v, p, q, c + 11); line(X + u + p, Y + v + q, X - u + p, Y - v + q, c + 14); line(X - u + p, Y - v + q, X - u - p, Y - v - q, 0x1b);
+  box(X, Y, u / 2, v / 2, p / 2, q / 2, k == 1 ? 0x7d : c + 7);
   if (k == 1) { p = t >> 6 & 1; disc(X, Y, 2, p ? 0x1e : 0x5e); glow(X, Y, 15, p ? 1 : 5, 9); }
 }
-// what a block or a roof is made of: boxes, and rounds (no height)
-fn deco(n, X, Y) { var i, h; for (i = DS[n] * 5; i < DS[n + 1] * 5; i += 5) { h = DT[i + 3]; if (h) rect(X + DT[i], Y + DT[i + 1], DT[i + 2], h, DT[i + 4]); else disc(X + DT[i], Y + DT[i + 1], DT[i + 2], DT[i + 4]); } }
+// what a park (twice as large) or a roof is made of: boxes, and rounds (no height)
+fn deco(n, X, Y, z) { var i, h; for (i = DS[n] * 5; i < DS[n + 1] * 5; i += 5) { h = DT[i + 3]; if (h) rect(X + DT[i] * z, Y + DT[i + 1] * z, DT[i + 2] * z, h * z, DT[i + 4]); else disc(X + DT[i] * z, Y + DT[i + 1] * z, DT[i + 2] * z, DT[i + 4]); } }
+fn two(x, y, w, h, c) { rect(px + x, py + y, w, h, c); rect(px + y, py + x, h, w, c); }      // the same on both streets
+fn lot(i, o) { return (i >> 1) * 256 + 68 + (i & 1) * 96 - o; }
+fn ord(k, o) { var n; n = 0; while (n < 4 && lot(n, o) < 78) n++; return k < n ? k : 3 - k + n; }     // the far ones first
 fn draw() {
-  var i, j, X, Y, k, c, u, v, h, b, r, d, q, X2, Y2, gx, gy;
+  var i, j, X, Y, k, c, h, b, r, d, q, X2, Y2, gx, gy;
   game(); t += dt; X2 = keys >> 13; Y2 = keys & 0x1FFF;
   // KNOB 1 steers, the left keys brake then go back; nobody plays: from crossing to crossing
   if (turn && on == 1) to += turn * 40, idle = 0; else { idle++; if (idle > 12) { k = (to + 128 & 255) - 128; if (abs(k) < 44) to -= k / 5; } }
@@ -43,33 +48,41 @@ fn draw() {
   X2 = x - (cos(a) * sp >> 9) - rnd(bl + 1) - 120; Y2 = y - (sin(a) * sp >> 9) - rnd(bl + 1) - 120; gx = x - X2; gy = y - Y2;
   // the ground, the streets
   cls(0x88); zoom(120, 116, 320);
-  for (i = -1; i < 3; i++) for (j = -1; j < 3; j++) { X = i * 128 - (X2 & 127); Y = j * 128 - (Y2 & 127); rect(X + 44, Y + 44, 84, 84, 0x99); k = type((X2 >> 7) + i, (Y2 >> 7) + j); if (k < 5 || k > 8) deco(k, X + 44, Y + 44);
+  for (i = 0; i < 2; i++) for (j = 0; j < 2; j++) { X = i * 256 - (X2 & 255); Y = j * 256 - (Y2 & 255); px = X; py = Y; u = (X2 >> 8) + i; v = (Y2 >> 8) + j;
+    rect(X + 60, Y + 60, 196, 196, 0x9a);
+    if (park(u, v)) deco(u + v & 1, X + 74, Y + 74, 2);
+    else { two(152, 68, 12, 180, 0x97); }
     // the streets on two sides of it: the line between two crossings, then the zebras at both ends; a crossing itself is bare
-    for (k = 0; k < 6; k++) { q = 4 + k * 7; rect(X + q, Y + 46, 4, 9, 0x7a); rect(X + q, Y + 117, 4, 9, 0x7a); rect(X + 46, Y + q, 9, 4, 0x7a); rect(X + 117, Y + q, 9, 4, 0x7a); }
-    for (k = 62; k < 110; k += 14) rect(X + 21, Y + k, 2, 7, 0x39), rect(X + k, Y + 21, 7, 2, 0x39);
-    rect(X + 1, Y + 58, 20, 2, 0x7a); rect(X + 23, Y + 112, 20, 2, 0x7a); rect(X + 58, Y + 23, 2, 20, 0x7a); rect(X + 112, Y + 1, 2, 20, 0x7a);
+    for (k = 5; k < 60; k += 8) two(k, 64, 4, 12, 0x7a), two(k, 240, 4, 12, 0x7a);
+    for (k = 88; k < 228; k += 20) two(29, k, 2, 11, 0x39), disc(X + 64, Y + k, 3, 0x48);
+    two(2, 80, 26, 3, 0x7a);
   }
   // where to go
-  u = w(tx - X2); v = w(ty - Y2); c = job ? 4 : 2; k = t >> 5 & 7; if (abs(u - 120) < 150 && abs(v - 120) < 150) { glow(u, v, 30, c, 8); for (i = 0; i < 8; i++) disc(u + mul(cos(i * 128 + t / 4), 20 + k), v + mul(sin(i * 128 + t / 4), 20 + k), 2, c * 16 + 13); }
+  u = w(tx - X2); v = w(ty - Y2); c = job ? 4 : 2; k = t >> 5 & 7; glow(u, v, 30, c, 8); for (i = 0; i < 8; i++) disc(u + mul(cos(i * 128 + t / 4), 20 + k), v + mul(sin(i * 128 + t / 4), 20 + k), 2, c * 16 + 13);
   // the others
   for (i = 0; i < 8; i++) if (cv_[i]) {
-    u = w(cx[i] - x); v = w(cy[i] - y); if (abs(u) > 230 || abs(v) > 230) { if (i < 5) put(i); else cv_[i] = 0; continue; }
+    rel(i); if (abs(u) > 300 || abs(v) > 300) { if (i < 5) put(i); else cv_[i] = 0; continue; }
     if (i > 4) { k = abs(u) > abs(v) ? (u > 0 ? 512 : 0) : (v > 0 ? 768 : 256); k = (k - ca[i] + 512 & 1023) - 512; ca[i] += max(-30, min(30, k)); c = 3; } else c = cv_[i];
     if (on != 2) { u = cx[i] + (cos(ca[i]) * c >> 8) & N - 1; v = cy[i] + (sin(ca[i]) * c >> 8) & N - 1; if (ro(u) || ro(v)) cx[i] = u, cy[i] = v; else ca[i] += 256; }
-    u = w(cx[i] - x); v = w(cy[i] - y);
+    rel(i);
     if (abs(mul(u, cos(a)) + mul(v, sin(a))) < 23 && abs(mul(v, cos(a)) - mul(u, sin(a))) < 12 && on != 2) { cx[i] += u > 0 ? 6 : -6; cy[i] += v > 0 ? 6 : -6; if (!crash) hp -= 5, heat = min(heat + 40, 999); crash = 12; bl = 5; sp /= 2; }
     X = w(cx[i] - X2); Y = w(cy[i] - Y2); car(X, Y, ca[i], CC[i], i > 4);
   }
   if (heat > 40 && t & 64) for (i = 5; i < 6 + heat / 150 && i < 8; i++) if (!cv_[i]) { put(i); cv_[i] = 3; }
   if (sp > 55) glow(gx - (cos(a) >> 4), gy - (sin(a) >> 4), 12 + rnd(5), 2, 14);
   glow(gx + (cos(a) >> 3), gy + (sin(a) >> 3), 26, 3, 5); car(gx, gy, a, 0x10, 2); if (crash) { crash--; glow(gx, gy, 20, 2, 14); }
-  // the houses rise from the middle outwards; their windows are the bands
-  for (i = -1; i < 3; i++) for (j = -1; j < 3; j++) {
-    X = i * 128 - (X2 & 127) + 52; Y = j * 128 - (Y2 & 127) + 52; d = type((X2 >> 7) + i, (Y2 >> 7) + j); if (d < 5 || d > 8) continue;
-    r = rr >> 3; h = d == 8 ? 26 + r / 2 : 8 + r / 2; c = CC[d == 8 ? 12 : 8 + (r & 3)]; u = X + 34 - 120; v = Y + 34 - 120;
-    b = 68 + h / 3; k = X + u * h / 110 - h / 6; r = Y + v * h / 110 - h / 6;     // the roof
-    for (q = 0; q < h; q += 3) rect(X + u * q / 110 - q / 6, Y + v * q / 110 - q / 6, 68 + q / 3, 68 + q / 3, c + 3 + (q % 9 == 6) * 3);
-    rect(k, r, b, b, c + 9); rect(k + 2, r + 2, b - 4, b - 4, c + 7); deco(d, k + h / 6, r + h / 6);
+  // the buildings rise from the middle outwards; 7 is a house in its garden
+  px = X2; py = Y2; gx = px & 255; gy = py & 255;
+  for (i = 0; i < 4; i++) for (j = 0; j < 4; j++) {
+    X2 = ord(i, gx); Y2 = ord(j, gy); X = lot(X2, gx); Y = lot(Y2, gy); if (X > 224 || X < -70 || Y > 224 || Y < -70) continue;
+    u = (px >> 8) * 2 + X2; v = (py >> 8) * 2 + Y2; if (park(u >> 1, v >> 1)) continue;
+    d = type(u, v); r = rr >> 3; b = 84; q = d == 7; h = d == 4 ? 28 + r / 2 : q ? 11 : 10 + r / 2; c = CC[d == 4 ? 12 : q ? r % 3 : 8 + (r & 3)];
+    if (q) { rect(X, Y, 84, 84, 0xd9); X += 10; Y += 10; b = 64; }
+    u = X + b / 2 - 120; v = Y + b / 2 - 120;
+    for (q = 0; q < h; q += 3) rect(X + u * q / 110 - q / 6, Y + v * q / 110 - q / 6, b + q / 3, b + q / 3, c + 3 + (q % 9 == 6) * 3);
+    k = X + u * h / 110 - h / 6; r = Y + v * h / 110 - h / 6; b += h / 3;     // the roof
+    rect(k, r, b, b, c + 10); if (d == 7) { rect(k, r + b / 2, b, b / 2, c + 7); for (q = 6; q < b; q += 8) rect(k, r + q, b, 1, c + 6); rect(k, r + b / 2 - 1, b, 3, c + 13); rect(k + 45, r + 8, 10, 10, 0xab); }
+    else { rect(k + 3, r + 3, b - 6, b - 6, c + 7); deco(d, k + 12, r + 12, 1); }
   }
   zoom(0, 0, 0);
   u = w(tx - x); v = w(ty - y); k = sqrt(u * u + v * v) + 1; if (k > 90) { X = 120 + u * 84 / k; Y = 122 + v * 84 / k; u = u * 11 / k; v = v * 11 / k; quad(X + u, Y + v, X - u - v, Y - v + u, X - u / 2, Y - v / 2, X - u + v, Y - v - u, job ? 0x4d : 0x2d); }

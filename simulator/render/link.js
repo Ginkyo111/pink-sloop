@@ -1,6 +1,6 @@
 /* ------ the simulator's memory, its rest, and one way to talk to it or to the real FM-1 ------ */
 /* its flash, kept by the browser: what the FM-1 would find again at power-on (project, sections, sounds, settings, samples) */
-const KEEP=[[0x97000,0xE0000],[0xE5000,0xFB000],[0xFC000,0xFF000],[0xFB000,0xFC000],[0xE4000,0xE5000],[0xE3000,0xE4000]];
+const KEEP=[[0x97000,0xE0000],[0xE5000,0xFB000],[0xFC000,0xFF000],[0xFB000,0xFC000],[0xE4000,0xE5000],[0xE1000,0xE4000]];
 const bank=(mode,f)=>new Promise((ok,no)=>{try{const o=indexedDB.open('fm1-simulateur',1);o.onupgradeneeded=()=>o.result.createObjectStore('nor');o.onerror=()=>no(o.error);
   o.onsuccess=()=>{const d=o.result;try{const t=d.transaction('nor',mode),r=f(t.objectStore('nor'));t.oncomplete=()=>{d.close();ok(r&&r.result)};t.onerror=t.onabort=()=>{d.close();no(t.error)}}catch(e){d.close();no(e)}}}catch(e){no(e)}});
 let norAt=0,norBusy=false;
@@ -28,7 +28,7 @@ const real=()=>!!(wire&&wire.there());let bid=()=>{};      /* (the FM-1 comes or
 const simAsk=(cmd,a)=>{const q=[0x7D,0x46,0x4C,cmd,...a];new Uint8Array(x.memory.buffer).set(q,x.sim_req());const n=x.sim_ask(q.length);if(!n)throw new Error('refusé');const p=x.sim_rep();return[...new Uint8Array(x.memory.buffer).slice(p+5,p+n-1)]};
 let line1=Promise.resolve();
 /* o: same: which reply is its own, ms and tries on the FM-1 */
-function talk(cmd,a=[],o={}){const f=async()=>{if(real())return[...await wire.ask(cmd,a,o.same,o.ms||1200,o.tries||3)];if(!x)throw new Error('refusé');past();return simAsk(cmd,a)};const p=line1.then(f,f);line1=p.catch(()=>{});return p}
+function talk(cmd,a=[],o={}){const f=async()=>{if(real())return[...await wire.ask(cmd,a,o.same,o.ms||1200,o.tries||3)];if(!x)throw new Error('refusé');past();if(writes(cmd,a)&&x.sim_playing()){simAsk(77,[1,0]);for(let k=0;k<12&&x.sim_playing();k++)await nap(50)}return simAsk(cmd,a)};const p=line1.then(f,f);line1=p.catch(()=>{});return p}
 const v14=v=>[(v+8192)&127,(v+8192)>>7],d14=(r,i)=>(r[i]|r[i+1]<<7)-8192;
 const str0=(r,i)=>{let s='';while(i<r.length&&r[i])s+=String.fromCharCode(r[i++]);return[s,i+1]};
 const L77=(...a)=>talk(77,a,{same:r=>r[0]===a[0],tries:a[0]?1:3});

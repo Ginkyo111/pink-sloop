@@ -1,8 +1,0 @@
-name "FEUILLE";
-use "logo";
-fn draw() {
-  var i, j, k, x, y, w, h, a, b, c;
-  go();
-  for (j = 0; j < 2; j++) for (i = -3; i < 4; i++) { a = i * 118 - 256 + (sin(t / 2) >> 6); k = 70 - abs(i) * 14 - j * 6; quad(120, 104, 120 + mul(cos(a - 34), k / 2), 104 + mul(sin(a - 34), k / 2), 120 + mul(cos(a), k + 16), 104 + mul(sin(a), k + 16), 120 + mul(cos(a + 34), k / 2), 104 + mul(sin(a + 34), k / 2), j ? 0x5b : 0x57); if (j) line(120, 104, 120 + mul(cos(a), k + 8), 104 + mul(sin(a), k + 8), 0x5f); } for (i = 0; i < 3; i++) line(119 + i, 104, 116 + i, 142, 0x59);
-  last();
-}

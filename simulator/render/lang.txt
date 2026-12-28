@@ -1026,3 +1026,5 @@ Cette image ne s'ouvre pas | This picture does not open | Esta imagen no se abre
 Fond | Background | Fondo | Fundo | Hintergrund | Sfondo | Фон | الخلفية | 背景 | 背景
 Thèmes | Themes | Temas | Temas | Themen | Temi | Темы | السمات | 主题 | テーマ
 Autre couleur | Another colour | Otro color | Outra cor | Andere Farbe | Altro colore | Другой цвет | لون آخر | 其他颜色 | 別の色
+Musique de la FM-1 mise en pause pour l'envoi | FM-1 music paused for the transfer | Música de la FM-1 en pausa para el envío | Música da FM-1 em pausa para o envio | Musik der FM-1 für die Übertragung angehalten | Musica della FM-1 in pausa per l'invio | Музыка FM-1 на паузе для передачи | أُوقفت موسيقى FM-1 مؤقتًا للإرسال | 传输时已暂停 FM-1 音乐 | 転送のためFM-1の音楽を一時停止しました
+Musique de la FM-1 mise en pause | FM-1 music paused | Música de la FM-1 en pausa | Música da FM-1 em pausa | Musik der FM-1 angehalten | Musica della FM-1 in pausa | Музыка FM-1 на паузе | أُوقفت موسيقى FM-1 مؤقتًا | 已暂停 FM-1 音乐 | FM-1の音楽を一時停止しました

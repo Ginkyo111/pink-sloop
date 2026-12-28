@@ -147,7 +147,11 @@ const opt=(id,k,d)=>{const on=()=>(pref(k)||d)==='1';sw(id,on());$(id).onclick=(
 const wantSon=opt('w-as','fm1-auto','1'),wantLive=opt('w-ad','fm1-direct','0');
 
 /* ------ the FM-1 answers to a command of the editor's protocol (web/EDITOR_PROTOCOL.md) ------ */
-function ask(cmd,a,same=()=>true,ms=1500,tries=3){return new Promise((ok,no)=>{
+/* the FM-1 takes nothing in its memory while it plays: the music is stopped first, whoever writes (36 an object, at its start and at its end; 11 a sample; 13 its end; 19, 21, 22 a sound; 69 an FM one) */
+let quiet9=null;
+let no77=0;const pause9=(why="Musique de la FM-1 mise en pause pour l'envoi")=>quiet9||(Date.now()<no77?Promise.resolve():quiet9=(async()=>{try{for(let k=0;k<12;k++){const r=await ask0(77,[0],r=>r[0]===0,700,2);if(!liveOf(r).on)break;if(!k)say(why);if(k%4===0)await ask0(77,[1,0],r=>r[0]===1,700,1).catch(()=>{});await nap(120)}}catch(e){no77=Date.now()+6e4}quiet9=null})());
+async function ask(cmd,a,same,ms,tries){if(writes(cmd,a))await pause9();return ask0(cmd,a,same,ms,tries)}
+function ask0(cmd,a,same=()=>true,ms=1500,tries=3){return new Promise((ok,no)=>{
   const p=port;if(!p)return no(new Error('la FM-1 est débranchée'));let t=0;
   const end=(f,v)=>{clearTimeout(t);p.i.removeEventListener('midimessage',h);f(v)},
     h=e=>{const v=e.data;if(v[0]===0xF0&&v[1]===0x7D&&v[2]===0x46&&v[3]===0x4C&&v[4]===cmd){const r=v.slice(5,-1);if(same(r))end(ok,r)}},
@@ -160,7 +164,7 @@ const C32=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(
 const b64=d=>{let s='';for(let i=0;i<d.length;i+=8192)s+=String.fromCharCode(...d.subarray(i,i+8192));return btoa(s)};
 
 /* ------ the backups: the same files as SLOOP's own editor ------ */
-const ORDER=[6,7,8,9,10,11,12,13,14,2,3,4,5,0,1],SMPS=[32,33,34,35];
+const ORDER=[6,7,8,9,10,11,12,13,15,16,14,2,3,4,5,0,1],SMPS=[32,33,34,35];
 async function capture(bar){
   const L=await ask(34,[],undefined,5000,1);if(L[0])throw new Error('la FM-1 refuse (code '+L[0]+')');
   const it=[];for(let i=0,k=2;i<L[1];i++,k+=11)it.push({id:L[k],len:d35(L,k+1),crc:d35(L,k+6)});
@@ -202,7 +206,7 @@ function again2(q,get){if(flashing)return;if(!isOn())return svSay("Branche d'abo
   if(sure!==q){if(sure&&sure.isConnected)sure.textContent='Restaurer';sure=q;q.textContent='Confirmer';svSay('Tout ce qui est dans la FM-1 sera remplacé. Une copie en est faite juste avant.');return}
   sure=null;putBack(get)}
 async function putBack(get){$('sv-b').disabled=$('sv-i').disabled=true;
-  try{const s=opened(await get());await hush(async()=>{svSay('Copie de ce qui est dans la FM-1…');await keep1(svBar,' avant');svSay('Restauration, ne débranche rien…');svBar(0);await restore(s,svBar)});svSay('Restauré : tes morceaux sont de retour sur la FM-1.')}
+  try{const s=opened(await get());await hush(async()=>{await pause9();svSay('Copie de ce qui est dans la FM-1…');await keep1(svBar,' avant');svSay('Restauration, ne débranche rien…');svBar(0);await restore(s,svBar)});svSay('Restauré : tes morceaux sont de retour sur la FM-1.')}
   catch(e){svSay("Ça n'a pas marché : "+(e.message||e)+'.')}
   svBar(null);seen.sauve(true)}
 $('sv-b').onclick=async()=>{if(flashing)return;$('sv-b').disabled=$('sv-i').disabled=true;svSay('Copie en cours, ne débranche rien…');

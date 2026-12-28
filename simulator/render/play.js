@@ -1,13 +1,15 @@
 /* ------ the page to play: a scale, a MIDI keyboard, what each button does, a first rhythm; and songs to try ------ */
 const mem=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null};
 let solo=false,resolo=()=>{};                           /* solo: the simulator has the sound though the FM-1 is there (app.js) */
-function alone(v){if(solo===v)return;solo=v;resolo();if(v&&ac&&ac.state!=='running')ac.resume()}
+/* the application is about to play something: never over the FM-1's own music, stopped first */
+const hush9=async()=>{try{if(wire&&wire.quiet)await wire.quiet()}catch(e){}};
+function alone(v){if(solo===v)return;if(v)hush9();solo=v;resolo();if(v&&ac&&ac.state!=='running')ac.resume()}
 const pressing=()=>x&&!live&&!grey;
 /* the simulator's PLAY, until it plays, or not */
-async function transport(on){for(let k=0;k<4&&!!x.sim_playing()!==on;k++){x.sim_button(10,1);await nap(120);x.sim_button(10,0);for(let i=0;i<12&&!!x.sim_playing()!==on;i++)await nap(60)}}
+async function transport(on){if(on)await hush9();for(let k=0;k<4&&!!x.sim_playing()!==on;k++){x.sim_button(10,1);await nap(120);x.sim_button(10,0);for(let i=0;i<12&&!!x.sim_playing()!==on;i++)await nap(60)}}
 /* past its first pictures, if it has not run yet (the FM-1 was there from the start) */
 const past=()=>{for(let i=0;i<130&&!x.sim_frame();i++);};
-const nap=ms=>new Promise(k=>setTimeout(k,ms));
+const nap=ms=>new Promise(k=>setTimeout(k,ms));const writes=(c,a)=>c===36?a[0]===0||a[0]===2:c===11||c===13||c===19||c===21||c===22||c===69;
 /* a scale on the keys: those of the scale alone are lit; the others silent, if asked. Key 0 is F */
 const SCALES=[['Majeure',[0,2,4,5,7,9,11]],['Mineure',[0,2,3,5,7,8,10]],['Pentatonique mineure',[0,3,5,7,10]],['Pentatonique majeure',[0,2,4,7,9]],['Blues',[0,3,5,6,7,10]],['Dorienne',[0,2,3,5,7,9,10]],['Mineure harmonique',[0,2,3,5,7,8,11]],['Orientale',[0,1,4,5,7,8,11]]];
 const ROOTS=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];

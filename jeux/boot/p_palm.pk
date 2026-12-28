@@ -1,0 +1,12 @@
+name "PALMIER";
+use "pic";
+/* the island comes up out of the night, the palms in the wind, the sea that glitters */
+fn draw() {
+  var i, k, x, y;
+  go(); k = max(0, 900 - bt); sy = k * k / 6000; wa = 5 + (sin(t / 5) >> 6); wk = 2; wy = 118;
+  dots(0x20); disc(188, 34 + sy / 2, 15, 0x2c); disc(181, 29 + sy / 2, 13, 0);
+  pic();
+  for (i = 0; i < 34; i++) { x = (i * 71 + (t >> 6) * (1 + i % 3)) % 240; y = 139 + i * 7 % 15; if (pget(x, y) && (x < 46 || x > 194) && sin(t + i * 150) > 60) rect(x, y, 5 + i % 4, 1, 0x3e); }
+  for (i = 0; i < 3; i++) { x = (t / 24 + i * 90) % 320 - 40; y = 30 + i * 12 + (sin(t / 3 + i * 200) >> 6); k = 2 + (sin(t * 2 + i * 300) >> 7); line(x - 5, y - k, x, y, 0x29); line(x, y, x + 5, y - k, 0x29); }
+  last();
+}
