@@ -920,3 +920,61 @@ Gauche, lancer | Left, launch | Izquierda, lanzar | Esquerda, lançar | Links, s
 Droite, lancer | Right, launch | Derecha, lanzar | Direita, lançar | Rechts, starten | Destra, lancia | Вправо, пуск | يمين، إطلاق | 右、发球 | 右、発射
 Descendre | Down | Bajar | Descer | Runter | Giù | Вниз | أسفل | 下 | 下
 Monter | Up | Subir | Subir | Hoch | Su | Вверх | أعلى | 上 | 上
+Raccourcis | Shortcuts | Atajos | Atalhos | Kürzel | Scorciatoie | Быстрые действия | اختصارات | 快捷操作 | ショートカット
+Vide | Empty | Vacía | Vazia | Leer | Vuota | Пусто | فارغ | 空 | 空
+Éditer | Edit | Editar | Editar | Bearbeiten | Modifica | Изменить | تعديل | 编辑 | 編集
+Perdre la boucle ? | Lose the loop? | ¿Perder el bucle? | Perder o loop? | Loop verlieren? | Perdere il loop? | Потерять петлю? | فقدان الحلقة؟ | 放弃当前循环？ | ループを破棄？
+Garder la boucle ici | Keep the loop here | Guardar el bucle aquí | Guardar o loop aqui | Loop hier behalten | Tieni il loop qui | Сохранить петлю сюда | احفظ الحلقة هنا | 把循环存到这里 | ここにループを保存
+Remplacer la section ? | Replace the section? | ¿Reemplazar la sección? | Substituir a seção? | Teil ersetzen? | Sostituire la sezione? | Заменить секцию? | استبدال القسم؟ | 替换这个段落？ | セクションを置き換える？
+Tu modifies la section | You are editing section | Editas la sección | Você edita a seção | Du bearbeitest Teil | Stai modificando la sezione | Ты меняешь секцию | أنت تعدّل القسم | 正在编辑段落 | 編集中のセクション
+Garde-la quand tu as fini. | Keep it when you are done. | Guárdala al terminar. | Guarde quando terminar. | Behalte ihn, wenn du fertig bist. | Salvala quando hai finito. | Сохрани её, когда закончишь. | احفظه عندما تنتهي. | 完成后记得保存。 | 終わったら保存してください。
+Copier vers… | Copy to… | Copiar a… | Copiar para… | Kopieren nach… | Copia in… | Копировать в… | انسخ إلى… | 复制到… | コピー先…
+remplace | replaces | reemplaza | substitui | ersetzt | sostituisce | заменит | يستبدل | 将替换 | 置き換え
+Section copiée | Section copied | Sección copiada | Seção copiada | Teil kopiert | Sezione copiata | Секция скопирована | نُسخ القسم | 段落已复制 | セクションをコピーしました
+Prendre une piste… | Take a track… | Tomar una pista… | Pegar uma pista… | Spur übernehmen… | Prendi una traccia… | Взять дорожку… | خذ مسارًا… | 取用一条音轨… | トラックを取り込む…
+Piste copiée | Track copied | Pista copiada | Pista copiada | Spur kopiert | Traccia copiata | Дорожка скопирована | نُسخ المسار | 音轨已复制 | トラックをコピーしました
+Appliquer | Apply | Aplicar | Aplicar | Anwenden | Applica | Применить | تطبيق | 应用 | 適用
+mesures | bars | compases | compassos | Takte | battute | тактов | موازير | 小节 | 小節
+Ajouter | Add | Añadir | Adicionar | Hinzufügen | Aggiungi | Добавить | إضافة | 添加 | 追加
+Reculer dans l'ordre | Move later | Mover después | Mover para depois | Nach hinten | Sposta dopo | Позже | أخّر | 后移 | 後ろへ
+Dupliquer | Duplicate | Duplicar | Duplicar | Verdoppeln | Duplica | Дублировать | تكرار | 复制 | 複製
+Enlever | Remove | Quitar | Remover | Entfernen | Togli | Убрать | إزالة | 移除 | 外す
+Morceau entier ou boucle | Whole song or loop | Canción entera o bucle | Música inteira ou loop | Ganzer Song oder Loop | Brano intero o loop | Вся песня или петля | الأغنية كاملة أو حلقة | 整首或循环 | 曲全体かループ
+Jouer le morceau | Play the song | Tocar la canción | Tocar a música | Song spielen | Suona il brano | Играть песню | اعزف الأغنية | 播放整首 | 曲を再生
+Une section de cet ordre est vide | A section in this order is empty | Una sección de este orden está vacía | Uma seção desta ordem está vazia | Ein Teil dieser Folge ist leer | Una sezione di quest'ordine è vuota | Одна из секций в порядке пуста | أحد أقسام هذا الترتيب فارغ | 顺序里有空段落 | この並びに空のセクションがあります
+En boucle | Repeat | Repetir | Repetir | Wiederholen | Ripeti | Повтор | تكرار مستمر | 循环播放 | リピート
+Structures… | Structures… | Estructuras… | Estruturas… | Strukturen… | Strutture… | Структуры… | بنى… | 结构… | 構成…
+Enregistrer l'ordre | Record the order | Grabar el orden | Gravar a ordem | Folge aufnehmen | Registra l'ordine | Записать порядок | سجّل الترتيب | 录制顺序 | 並びを録音
+Lance la musique et choisis les sections : leur ordre est noté | Start the music and pick the sections: their order is noted | Inicia la música y elige las secciones: se anota su orden | Inicie a música e escolha as seções: a ordem é anotada | Starte die Musik und wähle die Teile: ihre Folge wird notiert | Avvia la musica e scegli le sezioni: l'ordine viene annotato | Запусти музыку и выбирай секции: порядок запишется | شغّل الموسيقى واختر الأقسام: يُسجَّل ترتيبها | 开始播放并选择段落：顺序会被记录 | 再生してセクションを選ぶと順番が記録されます
+C'est noté | Noted | Anotado | Anotado | Notiert | Annotato | Записано | تم التسجيل | 已记录 | 記録しました
+Outils | Tools | Herramientas | Ferramentas | Werkzeuge | Strumenti | Инструменты | أدوات | 工具 | ツール
+Décaler, longueur | Shift, length | Desplazar, longitud | Deslocar, comprimento | Verschieben, Länge | Sposta, lunghezza | Сдвиг, длина | إزاحة، الطول | 移位、长度 | ずらす、長さ
+Décaler, longueur, transposer | Shift, length, transpose | Desplazar, longitud, transponer | Deslocar, comprimento, transpor | Verschieben, Länge, transponieren | Sposta, lunghezza, trasponi | Сдвиг, длина, транспонирование | إزاحة، الطول، نقل النغمة | 移位、长度、移调 | ずらす、長さ、移調
+Copier tout | Copy all | Copiar todo | Copiar tudo | Alles kopieren | Copia tutto | Копировать всё | انسخ الكل | 全部复制 | すべてコピー
+Coller | Paste | Pegar | Colar | Einfügen | Incolla | Вставить | لصق | 粘贴 | 貼り付け
+Tout vider | Clear all | Vaciar todo | Limpar tudo | Alles leeren | Svuota tutto | Очистить всё | إفراغ الكل | 全部清空 | すべて消去
+Varier | Vary | Variar | Variar | Variieren | Varia | Вариация | نوّع | 变化 | 変化
+Humaniser | Humanise | Humanizar | Humanizar | Humanisieren | Umanizza | Оживить | إحساس بشري | 人性化 | ヒューマナイズ
+Recaler | Straighten | Cuadrar | Alinhar | Geraderücken | Raddrizza | Выровнять | اضبط الإيقاع | 对齐 | 整える
+Un peu moins carré | A little less rigid | Un poco menos rígido | Um pouco menos rígido | Etwas weniger steif | Un po' meno rigido | Чуть живее | أقل صرامة قليلًا | 稍微自然一些 | 少し自然に
+Tout est droit | Everything is straight | Todo está cuadrado | Tudo está alinhado | Alles ist gerade | Tutto è dritto | Всё ровно | كل شيء مضبوط | 全部对齐 | すべて整いました
+Motif copié | Pattern copied | Patrón copiado | Padrão copiado | Pattern kopiert | Pattern copiato | Паттерн скопирован | نُسخ النمط | 乐句已复制 | パターンをコピーしました
+Copie d'abord un motif | Copy a pattern first | Copia primero un patrón | Copie um padrão primeiro | Kopiere zuerst ein Pattern | Copia prima un pattern | Сначала скопируй паттерн | انسخ نمطًا أولًا | 先复制一个乐句 | 先にパターンをコピーしてください
+Ce motif vient d'une autre sorte de piste | This pattern is from another kind of track | Este patrón es de otro tipo de pista | Este padrão é de outro tipo de pista | Dieses Pattern stammt von einer anderen Spurart | Questo pattern è di un altro tipo di traccia | Этот паттерн от другого типа дорожки | هذا النمط من نوع آخر من المسارات | 这个乐句来自另一种音轨 | 別の種類のトラックのパターンです
+Répartir des coups | Spread hits | Repartir golpes | Distribuir batidas | Schläge verteilen | Distribuisci i colpi | Распределить удары | وزّع الضربات | 均匀分布击打 | 打点を配分
+Jeu de la piste | Track feel | Toque de la pista | Toque da pista | Spielweise der Spur | Tocco della traccia | Игра дорожки | أداء المسار | 音轨演奏 | トラックの演奏
+Régler un pas | Set up a step | Ajustar un paso | Ajustar um passo | Schritt einstellen | Regola un passo | Настроить шаг | اضبط خطوة | 调整一步 | ステップを調整
+Touche un pas pour le régler | Tap a step to set it up | Toca un paso para ajustarlo | Toque num passo para ajustá-lo | Tippe auf einen Schritt, um ihn einzustellen | Tocca un passo per regolarlo | Нажми на шаг, чтобы настроить | المس خطوة لضبطها | 点一步进行调整 | ステップをタップして調整
+Touche un pas pour écrire | Tap a step to write | Toca un paso para escribir | Toque num passo para escrever | Tippe auf einen Schritt, um zu schreiben | Tocca un passo per scrivere | Нажми на шаг, чтобы писать | المس خطوة للكتابة | 点一步进行编写 | ステップをタップして入力
+Quand | When | Cuándo | Quando | Wann | Quando | Когда | متى | 何时 | いつ
+Fill | Fill | Fill | Fill | Fill | Fill | Филл | حشوة | 加花 | フィル
+Sauf fill | Not in fill | Salvo fill | Exceto fill | Außer Fill | Tranne fill | Кроме филла | ما عدا الحشوة | 加花时除外 | フィル以外
+Réglages de ce pas | This step's settings | Ajustes de este paso | Ajustes deste passo | Einstellungen dieses Schritts | Regolazioni di questo passo | Настройки этого шага | إعدادات هذه الخطوة | 这一步的设置 | このステップの設定
+Ajouter un réglage… | Add a setting… | Añadir un ajuste… | Adicionar um ajuste… | Einstellung hinzufügen… | Aggiungi una regolazione… | Добавить настройку… | أضف إعدادًا… | 添加设置… | 設定を追加…
+24 réglages au plus par piste | 24 settings at most per track | 24 ajustes como máximo por pista | No máximo 24 ajustes por pista | Höchstens 24 Einstellungen pro Spur | Al massimo 24 regolazioni per traccia | Не больше 24 настроек на дорожку | 24 إعدادًا كحد أقصى لكل مسار | 每条音轨最多 24 个设置 | 1トラック最大24個まで
+Hasard | Random | Azar | Aleatório | Zufall | Casuale | Случайно | عشوائي | 随机 | ランダム
+Revenir | Go back | Volver | Voltar | Zurück | Torna indietro | Вернуть | رجوع | 恢复 | 元に戻す
+Chercher | Search | Buscar | Procurar | Suchen | Cerca | Поиск | بحث | 搜索 | 検索
+Leads | Leads | Leads | Leads | Leads | Lead | Лиды | ليد | 主音 | リード
+Aucune banque de ce nom. | No bank with that name. | Ningún banco con ese nombre. | Nenhum banco com esse nome. | Keine Bank mit diesem Namen. | Nessun banco con questo nome. | Нет банка с таким именем. | لا يوجد بنك بهذا الاسم. | 没有这个名称的音色包。 | その名前のバンクはありません。
+refusé | refused | rechazado | recusado | abgelehnt | rifiutato | отклонено | مرفوض | 被拒绝 | 拒否されました

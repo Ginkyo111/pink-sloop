@@ -1,3 +1,9 @@
+- Studio, SONG : les sections A à D à voir, éditer, copier, vider, et l'ordre du morceau à composer
+- Studio, Raccourcis (l'éclair) : annuler, mutes, solos, sections, fill, reverb, écho et volume, depuis chaque onglet
+- Studio, Motifs : outils (décaler, transposer, copier, varier, humaniser, répartir des coups) et réglage pas à pas
+- Studio, Sons : huit pages de réglages, un son au hasard ; Mixage : envois par piste et effets du master
+- Banques : 209 au lieu de 39, avec une recherche
+- NITRO TOWN : carrefours refaits, couleurs plus douces
 - PIXEL TRAIL, SKATE JAM et NEON FISTS : personnages redessinés, avec de vrais mouvements
 - NITRO TOWN : quatre quartiers, dix sortes de blocs, immeubles en relief
 - Jeux et visualiseurs : un écran montre les commandes avant de commencer

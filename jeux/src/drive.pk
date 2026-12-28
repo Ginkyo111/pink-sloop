@@ -1,5 +1,5 @@
 name "NITRO TOWN";
-palette #000000 #ff3a5a #ffb03a #ffe88a #3ad06a #3a9aff #a04aff #ffffff #2a2c3c #4a4e60 #6a5a4a #8a94a8 #ff7ad0 #1a4a2a #ff4060 #3ae0d0;
+palette #000000 #cc4a58 #cc9850 #d8cc98 #5e9666 #5a84b0 #7a6a9e #e8e6e0 #34363e #50545e #6e6458 #8c94a0 #b88aa0 #34503c #d45c68 #6eaca4;
 bytes C = "1STEER", "GBRAKE, REVERSE", "DNITRO", "";
 bytes CC = 0x20,0xc0,0xf0,0x60,0x40,0x70,0x70,0x70,0xa0,0xb0,0x60,0x90,0x50;
 bytes DS = 0,10,19,30,39,49,57,65,73,79,89;
@@ -42,10 +42,13 @@ fn draw() {
   if (heat > 0 && t & 32) heat--; if (time_ <= 0 || hp <= 0) { if (on == 1) lose(); }
   X2 = x - (cos(a) * sp >> 9) - rnd(bl + 1) - 120; Y2 = y - (sin(a) * sp >> 9) - rnd(bl + 1) - 120; gx = x - X2; gy = y - Y2;
   // the ground, the streets
-  cls(0x86); zoom(120, 116, 320);
-  for (i = -1; i < 3; i++) { k = i * 128 - (X2 & 127); rect(k + 21, 0, 2, 240, 0x3a); r = i * 128 - (Y2 & 127); rect(0, r + 21, 240, 2, 0x3a); }
-  for (i = 0; i < 20; i++) { r = i * 16 - (Y2 & 15); for (j = -1; j < 3; j++) { k = j * 128 - (X2 & 127); rect(k + 20, r, 4, 7, 0x86); k = j * 128 - (Y2 & 127); rect(i * 16 - (X2 & 15), k + 20, 7, 4, 0x86); } }
-  for (i = -1; i < 3; i++) for (j = -1; j < 3; j++) { X = i * 128 - (X2 & 127); Y = j * 128 - (Y2 & 127); rect(X + 44, Y + 44, 84, 84, 0x99); k = type((X2 >> 7) + i, (Y2 >> 7) + j); if (k < 5 || k > 8) deco(k, X + 44, Y + 44); for (k = 0; k < 5; k++) rect(X + 4 + k * 8, Y + 46 - 8, 4, 5, 0x79), rect(X + 38, Y + 4 + k * 8, 5, 4, 0x79); }
+  cls(0x88); zoom(120, 116, 320);
+  for (i = -1; i < 3; i++) for (j = -1; j < 3; j++) { X = i * 128 - (X2 & 127); Y = j * 128 - (Y2 & 127); rect(X + 44, Y + 44, 84, 84, 0x99); k = type((X2 >> 7) + i, (Y2 >> 7) + j); if (k < 5 || k > 8) deco(k, X + 44, Y + 44);
+    // the streets on two sides of it: the line between two crossings, then the zebras at both ends; a crossing itself is bare
+    for (k = 0; k < 6; k++) { q = 4 + k * 7; rect(X + q, Y + 46, 4, 9, 0x7a); rect(X + q, Y + 117, 4, 9, 0x7a); rect(X + 46, Y + q, 9, 4, 0x7a); rect(X + 117, Y + q, 9, 4, 0x7a); }
+    for (k = 62; k < 110; k += 14) rect(X + 21, Y + k, 2, 7, 0x39), rect(X + k, Y + 21, 7, 2, 0x39);
+    rect(X + 1, Y + 58, 20, 2, 0x7a); rect(X + 23, Y + 112, 20, 2, 0x7a); rect(X + 58, Y + 23, 2, 20, 0x7a); rect(X + 112, Y + 1, 2, 20, 0x7a);
+  }
   // where to go
   u = w(tx - X2); v = w(ty - Y2); c = job ? 4 : 2; k = t >> 5 & 7; if (abs(u - 120) < 150 && abs(v - 120) < 150) { glow(u, v, 30, c, 8); for (i = 0; i < 8; i++) disc(u + mul(cos(i * 128 + t / 4), 20 + k), v + mul(sin(i * 128 + t / 4), 20 + k), 2, c * 16 + 13); }
   // the others

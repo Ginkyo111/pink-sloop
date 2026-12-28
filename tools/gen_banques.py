@@ -318,4 +318,7 @@ def main():
     (OUT / "index.json").write_text(json.dumps(dict(v=1, packs=L), ensure_ascii=False, indent=1) + "\n")
 
 
-main()
+if __name__ == "__main__":
+    main()
+    import gen_banques_plus
+    gen_banques_plus.main()
