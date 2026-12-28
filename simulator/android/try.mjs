@@ -101,7 +101,7 @@ console.log('TRY end', await ev(there));
 await ev("$('mi').click()"); await sleep(5000);                 // the phone's own file list opens
 console.log('TRY files', sh('dumpsys activity activities | grep -m1 -E "topResumedActivity|ResumedActivity"'));
 console.log('TRY corners', JSON.parse(await tel('state')).corner, await ev("getComputedStyle(document.documentElement).getPropertyValue('--K')"));
-// the studio and the film, on the simulator
+// the studio, on the simulator
 sh('input keyevent 4'); await sleep(1500); await ev("alone(true)"); await sleep(1500); await ev("studio('motif')"); await sleep(4000);
 console.log('TRY studio', await ev("$('st-w').textContent+' / '+S.names.join()+' / '+S.steps[S.tr].filter(Boolean).length+' steps, on '+real()")); execSync('adb exec-out screencap -p > try-3.png');
 console.log('TRY a step written', await ev("(async()=>{const s=await stepIn(3,1);s.on^=8;await stepOut(3,1,s);return (await stepIn(3,1)).on===s.on})()"));
@@ -109,11 +109,6 @@ for (const t of ['son', 'mix', 'smp']) { console.log('TRY studio,', t, await ev(
 await ev('studioOff()'); await ev("page==='songs'||show('songs')"); await sleep(600); await ev("$('mg-s').value='House';$('mg-s').onchange();$('mg-b').click()"); await sleep(9000);
 console.log('TRY a song made', await ev("made?made.name+' '+made.sub+', '+made.parts.length+' parts, playing '+x.sim_playing():'none'")); await ev("show('songs')"); await sleep(2500); console.log('TRY put back', await ev("!lent&&song1===-1"));
 await ev("alone(true)"); console.log('TRY kept', await ev("norOut(true).then(()=>nap(1500)).then(()=>bank('readonly',s=>s.get(0))).then(d=>d.map(p=>p.length).join(),e=>'failed: '+e)"));
-console.log('TRY codecs', await ev("codecs(720,1280,44100).then(c=>c?c.v.codec+' '+c.a.codec:'none',e=>'failed: '+e)"));
-const t0 = Date.now(); await ev("film.s=0;$('vd-m').value='s';$('vd-t').value='Essai';$('vd-b').click()"); for (let i = 0; i < 150 && await ev('film.busy'); i++) await sleep(2000);
-console.log('TRY film', ((Date.now() - t0) / 1000).toFixed(0), 's', await ev("$('vd-o').textContent"), await ev("film.out?new Promise(k=>{const v=document.createElement('video');v.muted=true;v.onerror=()=>k('does not open: '+(v.error&&v.error.message));v.onloadeddata=()=>k(v.videoWidth+'x'+v.videoHeight+', '+v.duration.toFixed(1)+' s');v.src=URL.createObjectURL(new Blob([film.out],{type:'video/mp4'}));v.load()}):'none'"));
-console.log('TRY film sound', await ev("film.out?(t=>/mp4a/.test(t)?'aac':/Opus/.test(t)?'opus':'?')(String.fromCharCode(...film.out.subarray(0,60000).filter(v=>v>31&&v<127))):'none'"), await ev("LOG.filter(l=>/aac/.test(l)).join()"));
-console.log('TRY film kept', await ev("film.out?(async()=>{const b=film.out;await tel1('film',{op:'start'});for(let o=0;o<b.length;o+=393216){let s='';const q=b.subarray(o,o+393216);for(let i=0;i<q.length;i+=8192)s+=String.fromCharCode(...q.subarray(i,i+8192));await tel1('film',{op:'add',data:btoa(s)})}return JSON.stringify(await tel1('film',{op:'end',file:'Essai é.mp4',type:'video/mp4',dry:true}))+' of '+b.length})().catch(e=>'refused: '+e.message):'none'".replaceAll('tel1(', "Capacitor.nativePromise('Tel',")), sh('ls -l "/sdcard/Movies/Pink\\ Sloop/" || true').replace(/\n/g, ' '));
 console.log('TRY a MIDI file', await tel('share', { b64: 'TVRoZP/+', file: 'a.mid', type: 'audio/midi', dry: true }), sh('run-as io.github.ginkyo111.pinksloop od -An -tx1 cache/partage/a.mid || true').trim());
 await ev('alone(false)');
 // other languages, then night: last, a virtual phone was seen to die of it

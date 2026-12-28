@@ -91,7 +91,7 @@ async function phone(){try{T=await tel('state');tel0=true;ecoSet();if(T.corner>=
 let phoneN=0;setInterval(()=>{phoneN++;if(document.hidden||!tel0||flashing)return;const near=page==='maj'||!isOn()&&(page==='fm1'||performance.now()-woke<60000);if(near||!(phoneN%(isOn()?24:4)))phone()},2500);
 ecoOf=()=>!T?null:T.saver?"économiseur du téléphone":T.battery>=0&&T.battery<=30&&!T.charging?'batterie à '+T.battery+' %':null;
 /* the screen stays on while something is being done; else the phone puts it out at its own time, and the sound goes on */
-let stay1=null,acted=0;const stay=()=>{if(!T||!(T.v>=3))return;const n=performance.now(),q=n-woke,play=x&&!live&&!grey&&x.sim_playing(),w=flashing||film.busy||trying||!!mic||(eco?q<30000&&(play||live||!!S):play&&q<600000||live&&Math.min(q,n-acted)<300000||q<120000&&(!!S||les>=0));if(w!==stay1){stay1=w;tel('power',{stay:w}).catch(()=>{})}};setInterval(stay,4000);
+let stay1=null,acted=0;const stay=()=>{if(!T||!(T.v>=3))return;const n=performance.now(),q=n-woke,play=x&&!live&&!grey&&x.sim_playing(),w=flashing||trying||!!mic||(eco?q<30000&&(play||live||!!S):play&&q<600000||live&&Math.min(q,n-acted)<300000||q<120000&&(!!S||les>=0));if(w!==stay1){stay1=w;tel('power',{stay:w}).catch(()=>{})}};setInterval(stay,4000);
 const turn1=()=>{const m=pref('fm1-sens')||'auto';if(T&&T.v>=3)tel('power',{turn:m}).catch(()=>{})};
 async function otg(){if(!tel0)return say('Dans les réglages du téléphone, cherche « OTG »');
   if(!T||!T.page){say('Dans les réglages, cherche « OTG », puis active « Connexion OTG »');await new Promise(k=>setTimeout(k,1900))}

@@ -583,23 +583,6 @@ Sans rien faire, si la dernière a plus d'un jour | By itself, if the last is ov
 Copie de sécurité de tes morceaux… | Safety copy of your songs… | Copia de seguridad de tus canciones… | Cópia de segurança das suas músicas… | Sicherheitskopie deiner Songs… | Copia di sicurezza dei tuoi brani… | Резервная копия ваших треков… | نسخ احتياطي لمقطوعاتك… | 正在备份你的曲子… | 曲をバックアップ中…
 Copie de sécurité faite | Safety copy done | Copia de seguridad hecha | Cópia de segurança feita | Sicherheitskopie fertig | Copia di sicurezza fatta | Резервная копия готова | تمت النسخة الاحتياطية | 备份完成 | バックアップしました
 {0} (automatique) | {0} (automatic) | {0} (automática) | {0} (automática) | {0} (automatisch) | {0} (automatica) | {0} (автоматически) | {0} (تلقائي) | {0}（自动） | {0}（自動）
-Vidéo à partager | Video to share | Vídeo para compartir | Vídeo para compartilhar | Video zum Teilen | Video da condividere | Видео для публикации | فيديو للمشاركة | 分享视频 | 共有用の動画
-Le visualiseur suit ta musique, prêt pour tes réseaux. | The visualiser follows your music, ready for your networks. | El visualizador sigue tu música, listo para tus redes. | O visualizador segue sua música, pronto para suas redes. | Der Visualizer folgt deiner Musik, bereit für deine Netzwerke. | Il visualizzatore segue la tua musica, pronto per i social. | Визуализатор следует за музыкой, готово для соцсетей. | يتبع العارض موسيقاك، جاهز لشبكاتك. | 可视化随音乐律动，可直接发布到社交平台。 | ビジュアライザーが音楽に合わせて動きます。SNS にそのまま投稿できます。
-Musique | Music | Música | Música | Musik | Musica | Музыка | الموسيقى | 音乐 | 音楽
-Commencer à | Start at | Empezar en | Começar em | Beginnen bei | Inizia da | Начать с | ابدأ من | 开始于 | 開始位置
-Commencer à {0} | Start at {0} | Empezar en {0} | Começar em {0} | Beginnen bei {0} | Inizia da {0} | Начать с {0} | ابدأ من {0} | 从 {0} 开始 | 開始位置 {0}
-Panthère | Panther | Pantera | Pantera | Panther | Pantera | Пантера | الفهد | 黑豹 | パンサー
-Route | Road | Carretera | Estrada | Straße | Strada | Дорога | الطريق | 公路 | ロード
-Vertical | Vertical | Vertical | Vertical | Hochformat | Verticale | Вертикально | عمودي | 竖屏 | 縦長
-Carré | Square | Cuadrado | Quadrado | Quadrat | Quadrato | Квадрат | مربع | 方形 | 正方形
-Titre | Title | Título | Título | Titel | Titolo | Название | العنوان | 标题 | タイトル
-Créer la vidéo | Make the video | Crear el vídeo | Criar o vídeo | Video erstellen | Crea il video | Создать видео | أنشئ الفيديو | 生成视频 | 動画を作る
-Partager la vidéo | Share the video | Compartir el vídeo | Compartilhar o vídeo | Video teilen | Condividi il video | Поделиться видео | شارك الفيديو | 分享此视频 | 動画を共有
-Je prépare la musique… | Preparing the music… | Preparo la música… | Preparando a música… | Musik wird vorbereitet… | Preparo la musica… | Готовлю музыку… | أحضّر الموسيقى… | 正在准备音乐… | 音楽を準備中…
-Je dessine la vidéo, garde l'application ouverte… | Drawing the video, keep the app open… | Dibujo el vídeo, deja la aplicación abierta… | Desenhando o vídeo, mantenha o aplicativo aberto… | Video wird gezeichnet, App offen lassen… | Disegno il video, tieni aperta l'app… | Рисую видео, не закрывайте приложение… | أرسم الفيديو، أبقِ التطبيق مفتوحًا… | 正在绘制视频，请保持应用打开… | 動画を作成中。アプリを開いたままにしてください…
-Vidéo prête ({0} Mo). | Video ready ({0} MB). | Vídeo listo ({0} MB). | Vídeo pronto ({0} MB). | Video fertig ({0} MB). | Video pronto ({0} MB). | Видео готово ({0} МБ). | الفيديو جاهز ({0} م.ب). | 视频已生成（{0} MB）。 | 動画ができました（{0} MB）。
-ce téléphone ne sait pas écrire de vidéo ici | this phone cannot write video here | este teléfono no puede crear vídeo aquí | este telefone não consegue criar vídeo aqui | dieses Telefon kann hier kein Video schreiben | questo telefono non può creare video qui | этот телефон не умеет записывать видео здесь | لا يستطيع هذا الهاتف كتابة الفيديو هنا | 此手机无法在这里生成视频 | この端末ではここで動画を作れません
-le codeur n'a pas tout donné | the encoder did not give everything | el codificador no lo dio todo | o codificador não entregou tudo | der Encoder lieferte nicht alles | il codificatore non ha dato tutto | кодировщик отдал не всё | لم يُكمل المُرمّز العمل | 编码器未完成输出 | エンコーダーの出力が不完全です
 Installe la dernière application depuis GitHub pour partager ce fichier. | Install the latest app from GitHub to share this file. | Instala la última aplicación desde GitHub para compartir este archivo. | Instale o aplicativo mais recente do GitHub para compartilhar este arquivo. | Installiere die neueste App von GitHub, um diese Datei zu teilen. | Installa l'ultima app da GitHub per condividere questo file. | Установите последнее приложение с GitHub, чтобы поделиться файлом. | ثبّت أحدث تطبيق من GitHub لمشاركة هذا الملف. | 请从 GitHub 安装最新应用以分享此文件。 | このファイルを共有するには GitHub から最新アプリを入れてください。
 {0}/{1}. {2} | {0}/{1}. {2} | {0}/{1}. {2} | {0}/{1}. {2} | {0}/{1}. {2} | {0}/{1}. {2} | {0}/{1}. {2} | {0}/{1}. {2} | {0}/{1}. {2} | {0}/{1}. {2}
 Enregistrer la FM-1 | Record the FM-1 | Grabar la FM-1 | Gravar a FM-1 | FM-1 aufnehmen | Registra la FM-1 | Запись FM-1 | تسجيل FM-1 | 录制 FM-1 | FM-1 を録音
@@ -688,7 +671,6 @@ Ma musique | My music | Mi música | Minha música | Meine Musik | La mia musica
 Touches | Keys | Teclas | Teclas | Tasten | Tasti | Клавиши | المفاتيح | 琴键 | 鍵盤
 Leçons | Lessons | Lecciones | Lições | Lektionen | Lezioni | Уроки | الدروس | 课程 | レッスン
 Audio | Audio | Audio | Áudio | Audio | Audio | Аудио | الصوتيات | 音频 | 録音
-Vidéo | Video | Vídeo | Vídeo | Video | Video | Видео | الفيديو | 视频 | 動画
 Copies | Backups | Copias | Cópias | Kopien | Copie | Копии | النسخ | 备份 | バックアップ
 Connexion | Connection | Conexión | Conexão | Verbindung | Connessione | Связь | الاتصال | 连接 | 接続
 Bienvenue | Welcome | Bienvenido | Bem-vindo | Willkommen | Benvenuto | Добро пожаловать | مرحبًا | 欢迎 | ようこそ

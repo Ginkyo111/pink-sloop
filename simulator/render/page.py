@@ -260,7 +260,7 @@ import json
 one('@PAGES@',open(D+'ui.js').read().replace('@LANG@',json.dumps(TXT,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')))
 one('@PLAY@',open(D+'play.js').read().replace('@SONGS@',open(D+'songs.json').read()))
 one('@LINK@',open(D+'link.js').read())
-one('@STUDIO@',open(D+'smp.js').read()+open(D+'studio.js').read()+open(D+'bank.js').read()+open(D+'film.js').read()+open(D+'gen.js').read()+open(D+'make.js').read()+open(D+'home.js').read())
+one('@STUDIO@',open(D+'smp.js').read()+open(D+'studio.js').read()+open(D+'bank.js').read()+open(D+'gen.js').read()+open(D+'make.js').read()+open(D+'home.js').read())
 one('@SUN@',open(D+'sun.js').read().replace('@TOWNS@',open(D+'towns.txt').read())+'dusk();')
 # every element the script reaches for is there (one that was gone once kept the sound off the Bluetooth speaker, silently)
 _i=s.rindex('<script>'); _ids=set(re.findall(r'\bid="([\w-]+)"',s))|set(re.findall(r"\.id='([\w-]+)'",s))|set(re.findall(r"id:'([\w-]+)'",s))

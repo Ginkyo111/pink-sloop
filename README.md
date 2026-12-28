@@ -23,7 +23,7 @@ Un firmware modifié et **non officiel** pour le petit synthé **M-VAVE FM-1**, 
 - L'enregistrement du son de la FM-1 (WAV)
 - Un créateur de morceaux : 73 styles, batterie, basse, accords et mélodie, à écouter puis à mettre sur la FM-1
 - Un studio : motifs, réglages des sons, mixage et tes propres échantillons, au doigt, sur la FM-1 ou sur le simulateur
-- Une vidéo de ta musique avec le visualiseur, prête à partager
+- Des banques de sons libres à écouter et à mettre sur la FM-1, et l'ouverture des fichiers .syx de DX7
 - L'export MIDI des motifs
 - Les gammes éclairées, quatre leçons (rythme, basse, accords, morceau) et l'aide de chaque bouton
 - Un clavier MIDI Bluetooth ou USB joue sur la FM-1

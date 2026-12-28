@@ -117,7 +117,6 @@ details ul{margin:0 0 12px;padding:0;padding-inline-start:18px;color:#d6d2d5}det
 .row span>i{font-style:normal;display:block;overflow:hidden;text-overflow:ellipsis}
 
 .les.done::after{content:'✓';color:var(--ok);font-weight:700}
-#vd-c{display:block;margin:6px auto 12px;height:220px;border-radius:12px}
 /* the studio: the FM-1's own screens (firmware/src/ui_draw.c), larger: its letters, its tiles in the track's colour (--c), its ramps, faders and layers */
 @font-face{font-family:'Pink Sloop';src:url(@FONT@) format('woff')}
 #studio{--tc:#ff0078;--c:var(--tc);--gy:#cecbd4;--dg:#8f8a96;position:absolute;inset:0;z-index:7;background:#000;color:var(--gy);display:grid;grid-template:52px minmax(0,1fr) auto/auto minmax(0,1fr);padding:calc(var(--T)*.6) calc(8px + var(--R)) calc(var(--B)*.6) calc(8px + var(--L));font:16px/1 'Pink Sloop',ui-monospace,system-ui;touch-action:none;-webkit-font-smoothing:none}
