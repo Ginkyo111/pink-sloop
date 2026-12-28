@@ -1,3 +1,4 @@
+- Studio, Motifs : la force d'une note se lit à sa hauteur, sur les boutons et dans la grille
 - Studio, SONG : les sections A à D à voir, éditer, copier, vider, et l'ordre du morceau à composer
 - Studio, Raccourcis (l'éclair) : annuler, mutes, solos, sections, fill, reverb, écho et volume, depuis chaque onglet
 - Studio, Motifs : outils (décaler, transposer, copier, varier, humaniser, répartir des coups) et réglage pas à pas
