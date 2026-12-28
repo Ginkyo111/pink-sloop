@@ -1,24 +1,24 @@
 name "SUNSET";
 palette #000000 #2a1458 #7a2a8a #ff5a8a #ff9a4a #ffd860 #143a7a #1f7ab8 #48d8ff #ffffff #0c0a20 #ff3a7a #b05cff #60ffd8 #ffc0a0 #301040;
 const WH = 159;
-use "look";
+use "look:SUN";
 var t, r, bx;
 int g[8];
 fn start() { r = 52; bx = 400; }
 fn gull(x, y, s, f) { line(x - s, y - f, x, y, 0xab); line(x, y, x + s, y - f, 0xab); line(x - s, y - f + 1, x, y + 1, 0xab); line(x, y + 1, x + s, y - f + 1, 0xab); }
 fn draw() {
-  var i, y, w, x, k, h, l;
+  var i, y, w, x, k, h, l, S;
   if (intro()) return; look();
   t += dts; k = kick >> 4;
   grad(0, 0, 240, 60, 1, 60, 170); grad(0, 60, 240, 45, 2, 90, 190); grad(0, 105, 240, 35, 3, 100, 200);
   for (i = 0; i < 24; i++) rect((i * 89 + 11) % 240, (i * 37 + 3) % 62, 1, 1, 0x95 + (sin(i * 77 + (t >> 1)) >> 6));
-  glow(120, 112, 92 + k, 4, 5 + (kick >> 6));
+  S = 154 - kx * 11; glow(120, S + 2, 92 + k, 4, 5 + (kick >> 6));
   // the sun, cut by its bands
   r = 50 + (k >> 1);
-  for (y = -r; y < 30; y++) {
+  for (y = -r; y < min(r, 141 - S); y++) {
     if (y > -6 && (y + 60) % 9 < (y + 12) / 7) continue;
     w = sqrt(r * r - y * y); i = (y + r) * 40 / (r + 30);
-    rect(120 - w, 110 + y, w * 2, 1, i < 12 ? 0x5e - i / 4 : i < 26 ? 0x4d - (i - 12) / 5 : 0x3c);
+    rect(120 - w, S + y, w * 2, 1, i < 12 ? 0x5e - i / 4 : i < 26 ? 0x4d - (i - 12) / 5 : 0x3c);
   }
   // clouds
   for (i = 0; i < 5; i++) { x = (i * 71 + (t >> 7) * (i % 3 + 1)) % 320 - 50; y = 40 + i * 14; rect(x, y, 60 - i * 6, 3, 0xe6); rect(x + 9, y - 3, 34 - i * 4, 3, 0xe5); rect(x - 7, y + 3, 76 - i * 7, 2, 0xe4); }

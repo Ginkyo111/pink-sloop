@@ -978,3 +978,24 @@ Chercher | Search | Buscar | Procurar | Suchen | Cerca | Поиск | بحث | �
 Leads | Leads | Leads | Leads | Leads | Lead | Лиды | ليد | 主音 | リード
 Aucune banque de ce nom. | No bank with that name. | Ningún banco con ese nombre. | Nenhum banco com esse nome. | Keine Bank mit diesem Namen. | Nessun banco con questo nome. | Нет банка с таким именем. | لا يوجد بنك بهذا الاسم. | 没有这个名称的音色包。 | その名前のバンクはありません。
 refusé | refused | rechazado | recusado | abgelehnt | rifiutato | отклонено | مرفوض | 被拒绝 | 拒否されました
+Mini-jeu | Mini-game | Minijuego | Minijogo | Minispiel | Mini gioco | Мини-игра | لعبة صغيرة | 小游戏 | ミニゲーム
+Visualiseur | Visualiser | Visualizador | Visualizador | Visualizer | Visualizzatore | Визуализатор | مؤثر بصري | 可视化 | ビジュアライザー
+Choisis un style, il s'écrit seul | Pick a style, it writes itself | Elige un estilo, se escribe sola | Escolha um estilo, ela se escreve | Stil wählen, er schreibt sich selbst | Scegli uno stile, si scrive da solo | Выбери стиль, она сочинится сама | اختر أسلوبًا وستُكتب وحدها | 选个风格，自动生成 | スタイルを選ぶと自動で作曲
+Mon morceau | My song | Mi canción | Minha música | Mein Song | Il mio brano | Моя песня | أغنيتي | 我的歌曲 | 自分の曲
+Les sections et leur ordre | The sections and their order | Las secciones y su orden | As seções e sua ordem | Die Teile und ihre Folge | Le sezioni e il loro ordine | Секции и их порядок | الأقسام وترتيبها | 段落与顺序 | セクションと並び順
+Banques de sons | Sound banks | Bancos de sonidos | Bancos de sons | Soundbänke | Banche di suoni | Банки звуков | بنوك الأصوات | 音色库 | 音色バンク
+À écouter et installer | To hear and install | Para escuchar e instalar | Para ouvir e instalar | Anhören und installieren | Da ascoltare e installare | Слушать и устанавливать | للاستماع والتثبيت | 试听并安装 | 試聴してインストール
+Sauvegarder | Back up | Guardar copia | Fazer cópia | Sichern | Salva una copia | Сохранить копию | نسخ احتياطي | 备份 | バックアップ
+Une copie de ta FM-1 | A copy of your FM-1 | Una copia de tu FM-1 | Uma cópia da sua FM-1 | Eine Kopie deiner FM-1 | Una copia della tua FM-1 | Копия твоей FM-1 | نسخة من جهاز FM-1 | 你的 FM-1 副本 | FM-1のコピー
+Quatre leçons courtes | Four short lessons | Cuatro lecciones cortas | Quatro lições curtas | Vier kurze Lektionen | Quattro lezioni brevi | Четыре коротких урока | أربعة دروس قصيرة | 四节短课 | 短いレッスン4つ
+Général | General | General | Geral | Allgemein | Generale | Общие | عام | 通用 | 一般
+Couleurs | Colours | Colores | Cores | Farben | Colori | Цвета | الألوان | 颜色 | 色
+Tours | Towers | Torres | Torres | Türme | Torri | Башни | الأبراج | 高楼 | ビル
+Inclinaison | Tilt | Inclinación | Inclinação | Neigung | Inclinazione | Наклон | الميل | 倾斜 | 傾き
+Miroirs | Mirrors | Espejos | Espelhos | Spiegel | Specchi | Зеркала | المرايا | 镜面 | 鏡
+Cire | Wax | Cera | Cera | Wachs | Cera | Воск | الشمع | 蜡 | ワックス
+Soleil | Sun | Sol | Sol | Sonne | Sole | Солнце | الشمس | 太阳 | 太陽
+Taille des poissons | Fish size | Tamaño de los peces | Tamanho dos peixes | Fischgröße | Dimensione dei pesci | Размер рыб | حجم الأسماك | 鱼的大小 | 魚の大きさ
+Relief | Relief | Relieve | Relevo | Relief | Rilievo | Рельеф | التضاريس | 起伏 | 起伏
+Taille du soleil | Sun size | Tamaño del sol | Tamanho do sol | Sonnengröße | Dimensione del sole | Размер солнца | حجم الشمس | 太阳大小 | 太陽の大きさ
+Taille des gerbes | Burst size | Tamaño de los estallidos | Tamanho das explosões | Größe der Garben | Dimensione dei fuochi | Размер вспышек | حجم الانفجارات | 烟花大小 | 花火の大きさ

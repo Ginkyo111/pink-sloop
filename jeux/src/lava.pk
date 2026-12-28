@@ -1,7 +1,7 @@
 name "LAVA LAMP";
 palette #000000 #ff3a6a #ff8a3a #ffd83a #3affb0 #3aa8ff #a04aff #ff5ae0 #ffffff #30304a #c8ccd8 #1a1024 #ffffff #ffffff #ffffff #ffffff;
 const WH = 143;
-use "look";
+use "look:WAX";
 int x[9], y[9], u[9], v[9], r[9], ax[9], aq[9], ar[9];
 var t, h, hh, n;
 fn start() { var i; for (i = 0; i < 9; i++) x[i] = (100 + rnd(40)) * 16, y[i] = (70 + rnd(120)) * 16, r[i] = 11 + rnd(9), v[i] = i & 1 ? -6 : 6; }
@@ -26,7 +26,7 @@ fn draw() {
   // blobs that touch become one: the field on a grid of 3 points
   for (j = 33; j < 190; j += 5) {
     w = half(j) - 2;
-    n = 0; for (k = 0; k < 9; k++) { q = j - (y[k] >> 4); if (abs(q) < r[k] * 2) ax[n] = x[k] >> 4, aq[n] = q * q + 8, ar[n] = r[k] * r[k] * 64, n++; }
+    n = 0; for (k = 0; k < 9; k++) { q = j - (y[k] >> 4); if (abs(q) < r[k] * 2) ax[n] = x[k] >> 4, aq[n] = q * q + 8, ar[n] = r[k] * r[k] * (16 + kx * 12), n++; }
     for (i = 120 - w; i < 120 + w; i += 5) {
       d = 0; for (k = 0; k < n; k++) { z = i - ax[k]; d += ar[k] / (z * z + aq[k]); }
       if (j > 176) d += (j - 172) * 6; if (d > 62) rect(i, j, 5, 5, (d > 170 ? hh : h) * 16 + min(14, 8 + d / 34));

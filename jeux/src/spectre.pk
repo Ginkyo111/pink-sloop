@@ -2,7 +2,7 @@
 name "PRISM";
 palette #000000 #ff4f9a #ff7a5c #ffb03a #ffe45c #9dff6e #3dffb0 #35e0ff #3f9cff #6a6bff #a45cff #e04cff #ffffff #ff2d6b #223355 #ffd0e8;
 const WH = 207;
-use "look";
+use "look:SUN SIZE";
 var a, n;
 int px[32], py[32], ps[32], pc[32];
 fn start() { a = 0; }
@@ -12,7 +12,7 @@ fn draw() {
   a += dts * (1 + (snare >> 6)); n++;
   grow(244 - (kick >> 5));
   if (n & 1) fade(1);
-  k = kick >> 4; r = 40 + k;
+  k = kick >> 4; r = 12 + kx * 7 + k;
   for (i = 0; i < 48; i++) {
     q = i < 24 ? i : 47 - i;
     h = 3 + bar[q + 2] * 4 / 5;
@@ -26,7 +26,7 @@ fn draw() {
     c = i * 8 + rnd(8); s = rnd(1024); px[c] = 120 * 16 + cos(s) * 3; py[c] = 120 * 16 + sin(s) * 3; ps[c] = s; pc[c] = 60;
   }
   for (i = 0; i < 32; i++) if (pc[i]) {
-    pc[i]--; px[i] += cos(ps[i]) >> 3; py[i] += sin(ps[i]) >> 3; ps[i] += 4;
+    pc[i]--; px[i] += cos(ps[i]) * (ks + 5) / 40; py[i] += sin(ps[i]) * (ks + 5) / 40; ps[i] += 4;
     disc(px[i] >> 4, py[i] >> 4, 1 + (pc[i] >> 4), (i >> 3) * 48 + 16 + 14);
   }
   disc(120, 120, r - 4, 0);

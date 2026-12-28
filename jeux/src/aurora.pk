@@ -1,7 +1,7 @@
 name "AURORA";
 palette #000000 #0c1c40 #1c4a6a #2affa0 #3ad8ff #a45cff #ff5ab0 #ffffff #06101c #0e2438 #ffb040 #ff6a30 #ffe8a0 #5a3a24 #16402c #24303c;
 const WH = 127;
-use "look";
+use "look:HEIGHT";
 var t, a, n;
 byte lx[24], ly[24], ll[24];
 fn start() { var i; for (i = 0; i < 24; i++) ll[i] = 0; }
@@ -15,7 +15,7 @@ fn draw() {
   for (k = 0; k < 3; k++) for (i = 0; i < 60; i += 2) {
     x = i * 4; b = bar[(k * 9 + 2 + (i + (a >> 9)) % 60 / 6) & 31];
     y = 78 - k * 17 + (sin(i * (13 + k * 4) + (a >> 5) + k * 300) >> 4) + (sin(i * 29 - (a >> 6)) >> 5);
-    h = 26 + b * 2 / 5 + (sin(i * 47 + (a >> 4)) >> 5); c = k == 0 ? 3 : k == 1 ? 4 : 5; l = 40 + b + (sin(i * 23 + (a >> 5) + k * 200) >> 3);
+    h = (26 + b * 2 / 5 + (sin(i * 47 + (a >> 4)) >> 5)) * (kx + 1) / 5; c = k == 0 ? 3 : k == 1 ? 4 : 5; l = 40 + b + (sin(i * 23 + (a >> 5) + k * 200) >> 3);
     if (l < 25) continue;
     grad(x, y - h, 8, h, c == 5 ? 6 : c == 3 ? 4 : 5, 0, l); grad(x, y, 8, 7, c, l + 20, 10);
   }

@@ -1,3 +1,7 @@
+- Accueil : un jeu et un visualiseur à essayer au-dessus de la machine ; Créer, Mon morceau, Banques et Apprendre en dessous
+- Tous les visualiseurs se jouent avec les KNOB : vitesse, zoom, couleurs, et un réglage propre à chacun
+- FIREWORKS et ROBO DISCO suivent vraiment la vitesse choisie
+- Touches et Leçons sont rangées dans Réglages
 - Studio, Motifs : la force d'une note se lit à sa hauteur, sur les boutons et dans la grille
 - Studio, SONG : les sections A à D à voir, éditer, copier, vider, et l'ordre du morceau à composer
 - Studio, Raccourcis (l'éclair) : annuler, mutes, solos, sections, fill, reverb, écho et volume, depuis chaque onglet

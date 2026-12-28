@@ -1,7 +1,7 @@
 name "RIDGES";
 palette #000000 #ff4f9a #ff8a5c #ffd45c #6effa0 #35e0ff #6a7bff #c05cff #ffffff #1a1440 #ff2d6b #3a2a80 #ffffff #ffffff #ffffff #ffffff;
 const WH = 143;
-use "look";
+use "look:RELIEF";
 byte z[272];            // 17 rows of 16 bands
 int s[17];
 var t, top, d;
@@ -21,7 +21,7 @@ fn draw() {
     y = 96 + u / 60 + u * u / 200000; w = 74 + u / 28; j = (top + r) % 17;
     c = (r + top + (t >> 11)) % 7 + 1; a = 0; h = 5 + u / 700;
     for (i = 0; i < 16; i++) {
-      b = y - z[j * 16 + (i < 8 ? 7 - i : i - 8)] * w / 330; X = 120 + (i * 2 - 15) * w / 15;
+      b = y - z[j * 16 + (i < 8 ? 7 - i : i - 8)] * w * (kx + 1) / 1650; X = 120 + (i * 2 - 15) * w / 15;
       if (i) { quad(x, a, X, b, X, y + 14, x, y + 14, 0x92); line(x, a, X, b, c * 16 + h + 4); line(x, a + 1, X, b + 1, c * 16 + h); if (r < 9) line(x, a + 2, x, y + 8, c * 16 + 2 + u / 1400); }
       x = X; a = b;
     }

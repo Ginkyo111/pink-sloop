@@ -1,12 +1,12 @@
 name "ROBO DISCO";
 palette #000000 #ff4f9a #3ad8ff #ffd43a #8aff5a #a05aff #c8d0e0 #5a6478 #ffffff #1a1030 #ff8a3a #301a50 #ff3a3a #ffffff #ffffff #ffffff;
 const WH = 143;
-use "look";
-var t, a, ph, sw, k, ar;
+use "look:BEAMS";
+var t, k, bt, lb;
 fn limb(x, y, x2, y2, c) { var i; for (i = -2; i < 4; i++) line(x + i, y, x2 + i, y2, i < 0 ? c + 11 : i < 2 ? c + 9 : c + 6), line(x, y + i, x2, y2 + i, c + 9); disc(x2, y2, 4, c + 12); }
 fn bot(X, Y, z, c, p) {                             // p: its own step in the dance
   var s, b, h, m, i, u, v;
-  m = (beat >> 9) + p & 3; s = sin((beat << 1) + p * 256); b = abs(sin(beat * 2 + 256)) >> 5; h = Y - 62 + b;
+  m = (bt >> 9) + p & 3; s = sin((bt << 1) + p * 256); b = abs(sin(bt * 2 + 256)) >> 5; h = Y - 62 + b;
   u = s >> 4; rect(X - 26, Y + 1, 52, 4, 0x91); rect(X - 20, Y + 5, 40, 2, 0x91);
   limb(X - 10, h + 22, X - 16 - (m == 1) * 6, Y - 14 + (s > 0) * 0, 0x70); limb(X - 16 - (m == 1) * 6, Y - 14, X - 14, Y - (m == 2 && s > 0 ? 8 : 0), 0x70);
   limb(X + 10, h + 22, X + 16 + (m == 1) * 6, Y - 14, 0x70); limb(X + 16 + (m == 1) * 6, Y - 14, X + 14, Y - (m == 2 && s < 0 ? 8 : 0), 0x70);
@@ -29,15 +29,16 @@ fn draw() {
   var i, j, x, y, c, s, w;
   if (intro()) return; look();
   t += dts; k = kick >> 5;
+  w = beat - lb; lb = beat; bt += playing ? w > 0 && w < 200 ? w * (ks + 5) / 5 : 0 : dts / 2;      // the dance, at the speed asked
   grad(0, 0, 240, 150, 9, 60, 190);
   // the light beams
-  for (i = 0; i < 5; i++) { s = 256 + (sin((beat >> 1) + i * 210) * 130 >> 8); c = (i + (beat >> 8)) % 5 + 1; for (j = 9; j > 0; j--) { x = 120 + (i - 2) * 6; line(x, 26, x + mul(cos(s + j - 5), 250), 26 + mul(sin(s + j - 5), 250), c * 16 + 2 + (flash[i & 3] >> 1)); } }
+  for (i = 0; i < 5; i++) { s = 256 + (sin((bt >> 1) + i * 210) * 130 >> 8); c = (i + (bt >> 8)) % 5 + 1; for (j = kx * 5; j > 0; j -= 2) { x = 120 + (i - 2) * 6; w = s + j - kx * 5 / 2; line(x, 26, x + mul(cos(w), 250), 26 + mul(sin(w), 250), c * 16 + 2 + (flash[i & 3] >> 1)); } }
   for (i = 0; i < 8; i++) { w = 8 + bar[i * 4] * 9 / 10; rect(i < 4 ? i * 14 : 184 + (i - 4) * 14, 150 - w, 12, w, 0xb5); for (j = 0; j < w; j += 5) rect(i < 4 ? i * 14 : 184 + (i - 4) * 14, 150 - j - 4, 12, 3, (j > 60 ? 0xc0 : j > 40 ? 0x30 : 0x20) + 8); }
   // the ball
   rect(119, 0, 2, 10, 0x79); glow(120, 26, 40, 8, 5 + k); disc(120, 26, 18, 0x67);
   for (i = -3; i < 4; i++) { w = sqrt(324 - i * i * 25); for (j = 0; j < 7; j++) { s = j * 73 + (t >> 3) % 73; x = 120 - mul(cos(s), w); rect(x - 2, 26 + i * 5 - 2, 4, 4, ((i * 3 + j + (t >> 7)) % 7 == 0 ? 0x8f : (i + j & 1 ? 0x6b : 0x69)) - (s > 330) * 3); } }
   // the floor
-  for (i = 0; i < 5; i++) { y = 150 + i * i * 3 + i * 6; c = 150 + (i + 1) * (i + 1) * 3 + (i + 1) * 6; for (j = -5; j < 5; j++) { w = (y - 96) / 2 + 2; s = (c - 96) / 2 + 2; quad(120 + j * w, y, 120 + (j + 1) * w, y, 120 + (j + 1) * s, c, 120 + j * s, c, (((i * 3 + j * 5 + 40 + (beat >> 8) * 7) % 5) + 1) * 16 + ((i + j + (beat >> 8)) & 1 ? 8 + (bar[(j + 5) * 3] >> 5) : 3)); line(120 + j * w, y, 120 + j * s, c, 0x91); } line(0, y, 239, y, 0x91); }
+  for (i = 0; i < 5; i++) { y = 150 + i * i * 3 + i * 6; c = 150 + (i + 1) * (i + 1) * 3 + (i + 1) * 6; for (j = -5; j < 5; j++) { w = (y - 96) / 2 + 2; s = (c - 96) / 2 + 2; quad(120 + j * w, y, 120 + (j + 1) * w, y, 120 + (j + 1) * s, c, 120 + j * s, c, (((i * 3 + j * 5 + 40 + (bt >> 8) * 7) % 5) + 1) * 16 + ((i + j + (bt >> 8)) & 1 ? 8 + (bar[(j + 5) * 3] >> 5) : 3)); line(120 + j * w, y, 120 + j * s, c, 0x91); } line(0, y, 239, y, 0x91); }
   for (i = 0; i < 18; i++) { s = i * 57 + (t >> 4); x = 120 + mul(cos(s), 70 + i * 6); y = 70 + (i * 53 + (t >> 6)) % 150; rect(x, y, 2, 2, 0x8a); }
   bot(54, 186, 1, 0x20, 1); bot(186, 186, 1, 0x40, 3); bot(120, 222, 1, 0x10, 0);
 }

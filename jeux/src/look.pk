@@ -1,5 +1,13 @@
-bytes C = "1SPEED", "2ZOOM", "TPLAY NOTES", "";
+bytes C = "1SPEED", "2ZOOM", "3COLOUR", "4$1", "TPLAY NOTES", "";
 use "intro";
-/* the ones that play by themselves: KNOB 1 their speed, KNOB 2 from how near */
-var ks, kz, dts;
-fn look() { ks = max(-4, min(20, ks + knob[0])); kz = max(0, min(24, kz + knob[1])); zoom(120, 120, 256 + kz * 16); dts = dt * (ks + 5) / 5; }
+/* the ones that play by themselves: KNOB 1 their speed, 2 from how near, 3 their colours (the six ways round of red, green and blue), 4 kx, 0 .. 8, what the module says after "look:" */
+var ks, kz, kc, kx, dts;
+fn look() {
+  var i, r, g, b, q;
+  if (!kz) kz = 1, kx = 4;
+  ks = max(-4, min(20, ks + knob[0])); kz = max(1, min(25, kz + knob[1])); zoom(120, 120, 240 + kz * 16); kx = max(0, min(8, kx + knob[3])); dts = dt * (ks + 5) / 5;
+  if (knob[2]) {
+    kc = (kc + knob[2] + 60) % 6;
+    for (i = 0; i < 16; i++) { r = PAL[i] >> 11 & 31; g = PAL[i] >> 6 & 31; b = PAL[i] & 31; for (q = kc % 3; q; q--) { q += r << 8; r = g; g = b; b = q >> 8; q &= 255; } if (kc > 2) q = r, r = b, b = q; pal(i, r << 11 | g << 6 | b); }
+  }
+}

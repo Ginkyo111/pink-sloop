@@ -12,7 +12,7 @@ const has=async()=>{const L=await talk(34,[],{ms:5000,tries:1}),o={};if(L[0])ret
 /* the page */
 const out=$('jx-t'),bar1=$('jx-l'),bi=$('jx-p');
 const card=(j,i)=>{const b=el('button','jc'),im=el('img'),t=el('b','',j.n);im.src='data:image/webp;base64,'+j.v;im.alt='';im.loading='lazy';t.translate=false;b.append(im,t,el('small','',j.d));b.onclick=()=>tryIt(i);j.card=b;return b};
-for(const [g,t] of[[1,'Mini-jeux'],[2,'Visualiseurs à jouer'],[0,'Visualiseurs']]){const z=el('div','jg');z.append(...JEUX.map((j,i)=>j.g===g?card(j,i):'').filter(Boolean));box.append(el('h3','',t),z)}
+for(const [g,t] of[[1,'Mini-jeux'],[2,'Visualiseurs']]){const z=el('div','jg');z.append(...JEUX.map((j,i)=>(j.g||2)===g?card(j,i):'').filter(Boolean));box.append(el('h3','',t),z)}
 const back2=(id,name)=>{const r=el('div','row'),b=el('button','alt','Remettre '+name);r.append(el('span','',(id===12?'Jeu : ':'Visualiseur : ')+onIt[id]),b);b.onclick=()=>send(id,none,name+' est de retour.');return r};
 const mark=()=>{for(const j of JEUX)j.card.classList.toggle('on',onIt[objOf(j)]===j.n);const z=$('jx-o');z.hidden=!onIt[12]&&!onIt[13];z.replaceChildren(...(z.hidden?[]:[el('h3','',real()?'Sur la FM-1':'Dans le simulateur')]),...(onIt[12]?[back2(12,'ROUTE')]:[]),...(onIt[13]?[back2(13,'PANTHERE')]:[]))};
 const look3=async()=>{if(jxBusy||at>=0)return;try{onIt=await has()}catch(e){onIt={}}mark()};
@@ -33,13 +33,14 @@ const load=async()=>{const j=JEUX[at];$('jx-n').textContent=j.n;controls(j);awai
 async function tryIt(i){if(jxBusy||!x)return;if(typeof songBusy!=='undefined'&&songBusy)return;jxBusy=true;there=real();at=i;$('jx-n').textContent=JEUX[i].n;$('jx-s').textContent=there?'Mettre sur la FM-1':'Mettre dans le simulateur';g2.clearRect(0,0,240,240);wide1.hidden=false;say9('Je prépare la musique…');sound();
   try{await nap(30);if(!song9)song9=await newSong();if(song1!==999){if(song1>=0)await songEnd();past();was=new Map([12,13].map(id=>{try{return[id,simTake(id)]}catch(e){return[id,none]}}));await songPlay(999)}if(song1!==999)throw new Error('refusé');await load();say9('');requestAnimationFrame(pict)}
   catch(e){say9('');jxBusy=false;await shut1();return say("Ça n'a pas marché : "+(e.message||e))}jxBusy=false}
-const step=async d=>{if(jxBusy)return;jxBusy=true;const g=JEUX[at].g,n=JEUX.length;do at=(at+d+n)%n;while(JEUX[at].g!==g);try{await load()}catch(e){say(String(e.message||e))}jxBusy=false};
+window.tryJeu=tryIt;
+const step=async d=>{if(jxBusy)return;jxBusy=true;const g=JEUX[at].g===1,n=JEUX.length;do at=(at+d+n)%n;while((JEUX[at].g===1)!==g);try{await load()}catch(e){say(String(e.message||e))}jxBusy=false};
 async function shut1(){if(at<0)return;for(const f of [...down9])f();recHold(false);at=-1;clearInterval(turnBy);wide1.hidden=true;await transport(false);if(was)for(const [id,d] of was)simPut(d,id);was=null;x.sim_button(6,1);await nap(60);x.sim_button(6,0);await nap(60);await songEnd()}
 let shown9=0;const pict=t=>{if(at<0)return;requestAnimationFrame(pict);if(t-shown9<30||!x)return;shown9=t;woke=performance.now();pic.data.set(new Uint8Array(x.memory.buffer,x.sim_rgba(),230400));g2.putImageData(pic,0,0)};
 $('jx-x').onclick=async()=>{if(jxBusy)return;jxBusy=true;await shut1();jxBusy=false;look3()};
 $('jx-a').onclick=()=>step(-1);$('jx-z').onclick=()=>step(1);
 $('jx-m').onclick=async()=>{if(jxBusy)return;jxBusy=true;say9('Je prépare la musique…');try{await nap(30);song9=await newSong();const h=song1;await transport(false);const P=song9.parts.map(unb64);await fill1([[0,P[0]],...(P.length>1?P.map((d,k)=>[2+k,d]):[])]);await nap(250);await load()}catch(e){say(String(e.message||e))}say9('');jxBusy=false};
-$('jx-s').onclick=async()=>{if(jxBusy)return;const j=JEUX[at],to=there;jxBusy=true;await shut1();for(let k=0;k<25&&to&&!real();k++)await nap(200);jxBusy=false;if(to&&!real())return out.textContent='La FM-1 est débranchée.';await send(objOf(j),D(j),(j.g?'C\'est prêt : à toi de jouer.':'C\'est prêt, il est à l\'écran.')+' Pour le retrouver : deux appuis sur HOME, puis SELECT.')};
+$('jx-s').onclick=async()=>{if(jxBusy)return;const j=JEUX[at],to=there;jxBusy=true;await shut1();for(let k=0;k<25&&to&&!real();k++)await nap(200);jxBusy=false;if(page!=='jx')show('jx');if(to&&!real())return out.textContent='La FM-1 est débranchée.';await send(objOf(j),D(j),(j.g?'C\'est prêt : à toi de jouer.':'C\'est prêt, il est à l\'écran.')+' Pour le retrouver : deux appuis sur HOME, puis SELECT.')};
 /* its controls, as on the FM-1: a finger slides on a knob's strip; the left and the right keys, or any */
 const KN=[3,4,5,6],buzz=()=>{if(navigator.vibrate&&!eco)try{navigator.vibrate(4)}catch(e){}};let down9=new Set();
 const keyAt=(b,n)=>{let on=false;const off=()=>{if(!on)return;on=false;x.sim_key(n,0);down9.delete(off);b.classList.remove('on')};b.onpointerdown=e=>{e.preventDefault();if(on)return;b.setPointerCapture(e.pointerId);on=true;x.sim_key(n,1);down9.add(off);b.classList.add('on');buzz()};b.onpointerup=b.onpointercancel=off;b.oncontextmenu=e=>e.preventDefault()};

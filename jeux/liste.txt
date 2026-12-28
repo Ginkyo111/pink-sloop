@@ -23,14 +23,14 @@ spiro | SPIROGRAPH | 2 | 3 | Des rosaces qui se dessinent à l'infini. | 1 Roue 
 solid | SOLID | 2 | 2 | Un objet en 3D à tourner et à déformer. | 1 Axe X; 2 Axe Y; 3 Forme; 4 Taille; T Impulsion
 piano | KEY RAIN | 2 | 1 | Joue : tes notes montent dans le ciel. | 1 Vitesse; 2 Largeur; 3 Écho; 4 Couleur; T Jouer
 plasma | PLASMA | 2 | 3 | Des couleurs liquides, une onde par touche. | 1 Échelle; 2 Déformation; 3 Vitesse; 4 Couleur; T Onde
-spectre | PRISM | 0 | 3 | Un soleil de couleurs qui suit les fréquences. | 1 Vitesse; 2 Zoom; T Jouer
-city | NIGHT CITY | 0 | 5 | Les fenêtres de la ville s'allument avec la musique. | 1 Vitesse; 2 Zoom; T Jouer
-ocean | SUNSET | 0 | 3 | La mer, un voilier et des collines qui bougent. | 1 Vitesse; 2 Zoom; T Jouer
-aurora | AURORA | 0 | 2 | Des aurores boréales au-dessus d'un lac. | 1 Vitesse; 2 Zoom; T Jouer
-robot | ROBO DISCO | 0 | 0 | Trois robots dansent sur ta musique. | 1 Vitesse; 2 Zoom; T Jouer
-kaleido | KALEIDO | 0 | 2 | Un kaléidoscope qui se dessine en rythme. | 1 Vitesse; 2 Zoom; T Jouer
-reef | AQUARIUM | 0 | 1 | Chaque note fait une bulle, les poissons suivent le rythme. | 1 Vitesse; 2 Zoom; T Jouer
-works | FIREWORKS | 0 | 3 | Un feu d'artifice à chaque temps. | 1 Vitesse; 2 Zoom; T Jouer
-galaxy | GALAXY | 0 | 5 | Une comète par piste autour du cœur de la galaxie. | 1 Vitesse; 2 Zoom; T Jouer
-ridge | RIDGES | 0 | 5 | Un relief de lignes qui avance avec le son. | 1 Vitesse; 2 Zoom; T Jouer
-lava | LAVA LAMP | 0 | 5 | Les basses chauffent la cire. | 1 Vitesse; 2 Zoom; T Jouer
+spectre | PRISM | 0 | 3 | Un soleil de couleurs qui suit les fréquences. | 1 Vitesse; 2 Zoom; 3 Couleurs; 4 Taille du soleil; T Jouer
+city | NIGHT CITY | 0 | 5 | Les fenêtres de la ville s'allument avec la musique. | 1 Vitesse; 2 Zoom; 3 Couleurs; 4 Tours; T Jouer
+ocean | SUNSET | 0 | 3 | La mer, un voilier et des collines qui bougent. | 1 Vitesse; 2 Zoom; 3 Couleurs; 4 Soleil; T Jouer
+aurora | AURORA | 0 | 2 | Des aurores boréales au-dessus d'un lac. | 1 Vitesse; 2 Zoom; 3 Couleurs; 4 Hauteur; T Jouer
+robot | ROBO DISCO | 0 | 0 | Trois robots dansent sur ta musique. | 1 Vitesse; 2 Zoom; 3 Couleurs; 4 Faisceaux; T Jouer
+kaleido | KALEIDO | 0 | 2 | Un kaléidoscope qui se dessine en rythme. | 1 Vitesse; 2 Zoom; 3 Couleurs; 4 Miroirs; T Jouer
+reef | AQUARIUM | 0 | 1 | Chaque note fait une bulle, les poissons suivent le rythme. | 1 Vitesse; 2 Zoom; 3 Couleurs; 4 Taille des poissons; T Jouer
+works | FIREWORKS | 0 | 3 | Un feu d'artifice à chaque temps. | 1 Vitesse; 2 Zoom; 3 Couleurs; 4 Taille des gerbes; T Jouer
+galaxy | GALAXY | 0 | 5 | Une comète par piste autour du cœur de la galaxie. | 1 Vitesse; 2 Zoom; 3 Couleurs; 4 Inclinaison; T Jouer
+ridge | RIDGES | 0 | 5 | Un relief de lignes qui avance avec le son. | 1 Vitesse; 2 Zoom; 3 Couleurs; 4 Relief; T Jouer
+lava | LAVA LAMP | 0 | 5 | Les basses chauffent la cire. | 1 Vitesse; 2 Zoom; 3 Couleurs; 4 Cire; T Jouer

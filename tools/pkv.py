@@ -57,7 +57,7 @@ def share(o):
 class Pkv:
     def __init__(s, src, base='.'):
         while re.search(r'^use "', src, re.M):
-            src = re.sub(r'^use "(\w+)";', lambda m: open(f'{base}/{m[1]}.pk', encoding='utf-8').read() if '//' not in m[0] else '', src, flags=re.M)
+            src = re.sub(r'^use "(\w+)(?::([^"]*))?";', lambda m: open(f'{base}/{m[1]}.pk', encoding='utf-8').read().replace('$1', m[2] or ''), src, flags=re.M)      # use "file:words": the words where it says $1
         s.t = []; p = 0
         while p < len(src):
             m = TOK.match(src, p)
@@ -65,7 +65,8 @@ class Pkv:
             if m.lastgroup: s.t.append((m.lastgroup, m[m.lastgroup], src.count('\n', 0, p) + 1))
             p = m.end()
         s.t.append(('e', '', 0)); s.p = 0
-        s.name = '?'; s.pal = [0xFFFF] * 16; s.const = {}; s.data = bytearray(); s.daddr = {}; s.strs = {}
+        s.name = '?'; s.pal = [0xFFFF] * 16; s.const = {}; s.data = bytearray(); s.daddr = {'PAL': (-32, 'words')};      # PAL[i]: the module's own palette, 565
+        s.strs = {}
         s.arr = {}; s.glob = {}; s.vars = []; s.fn = {}; s.use = {}
         while s.t[s.p][0] != 'e': s.top()
 

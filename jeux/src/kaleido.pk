@@ -1,18 +1,18 @@
 name "KALEIDO";
 palette #000000 #ff3a8a #ff7a3a #ffd23a #a0ff4a #3affa0 #3ad8ff #4a7aff #9a4aff #ff4ae0 #ffffff #ffffff #ffffff #ffffff #ffffff #ffffff;
 const WH = 175;
-use "look";
+use "look:MIRRORS";
 var t, n, h;
 fn m(x, y, z, w, c) {      // a line, six times
   var i, a, u, v, p, q;
-  for (i = 0; i < 6; i++) {
-    a = i * 1024 / 6; u = cos(a); v = sin(a); p = i & 1 ? -y : y; q = i & 1 ? -w : w;
+  for (i = 0; i < kx + 2; i++) {
+    a = i * 1024 / (kx + 2); u = cos(a); v = sin(a); p = i & 1 ? -y : y; q = i & 1 ? -w : w;
     line(120 + mul(x, u) - mul(p, v), 120 + mul(x, v) + mul(p, u), 120 + mul(z, u) - mul(q, v), 120 + mul(z, v) + mul(q, u), c);
   }
 }
 fn p(x, y, r, c) {
   var i, a, u, v, q;
-  for (i = 0; i < 12; i++) { a = (i >> 1) * 1024 / 6; u = cos(a); v = sin(a); q = i & 1 ? -y : y; disc(120 + mul(x, u) - mul(q, v), 120 + mul(x, v) + mul(q, u), r, c); }
+  for (i = 0; i < kx * 2 + 4; i++) { a = (i >> 1) * 1024 / (kx + 2); u = cos(a); v = sin(a); q = i & 1 ? -y : y; disc(120 + mul(x, u) - mul(q, v), 120 + mul(x, v) + mul(q, u), r, c); }
 }
 fn start() { h = 1; }
 fn draw() {

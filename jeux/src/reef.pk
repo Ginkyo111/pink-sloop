@@ -1,7 +1,7 @@
 name "AQUARIUM";
 palette #000000 #0a3a6a #1470a0 #38d8e8 #ff8a3a #ffd23a #ff5a8a #8a5aff #ffffff #2ad890 #147a50 #c8a060 #ff6a4a #6ab0ff #503018 #0a1a38;
 const WH = 143;
-use "look";
+use "look:FISH SIZE";
 int fx[7], fy[7], fv[7], bx[20], by[20];
 var t, n, k;
 fn start() { var i; for (i = 0; i < 7; i++) fx[i] = rnd(260) * 16, fy[i] = 40 + i * 20, fv[i] = (i & 1 ? 1 : -1) * (10 + rnd(12)); for (i = 0; i < 20; i++) by[i] = -9; }
@@ -35,7 +35,7 @@ fn draw() {
   // the fish: the beat gives them a push
   for (i = 0; i < 7; i++) {
     fx[i] += fv[i] * (dts * 2 + k * 6) >> 5; x = fx[i] >> 4; if (x > 280 && fv[i] > 0 || x < -40 && fv[i] < 0) fv[i] = -fv[i], fy[i] = 30 + rnd(140);
-    fish(x, fy[i] + (sin((t >> 2) + i * 140) >> 5), 9 + (i * 5) % 8, fv[i] > 0 ? 1 : -1, (i % 4 == 0 ? 4 : i % 4 == 1 ? 7 : i % 4 == 2 ? 6 : 13) * 16, (i & 1 ? 5 : 4) * 16, sin(t * 2 + i * 300) >> 6);
+    fish(x, fy[i] + (sin((t >> 2) + i * 140) >> 5), (9 + (i * 5) % 8) * (kx + 2) / 6 + 1, fv[i] > 0 ? 1 : -1, (i % 4 == 0 ? 4 : i % 4 == 1 ? 7 : i % 4 == 2 ? 6 : 13) * 16, (i & 1 ? 5 : 4) * 16, sin(t * 2 + i * 300) >> 6);
   }
   // a shoal
   for (i = 0; i < 16; i++) { s = (t >> 3) + i * 20; x = (i * 13 + (t >> 5)) % 300 - 30 + (sin(s * 2) >> 5); y = 74 + (sin(s) >> 3) + i % 4 * 7; rect(x, y, 4, 2, 0xdd); rect(x - 2, y - (t >> 7 & 1), 2, 3, 0xda); }
