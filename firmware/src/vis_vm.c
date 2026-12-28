@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Pink Sloop: a game or a visualiser put on the machine by the app, in ROUTE's place (docs: jeux/README.md). It is a small
- * program (3,840 bytes at most, flash object OBJ_VIS) for the machine below: a stack of 32 numbers, 2 KiB of memory, no
+/* Pink Sloop: a visualiser and a game put on the machine by the app, in the place of PANTHERE and of ROUTE (jeux/README.md). Each is a small
+ * program (3,840 bytes at most, flash objects OBJ_VIS2, OBJ_VIS) for the machine below: a stack of 32 numbers, 2 KiB of memory, no
  * address outside them, no pointer, a limit of work a picture. It draws in a picture of 240 x 240 points, a byte a point: a hue
  * (0..15) and its light (0 black .. 11 the colour itself .. 15 nearly white), kept from a picture to the next.
  * Header: "PKV1", its version 1, 0, the entries of start and draw (u16), 14 characters of name, 16 colours (RGB565) */
@@ -8,7 +8,8 @@
 #define VM_WORK 400000u
 #define VM_FB ((uint8_t *)cv_px)
 static struct { int32_t v[512], s[32]; uint16_t r[16]; } vm __attribute__((section(".lowram")));
-static const uint8_t *vm_mod;                       /* the program, in the flash; 0: none, ROUTE */
+static const uint8_t *vm_mods[2];                   /* the programs, in the flash: the visualiser (0: none, PANTHERE), the game (ROUTE) */
+#define vm_mod vm_mods[vis_style & 1u]              /* the one of the scene shown (SELECT) */
 static uint8_t vm_state;                            /* 0 to be started, 1 it runs, 2 it was stopped (too long: ROUTE) */
 static int16_t vm_knob[4];                          /* turned since the last picture */
 static uint16_t vm_pal[16];
@@ -21,7 +22,7 @@ UI_SMALL static int vm_ok(const uint8_t *p, uint32_t len)
 {
     return len > VM_HEAD && len <= 4096u - 256u && p[0] == 'P' && p[1] == 'K' && p[2] == 'V' && p[3] == '1' && p[4] == 1u;
 }
-static int vm_on(void) { return (vis_style & 1u) && vm_mod && vm_state < 2u; }
+static int vm_on(void) { return vm_mod && vm_state < 2u; }
 
 /* (x, y) .. a text of the program's or a number (s 0), dots of z points; x < 0: its middle at -x */
 UI_SMALL __attribute__((noinline)) static void vm_text(int32_t x, int32_t y, const uint8_t *s, int32_t z, int32_t c)

@@ -457,8 +457,8 @@ UI_SMALL __attribute__((noinline)) static const uint8_t *ed_bk_obj(uint32_t id, 
             *len = sizeof theme;
         return (const uint8_t *)&theme;
     }
-    if (id == 12u)                                        /* the game or visualiser (vis_vm.c), listed only when there is one */
-        return vm_mod ? st_xip(OBJ_VIS, len) : (const uint8_t *)&theme;
+    if (id - 12u < 2u)                                    /* the game, the visualiser (vis_vm.c), listed only when there is one */
+        return vm_mods[13u - id] ? st_xip(OBJ_VIS - 12u + id, len) : (const uint8_t *)&theme;
     if (id >= 32u && id < 32u + SMP_USER_SLOTS) {
         const smp_user_hdr_t *h = (const smp_user_hdr_t *)smp_user_xip(id - 32u);
         if (h->magic == SMP_USER_MAGIC && h->version == 1u && h->nz && h->nz <= 16u &&
@@ -468,7 +468,7 @@ UI_SMALL __attribute__((noinline)) static const uint8_t *ed_bk_obj(uint32_t id, 
     }
     return 0;
 }
-static const uint8_t ED_BK_IDS[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 32, 33, 34, 35};   /* 11: your theme (2.7) */   /* 35: USR4 (2.4), 9: SYN kits (2.5),
+static const uint8_t ED_BK_IDS[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 32, 33, 34, 35};   /* 11: your theme (2.7) */   /* 35: USR4 (2.4), 9: SYN kits (2.5),
                                                                                       * 10: MIDI LEARN (2.6) */
 
 /* a flash erase silences the audio for ~50 ms and stalls USB: only while stopped (as the panel) */
@@ -507,16 +507,16 @@ UI_SMALL __attribute__((noinline)) static uint32_t ed_bk_commit(void)
         fm6_bank_changed();
         return 0;
     }
-    if (id == 12u) {                                      /* the game or visualiser (n 0: ROUTE again) */
+    if (id - 12u < 2u) {                                  /* the game, the visualiser (n 0: ROUTE, PANTHERE again) */
         if (ed_flash_busy())
             return 3;
-        if (n && !vm_ok(raw, n))
+        if (n && (!vm_ok(raw, n) || (id == 13u && n > 0xE00u)))   /* (0xE4F00 stays blank: the update's record, ota.c OTA_RES) */
             return 2;
-        vm_mod = 0;
-        rc12 = !flash_ok || st_save(OBJ_VIS, raw, n) ? 4u : 0u;
+        vm_mods[13u - id] = 0;
+        rc12 = !flash_ok || st_save(OBJ_VIS - 12u + id, raw, n) ? 4u : 0u;
         vm_scan();
-        if (vm_mod)                                       /* there it is: on the screen */
-            vis_style |= 1u, settings_later = 1, go_home(), vis_open();
+        if (vm_mods[13u - id])                            /* there it is: on the screen */
+            vis_style = (vis_style & ~1u) | (13u - id), settings_later = 1, go_home(), vis_open();
         return rc12;
     }
     if (id == 9u) {                                       /* SLOOP 2.5: the SYN drum kits, written with the settings */
@@ -594,10 +594,10 @@ UI_SMALL __attribute__((noinline)) static int ed_backup(uint32_t cmd, const uint
         }
         ed_b(rc);
         ed_b(rc ? 0u : (uint32_t)sizeof ED_BK_IDS - (ed_bk_obj(10u, &len) && !len ? 1u : 0u) -
-                           (ed_bk_obj(11u, &len) && !len ? 1u : 0u) - (ed_bk_obj(12u, &len) && !len ? 1u : 0u));
+                           (ed_bk_obj(11u, &len) && !len ? 1u : 0u) - (ed_bk_obj(12u, &len) && !len ? 1u : 0u) - (ed_bk_obj(13u, &len) && !len ? 1u : 0u));
         for (i = 0; !rc && i < sizeof ED_BK_IDS; i++) {
             p = ed_bk_obj(ED_BK_IDS[i], &len);
-            if (ED_BK_IDS[i] >= 10u && ED_BK_IDS[i] <= 12u && !len)
+            if (ED_BK_IDS[i] >= 10u && ED_BK_IDS[i] <= 13u && !len)
                 continue;                                 /* (nothing learned / no theme: not in the list) */
             ed_b(ED_BK_IDS[i]);
             ed_bk_u32(len);
@@ -625,7 +625,7 @@ UI_SMALL __attribute__((noinline)) static int ed_backup(uint32_t cmd, const uint
         rc = 1;
         if (!flash_ok) {
             rc = 4;
-        } else if (op == 0u && na == 12u && (id <= 12u)) {  /* begin: id, length (5), CRC-32 (5) */
+        } else if (op == 0u && na == 12u && (id <= 13u)) {  /* begin: id, length (5), CRC-32 (5) */
             len = ed_bk_r32(a + 2);
             if (id >= 2u || len) {                        /* (the working project and the settings are never empty) */
                 if (len <= sizeof proj_tmp) {

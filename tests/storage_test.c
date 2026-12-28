@@ -125,11 +125,11 @@ int main(void)
             for (c = 0; c < 2u; c++) {
                 uint32_t a = st_sector(o, c);
                 int data = a >= 0x97000u && a + 4096u <= 0xA0000u, ups = a >= 0xDC000u && a + 4096u <= 0xE0000u;
-                int glob = a >= (o == OBJ_VIS ? 0xFB000u : 0xFC000u) && a + 4096u <= 0xFF000u, fm6 = a >= 0xE5000u && a + 4096u <= 0xE7000u;
+                int glob = a >= (o == OBJ_VIS ? 0xFB000u : 0xFC000u) && a + 4096u <= 0xFF000u, fm6 = a >= (o == OBJ_VIS2 ? 0xE4000u : 0xE5000u) && a + 4096u <= 0xE7000u;
                 inside &= (data || ups || glob || fm6) && !(a & 0xFFFu);
                 for (o2 = 0; o2 < OBJ_COUNT; o2++)
                     for (c2 = 0; c2 < 2u; c2++)
-                        if ((o2 != o || (c2 != c && o != OBJ_VIS)) && st_sector(o2, c2) == a)      /* (OBJ_VIS: one sector for both) */
+                        if ((o2 != o || (c2 != c && o < OBJ_VIS)) && st_sector(o2, c2) == a)      /* (OBJ_VIS: one sector for both) */
                             apart = 0;
             }
         bad += check("data stays in the Felucca regions (autosave too)", inside);

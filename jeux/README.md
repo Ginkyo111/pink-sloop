@@ -1,7 +1,8 @@
 # Games and visualisers for the FM-1's screen
 
-Each file of `src/` is a small program that the app puts on the FM-1, in ROUTE's place in the visualiser (HOME twice, SELECT turned).
-At most 3,840 bytes, kept in one flash sector of its own (0xFB000, storage object `OBJ_VIS`, backup object 12). All drawings and code
+Each file of `src/` is a small program that the app puts on the FM-1: a game in ROUTE's place, a visualiser in PANTHERE's (HOME twice,
+then SELECT goes from one to the other). At most 3,840 bytes each, in a flash sector of its own: the game at 0xFB000 (`OBJ_VIS`, backup
+object 12), the visualiser at 0xE4000 (`OBJ_VIS2`, 13; the update's staging area takes it: the app puts the visualiser back after an update). All drawings and code
 here are original and under the repository's licence (GPL-3.0).
 
 `python3 tools/pkv.py jeux/src/snake.pk snake.bin` compiles one; `python3 tools/jeux.py jeux.json` all those of `liste.txt` for the app.

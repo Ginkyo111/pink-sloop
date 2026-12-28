@@ -783,13 +783,15 @@ static persist_t persist_saved;
 UI_SMALL static void dsu_boot(void);
 #endif
 
-/* the app's game or visualiser (vis_vm.c), where it is in the flash */
+/* the app's visualiser and game (vis_vm.c), where they are in the flash */
 UI_SMALL __attribute__((noinline)) static void vm_scan(void)
 {
 #if FELUCCA_FLASH
-    uint32_t len = 0;
-    const uint8_t *p = st_xip(OBJ_VIS, &len);
-    vm_mod = p && vm_ok(p, len) ? p : 0;
+    uint32_t len, k;
+    for (k = 0; k < 2u; k++) {
+        const uint8_t *p = st_xip(OBJ_VIS2 - k, &len);
+        vm_mods[k] = p && vm_ok(p, len) ? p : 0;
+    }
     vm_state = 0;
 #endif
 }

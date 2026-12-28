@@ -104,7 +104,7 @@ API(sim_led) int sim_led(int i)
             }
     return 0;
 }
-API(sim_vm) int sim_vm(int k) { return k == 1 ? vm_state : k == 2 ? !!vm_mod : (int)vm_used; }      /* the game or visualiser: its work a picture */
+API(sim_vm) int sim_vm(int k) { return k == 1 ? vm_state : k == 2 ? !!vm_mods[1] | !!vm_mods[0] << 1 : (int)vm_used; }      /* the game or visualiser: its work a picture */
 API(sim_playing) int sim_playing(void) { return song.playing; }
 API(sim_lights) int sim_lights(void) { return lights_lvl; }
 API(sim_midi) void sim_midi(int st, int d1, int d2) { if (mi_w - mi_r < MQ) midi_in_q[mi_w++ % MQ] = (uint32_t)st >> 4 | (uint32_t)st << 8 | (uint32_t)d1 << 16 | (uint32_t)d2 << 24; }

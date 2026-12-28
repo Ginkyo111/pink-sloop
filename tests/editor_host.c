@@ -65,7 +65,7 @@ static uint32_t scope_w;
 #define FL_GLOB_HI 0x000FF000u
 #define FL_OTA_LO 0x000E0000u
 #define FL_OTA_HI 0x000E5000u
-#define FL_FM6_LO 0x000E5000u
+#define FL_FM6_LO 0x000E4000u
 #define FL_FM6_HI 0x000E7000u
 #define FL_USR4_LO 0x000E7000u
 #define FL_USR4_HI 0x000FB000u

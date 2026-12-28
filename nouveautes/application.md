@@ -1,3 +1,5 @@
+- Jeux : un visualiseur remplace PANTHERE et un jeu remplace ROUTE, les deux à la fois ; chacun peut être remis d'origine (firmware à mettre à jour)
+- L'écran de démarrage s'affiche seul, sans reflets ; ils apparaissent avec la machine
 - Jeux a son bouton dans la barre du bas, et tous les boutons ont la même largeur
 - Six nouveaux jeux : conduite en ville, skate, plateforme, beat them all, machine à sous, flipper
 - Sept visualiseurs à jouer avec les KNOB et les touches ; le vinyle se scratche avec le doigt
