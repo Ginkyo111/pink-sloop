@@ -53,7 +53,7 @@ static __attribute__((noinline)) uint32_t lfo_sync_inc(const int16_t *p)   /* (n
 static void track_lfo_tick(track_t *t)
 {
     uint32_t old = t->lfo_ph;
-    t->lfo_ph += t->p[P_LSYNC] ? lfo_sync_inc(t->p) : LFO_INC[t->p[P_LRATE] & 127];
+    t->lfo_ph += t->p[P_LSYNC] ? lfo_sync_inc(t->p) : lfo_inc(t->p[P_LRATE] & 127);
     if (t->lfo_ph < old)
         t->lfo_rnd = rng();
     t->lfo_val = lfo_wave(t, t->lfo_ph);

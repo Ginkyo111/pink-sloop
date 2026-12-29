@@ -598,7 +598,7 @@ UI_SMALL static void vis_draw(void)
         return;
     if (!vis_shown_last || ui.force) {
         vis_shown_last = 1;
-        lcd_fill(0, 0, 240, 240, C_BLACK);
+        ui_clear(0, 0, 240, 240);
     }
     vis_update();
     vis_scene();

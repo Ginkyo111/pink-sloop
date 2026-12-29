@@ -1,3 +1,13 @@
+- Style : le menu est rangé en huit onglets (Thèmes, Couleurs, Fond, Image, Formes, Logos, Animations, Démarrage) et prend plus de place
+- Thèmes : 40 thèmes complets, chacun avec sa police, ses formes, ses logos, son fond, ses animations et son démarrage. Un interrupteur garde seulement les couleurs
+- Thèmes : 7 thèmes pour daltoniens, vérifiés par simulation
+- Fond : 53 images de fond, ou la tienne, avec trois forces et cinq jeux de couleurs
+- Image : 12 filtres et 7 réglages, dont luminosité, contraste, gamma, saturation, teinte et chaleur
+- Couleurs : notre propre sélecteur, avec teinte, saturation, luminosité, code et couleurs récentes
+- Animations : 7 mouvements pour les logos, 4 rythmes de lumière, ouverture des pages, appui sur les boutons et icônes de la barre au choix
+- Formes : les notes des pistes en barres, en blocs ou en points
+- L'aperçu du style a les mêmes couleurs que l'écran du simulateur
+- Démarrage : l'image est moins grande
 - Style, Logos : 110 petits logos, lettres et chiffres pour chaque piste, avec leur version miniature, et 12 dessins de batterie
 - Style, Formes : une option sans cartes
 - Jeux : mini-jeux et visuels bien séparés, ROUTE et PANTHERE en premier, une étiquette sur celui qui est installé

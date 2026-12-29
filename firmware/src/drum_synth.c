@@ -98,7 +98,7 @@ typedef struct {
 /* per-sample DECAY_K (Q16) -> per-block (CTL = 32 samples) by squaring five times */
 static uint32_t ds_k32(uint32_t idx)
 {
-    uint32_t k = DECAY_K[idx & 127u], i;
+    uint32_t k = decay_k(idx & 127u), i;
     for (i = 0; i < 5u; i++)
         k = (k * k) >> 16;
     return k;

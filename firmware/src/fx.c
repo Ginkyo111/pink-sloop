@@ -218,8 +218,8 @@ static void fx_buses(const int32_t *cho_in, const int32_t *dly_in, const int32_t
     const uint32_t L0 = REV_LINE[0] + REV_MOD + 2u, B1 = L0, B2 = B1 + REV_LINE[1], B3 = B2 + REV_LINE[2];
     {   /* the chorus' two read points (Q8 samples back) and line 0's extra length, at both ends of the block */
         int32_t s0 = osc_sine(fx.cho_ph), s1, m0 = osc_sine(fx.rev_ph), m1;
-        fx.cho_ph += LFO_INC[song.g[G_CRATE] & 127];
-        fx.rev_ph += LFO_INC[30];
+        fx.cho_ph += lfo_inc(song.g[G_CRATE] & 127);
+        fx.rev_ph += lfo_inc(30);
         s1 = osc_sine(fx.cho_ph);
         m1 = osc_sine(fx.rev_ph);
         ca0 = (400 << 8) + ((s0 + 32768) * cdepth >> 8), ca1 = (400 << 8) + ((s1 + 32768) * cdepth >> 8);
@@ -533,7 +533,7 @@ static __attribute__((noinline)) void ins_drive(ins_t *s, const int16_t *p, int3
         s->hold = hd;
     } else {
         uint32_t k = (uint32_t)ins_lpk(p[P_IB]);
-        int32_t lvl = LEVEL_Q12[p[P_IC] & 127], hp = s->hp, dc = s->dc;
+        int32_t lvl = level_q12(p[P_IC] & 127), hp = s->hp, dc = s->dc;
         for (i = 0; i < n; i++) {
             x = b[i];
             w += clamp(tw - w, -SL_SLOPE, SL_SLOPE);
@@ -561,7 +561,7 @@ static __attribute__((noinline)) void ins_drive(ins_t *s, const int16_t *p, int3
 /* PHASR, FLANG, CHOR: the sweep at RATE (one LFO per state), DEPTH, FDBK; the state in locals for the block */
 static __attribute__((noinline)) void ins_swept(ins_t *s, const int16_t *p, int32_t *b, uint32_t n, int32_t tw)
 {
-    uint32_t i, inc = LFO_INC[clamp(p[P_IA], 0, 127)] / CTL, dep = (uint32_t)clamp(p[P_IB], 0, 127);
+    uint32_t i, inc = lfo_inc(clamp(p[P_IA], 0, 127)) / CTL, dep = (uint32_t)clamp(p[P_IB], 0, 127);
     int32_t c = clamp(p[P_IC], 0, 127), w = s->w, dc = s->dc;
     if (s->type == IT_PHASER) {                         /* the coefficients a block at a time (at its middle) */
         uint32_t tr = ins_tri(s->ph + (n >> 1) * inc), q = 32768u + (uint32_t)(((int32_t)tr - 32768) * (int32_t)dep / 127);
@@ -687,7 +687,7 @@ static void mix_part_run(track_t *t, uint32_t n, mixacc_t *mx, int32_t *b)
         return;
     }
     {
-        int32_t lvl = expr_gain(LEVEL_Q12[t->p[P_LEVEL] ? clamp(t->p[P_LEVEL] + t->p[P_ED_FX], 1, 127) : 0], (uint32_t)(t - trk)), pan = t->p[P_PAN];   /* (+ the sound's trim: 1/2 dB steps, as LEVEL's) */
+        int32_t lvl = expr_gain(level_q12(t->p[P_LEVEL] ? clamp(t->p[P_LEVEL] + t->p[P_ED_FX], 1, 127) : 0), (uint32_t)(t - trk)), pan = t->p[P_PAN];   /* (+ the sound's trim: 1/2 dB steps, as LEVEL's) */
         int32_t gl = 4096 - (pan > 0 ? pan * 64 : 0), gr = 4096 + (pan < 0 ? pan * 64 : 0);
         int32_t c = t->p[P_CHOR] * 258, d = send_thr(t->p[P_DLY] * 258, thr_dly), r = send_thr(t->p[P_REV] * 258, thr_rev);
         int32_t pk = t->peak;
@@ -919,7 +919,7 @@ static uint32_t units_split(void)
                                                          * an engine fading out its old engine values, pe_old) */
         if (!(mask & (1u << k)))
             continue;
-        inc = p[P_LSYNC] ? lfo_sync_inc(p) : LFO_INC[p[P_LRATE] & 127];   /* (2.6: LFO 2 SYNC, as track_lfo_tick) */
+        inc = p[P_LSYNC] ? lfo_sync_inc(p) : lfo_inc(p[P_LRATE] & 127);   /* (2.6: LFO 2 SYNC, as track_lfo_tick) */
         if (t->lfo_ph + inc < t->lfo_ph || (e == &ENG_PHYS && phys_render_draws(t, fade ? t->pe_old[0] : p[P_E0])) ||
             (e == &ENG_FORMANT && nform > 1u))
             mask &= ~(1u << k);

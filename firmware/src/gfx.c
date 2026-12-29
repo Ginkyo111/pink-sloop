@@ -50,15 +50,17 @@ typedef struct {
     uint8_t dial, card, tile;    /* the drawing of the knobs (te_dial), of the grounds, of the keys (cv_card) */
     uint8_t calm;                /* what does not move: 1 the cards on the beat, 2 the tracks' pictures, 4 the meters; 8: fewer pictures a second */
     uint8_t arts;                /* the pictures of one's own, after the boot screen (art: from the start): 1 << a track; 16 the battery, 32 without figures, 64 nor its bolt */
-    uint8_t rsv;
+    uint8_t move;                /* how those jump on a note, 0..6 (trk_tile); << 4: the cards' light, 1 every beat alike, 2 slowly (beat_glow) */
     uint16_t art;                /* 98 bytes a track (24 x 24 points, a bit each; 15 x 13 for the bar at the top), then the battery's 136 (32 x 17: its edge, its inside) */
-    uint8_t rsv2[6];
+    uint16_t bg;                 /* the picture behind the pages, from the start too (bg_over); 0: none */
+    uint8_t steps;               /* the notes on TRACKS: 0 bars, 1 blocks, 2 points */
+    uint8_t rsv2[3];
     uint8_t font[897 + 3];       /* FONT_S_DATA's points */
     uint8_t boot[];              /* the boot screen, a program (vis_vm.c); its first byte 0: the panther */
 } look_t;
 static const look_t *look;
 UI_SMALL __attribute__((noinline)) static uint32_t look_calm(uint32_t b) { return look ? look->calm & b : 0; }
-static const uint8_t *look_font = FONT_S_DATA;
+static const uint8_t *look_font = FONT_S_DATA, *look_bg;
 /* the owner's picture of track i, of the battery (4); 0: ours */
 UI_SMALL __attribute__((noinline)) static const uint8_t *look_art(uint32_t i)
 {
@@ -196,6 +198,7 @@ UI_SMALL static void palette_set(uint32_t i)              /* built-in palette i,
     const palette_t *p = cu && look ? &look->p : &PALETTES[i % NPALETTES];
     pal_bg = cu ? theme.bg : 0;                     /* the pages: on black */
     pal_night = cu ? theme.bg : p->bg;
+    look_bg = (cu || !theme_valid) && look && look->bg && *((const uint8_t *)look + look->bg + 18) == 0x42u ? (const uint8_t *)look + look->bg : 0;
     pal_hi = cu ? theme.hi : p->hi;
     for (k = 0; k < 4u; k++)
         te_g[k] = cu ? te_gray(TE_G_DEF[k]) : k == 0u ? RGB(26,26,26) : k == 1u ? jg_mix(pal[0], pal[1], 128)
@@ -228,13 +231,36 @@ static void cv_begin(uint32_t w, uint32_t h, uint16_t bg)
         ((uint32_t *)(void *)cv_px)[i] = bg | (uint32_t)bg << 16;
 }
 
-static void cv_blit(uint32_t x, uint32_t y) { lcd_blit(x, y, cv_w, cv_h, cv_px); }
+/* the picture behind the pages: where these points, w a row from x, y on the screen, have the ground's colour. Eight colours (four at the top of the
+ * screen, four at its foot, between them from row to row), the points across (a multiple of 4) and down, 0x42, 0, then two bits a point; it fills the screen */
+UI_SMALL __attribute__((noinline)) static void bg_over(uint16_t *px, uint32_t x, uint32_t y, uint32_t w, uint32_t h)
+{
+    const uint8_t *g = look_bg, *r;
+    const uint16_t *t = (const uint16_t *)(const void *)g;
+    uint32_t i, q, k;
+    uint16_t key = swap16(pal_bg), c[4];
+    if (!g)
+        return;
+    k = (g[16] * 65536u + 239u) / 240u;
+    for (; h; h--, y++) {
+        r = g + 20 + y * g[17] / 240u * (g[16] / 4u);
+        for (i = 0; i < 4u; i++)
+            c[i] = swap16(jg_mix(t[i], t[i + 4u], (int32_t)y));
+        for (i = 0, q = x * k; i < w; i++, q += k, px++)
+            if (*px == key)
+                *px = c[r[q >> 18] >> (q >> 16 & 3u) * 2u & 3u];
+    }
+}
+static void cv_blit_from(uint32_t x, uint32_t y, uint32_t r0);
+UI_SMALL static void cv_blit(uint32_t x, uint32_t y) { cv_blit_from(x, y, 0); }
 
 /* canvas rows r0 .. cv_h-1 only, to screen row y + r0 */
 static void cv_blit_from(uint32_t x, uint32_t y, uint32_t r0)
 {
-    if (r0 < cv_h)
+    if (r0 < cv_h) {
+        bg_over(cv_px + r0 * cv_w, x, y + r0, cv_w, cv_h - r0);
         lcd_blit(x, y + r0, cv_w, cv_h - r0, cv_px + r0 * cv_w);
+    }
 }
 
 static inline void cv_pset(int32_t x, int32_t y, uint16_t c)

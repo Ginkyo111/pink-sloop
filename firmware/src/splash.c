@@ -66,13 +66,13 @@ UI_SMALL static void splash_frame(uint32_t t)
         splash_title(180);
         for (x = 0; x < 240u * 42u; x++)
             cv_px[x] = swap16(jg_mix(0, swap16(cv_px[x]), k));
-        cv_blit(0, 180);
+        lcd_blit(0, 180, 240, 42, cv_px);
         }
     }
     cv_begin(160, 6, 0);
     cv_card(0, 0, 160, 6, 3, RGB(56, 56, 56));
     cv_card(0, 0, clamp((int32_t)(t * 5u / 18u), 6, 160), 6, 3, pal_top);
-    cv_blit(40, 225);
+    lcd_blit(40, 225, 160, 6, cv_px);           /* (no picture behind these) */
 }
 UI_SMALL static void sloop_splash(void)
 {

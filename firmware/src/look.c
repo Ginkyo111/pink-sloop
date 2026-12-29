@@ -79,7 +79,13 @@ UI_SMALL static void vj_disc(int32_t cx, int32_t cy, int32_t r, uint16_t a, uint
     }
 }
 
-#define ui_clear(x, y, w, h) lcd_fill(x, y, w, h, C_BLACK)
+UI_SMALL __attribute__((noinline)) static void ui_clear(uint32_t x, uint32_t y, uint32_t w, uint32_t h)
+{
+    for (; h; y += cv_h, h -= cv_h) {                   /* (with the picture behind the pages) */
+        cv_begin(w, h > 120u ? 120u : h, C_BLACK);
+        cv_blit(x, y);
+    }
+}
 
 /* ---- cards ---- */
 #define C_INK ((uint16_t)(pal_bg ^ 1u))              /* the background's colour as ink on a tile (never the ground) */

@@ -303,7 +303,7 @@ UI_SMALL static void param_format(const param_desc_t *d, int32_t v, char *val, c
         break;
     }
     case F_LFOHZ: {
-        uint32_t h = (LFO_INC[v & 127] + 15583u) / 31163u;
+        uint32_t h = (lfo_inc(v & 127) + 15583u) / 31163u;
         if (h < 1000u)
             fmt_fix(val, (int32_t)h, 2);
         else
@@ -313,7 +313,7 @@ UI_SMALL static void param_format(const param_desc_t *d, int32_t v, char *val, c
     }
     case F_CUTOFF: {
         uint32_t q = (uint32_t)(v & 127) * 61556u >> 8, i = q >> 8;             /* 30 Hz .. 16 kHz: read between the LFO's steps, exponential too */
-        uint32_t h = (LFO_INC[i] + ((LFO_INC[i + 1u] - LFO_INC[i]) >> 8) * (q & 255u) + 2597u) / 5194u;
+        uint32_t h = (lfo_inc(i) + ((lfo_inc(i + 1u) - lfo_inc(i)) >> 8) * (q & 255u) + 2597u) / 5194u;
         if (h < 1000u) {
             fmt_int(val, (int32_t)h);
             *unit = "Hz";

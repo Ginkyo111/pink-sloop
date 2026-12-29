@@ -52,19 +52,11 @@ def main(path):
         tau = m / 1000 / 4.6                       # ~99 % of the way after "m" ms
         exp_k.append(max(1, min(65535, int(65536 * (1 - math.exp(-CTL / (tau * FS)))))))
     L += arr("ENV_EXP", "uint16_t", exp_k)
-    # LFO 0.05 .. 40 Hz, phase increment per control tick
-    hz = [0.05 * (800 ** (v / 127)) for v in range(128)]
-    L += arr("LFO_INC", "uint32_t", [int(h * CTL / FS * 2 ** 32) for h in hz], 8)
+    # (the LFO's steps, the levels in dB and the drums' decays: fm6_core.c reckons them)
     # filter cutoff 30 Hz .. 16 kHz
     fc = [30.0 * ((16000 / 30) ** (v / 127)) for v in range(128)]
     # trapezoidal (Simper) SVF: g = tan(pi fc / FS), Q12; stable at any cutoff/resonance
     L += arr("SVF_G", "uint16_t", [int(4096 * math.tan(math.pi * min(f, 0.45 * FS) / FS)) for f in fc])
-    # level: 0 = off, else dB = (v - 112) / 2  (112 = 0 dB, 127 = +7.5 dB)
-    db = [None] + [(v - 112) / 2 for v in range(1, 128)]
-    L += arr("LEVEL_Q12", "uint16_t", [0] + [int(round(4096 * 10 ** (d / 20))) for d in db[1:]])
-    # per-sample exponential decay for drum voices: 5 ms .. 4 s to -60 dB, Q16
-    dms = [5.0 * (800 ** (v / 127)) for v in range(128)]
-    L += arr("DECAY_K", "uint16_t", [min(65535, int(65536 * math.exp(-6.9 / (m / 1000 * FS)))) for m in dms])
     # soft clip curve for |x| in 0..2 (Q12 in, Q15 out): tanh
     L += arr("TANH_Q15", "int16_t", [int(32767 * math.tanh(i / 256 * 2)) for i in range(257)])
     L += fm6_tables()

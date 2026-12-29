@@ -59,6 +59,15 @@ static inline int32_t fm6_exp2(int32_t x)
     uint32_t m = fm6_mant(x);
     return i < -24 ? 0 : (int32_t)(m >> (i > 5 ? 1 : 6 - i));      /* (msfa: up to 2^6; here 2^5 at most) */
 }
+/* three tables of 128 values, reckoned: the LFO's 0.05 .. 40 Hz as a phase step a tick; a level, 1/2 dB a step, 112 as it is (Q12), 0 off; the drums'
+ * decay a sample, 5 ms .. 4 s to -60 dB (Q16). Within 1 in 400000, the same and within one of what gen_tables.py wrote */
+UI_SMALL __attribute__((noinline)) static uint32_t lfo_inc(uint32_t v) { return (uint32_t)fm6_exp2(-113253240 + (int32_t)v * 1273993); }
+UI_SMALL __attribute__((noinline)) static int32_t level_q12(int32_t v) { return v ? (fm6_exp2((v - 112) * 1393300) + 2048) >> 12 : 0; }
+UI_SMALL __attribute__((noinline)) static uint32_t decay_k(uint32_t v)
+{
+    uint32_t k = (uint32_t)fm6_exp2(-fm6_exp2(-74982018 - (int32_t)v * 1273993)) >> 8;
+    return k > 65535u ? 65535u : k;
+}
 /* phase increment (Q24 cycles per sample) of log2 frequency x (Q24) (msfa Freqlut::lookup) */
 static inline int32_t fm6_freq(int32_t x)
 {

@@ -416,10 +416,13 @@ UI_SMALL __attribute__((noinline)) static void trk_tile(uint32_t i, int32_t x, i
     uint16_t bg = selected ? TE_COL[i] : TE_DIM[i], fg = selected ? C_INK : jg_mix(TE_COL[i], VJ_WHITE, 40);
     cv_tile(x, y, 26, 30, bg);
     const uint8_t *g = look_art(i);
-    if (g) {                                           /* the owner's: a note makes it jump */
-        for (k = 0; k < 576u; k++)
+    if (g) {                                           /* the owner's: a note makes it 0 jump, 1 shake, 2 flash, 3 lean, 4 wave, 5 squat; 6 nothing */
+        uint32_t m = look->move & 15u;
+        for (k = 0; k < 576u; k++) {
+            int32_t r = (int32_t)(k / 24u), q = (int32_t)a, dx = m == 1u ? (q & 2 ? q : -q) / 5 : m == 3u ? (12 - r) * q / 40 : m == 4u ? SIN[(r + q * 2) & 15] * q / 36 : 0;
             if (art_bit(g, k))
-                cv_rect(x + 1 + (int32_t)(k % 24u), y + 3 - (int32_t)(a >> 2) + (int32_t)(k / 24u), 1, 1, fg);
+                cv_rect(x + 1 + (int32_t)(k % 24u) + dx, y + 3 + r + (m ? m == 5u ? (23 - r) * q / 36 : 0 : -q / 4), 1, 1, m == 2u ? jg_mix(fg, VJ_WHITE, q * 20) : fg);
+        }
         return;
     }
     if (i == 0u) {                                     /* level bars: a note sends them up, higher ones more to the right */
@@ -618,11 +621,12 @@ UI_SMALL __attribute__((noinline)) static void studio_tracks_draw(void)
                     cv_rect(sx, 29, 8, 1, jg_mix(pal_bg, col, j & 3u ? 80 : 150));
                 if (on == 2u) {                         /* a note: the harder, the taller, a ghost narrow, hard ones under a white cap; all lighter as the loop starts */
                     static const uint8_t TALL[4] = {4, 5, 8, 10};
-                    int32_t tall = TALL[f - 1u];
-                    cv_card(f < 2u ? sx + 2 : sx, 30 - tall, f < 2u ? 4 : 8, tall, f > 2u ? 2 : 0, jg_mix(silent ? TE_G3 : at ? C_WHITE : f < 2u ? jg_mix(pal_bg, col, 210)
+                    uint32_t st = look ? look->steps : 0;
+                    int32_t tall = st == 1u ? 10 : st ? 5 : TALL[f - 1u], wide = st > 1u ? 2 + (int32_t)f * 3 / 2 : f < 2u ? 4 : 8;
+                    cv_card(sx + 4 - wide / 2, 30 - tall - (st > 1u) * 3, wide, tall, f > 2u ? 2 : 0, jg_mix(silent ? TE_G3 : at ? C_WHITE : f < 2u ? jg_mix(pal_bg, col, 210)
                                                                               : selected || i == TRK_DRUM ? col : jg_mix(dim, col, 220),
                                                                               C_WHITE, song.playing && pos < 3u ? 75 - (int32_t)pos * 25 : 0));
-                    if (f > 3u && !silent)
+                    if (f > 3u && !silent && !st)
                         cv_rect(sx + 1, 20, 6, 3, C_WHITE);
                 }
                 if (at)

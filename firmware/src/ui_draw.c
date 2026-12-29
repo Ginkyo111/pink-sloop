@@ -844,6 +844,7 @@ UI_SMALL __attribute__((noinline)) static void draw_graph(void)
         for (y = G_OY; y < H_GRAPH; y++)
             for (x = 0; x < n; x++)
                 *d++ = cv_px[y * 240 + a + x];
+        bg_over(cv_px, (uint32_t)a, Y_GRAPH + G_OY, (uint32_t)n, H_GRAPH - G_OY);
         lcd_blit((uint32_t)a, Y_GRAPH + G_OY, (uint32_t)n, H_GRAPH - G_OY, cv_px);
         dot_was = dot_x;
         return;
@@ -1121,8 +1122,10 @@ UI_SMALL static void beat_glow(void)
     uint32_t at = song.playing ? clk_beat : 0xFFFFFFFFu, d;
     if (at != was)
         was = at, d0 = fm1_ms;
-    d = fm1_ms - d0;
-    cv_glow = look_calm(1) || !song.playing || ui.menu || ui.hold_kind || rec_wait || ft_on ? 0u : at & 3u ? d < 50u : d < 60u ? 2u : d < 95u;
+    uint32_t m = look ? look->move >> 4 : 0;
+    d = (fm1_ms - d0) >> (m & 2u);
+    at = m & 1u ? 0 : at & 3u;
+    cv_glow = look_calm(1) || !song.playing || ui.menu || ui.hold_kind || rec_wait || ft_on ? 0u : at ? d < 50u : d < 60u ? 2u : d < 95u;
 #if FELUCCA_ARRANGER
     if (on_song_page())
         cv_glow = 0;

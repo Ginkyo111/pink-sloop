@@ -110,7 +110,7 @@ let intro=true,near=true,bootF=0;const afterI=[],introDone=f=>{if(intro)afterI.p
 /* a while before the boot is over the picture begins to draw back, slowly; the machine comes up around it. The picture alone is large, on a sheet of its own
    (#iv), and lands on the machine's screen: the whole machine enlarged was more than a phone's graphics hold, and parts of it were missing on the way */
 const iv=document.createElement('div'),ic=document.createElement('canvas'),icx=ic.getContext('2d'),NEAR=1.8;iv.id='iv';ic.width=ic.height=960;icx.imageSmoothingEnabled=false;iv.append(ic);document.body.append(iv);
-function introAt(){const d=$('dev'),b=$('stage').getBoundingClientRect(),K=Math.min(b.width,innerHeight-(innerWidth>innerHeight?0:62))/152,tr=d.style.transition,q=e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,r.width]};
+function introAt(){const d=$('dev'),b=$('stage').getBoundingClientRect(),K=Math.min(b.width,innerHeight-(innerWidth>innerHeight?0:62))*.74/152,tr=d.style.transition,q=e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,r.width]};
   d.style.transition='none';const T=d.style.transform,F=q($('c')),O=q(d),B=[b.left+b.width/2,b.top+b.height/2],L=[B[0]+452,B[1]+283],w=F[2]*201/150;
   iv.style.cssText='width:'+w+'px;height:'+w+'px;left:'+(F[0]-w/2)+'px;top:'+(F[1]-w/2)+'px;border-radius:'+w*17/201+'px;transform:translate('+(B[0]-F[0])+'px,'+(B[1]-F[1])+'px) scale('+150*K/F[2]+')'+(rot?' rotate(90deg)':'');
   const o=[0,1].map(k=>B[k]-F[k]-(NEAR-1)*(F[k]-O[k])-(NEAR-1)*(O[k]-L[k]));d.style.transform='translate('+o[0]+'px,'+o[1]+'px) scale('+NEAR+') '+T;d.offsetWidth;d.style.transition=tr;document.documentElement.classList.add('zoomed','intro')}
@@ -274,7 +274,7 @@ import json
 one('@PAGES@',open(D+'ui.js').read().replace('@LANG@',json.dumps(TXT,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')))
 one('@PLAY@',open(D+'play.js').read())
 one('@LINK@',open(D+'link.js').read())
-one('@STUDIO@',open(D+'smp.js').read()+open(D+'studio.js').read()+open(D+'bank.js').read()+open(D+'song.js').read()+open(D+'gen.js').read()+open(D+'make.js').read()+open(D+'jeu.js').read().replace('@JEUX@',open(D+'jeux.json').read())+open(D+'home.js').read()+open(D+'look.js').read().replace('@ICONS@',open(D+'icons.json').read()).replace('@LOOKS@',open(D+'look.json').read()).replace('PAN9',repr('data:image/webp;base64,'+b(D+'pan9.webp'))))
+one('@STUDIO@',open(D+'smp.js').read()+open(D+'studio.js').read()+open(D+'bank.js').read()+open(D+'song.js').read()+open(D+'gen.js').read()+open(D+'make.js').read()+open(D+'jeu.js').read().replace('@JEUX@',open(D+'jeux.json').read())+open(D+'home.js').read()+open(D+'fond.js').read()+open(D+'look.js').read().replace('@ICONS@',open(D+'icons.json').read()).replace('@LOOKS@',open(D+'look.json').read()).replace('PAN9',repr('data:image/webp;base64,'+b(D+'pan9.webp'))))
 one('@SUN@',open(D+'sun.js').read().replace('@TOWNS@',open(D+'towns.txt').read())+'dusk();')
 # every element the script reaches for is there (one that was gone once kept the sound off the Bluetooth speaker, silently)
 _i=s.rindex('<script>'); _ids=set(re.findall(r'\bid="([\w-]+)"',s))|set(re.findall(r"\.id='([\w-]+)'",s))|set(re.findall(r"id:'([\w-]+)'",s))
