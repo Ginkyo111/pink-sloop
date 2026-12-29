@@ -1,5 +1,6 @@
 /* ------ games and visualisers (the repository's jeux/) for the FM-1's visualiser, in ROUTE's place: tried here on the whole screen, music playing, then sent. A game goes in ROUTE's place (object 12), a visualiser in PANTHERE's (13) ------ */
 const JEUX=@JEUX@;
+let new9=null;                                         /* a song of its own, for the theme's preview too (look.js) */
 {const box=$('jx'),wide1=$('jx-in'),cv=$('jx-c'),g2=cv.getContext('2d'),pic=g2.createImageData(240,240),D=j=>j.bin||(j.bin=unb64(j.b)),none=new Uint8Array(0);
 let at=-1,was=null,there=false,onIt={},jxBusy=false,song9=null,turnBy=0;
 const m0=made1;made1=n=>n===999?song9:m0(n);
@@ -37,7 +38,7 @@ const take9=async f=>{const say1=t=>{out.textContent=t;$('s-jx').scrollTop=0};tr
 for(const q of mine9())try{add9(q)}catch(e){}
 {const b=el('button','alt','Importer un fichier');b.id='jx-f';b.onclick=()=>choose1('.bin,.pkv,application/octet-stream',take9);const h=el('p','s','Au format PKV1 du firmware, dans la catégorie ouverte. Le guide et l\'outil pour en faire sont sur GitHub, dossier jeux.');box.append(b,h)}
 /* tried: the whole screen; the simulator plays a song made for it, what was in it comes back after */
-const newSong=async()=>{const S=GEN.ALL.filter(s=>s.bpm!==undefined||s.n),st1=S[Math.floor(Math.random()*S.length)].n;const m=await shop1(),s=GEN.write({style:st1,mood:0,force:2,whole:true,bpm:0,key:-1,kit:-1,snd:['','',''],tune:2,seeds:{h:rnd1(),d:rnd1(),b:rnd1(),c:rnd1(),l:rnd1()}});
+new9=()=>newSong();const newSong=async()=>{const S=GEN.ALL.filter(s=>s.bpm!==undefined||s.n),st1=S[Math.floor(Math.random()*S.length)].n;const m=await shop1(),s=GEN.write({style:st1,mood:0,force:2,whole:true,bpm:0,key:-1,kit:-1,snd:['','',''],tune:2,seeds:{h:rnd1(),d:rnd1(),b:rnd1(),c:rnd1(),l:rnd1()}});
   return{name:st1,parts:GEN.bake(m,s).map(d=>{let q='';for(let i=0;i<d.length;i+=8192)q+=String.fromCharCode(...d.subarray(i,i+8192));return btoa(q)})}},rnd1=()=>1+Math.floor(Math.random()*1e6);
 let shop2=null;const shop1=async()=>{if(!shop2){const m=(await WebAssembly.instantiate(bytes,{})).instance.exports;new Uint8Array(m.memory.buffer).fill(255,m.sim_nor(),m.sim_nor()+0x100000);m.sim_init();for(let i=0;i<130;i++)m.sim_frame();shop2=m}return shop2};
 const say9=t=>{$('jx-w').textContent=t;$('jx-w').hidden=!t};

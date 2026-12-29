@@ -1,3 +1,6 @@
+- Style : un bouton lecture sur l'aperçu, pour voir les animations en musique
+- Style, Animations : les logos peuvent garder leur mouvement par défaut, séparé du saut
+- Style, Animations : les effets visibles seulement dans l'application sont retirés, il reste ceux de la FM-1
 - Style : le menu est rangé en huit onglets (Thèmes, Couleurs, Fond, Image, Formes, Logos, Animations, Démarrage) et prend plus de place
 - Thèmes : 40 thèmes complets, chacun avec sa police, ses formes, ses logos, son fond, ses animations et son démarrage. Un interrupteur garde seulement les couleurs
 - Thèmes : 7 thèmes pour daltoniens, vérifiés par simulation

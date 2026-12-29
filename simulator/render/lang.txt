@@ -1092,10 +1092,7 @@ Ralentir le temps | Slow time | Ralentizar el tiempo | Abrandar o tempo | Zeit v
 Tout effacer autour | Clear all around | Borrar alrededor | Limpar à volta | Ringsum löschen | Cancella intorno | Очистить вокруг | محو ما حولك | 清除四周 | 周りを消す
 Une pluie de code qui suit la musique. | A rain of code that follows the music. | Una lluvia de código que sigue la música. | Uma chuva de código que segue a música. | Ein Regen aus Code, der der Musik folgt. | Una pioggia di codice che segue la musica. | Дождь из кода под музыку. | مطر من الرموز يتبع الموسيقى. | 随音乐落下的代码雨。 | 音楽に合わせて降るコードの雨。
 Le code tombe : attrape les signes clairs, évite les rouges. | The code falls: catch the bright signs, avoid the red ones. | Cae el código: atrapa los signos claros, evita los rojos. | O código cai: apanha os sinais claros, evita os vermelhos. | Der Code fällt: Fang die hellen Zeichen, meide die roten. | Il codice cade: prendi i segni chiari, evita i rossi. | Код падает: лови светлые знаки, избегай красных. | الرموز تتساقط: التقط المضيئة وتجنب الحمراء. | 代码落下：接住亮的符号，避开红色的。 | コードが降ってくる：明るい記号を取り、赤は避けよう。
-Appui sur un bouton | Pressing a button | Al pulsar un botón | Ao tocar num botão | Beim Drücken einer Taste | Pressione di un tasto | Нажатие кнопки | عند الضغط على زر | 按下按钮时 | ボタンを押したとき
-Balance | Swing | Balanceo | Balanço | Pendeln | Oscilla | Качание | تأرجح | 摇摆 | 揺れる
 Barres | Bars | Barras | Barras | Balken | Barre | Столбики | أعمدة | 条形 | バー
-Bascule | Tilt in | Vuelco | Virar | Kippen | Ribalta | Наклон | انقلاب | 翻入 | 倒れ込み
 Blocs | Blocks | Bloques | Blocos | Blöcke | Blocchi | Блоки | كتل | 方块 | ブロック
 Ces réglages changent toutes les couleurs du style, du fond et du démarrage, ici et sur la FM-1. Les textes gardent toujours assez de contraste pour être lus. | These settings change all the colours of the style, the background and the start-up, here and on the FM-1. Text always keeps enough contrast to be read. | Estos ajustes cambian todos los colores del estilo, del fondo y del arranque, aquí y en la FM-1. Los textos siempre conservan contraste suficiente para leerse. | Estes ajustes mudam todas as cores do estilo, do fundo e do arranque, aqui e na FM-1. Os textos mantêm sempre contraste suficiente para serem lidos. | Diese Einstellungen ändern alle Farben des Stils, des Hintergrunds und des Startbilds, hier und auf dem FM-1. Texte behalten immer genug Kontrast, um lesbar zu sein. | Queste regolazioni cambiano tutti i colori dello stile, dello sfondo e dell'avvio, qui e sulla FM-1. I testi mantengono sempre un contrasto sufficiente per essere letti. | Эти настройки меняют все цвета стиля, фона и заставки, здесь и на FM-1. Тексты всегда остаются достаточно контрастными для чтения. | تغيّر هذه الإعدادات كل ألوان النمط والخلفية وشاشة البدء، هنا وعلى FM-1. وتبقى النصوص دائمًا واضحة بما يكفي للقراءة. | 这些设置会改变风格、背景和启动画面的所有颜色，这里和 FM-1 上都一样。文字始终保持足够的对比度以便阅读。 | スタイル、背景、起動画面のすべての色が、ここでもFM-1でも変わります。文字は常に読めるコントラストを保ちます。
 Chaleur | Warmth | Calidez | Calor | Wärme | Calore | Теплота | الدفء | 冷暖 | 暖かさ
@@ -1113,17 +1110,13 @@ Dans ces thèmes, les pistes restent distinctes par leur clarté et par leur log
 Dans l'application | In the app | En la aplicación | Na aplicação | In der App | Nell'app | В приложении | في التطبيق | 在应用中 | アプリ内
 Discret | Subtle | Discreto | Discreto | Dezent | Discreto | Слабая | خفيف | 淡 | 控えめ
 Délavé | Washed out | Desteñido | Desbotado | Ausgewaschen | Slavato | Выцветший | باهت | 褪色 | 色あせ
-Enfoncé | Pushed in | Hundido | Afundado | Eingedrückt | Premuto | Вдавлена | مضغوط | 按下 | 押し込み
 Filtres | Filters | Filtros | Filtros | Filter | Filtri | Фильтры | المرشحات | 滤镜 | フィルター
 Fixe | Still | Fijo | Fixo | Fest | Fermo | Неподвижно | ثابت | 静止 | 静止
 Fond uni | Plain background | Fondo liso | Fundo liso | Einfarbiger Hintergrund | Sfondo unito | Однотонный фон | خلفية سادة | 纯色背景 | 単色の背景
-Fondu | Fade | Fundido | Desvanecer | Blende | Dissolvenza | Проявление | تلاشٍ | 淡入 | フェード
 Formes, logos, fond, animations et démarrage changent avec les couleurs. | Shapes, logos, background, animations and start-up change with the colours. | Formas, logos, fondo, animaciones y arranque cambian con los colores. | Formas, logos, fundo, animações e arranque mudam com as cores. | Formen, Logos, Hintergrund, Animationen und Startbild wechseln mit den Farben. | Forme, loghi, sfondo, animazioni e avvio cambiano con i colori. | Формы, логотипы, фон, анимации и заставка меняются вместе с цветами. | تتغير الأشكال والشعارات والخلفية والحركات وشاشة البدء مع الألوان. | 形状、图标、背景、动画和启动画面会随颜色一起改变。 | 形、ロゴ、背景、動き、起動画面も色と一緒に変わります。
 Froid | Cool | Frío | Frio | Kühl | Freddo | Холодный | بارد | 冷色 | 寒色
 Gamma | Gamma | Gamma | Gama | Gamma | Gamma | Гамма | غاما | 伽马 | ガンマ
-Glisse | Slide | Desliza | Desliza | Gleiten | Scorre | Скольжение | انزلاق | 滑入 | スライド
 Gris | Greys | Grises | Cinzentos | Grau | Grigi | Серые | رمادي | 灰色 | グレー
-Icônes de la barre | Icons of the bar | Iconos de la barra | Ícones da barra | Symbole der Leiste | Icone della barra | Значки панели | أيقونات الشريط | 底栏图标 | バーのアイコン
 Il s'affiche avec un logo | It shows with a logo | Se muestra con un logo | Aparece com um logo | Er erscheint mit einem Logo | Appare con un logo | Показывается с логотипом | يظهر مع شعار | 它会与图标一起显示 | ロゴと一緒に表示されます
 Ils bougent à chaque note | They move on every note | Se mueven con cada nota | Mexem-se a cada nota | Sie bewegen sich bei jeder Note | Si muovono a ogni nota | Двигаются на каждой ноте | تتحرك مع كل نغمة | 每个音符都会动 | 音符ごとに動きます
 Image | Picture | Imagen | Imagem | Bild | Immagine | Картинка | الصورة | 画面 | 画質
@@ -1131,7 +1124,6 @@ Inversé | Inverted | Invertido | Invertido | Invertiert | Invertito | Инве�
 Le fond des cartes s'éclaire avec la musique | The cards' ground lights up with the music | El fondo de las tarjetas se ilumina con la música | O fundo dos cartões ilumina-se com a música | Der Grund der Karten leuchtet mit der Musik | Lo sfondo delle schede si illumina con la musica | Фон карточек светится в такт музыке | تضيء خلفية البطاقات مع الموسيقى | 卡片底色随音乐亮起 | カードの地が音楽に合わせて光ります
 Le fond se voit entre les cartes. Avec les cartes sur « Sans », dans Formes, il se voit partout. | The background shows between the cards. With the cards set to “None” in Shapes, it shows everywhere. | El fondo se ve entre las tarjetas. Con las tarjetas en «Sin» en Formas, se ve por todas partes. | O fundo vê-se entre os cartões. Com os cartões em «Sem» em Formas, vê-se em todo o lado. | Der Hintergrund ist zwischen den Karten zu sehen. Mit Karten auf „Ohne“ unter Formen ist er überall zu sehen. | Lo sfondo si vede tra le schede. Con le schede su «Senza» in Forme, si vede ovunque. | Фон виден между карточками. Если в «Формах» убрать карточки, он виден везде. | تظهر الخلفية بين البطاقات. وإذا أزلت البطاقات من «الأشكال» فستظهر في كل مكان. | 背景显示在卡片之间。在“形状”中选择无卡片，则处处可见。 | 背景はカードの間に見えます。「形」でカードを「なし」にすると全体に見えます。
 Logos des pistes | Logos of the tracks | Logos de las pistas | Logos das pistas | Logos der Spuren | Loghi delle tracce | Логотипы дорожек | شعارات المسارات | 音轨图标 | トラックのロゴ
-Lueur | Glow | Resplandor | Brilho | Leuchten | Bagliore | Свечение | توهج | 发光 | 光る
 Luminosité | Brightness | Brillo | Brilho | Helligkeit | Luminosità | Яркость | السطوع | 亮度 | 明るさ
 Mesure, lente | Bar, slow | Compás, lenta | Compasso, lenta | Takt, langsam | Battuta, lenta | Такт, медленно | مازورة، ببطء | 小节，慢 | 小節、ゆっくり
 Mon image | My picture | Mi imagen | A minha imagem | Mein Bild | La mia immagine | Моё изображение | صورتي | 我的图片 | 自分の画像
@@ -1140,27 +1132,22 @@ Moyen | Medium | Medio | Médio | Mittel | Medio | Средняя | متوسط |
 Noir et blanc | Black and white | Blanco y negro | Preto e branco | Schwarzweiß | Bianco e nero | Чёрно-белый | أبيض وأسود | 黑白 | 白黒
 Notes des pistes | Notes of the tracks | Notas de las pistas | Notas das pistas | Noten der Spuren | Note delle tracce | Ноты дорожек | نغمات المسارات | 音轨的音符 | トラックの音符
 Néon | Neon | Neón | Néon | Neon | Neon | Неон | نيون | 霓虹 | ネオン
-Ouverture des pages | Opening a page | Apertura de las páginas | Abertura das páginas | Öffnen der Seiten | Apertura delle pagine | Открытие страниц | فتح الصفحات | 打开页面时 | ページの開き方
 Penché | Lean | Inclinado | Inclinado | Geneigt | Inclinato | Наклон | مائل | 倾斜 | 傾く
 Piste 2 | Track 2 | Pista 2 | Pista 2 | Spur 2 | Traccia 2 | Дорожка 2 | المسار 2 | 音轨 2 | トラック2
 Pistes 1 et 2 | Tracks 1 and 2 | Pistas 1 y 2 | Pistas 1 e 2 | Spuren 1 und 2 | Tracce 1 e 2 | Дорожки 1 и 2 | المساران 1 و2 | 音轨 1 和 2 | トラック1と2
 Pistes 3 et 4 | Tracks 3 and 4 | Pistas 3 y 4 | Pistas 3 e 4 | Spuren 3 und 4 | Tracce 3 e 4 | Дорожки 3 и 4 | المساران 3 و4 | 音轨 3 和 4 | トラック3と4
-Rebond | Bounce | Rebote | Salto | Federn | Rimbalzo | Отскок | ارتداد | 弹跳 | はずむ
-Rideau | Curtain | Cortina | Cortina | Vorhang | Sipario | Занавес | ستارة | 幕布 | カーテン
 Rythme de la lumière | Rhythm of the light | Ritmo de la luz | Ritmo da luz | Rhythmus des Lichts | Ritmo della luce | Ритм света | إيقاع الضوء | 灯光节奏 | 光のリズム
 Réglages de l'image | Picture settings | Ajustes de la imagen | Ajustes da imagem | Bildeinstellungen | Regolazioni dell'immagine | Настройки картинки | إعدادات الصورة | 画面设置 | 画質の調整
 Rétro | Retro | Retro | Retro | Retro | Retrò | Ретро | قديم | 复古 | レトロ
 Saut | Jump | Salto | Salto | Sprung | Salto | Прыжок | قفزة | 跳跃 | ジャンプ
 Secondaires | Secondary | Secundarios | Secundárias | Sekundär | Secondari | Вторичные | الثانوية | 次要色 | 二次色
 Secousse | Shake | Sacudida | Tremor | Schütteln | Scossa | Тряска | اهتزاز | 抖动 | ふるえる
-Simple | Simple | Simple | Simples | Einfach | Semplice | Просто | بسيط | 简单 | シンプル
 Sombres | Dark | Oscuros | Escuros | Dunkel | Scuri | Тёмные | داكنة | 深色 | 暗い
 Sur la machine | On the machine | En la máquina | Na máquina | Auf dem Gerät | Sulla macchina | На устройстве | على الجهاز | 在机器上 | 本体
 Sépia | Sepia | Sepia | Sépia | Sepia | Seppia | Сепия | بني داكن | 棕褐 | セピア
 Tassé | Squash | Aplastado | Achatado | Gestaucht | Schiacciato | Сжатие | منضغط | 压扁 | つぶれる
 Teinte | Hue | Tono | Matiz | Farbton | Tonalità | Оттенок | درجة اللون | 色相 | 色相
 Thème complet | Whole theme | Tema completo | Tema completo | Komplettes Thema | Tema completo | Тема целиком | سمة كاملة | 完整主题 | テーマ全体
-Tour | Spin | Giro | Volta | Drehung | Giro | Оборот | دوران | 旋转 | 回転
 Tous | All | Todos | Todos | Alle | Tutti | Все | الكل | 全部 | すべて
 Vague | Wave | Ola | Onda | Welle | Onda | Волна | موجة | 波浪 | 波
 Éclat | Flash | Destello | Clarão | Blitz | Lampo | Вспышка | وميض | 闪亮 | きらめき
@@ -1169,3 +1156,5 @@ Adouci | Soft | Suave | Suave | Sanft | Morbido | Мягкий | ناعم | 柔�
 Marqué | Strong | Marcado | Marcado | Kräftig | Marcato | Сильная | قوي | 浓 | 強め
 Saturation des couleurs | Colour saturation | Saturación de los colores | Saturação das cores | Farbsättigung | Saturazione dei colori | Насыщенность цветов | تشبع الألوان | 色彩饱和度 | 色の彩度
 Vivacité | Saturation | Saturación | Saturação | Sättigung | Saturazione | Насыщенность | التشبع | 饱和度 | 彩度
+Par défaut | Default | Por defecto | Predefinido | Standard | Predefinito | По умолчанию | افتراضي | 默认 | 標準
+Par défaut, les logos d'origine ont chacun leur mouvement, et les autres sautent. | By default, each original logo has its own movement, and the others jump. | Por defecto, cada logo original tiene su propio movimiento y los demás saltan. | Por predefinição, cada logo original tem o seu próprio movimento e os outros saltam. | Standardmäßig hat jedes Original-Logo seine eigene Bewegung, die anderen springen. | Di base ogni logo originale ha il suo movimento, gli altri saltano. | По умолчанию у каждого исходного логотипа своё движение, остальные подпрыгивают. | افتراضيًا، لكل شعار أصلي حركته الخاصة، أما البقية فتقفز. | 默认情况下，每个原始图标都有自己的动作，其他图标则跳动。 | 標準では、元のロゴはそれぞれ独自に動き、その他はジャンプします。
