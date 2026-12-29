@@ -47,6 +47,7 @@ def visual(f):
 def compile_(src, n):
     with tempfile.TemporaryDirectory() as d:
         for p in (R / 'jeux/boot').glob('*.pk'): (Path(d) / p.name).write_text(p.read_text())
+        (Path(d) / 'code.pk').write_text((R / 'jeux/src/code.pk').read_text())
         (Path(d) / (n + '.pk')).write_text(src); r = subprocess.run([sys.executable, str(R / 'tools/pkv.py'), f'{d}/{n}.pk', f'{d}/o'], capture_output=True, text=True)
         if r.returncode: sys.exit(n + ': ' + r.stdout[-300:] + r.stderr[-300:])
         b = (Path(d) / 'o').read_bytes()

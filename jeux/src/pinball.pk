@@ -1,6 +1,7 @@
 name "FLIPPER";
 palette #000000 #ff3a8a #ffb03a #3ad8ff #8aff5a #5a3ac8 #a08aff #ffffff #1a1038 #2c2060 #c8d0e0 #ff5a3a #ffe06a #ffffff #ff4060 #ffffff;
 bytes C = "GLEFT FLIPPER", "DRIGHT FLIPPER", "1SHAKE", "";
+const GOAL = 300;                                 // the score to beat, at least
 use "game";
 bytes S = 20,60,20,176, 220,60,220,176, 20,60,60,22, 60,22,180,22, 180,22,220,60, 20,176,74,208, 220,176,166,208, 48,150,48,176, 48,176,66,187, 192,150,192,176, 192,176,174,187, 90,44,90,58, 120,44,120,58, 150,44,150,58;
 bytes P = 84,92,1, 156,92,3, 120,128,2;

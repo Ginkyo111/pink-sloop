@@ -512,7 +512,7 @@ UI_SMALL __attribute__((noinline)) static uint32_t ed_bk_commit(void)
     if (id - 12u < 5u) {                                  /* the game, the visualiser (n 0: ROUTE, PANTHERE again), the look (n 0: ours) */
         if (ed_flash_busy())
             return 3;
-        if (n && ((id < 15u && !vm_ok(raw, n)) || (id > 12u && n > 0xE00u)))   /* (0xE4F00 stays blank: the update's record, ota.c OTA_RES) */
+        if (n && ((id < 15u && !vm_ok(raw, n)) || (id > 12u && n > (id == 14u ? 0xF00u : 0xE00u))))   /* (0xE4F00 stays blank: the update's record, ota.c OTA_RES) */
             return 2;
         if (id < 15u)
             vm_mods[id ^ 13u] = 0;
@@ -520,7 +520,7 @@ UI_SMALL __attribute__((noinline)) static uint32_t ed_bk_commit(void)
         vm_scan();
         palette_set(settings.palette);
         ui.force = 1;
-        if (id < 14u && vm_mods[id ^ 13u])                            /* there it is: on the screen */
+        if (id < 14u)                                       /* there it is: on the screen (ours, if it left) */
             vis_style = (vis_style & ~1u) | (id ^ 13u), settings_later = 1, go_home(), vis_open();
         return rc12;
     }

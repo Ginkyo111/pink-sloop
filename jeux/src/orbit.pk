@@ -2,6 +2,7 @@ name "LOST STATION";
 // an original first person game: a station gone wild, its rogue drones, a pulse beam, a lift out of each deck
 palette #000000 #3a8ac8 #30c8a0 #c86a3a #8a5ac8 #ffd45a #ff4a6a #e8f0ff #1c2438 #5a6a88 #40e8ff #7aff8a #a8b4c8 #ff9a3a #ff4060 #2a3050;
 bytes C = "1LOOK AROUND", "2WALK", "GWALK", "DFIRE", "";
+const GOAL = 150;                                 // the score to beat, at least
 use "game";
 byte M[256], Z[60];                                 // the deck, 16 x 16: 0 floor, 1..4 a wall, 5 the lift; how far each column is
 int ex[10], ey[10], eh[10], et[10], ed[10], ek[10], o[10];
@@ -45,7 +46,7 @@ fn draw() {
   for (q = 0; q < n; q++) {
     i = o[q]; u = ex[i] - x; v = ey[i] - y; d = mul(u, cos(a)) + mul(v, sin(a)); w = mul(v, cos(a)) - mul(u, sin(a)); if (eh[i] > 0 && ek[i] < 2) left_++; if (eh[i] <= 0 && !et[i] || ek[i] < 0) continue;
     if (eh[i] <= 0) et[i]--; else if (ek[i] > 1) { if (abs(u) + abs(v) < 130) { if (ek[i] == 2) am = min(am + 20, 99); else hp = min(100, hp + 30); ek[i] = -1; continue; } }
-    else if (ed[i] < 1700 && on != 2) { k = 9 + deck; if (et[i]) et[i]--; if (ed[i] > 260) { if (!at(ex[i] - (u > 0 ? 90 : -90), ey[i])) ex[i] -= u > 30 ? k : u < -30 ? -k : 0; if (!at(ex[i], ey[i] - (v > 0 ? 90 : -90))) ey[i] -= v > 30 ? k : v < -30 ? -k : 0; } else if (!et[i] && !at(ex[i] + x >> 1, ey[i] + y >> 1)) { et[i] = 46; hurt = 8; if (on) hp -= 5 + deck; } }
+    else if (ed[i] < 1700 && on != 2) { k = 11 + deck * 2; if (et[i]) et[i]--; if (ed[i] > 260) { if (!at(ex[i] - (u > 0 ? 90 : -90), ey[i])) ex[i] -= u > 30 ? k : u < -30 ? -k : 0; if (!at(ex[i], ey[i] - (v > 0 ? 90 : -90))) ey[i] -= v > 30 ? k : v < -30 ? -k : 0; } else if (!et[i] && !at(ex[i] + x >> 1, ey[i] + y >> 1)) { et[i] = 36; hurt = 8; if (on) hp -= 8 + deck * 2; } }
     if (d < 60) continue; X = 120 + w * 154 / d; h = min(200, 20000 / d); k = X / 4; if (X < -40 || X > 280 || Z[max(0, min(59, k))] < d >> 4) continue; Y = 108 + (sin((t >> 1) + i * 200) * h >> 12); c = max(3, 11 - d / 200);
     if (eh[i] <= 0) { for (j = 0; j < 7; j++) disc(X + mul(cos(j * 146), h * (13 - et[i]) / 24), Y + mul(sin(j * 146), h * (13 - et[i]) / 24), et[i] * h / 200 + 1, j & 1 ? 0x5d : 0xdc); continue; }
     if (ek[i] > 1) { Y += h / 3; glow(X, Y, h / 4 + 2, ek[i] == 2 ? 10 : 11, 8); rect(X - h / 8, Y - h / 10, h / 4, h / 5, ek[i] == 2 ? 0xa9 : 0x7c); rect(X - h / 40, Y - h / 14, h / 20 + 1, h / 7, ek[i] == 2 ? 0x7f : 0xbb); if (ek[i] == 3) rect(X - h / 14, Y - h / 40, h / 7, h / 20 + 1, 0xbb); continue; }

@@ -1,6 +1,7 @@
 name "BRICKS";
 palette #000000 #ff4f9a #ff7a4a #ffc83a #7aff6a #3ad8ff #7a7aff #c05aff #ffffff #141030 #2a2060 #ff3a3a #ffffff #ffffff #ffffff #ffffff;
 bytes C = "1MOVE", "GLAUNCH, LEFT", "DLAUNCH, RIGHT", "";
+const GOAL = 150;                                 // the score to beat, at least
 use "game";
 byte br[70];
 int px[40], py[40], vx[40], vy[40], pl[40], tx[12], ty[12];
@@ -20,7 +21,7 @@ fn step() {
     if (br[i]) {
       br[i] = br[i] - 1; if (!br[i]) { left--; score += 1 + (r < 24); puff(c * 24 + 12, r / 12 * 12 + 52, 8, r / 12 + 1); if (rnd(9) == 0 && !gk) gx = c * 24 + 12, gy = 60, gk = 1 + rnd(2); }
       if (abs((bx >> 4) - c * 24 - 12) > 11) dx = -dx; else dy = -dy;
-      if (sp < 18) sp++;
+      if (sp < 28) sp++;
     }
   }
   if (dy > 0 && by > 212 * 16 && by < 222 * 16 && abs((bx >> 4) - x) < w / 2 + 5) { dy = -abs(dy); dx = clamp1((bx >> 4) - x) ; dy = -40 + abs(dx) / 2; puff(bx >> 4, 212, 4, 5); }
@@ -53,7 +54,7 @@ fn draw() {
   glow(tx[0], ty[0], 20, 5, 9); disc(tx[0], ty[0], 5, 0x8f);
   // the paddle
   k = kick >> 5; quad(x - w / 2, 214, x + w / 2, 214, x + w / 2 - 5, 221, x - w / 2 + 5, 221, 0x18 + k / 2); grad(x - w / 2, 211, w, 9, 8, 230, 90); rect(x - w / 2, 211, 8, 9, 0x1b); rect(x + w / 2 - 8, 211, 8, 9, 0x1b); rect(x - w / 2, 212, w, 2, 0x8f); glow(x, 218, 26, 1, 5 + k);
-  if (gk) { gy += 2; if (gy > 206 && gy < 222 && abs(gx - x) < w / 2 + 8) { if (gk == 1) wide = 500; else lvs = min(lvs + 1, 5); score += 5; puff(gx, 210, 12, 4); gk = 0; } if (gy > 246) gk = 0; glow(gx, gy, 14, gk == 1 ? 4 : 11, 9); rect(gx - 8, gy - 4, 16, 8, gk == 1 ? 0x4b : 0xbb); text(gx - 3, gy - 6, gk == 1 ? "W" : "+", 1, 0x8f); }
+  if (gk) { gy += 2; if (gy > 206 && gy < 222 && abs(gx - x) < w / 2 + 8) { if (gk == 1) wide = 350; else lvs = min(lvs + 1, 5); score += 5; puff(gx, 210, 12, 4); gk = 0; } if (gy > 246) gk = 0; glow(gx, gy, 14, gk == 1 ? 4 : 11, 9); rect(gx - 8, gy - 4, 16, 8, gk == 1 ? 0x4b : 0xbb); text(gx - 3, gy - 6, gk == 1 ? "W" : "+", 1, 0x8f); }
   for (i = 0; i < 40; i++) if (pl[i] & 31) { pl[i]--; px[i] += vx[i]; py[i] += vy[i]; vy[i] += 3; k = pl[i] & 31; rect(px[i] >> 4, py[i] >> 4, 1 + k / 8, 1 + k / 8, (pl[i] >> 5) * 16 + min(15, 5 + k / 2)); }
   for (i = 0; i < lvs; i++) disc(12 + i * 13, 14, 4, 0x1c), disc(11 + i * 13, 13, 1, 0x1f);
   hud(0x8f);

@@ -1,0 +1,31 @@
+name "CODE RAIN";
+palette #000000 #00ff4e #d8ffe0 #00a838 #ff3a5a #ffc83a #3ad8ff #ff6ad0 #ffffff #003a14 #00ff4e #00ff4e #00ff4e #00ff4e #00ff4e #001a08;
+const WH = 0x8f;
+bytes C = "1SPEED", "2RAIN", "3COLOUR", "4GLITCH", "TA STORM", "";
+use "dials";
+use "code";
+bytes N = "SPEED  ", "RAIN   ", "COLOUR ", "GLITCH ";
+words CO = 0x07E9, 0x069F, 0xFA74, 0xFE40, 0xB27F;    // green, blue, pink, gold, violet
+int cy[30], ca[30], cs[30], cg[30], by[5], bx[5];
+var f, was, storm;
+fn drop(i) { cy[i] = 0 - rnd(6 + (100 - p[1]) / 2); cs[i] = 60 + rnd(150); }
+fn start() { var i; p[0] = 50; p[1] = 70; p[3] = 40; for (i = 0; i < 30; i++) drop(i), cy[i] = rnd(40) - 20; for (i = 0; i < 5; i++) by[i] = rnd(300) - 60, bx[i] = rnd(220); was = 0; cls(0); }
+fn draw() {
+  var i, k, x, y, c;
+  if (intro()) return;
+  dials(); f++; k = p[2] / 21; if (k != was) was = k, pal(1, CO[k]), pal(3, CO[k] >> 1 & 0x7BEF);
+  // what is written pales; each column writes its next sign, white, over the last one, which takes the colour
+  if (f & 1) fade(1); if (hit) storm = 24; if (storm) storm--;
+  for (i = 0; i < 30; i++) {
+    ca[i] += (cs[i] + bar[i] * 2 + kick / 3 + storm * 12) * (p[0] + 12) / 50; if (ca[i] < 256) continue;
+    ca[i] &= 255; x = i * 8 + 1; y = cy[i] * 10; if (y >= 0) sign(cg[i], x, y, 1, 0x1d);
+    cy[i]++; y += 10; if (y > 239) { drop(i); continue; } if (y < 0) continue;
+    rect(x, y, 7, 10, 0); cg[i] = rnd(14); sign(cg[i], x, y, 1, 0x2f);
+  }
+  // nearer, larger, faster
+  for (i = 0; i < 5; i++) { by[i] += 26; if (by[i] > 260) by[i] = 0 - rnd(300), bx[i] = rnd(220); sign(rnd(14), bx[i], by[i], 3, flash[i & 3] ? 0x2d : 0x1a); }
+  // signs that change where they stand
+  for (i = 0; i < p[3] / 5; i++) { x = rnd(30) * 8 + 1; y = rnd(24) * 10; c = max(max(pget(x + 2, y + 2) & 15, pget(x + 1, y) & 15), pget(x + 4, y + 4) & 15); if (c > 4) rect(x, y, 7, 10, 0), sign(rnd(14), x, y, 1, 0x10 + c); }
+  if (snare > 200) { y = rnd(24) * 10; for (i = 0; i < 30; i++) sign(rnd(14), i * 8 + 1, y, 1, 0x1c); }
+  dialhud(N);
+}

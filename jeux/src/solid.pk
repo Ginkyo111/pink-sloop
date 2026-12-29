@@ -4,29 +4,32 @@ const WH = 143;
 bytes C = "1TURN X", "2TURN Y", "3SHAPE", "4SIZE", "TPULSE", "";
 use "dials";
 bytes N = "TURN X ", "TURN Y ", "SHAPE  ", "SIZE   ";
-int PX[9], PY[9], PZ[9], QX[9], QY[9], QZ[9];
+int X[96], Y[96], Z[96], F[96]; byte O[96];           // the points, 12 round and 8 across; how near each face is, their order
 var t, ax, ay, vx, vy, pop, sh;
 fn start() { p[0] = 60; p[1] = 65; p[2] = 45; p[3] = 55; }
 fn draw() {
-  var i, j, u, v, x, y, z, r, a, b, c, d, w, q, e, sx, cx1, sy, cy1, l;
+  var i, j, k, u, v, x, y, z, r, a, b, c, d, w, q, sx, cx1, sy, cy1, l;
   if (intro()) return;
   dials(); t += dt; grad(0, 0, 240, 240, 9, 40, 150); for (i = 0; i < 40; i++) rect((i * 97 + 13) % 240, (i * 53 + 7 + (t >> 6)) % 240, 1, 1, 0x83 + (i & 7));
   ax += (p[0] - 50) * dt / 40; ay += (p[1] - 50) * dt / 40; if (hit) pop = 40; if (pop) pop--; sx = sin(ax >> 2); cx1 = cos(ax >> 2); sy = sin(ay >> 2); cy1 = cos(ay >> 2);
   glow(120, 114, 90 + (kick >> 4), 6, 4 + (kick >> 6)); q = 24 + p[3] * 6 / 10 + (kick >> 5) + pop / 2;
-  // two passes: the far faces, then the near ones; from a ball to a ring, a drum, a star
-  for (e = 0; e < 2; e++) for (j = 0; j <= 8; j++) {
-    for (i = 0; i <= 8; i++) {
-      u = j * 128; v = i * 128; w = bar[(i * 3 + j) & 31] / 5 + (pop ? sin(v * 2 + pop * 40) >> 4 : 0);
-      a = p[2]; if (a < 50) { r = 128 + mul(cos(v), 64 - a / 2) + (a * 2 * (200 - 128) / 100); b = mul(sin(v), 128 - a); if (a < 20) r = abs(cos(v / 2 - 256)), b = -sin(v / 2 + 256); } else { r = 150 + (cos(v * 2) * (a - 50) >> 7) ; b = max(-110, min(110, sin(v) )); r = r - (i & 3 ? 0 : 60); }
-      r = r * q * (100 + w) / 100 >> 7; b = b * q * (100 + w) / 100 >> 7; x = mul(cos(u), r); z = mul(sin(u), r); y = b;
-      d = mul(x, cy1) + mul(z, sy); z = mul(z, cy1) - mul(x, sy); x = d; d = mul(y, cx1) - mul(z, sx); z = mul(z, cx1) + mul(y, sx); y = d; d = 320 - z; QX[i] = 120 + x * 280 / d; QY[i] = 114 + y * 280 / d; QZ[i] = z;
-    }
-    if (j) for (i = 0; i < 8; i++) {
-      a = (QX[i] - PX[i]) * (QY[i + 1] - PY[i]) - (QY[i] - PY[i]) * (QX[i + 1] - PX[i]); z = PZ[i] + PZ[i + 1] + QZ[i] + QZ[i + 1] >> 2; if ((z > 0) != e) continue;
-      l = 6 + z / 16 + (a > 0) * 2; l = max(2, min(13, l)); c = ((j + i + (beat >> 9)) % 7 + 1) * 16;
-      quad(PX[i], PY[i], PX[i + 1], PY[i + 1], QX[i + 1], QY[i + 1], QX[i], QY[i], c + l); line(PX[i], PY[i], PX[i + 1], PY[i + 1], c + min(15, l + 4)); line(PX[i], PY[i], QX[i], QY[i], c + min(15, l + 4));
-    }
-    for (i = 0; i <= 8; i++) PX[i] = QX[i], PY[i] = QY[i], PZ[i] = QZ[i];
+  // the points: from a ball to a ring, then a star that turns round
+  for (k = 0; k < 96; k++) {
+    j = k >> 3; i = k & 7; u = j * 256 / 3; v = i * 128; w = bar[(i * 3 + j * 5) & 31] / 5 + (pop ? sin(v * 2 + pop * 40) >> 4 : 0);
+    a = p[2]; if (a < 20) v = i * 512 / 7 - 256, r = mul(cos(v), 200), b = mul(sin(v), 200); else { d = a < 50 ? 64 : i & 1 ? 64 + (a - 50) / 4 : 114 - a; r = 128 + min(a, 50) + mul(cos(v), d); b = mul(sin(v), d) * 3 / 2; }
+    r = r * q * (100 + w) / 100 >> 7; b = b * q * (100 + w) / 100 >> 7; x = mul(cos(u), r); z = mul(sin(u), r); y = b;
+    d = mul(x, cy1) + mul(z, sy); z = mul(z, cy1) - mul(x, sy); x = d; d = mul(y, cx1) - mul(z, sx); z = mul(z, cx1) + mul(y, sx); y = d; d = 320 - z; X[k] = 120 + x * 280 / d; Y[k] = 114 + y * 280 / d; Z[k] = z;
+  }
+  // the faces turned this way, the farthest first: nothing is seen through, and the last joins the first
+  l = 0;
+  for (k = 0; k < 96; k++) {
+    a = k & 7; if (p[2] < 20 && a == 7) continue; b = k & ~7 | a + 1 & 7; c = (k + 8) % 96; d = (b + 8) % 96; F[k] = Z[k] + Z[b] + Z[c] + Z[d];
+    if ((X[d] - X[k]) * (Y[b] - Y[c]) - (Y[d] - Y[k]) * (X[b] - X[c]) >= 0) continue;
+    for (i = l; i > 0 && F[O[i - 1]] > F[k]; i--) O[i] = O[i - 1]; O[i] = k; l++;
+  }
+  for (i = 0; i < l; i++) {
+    k = O[i]; b = k & ~7 | k + 1 & 7; c = (k + 8) % 96; d = (b + 8) % 96; z = max(3, min(11, 7 + F[k] / 64)); w = ((k >> 3) + k + (beat >> 9)) % 7 * 16 + 16;
+    quad(X[k], Y[k], X[b], Y[b], X[d], Y[d], X[c], Y[c], w + z); z = w + min(15, z + 3); line(X[k], Y[k], X[b], Y[b], z); line(X[k], Y[k], X[c], Y[c], z); line(X[d], Y[d], X[b], Y[b], z); line(X[d], Y[d], X[c], Y[c], z);
   }
   dialhud(N);
 }

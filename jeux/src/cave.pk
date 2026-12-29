@@ -1,6 +1,7 @@
 name "DEEP CAVE";
 palette #000000 #0a2a4a #0e5a7a #2ad0c8 #ff9a3a #ffd84a #ff5a7a #7a5aff #ffffff #162238 #2c4058 #46e08a #ff3a3a #b0f0ff #5a3a7a #c05aff;
 bytes C = "1UP, DOWN", "GUP", "DDOWN", "";
+const GOAL = 80;                                 // the score to beat, at least
 use "game";
 byte up[62], dn[62], it[62], iy[62], bx[14], by[14];
 int py[8];
@@ -8,7 +9,7 @@ var y, vy, off, head, sp, t, u, d, n, air, tl, hue, bn, boom, dst;
 fn fresh() { var i; for (i = 0; i < 62; i++) up[i] = 18, dn[i] = 220, it[i] = 0; y = 120; vy = 0; sp = 0; u = 18; d = 220; air = 100; n = 0; dst = 0; }
 fn start() { var i; for (i = 0; i < 14; i++) by[i] = 0; fresh(); }
 fn col() {                                          // the next column: the music draws the cave
-  var g, a, b; n++; head = (head + 1) % 62; g = max(82, 126 - n / 30);
+  var g, a, b; n++; head = (head + 1) % 62; g = max(70, 120 - n / 20);
   a = 120 + (sin(n * 9) * 44 >> 8) + (sin(n * 23) * 18 >> 8); 
   u += (a - g / 2 - bar[n % 14 + 14] / 5 - u) / 3; d += (a + g / 2 + bar[n % 14] / 5 - d) / 3;
   up[head] = max(20, u); dn[head] = min(236, d); it[head] = 0;
@@ -23,7 +24,7 @@ fn draw() {
   for (i = 0; i < 12; i++) { x = (i * 47 - (off >> 4) / 2 + 4700) % 280 - 20; quad(x + 3, 60 + i * 29 % 120, x - 3, 57 + i * 29 % 120, x - 3, 63 + i * 29 % 120, x + 3, 60 + i * 29 % 120, c * 16 + 9); rect(x, 59 + i * 29 % 120, 6, 3, c * 16 + 10); }
   if (on != 1) { k = (head + 62 - 40) % 62; a = (up[k] + dn[k]) / 2 - y; turn = a > 5 ? 1 : a < -5 ? -1 : 0; }
   if (on != 2) { vy += turn * (on == 1 ? 34 : 12); y += vy >> 5; vy -= vy / 6; sp = min(sp + 1, 34 + n / 50); off += sp * dt / 12; }
-  while (off >= 64 * 1) { off -= 64; col(); dst++; if (dst % 16 == 0 && on == 1) score++, air = max(air - 2, 0); }
+  while (off >= 64 * 1) { off -= 64; col(); dst++; if (dst % 16 == 0 && on == 1) score++, air = max(air - 3, 0); }
   // the rock, column by column
   for (i = 0; i < 62; i++) {
     k = (head + 1 + i) % 62; x = i * 4 - (off >> 4); a = up[k]; b = dn[k]; c = (n + i) * 7 & 31; h = hue == 0 ? 0xa0 : hue == 1 ? 0x90 : 0xe0;

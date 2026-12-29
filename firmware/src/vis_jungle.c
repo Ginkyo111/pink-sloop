@@ -182,6 +182,8 @@ UI_SMALL static void gm_new(uint32_t k, int32_t last)  /* car k: behind the one 
 }
 UI_SMALL static void gm_fill(void)                    /* the road empty, then all of them again */
 {
+    if (!gm.best)
+        gm.best = 20;                               /* the score to beat, at least */
     uint32_t k;
     for (k = 0; k < GM_CARS; k++)
         gm_new(k, k ? gm.d[k - 1u] : 1024);

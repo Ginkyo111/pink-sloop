@@ -113,6 +113,8 @@ static uint8_t cv_glow;                              /* the cards' ground on the
 UI_SMALL static uint16_t cv_ground(uint16_t c)          /* (its colour alone rises, not the grey in it: more vivid, never paler) */
 {
     int32_t v[3] = {(c >> 11) * 2, (c >> 5) & 63, (c & 31) * 2}, m = 63, t = 0, a, i;
+    if (look && look->card == 7u)                       /* no cards */
+        return pal_bg;
     for (i = 0; i < 3; i++)
         m = v[i] < m ? v[i] : m, t = v[i] > t ? v[i] : t;
     t -= m;                                             /* how much colour it has; what it gains (as much on a dark card as on a vivid one) */

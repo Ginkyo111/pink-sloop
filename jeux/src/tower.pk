@@ -1,6 +1,7 @@
 name "SKY TOWER";
 palette #000000 #ff5a8a #ff8a4a #ffc84a #8aff6a #4affc8 #4ab8ff #7a7aff #c06aff #ffffff #1a2050 #3a3a8a #7a4a9a #ff8a7a #ffffff #ffffff;
 bytes C = "1DROP", "TDROP", "";
+const GOAL = 60;                                 // the score to beat, at least
 use "game";
 int X[12], Z[12], W[12], D[12], rx[6], ry[6], rw[6], rd[6], rv[6];
 var fr, n, mv, ax, dir, cam, sh, t, rn, perf, fl, ph, wait;
@@ -18,7 +19,7 @@ fn start() { fresh(); }
 fn drop() {
   var p, q, o, k; p = (n - 1) % 12; q = n % 12; o = mv - (ax ? Z[p] : X[p]); k = ax ? D[p] : W[p];
   X[q] = X[p]; Z[q] = Z[p]; W[q] = W[p]; D[q] = D[p];
-  if (abs(o) < 7) { perf++; fl = 14; score += 1 + min(perf, 5); if (perf > 1 && k < 72) { if (ax) D[q] = min(72, D[p] + 6); else W[q] = min(72, W[p] + 6); } }
+  if (abs(o) < 6) { perf++; fl = 14; score += 1 + min(perf, 5); if (perf > 1 && k < 72) { if (ax) D[q] = min(72, D[p] + 6); else W[q] = min(72, W[p] + 6); } }
   else {
     perf = 0; if (abs(o) >= k) { if (on == 1) lose(); else fresh(); return; }
     score++; rn = (rn + 1) % 6; rv[rn] = 0; ry[rn] = n * 14 + 14;
@@ -39,7 +40,7 @@ fn draw() {
   for (i = 0; i < 40; i++) if (i < h * 4 + 4) rect((i * 97 + 13) % 240, ((i * 53 + 7) * 3 + cam / 3) % 240, 1, 1, 0x95 + (sin(i * 90 + (t >> 2)) >> 6));
   for (i = 0; i < 4; i++) { y = (i * 97 + cam / 2) % 330 - 40; k = (i * 73 + (t >> 6)) % 320 - 40; c = 0x90 + 6 - min(h / 4, 4); disc(k, y + 2, 11, c - 1); disc(k + 13, y - 5, 14, c + 2); disc(k + 9, y - 9, 6, c + 4); disc(k + 28, y, 11, c); rect(k, y + 2, 28, 10, c); }
   for (i = 0; i < 12; i++) { k = 236 + cam / 2 - 14 - bar[i * 2 + 2] / 2; if (k < 240) rect(i * 20, k, 18, 300, 0xc3 + (i & 1)), rect(i * 20, k, 18, 2, 0xd9); }
-  if (on != 2) { ph += dt; fr += dt * (34 + min(score / 2, 50)); mv += dir * (fr >> 9); fr &= 511; if (abs(mv + 36) > 84) dir = mv > -36 ? -1 : 1; }
+  if (on != 2) { ph += dt; fr += dt * (44 + min(score * 2 / 3, 70)); mv += dir * (fr >> 9); fr &= 511; if (abs(mv + 36) > 84) dir = mv > -36 ? -1 : 1; }
   if (on != 1) { p = (n - 1) % 12; k = mv - (ax ? Z[p] : X[p]); if (on == 0 && abs(k) < 5 + (n % 5 == 2) * 7) a = 1; }
   if (a && on != 2) drop();
   k = sh ? (sh & 1 ? 2 : -2) : 0; if (sh) sh--;

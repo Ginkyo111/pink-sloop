@@ -49,13 +49,23 @@ typedef struct {
     uint8_t neg, r;              /* the panel in negative; the corners: 0 ours, 1 square, 2 round */
     uint8_t dial, card, tile;    /* the drawing of the knobs (te_dial), of the grounds, of the keys (cv_card) */
     uint8_t calm;                /* what does not move: 1 the cards on the beat, 2 the tracks' pictures, 4 the meters; 8: fewer pictures a second */
-    uint8_t rsv[10];
+    uint8_t arts;                /* the pictures of one's own, after the boot screen (art: from the start): 1 << a track; 16 the battery, 32 without figures, 64 nor its bolt */
+    uint8_t rsv;
+    uint16_t art;                /* 98 bytes a track (24 x 24 points, a bit each; 15 x 13 for the bar at the top), then the battery's 136 (32 x 17: its edge, its inside) */
+    uint8_t rsv2[6];
     uint8_t font[897 + 3];       /* FONT_S_DATA's points */
     uint8_t boot[];              /* the boot screen, a program (vis_vm.c); its first byte 0: the panther */
 } look_t;
 static const look_t *look;
 UI_SMALL __attribute__((noinline)) static uint32_t look_calm(uint32_t b) { return look ? look->calm & b : 0; }
 static const uint8_t *look_font = FONT_S_DATA;
+/* the owner's picture of track i, of the battery (4); 0: ours */
+UI_SMALL __attribute__((noinline)) static const uint8_t *look_art(uint32_t i)
+{
+    return look && (look->arts >> i & 1u) ? (const uint8_t *)look + look->art + i * 98u : 0;
+}
+/* point k of a picture of a bit a point */
+UI_SMALL static uint32_t art_bit(const uint8_t *g, uint32_t k) { return (uint32_t)g[k >> 3] << (k & 7u) & 128u; }
 static const palette_t PALETTES[] = {
     {"ROSE", {RGB(40,34,42), RGB(116,106,120), RGB(178,174,184), RGB(206,203,212), RGB(255,255,255)},
      {RGB(255,0,120), RGB(0,224,104), RGB(255,170,0), RGB(255,56,0)}, RGB(28,6,22), RGB(255,255,255),

@@ -1,0 +1,47 @@
+name "CODE ESCAPE";
+// an original game: you are the cursor in a falling code. Catch the bright keys, keep clear of the red faults; time slows, a blast clears
+palette #000000 #00ff4e #d8ffe0 #ff2a4a #ffd23a #3ad8ff #ffffff #ffffff #ffffff #00a838 #0a4a20 #ff3aa0 #ffffff #ffffff #ff3a6a #001a08;
+bytes C = "1MOVE", "GSLOW TIME", "DBLAST", "";
+const GOAL = 80;                                  // the score to beat, at least
+use "game";
+use "code";
+int ox[26], oy[26], ot[26], ov[26], og[26], px[24], py[24], vx[24], vy[24], pl[24];
+var x, tx, lvs, en, com, inv, lb, ring, t, tt, slow, pn, shk, vxx;
+fn fresh() { var i; for (i = 0; i < 26; i++) ot[i] = 0; x = 120; tx = 120; lvs = 3; en = 100; com = 0; inv = 40; ring = 0; }
+fn start() { fresh(); }
+fn puff(X, Y, n, h) { var i; for (i = 0; i < n; i++) { pn = (pn + 1) % 24; px[pn] = X * 16; py[pn] = Y * 16; vx[pn] = rnd(91) - 45; vy[pn] = rnd(91) - 60; pl[pn] = h * 32 + 14 + rnd(14); } }
+fn draw() {
+  var i, j, k, a, y, c, u, X;
+  game(); t += dt; slow = on == 1 && keys & 0x1FFF && en > 0; if (slow) en--; else if (t & 32) en = min(100, en + 1);
+  k = slow ? 3 : 8; tt += k; X = shk ? rnd(5) - 2 : 0; if (shk) shk--;
+  // the code behind
+  cls(0); for (i = 0; i < 30; i++) { y = (tt * (3 + i * 7 % 5) / 7 + i * 131) % 380; for (j = 0; j < 10; j++) { a = y - j * 11; if (a > -8 && a < 240) sign(i * 5 + (a + 30) / 11 * 3 + (t >> 10), i * 8 + 1, a, 1, j ? 0xa0 + 12 - j : 0x9b); } }
+  for (i = 0; i < 7; i++) { y = 214 + i * i; if (y < 240) line(0, y, 239, y, 0x93 + (kick >> 6)); } for (i = -6; i < 7; i++) line(120 + i * 22, 214, 120 + i * 60, 239, 0x93);
+  // nobody plays: towards the keys, away from the faults
+  if (on == 1) tx = max(10, min(230, tx + turn * 14)); else { a = 0; for (i = 0; i < 26; i++) if (ot[i] && oy[i] < 3400) { u = ox[i] - x; j = oy[i] >> 5; if (ot[i] == 2) { if (abs(u) < 26 && j > 50) a += u > 0 ? -9 : 9; } else if (j > 40) a += u > 6 ? 3 : u < -6 ? -3 : 0; } tx = max(14, min(226, tx + max(-8, min(8, a)))); }
+  vxx = (tx - x) / 2; if (on != 2) x += vxx;
+  // they fall on the beat; more of them, and faster
+  j = beat >> 7; if (j != lb && on != 2) { lb = j; a = 1 + (score > 25 && j & 1) + (score > 70); for (; a > 0; a--) for (i = 0; i < 26; i++) if (!ot[i]) { k = rnd(20); ot[i] = k == 0 && score > 15 ? 3 : k < 8 ? 1 : 2; ox[i] = ot[i] == 2 && rnd(3) == 0 ? max(12, min(228, x + rnd(40) - 20)) : 12 + rnd(216); oy[i] = -300; ov[i] = 34 + rnd(26) + min(score / 3, 46); og[i] = rnd(14); break; } }
+  k = slow ? 3 : 8;
+  if (ring) { ring--; j = (12 - ring) * 12; for (i = 0; i < 32; i++) disc(x + mul(cos(i * 32), j), 204 + mul(sin(i * 32), j), 2, 0x5d); glow(x, 204, min(j + 10, 110), 5, 8); }
+  for (i = 0; i < 26; i++) if (ot[i]) {
+    if (on != 2) oy[i] += ov[i] * k / 8; y = oy[i] >> 4; a = ox[i] + X; c = ot[i] == 1 ? 4 : ot[i] == 2 ? 3 : 11; u = abs(ox[i] - x);
+    if (y > 250) { if (ot[i] == 1) com = 0; ot[i] = 0; continue; }
+    for (j = 3; j; j--) sign(og[i] + j * 5, a - 6, y - 7 - j * 15, 2, c * 16 + 9 - j * 2);
+    glow(a, y, 17 + (kick >> 6), c, 10); if (ot[i] == 3) disc(a - 3, y - 2, 4, 0xec), disc(a + 4, y - 2, 4, 0xec), quad(a - 7, y, a + 8, y, a + 1, y + 8, a, y + 8, 0xec); else sign(ot[i] == 2 ? t / 90 + i : og[i], a - 6, y - 7, 2, c * 16 + 15);
+    if (ring && ot[i] == 2 && u < 90 && y > 90) { ot[i] = 0; score++; puff(a, y, 6, 5); continue; }
+    if (on != 2 && u < 14 && abs(y - 204) < 13) {
+      if (ot[i] == 1) com++, score += 1 + com / 6, en = min(100, en + 5), puff(a, y, 7, 4); else if (ot[i] == 3) lvs = min(lvs + 1, 5), puff(a, y, 12, 6);
+      else if (inv) continue; else { inv = 45; shk = 10; com = 0; puff(x, 204, 18, 3); if (on == 1) { lvs--; if (lvs <= 0) lose(); } }
+      ot[i] = 0;
+    }
+  }
+  if (on == 1 && hit >> 13 && en >= 35 && !ring) ring = 12, en -= 35;
+  for (i = 0; i < 24; i++) if (pl[i] & 31) { pl[i]--; px[i] += vx[i]; py[i] += vy[i]; vy[i] += 4; j = pl[i] & 31; rect(px[i] >> 4, py[i] >> 4, 1 + j / 9, 1 + j / 9, (pl[i] >> 5) * 16 + 5 + j / 3); }
+  // the cursor: a prism, its light behind
+  if (inv) inv--;
+  if (on != 2 && !(inv & 4)) { a = x + X; j = vxx / 2; glow(a, 208, 26, 1, 8); quad(a - 1, 190, a + 2, 190, a + 13 - j, 214, a - 12 - j, 214, 0x1a); quad(a, 190, a + 1, 190, a + 13 - j, 214, a - j, 214, 0x16); quad(a, 197, a + 1, 197, a + 5 - j, 210, a - 4 - j, 210, 0x2f); for (i = 0; i < 3; i++) sign(t / 60 + i, a - 3 - j * (i + 1), 217 + i * 8, 1, 0x1c - i * 3); }
+  if (slow) for (i = 0; i < 6; i++) { rect(i, i, 240 - i * 2, 1, 0x5b - i); rect(i, 239 - i, 240 - i * 2, 1, 0x5b - i); rect(i, i, 1, 240 - i * 2, 0x5b - i); rect(239 - i, i, 1, 240 - i * 2, 0x5b - i); }
+  if (on == 1) hearts(lvs); rect(176, 10, 54, 6, 0x92); rect(178, 12, en / 2, 2, en < 35 ? 0x3d : 0x5d); if (com > 5 && on == 1) text(-120, 34, "COMBO", 1, 0x4d);
+  hud(0x2f);
+}

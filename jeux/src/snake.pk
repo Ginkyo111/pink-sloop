@@ -1,6 +1,7 @@
 name "SNAKE";
 palette #000000 #ff4f9a #ff8a3a #ffd43a #6aff5a #3affc8 #3aa0ff #8a5aff #ff5af0 #ffffff #2f8a4a #3a9a54 #ff3a3a #ffffff #ffffff #ffffff;
 bytes C = "1TURN", "GTURN LEFT", "DTURN RIGHT", "";
+const GOAL = 35;                                 // the score to beat, at least
 use "game";
 bytes DX = 1,0,255,0; bytes DY = 0,1,0,255;
 byte b[225], g[225];

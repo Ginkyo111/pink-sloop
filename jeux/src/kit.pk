@@ -2,6 +2,7 @@ name "PIXEL TRAIL";
 palette #000000 #8a6ae0 #ffb04a #2ac8a8 #5a2a5a #7a4a8a #ff6a5a #ffffff #ffe04a #1a3a6a #ff5a8a #ffb0a0 #3a4a9a #ffd0a0 #ff4060 #2a2440;
 bytes C = "1RUN", "TJUMP", "";
 bytes KB = 42,41,36,38,2,2,41,1, 36,38,35,30,2,2,43,1, 45,43,44,48,3,2,40,0, 55,43,56,48,3,2,40,2, 44,41,54,40,6,5,44,1, 45,43,45,48,3,2,43,2, 54,43,55,48,3,2,43,0, 58,32,58,32,8,8,44,1;
+const GOAL = 80;                                 // the score to beat, at least
 use "game";
 byte G[24], I[24], B[24], L[24];                    // a column of 16 points: the ground's height in rows (0 a hole), a thing on it, a block above
 int ex[6], ey[6], ev[6], pv[20], px[20], py[20], vx[20];
@@ -10,7 +11,7 @@ fn fresh() { var i; for (i = 0; i < 24; i++) G[i] = 3, I[i] = 0, B[i] = 0; for (
 fn start() { fresh(); }
 fn puff(X, Y, c, k) { var i; for (i = 0; i < k; i++) { pn = (pn + 1) % 20; px[pn] = X * 16; py[pn] = Y * 16; vx[pn] = rnd(60) - 30; pv[pn] = 20 + rnd(50) + c * 1024; } }
 fn col() {                                          // the way ahead, one column more
-  var i, k, d; i = n % 24; d = min(6, n / 90); left_--; I[i] = 0; B[i] = 0;
+  var i, k, d; i = n % 24; d = min(6, n / 60); left_--; I[i] = 0; B[i] = 0;
   if (left_ <= 0) {
     k = rnd(5); if (k == 0 && G[(n + 23) % 24]) { G[i] = 0; left_ = 1 + rnd(1 + min(2, d)); h = max(2, h - rnd(2)); if (left_ > 1) G[i] = 0; n++; return; }
     h = max(2, min(5, h + (rnd(2) ? 1 : -1) * (1 + rnd(2)))); left_ = 4 + rnd(6);

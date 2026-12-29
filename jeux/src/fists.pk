@@ -1,6 +1,7 @@
 name "NEON FISTS";
 palette #000000 #ff3a8a #ffb03a #3ad8ff #7a5aff #4a4a66 #e8b088 #ffffff #1a1430 #5aff9a #3a5aff #c84a3a #8a5a3a #ffe06a #ff4060 #2a2a3a;
 bytes C = "1WALK", "2NEAR, FAR", "GPUNCH", "DKICK", "";
+const GOAL = 200;                                 // the score to beat, at least
 use "game";
 int ex[5], ez[5], eh[5], ea[5], et[5], ed[5], ek[5];
 var x, z, d, hp, act, at, combo, ct, tx, tz, cam, wave_, left_, t, kx, ky, hs, msg, walk, sh, food, fz, kills, dn;
@@ -40,12 +41,12 @@ fn draw() {
   }
   k = 0; for (i = 0; i < 5; i++) if (eh[i] > 0 || et[i]) k++;
   if (on != 2) {
-    if (left_ && k < min(3, 1 + wave_ / 2 + 1) && rnd(24) == 0) for (i = 0; i < 5; i++) if (eh[i] <= 0 && !et[i]) { left_--; ek[i] = wave_ % 3 == 0 && !left_; ex[i] = cam + (rnd(3) ? 262 : -22); ez[i] = rnd(40); eh[i] = ek[i] ? 130 : 30 + wave_ * 4; ea[i] = 0; et[i] = 0; break; }
+    if (left_ && k < min(4, 2 + wave_ / 2) && rnd(24) == 0) for (i = 0; i < 5; i++) if (eh[i] <= 0 && !et[i]) { left_--; ek[i] = wave_ % 3 == 0 && !left_; ex[i] = cam + (rnd(3) ? 262 : -22); ez[i] = rnd(40); eh[i] = ek[i] ? 130 : 30 + wave_ * 4; ea[i] = 0; et[i] = 0; break; }
     if (!left_ && !k) { next(); food = cam + 180; fz = 10 + rnd(24); score += 10; }
   }
-  if (food && abs(food - x) < 14 && abs(fz - z) < 12) food = 0, hp = min(100, hp + 35);
+  if (food && abs(food - x) < 14 && abs(fz - z) < 12) food = 0, hp = min(100, hp + 25);
   for (i = 0; i < 5; i++) if (eh[i] > 0 || et[i]) {
-    if (et[i]) { et[i]--; if (ea[i] == 7 && !et[i]) { ea[i] = 2 + (i & 1); et[i] = 8; if (abs(ex[i] - x) < 40 && abs(ez[i] - z) < 12 && !dn && act != 6 && on != 2) { hp -= ek[i] ? 14 : 7; act = 4; at = 10; x -= (ex[i] > x) * 16 - 8; tx = x; spark(x, 144 + z); sh = 4; if (hp <= 0) { dn = 40; if (on == 1) lose(); else hp = 100; } } } else if (!et[i]) { ea[i] = 0; if (eh[i] > 0) ed[i] = 20 + rnd(max(6, 34 - wave_ * 2)); } }
+    if (et[i]) { et[i]--; if (ea[i] == 7 && !et[i]) { ea[i] = 2 + (i & 1); et[i] = 8; if (abs(ex[i] - x) < 40 && abs(ez[i] - z) < 12 && !dn && act != 6 && on != 2) { hp -= ek[i] ? 18 : 10; act = 4; at = 10; x -= (ex[i] > x) * 16 - 8; tx = x; spark(x, 144 + z); sh = 4; if (hp <= 0) { dn = 40; if (on == 1) lose(); else hp = 100; } } } else if (!et[i]) { ea[i] = 0; if (eh[i] > 0) ed[i] = 20 + rnd(max(6, 34 - wave_ * 2)); } }
     else if (on != 2) { u = x - ex[i]; w = max(0, min(40, z + i * 4 - 6)) - ez[i]; if (ed[i]) ed[i]--; q = 30 + (i & 1) * 6; if (abs(u) > q) ex[i] += u > 0 ? 2 : -2, ea[i] = 1; else ea[i] = 0; if (abs(w) > 3) ez[i] += w > 0 ? 1 : -1, ea[i] = 1; if (abs(u) <= q + 2 && abs(w) < 8 && !ed[i]) ea[i] = 7, et[i] = ek[i] ? 11 : 14; }
   }
   if (!k && left_ < 1 || x > cam + 150) if (cam < x - 110) cam += min(4, x - 110 - cam);

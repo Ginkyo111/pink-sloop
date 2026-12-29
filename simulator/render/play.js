@@ -9,7 +9,7 @@ const pressing=()=>x&&!live&&!grey;
 async function transport(on){if(on)await hush9();for(let k=0;k<4&&!!x.sim_playing()!==on;k++){x.sim_button(10,1);await nap(120);x.sim_button(10,0);for(let i=0;i<12&&!!x.sim_playing()!==on;i++)await nap(60)}}
 /* past its first pictures, if it has not run yet (the FM-1 was there from the start) */
 const past=()=>{for(let i=0;i<130&&!x.sim_frame();i++);};
-const nap=ms=>new Promise(k=>setTimeout(k,ms));const writes=(c,a)=>c===36?a[0]===0||a[0]===2:c===11||c===13||c===19||c===21||c===22||c===69;
+const nap=ms=>new Promise(k=>setTimeout(k,ms));const to64=d=>{let q='';for(let i=0;i<d.length;i+=8192)q+=String.fromCharCode(...d.subarray(i,i+8192));return btoa(q)};const writes=(c,a)=>c===36?a[0]===0||a[0]===2:c===11||c===13||c===19||c===21||c===22||c===69;
 /* a scale on the keys: those of the scale alone are lit; the others silent, if asked. Key 0 is F */
 const SCALES=[['Majeure',[0,2,4,5,7,9,11]],['Mineure',[0,2,3,5,7,8,10]],['Pentatonique mineure',[0,3,5,7,10]],['Pentatonique majeure',[0,2,4,7,9]],['Blues',[0,3,5,6,7,10]],['Dorienne',[0,2,3,5,7,9,10]],['Mineure harmonique',[0,2,3,5,7,8,11]],['Orientale',[0,1,4,5,7,8,11]]];
 const ROOTS=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];

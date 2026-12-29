@@ -1,3 +1,11 @@
+- Style, Logos : 110 petits logos, lettres et chiffres pour chaque piste, avec leur version miniature, et 12 dessins de batterie
+- Style, Formes : une option sans cartes
+- Jeux : mini-jeux et visuels bien séparés, ROUTE et PANTHERE en premier, une étiquette sur celui qui est installé
+- Jeux : importer un mini-jeu ou un visuel au format PKV1
+- Mini-jeux : un score à battre pour chacun, et une difficulté relevée
+- Nouveau mini-jeu CODE ESCAPE, nouveau visuel et écran de démarrage CODE RAIN, nouveau thème MATRICE
+- SOLID : plus de transparence ni de trous entre les faces
+- Démarrage : importer sa propre image marche de nouveau
 - Démarrage : le recul vers la FM-1 est refait, plus léger pour le téléphone
 - Mini-jeux : les commandes s'affichent par-dessus le jeu, en transparence ; les visualiseurs démarrent directement, sans panneau
 - Démarrage : les visualiseurs proposés sont les mêmes que ceux de la page Jeux, platine comprise ; l'ancien logo vinyle s'en va

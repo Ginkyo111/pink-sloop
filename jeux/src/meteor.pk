@@ -1,6 +1,7 @@
 name "METEORS";
 palette #000000 #8a6a5a #ff7a3a #ffc83a #3affd0 #3a9aff #a04aff #ffffff #ff3a5a #141c40 #ff4fb0 #5a4a8a #ffffff #ffffff #ffffff #ffffff;
 bytes C = "1FLY", "TFIRE", "";
+const GOAL = 100;                                 // the score to beat, at least
 use "game";
 bytes P = 10,9,8,10,7,9,10,8;
 int mx[14], my[14], mv[14], mr[14], sx[16], sy[16], px[44], py[44], vx[44], vy[44];
@@ -28,7 +29,7 @@ fn draw() {
   tl += (turn * 6 - tl) / 4;
   // two shots a beat, and one a key
   k = beat >> 7; if ((k != lb || hit) && on != 2) { if (gun > 0) gun--; if (gun > 0 || hit) shoot(x - 11), shoot(x + 11); shoot(x); } 
-  if (k != lb) { wave_++; if (wave_ % max(1, 3 - score / 60) == 0) put(20 + rnd(200), -24, 9 + rnd(3) * 7, 12 + rnd(10) + min(score / 8, 30)); if (wave_ % 48 == 40) uh = 6, ux = -20, uy = 40; }
+  if (k != lb) { wave_++; if (wave_ % max(1, 3 - score / 40) == 0) put(20 + rnd(200), -24, 9 + rnd(3) * 7, 15 + rnd(12) + min(score / 5, 34)); if (wave_ % 48 == 40) uh = 6, ux = -20, uy = 40; }
   lb = k;
   for (i = 0; i < 16; i++) if (sy[i] > 0) { sy[i] -= 9; rect(sx[i] - 1, sy[i], 3, 10, 0x4b); rect(sx[i], sy[i], 1, 8, 0x4f); }
   for (i = 0; i < 14; i++) if (mr[i]) {

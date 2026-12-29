@@ -1,6 +1,7 @@
 name "SKATE JAM";
 palette #000000 #35246e #7a3386 #cc4c80 #f87c6c #ffb878 #c4b2d4 #2c1846 #fff4e0 #4668b8 #eaa882 #22ccb8 #ffd04a #3c4c98 #ff4060 #ff5a9c;
 bytes C = "GJUMP, FLIP", "DGRAB", "1SPIN", "";
+const GOAL = 200;                                 // the score to beat, at least
 use "game";
 byte H[64], K[64];                                  // the park, 4 points a column: its height; 1 a rail over it, 2 a hole, 3 a cone
 var off, hd, kind, q, len, y, v, air, rot, flip, sp, grind, grab, bail, lvs, msg, pts, tr, cam, hip, t, tot, lean, sh;
@@ -32,7 +33,7 @@ fn palm(x, b, h, s) {
 fn draw() {
   var i, k, a, b, c, h, g, A, B, n, f, gy_;
   game(); t += dt; A = hit & 0x1FFF; B = keys >> 13; tr = 0;
-  if (on != 2 && !bail) { off += sp; sp = min(92, 66 + score / 12); }
+  if (on != 2 && !bail) { off += sp; sp = min(100, 70 + score / 8); }
   while (hd < (off >> 6) + 63) col();
   c = (off >> 4) + 88; f = c & 3; c >>= 2; k = K[c & 63]; g = (H[c & 63] * (4 - f) + H[c + 1 & 63] * f) * 4;
   if (on != 1) { for (a = 2; a < 6; a++) if (K[c + a & 63] == 3 || K[c + a & 63] == 1 && !grind) A = !air; if (air && v > 20 && !flip && rot == 0) if (rnd(2)) A = 1; else tr = 1; if (rot || tr) turn = rot >= 1000 ? 0 : 1; }

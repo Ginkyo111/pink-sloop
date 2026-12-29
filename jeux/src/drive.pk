@@ -5,6 +5,7 @@ bytes CC = 0x20,0xc0,0xf0,0x60,0x40,0x70,0x70,0x70,0xa0,0xb0,0x60,0x90,0x50;
 bytes DS = 0,10,19,27,35,41,46,54;
 bytes TY = 4,2,4,5,6,4,2,5,7,7,6,7,7,3,7,2,3,4,5,3,7,2,3,6,2,6,7,2,3,6,5,2;
 bytes DT = 4,4,76,76,217,38,4,8,76,169,4,38,76,8,169,24,59,12,0,91,20,20,11,0,213,18,18,10,0,72,62,22,9,0,213,60,20,9,0,71,64,62,12,0,213,62,60,11,0,72,4,4,76,76,216,12,8,60,68,40,14,10,56,64,123,16,12,52,60,41,16,41,52,2,123,42,42,12,0,123,42,42,10,0,41,32,12,20,14,26,32,58,20,14,26,8,10,20,14,184,11,13,5,0,132,12,17,4,0,134,23,17,4,0,134,42,10,18,5,89,10,42,10,18,185,44,46,8,0,185,42,44,5,0,188,6,6,56,56,218,12,12,28,18,90,14,14,24,3,93,50,16,8,0,72,18,48,9,0,72,36,42,22,14,171,40,48,3,0,28,52,48,3,0,60,8,8,52,52,89,8,8,52,2,93,8,24,52,2,87,8,42,52,2,87,24,24,20,20,132,34,34,3,0,30,6,8,24,22,87,34,8,28,22,87,6,36,24,24,87,34,36,28,24,87,30,8,4,52,132,18,20,14,0,132,18,19,12,0,172,18,19,4,0,167,40,10,20,26,91,42,12,7,22,94,51,12,7,22,93,12,46,46,12,132,14,44,42,10,185;
+const GOAL = 200;                                 // the score to beat, at least
 use "game";
 int cx[8], cy[8], ca[8], cv_[8];                    // the others: 0..4 the traffic, 5..7 the police
 var rr, to, idle, x, y, a, sp, tx, ty, job, time_, heat, t, i0, ax, ay, hp, crash, cash, msg, bl, nit, px, py, u, v;
@@ -18,7 +19,7 @@ fn spot() { tx = rnd(16) * 256; ty = rnd(16) * 256; tx = x + w(tx - x) / 2 & N -
 fn wall(X, Y) { X -= 57; Y -= 57; return (X & 255) < 202 && (Y & 255) < 202 && !park(X >> 8, Y >> 8); }   // a building there
 fn rel(i) { u = w(cx[i] - x); v = w(cy[i] - y); }
 fn put(i) { var k; k = rnd(2); cx[i] = x + k * 360 - 180 & N - 1; cy[i] = (y + rnd(2) * 256 & N - 256) + 43 - k * 26; ca[i] = k * 512; if (rnd(2)) cx[i] = (x + rnd(2) * 256 & N - 256) + 17 + k * 26, cy[i] = y + k * 360 - 180 & N - 1, ca[i] += 256; cv_[i] = 2 + rnd(2); }
-fn fresh() { var i; x = 8 * 256 + 17; y = 8 * 256 + 90; a = 256; sp = 0; hp = 100; heat = 0; job = 0; time_ = 2400; spot(); for (i = 0; i < 5; i++) put(i); for (i = 5; i < 8; i++) cv_[i] = 0; to = 256; }
+fn fresh() { var i; x = 8 * 256 + 17; y = 8 * 256 + 90; a = 256; sp = 0; hp = 100; heat = 0; job = 0; time_ = 2000; spot(); for (i = 0; i < 5; i++) put(i); for (i = 5; i < 8; i++) cv_[i] = 0; to = 256; }
 fn start() { fresh(); }
 fn box(X, Y, u, v, p, q, c) { quad(X + u + p, Y + v + q, X + u - p, Y + v - q, X - u - p, Y - v - q, X - u + p, Y - v + q, c); }
 fn car(X, Y, A, c, k) {                             // k: 1 the police, 2 ours
@@ -43,7 +44,7 @@ fn draw() {
   if (wall(k, r)) { if (!wall(k, y)) r = y; else if (!wall(x, r)) k = x; else k = x, r = y; if (abs(sp) > 14) { if (abs(sp) > 40) bl = 4, hp -= 3; sp = sp * 4 / 5; } }
   x = k; ax = u & 15; y = r; ay = v & 15;
   // the job: fetch it, bring it there, before the time is up
-  if (on != 2) { time_--; if (abs(w(tx - x)) < 26 && abs(w(ty - y)) < 26) { job = !job; msg = 40; if (!job) { score += 10 + time_ / 60; time_ = min(time_ + 900, 3000); hp = min(hp + 10, 100); if (on) heat += 60; } else time_ += 240; spot(); } }
+  if (on != 2) { time_--; if (abs(w(tx - x)) < 26 && abs(w(ty - y)) < 26) { job = !job; msg = 40; if (!job) { score += 10 + time_ / 60; time_ = min(time_ + 750, 2600); hp = min(hp + 10, 100); if (on) heat += 60; } else time_ += 240; spot(); } }
   if (heat > 0 && t & 32) heat--; if (time_ <= 0 || hp <= 0) { if (on == 1) lose(); }
   X2 = x - rnd(bl + 1) - 120; Y2 = y - rnd(bl + 1) - 120; gx = x - X2; gy = y - Y2;
   // the ground, the streets

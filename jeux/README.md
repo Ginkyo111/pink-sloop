@@ -34,3 +34,5 @@ The machine is `firmware/src/vis_vm.c`: no pointer, every address kept inside th
 with the title over them (`tools/boot.py`, their music made up by `boot/title.pk`). With one of the letters of `tools/gen_look.py`, the colours and the corners,
 they make the look (`look_t` in `firmware/src/gfx.c`): backup object 14, one flash sector at 0xE3000 (`OBJ_LOOK`), 3,584 bytes at most whatever is chosen,
 read where it is. An update takes that sector: the app puts the look back.
+
+A game says the score to beat: `const GOAL = 100;` before `use "game";`. The app takes any program of this format from a file (Jeux, Importer un fichier): the game or the visual that `pkv.py` made.

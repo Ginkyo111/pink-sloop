@@ -260,8 +260,9 @@ UI_SMALL __attribute__((noinline)) static void head_bar(char tile, uint16_t tc)
     enum { y = 1 };
     char b[12];
     int32_t lvl = batt_shown(), k, usb_on = usb.config && !usb.suspended;
+    const uint8_t *g = look_art(song.sel & 3u);
     for (k = 0; k < 13 * 15; k++) {                     /* the selected track's picture */
-        if (HEAD_ART[song.sel & 3u][k / 15] >> (14 - k % 15) & 1u)
+        if (g ? art_bit(g + 72 + k / 15 * 2, (uint32_t)k % 15u) : HEAD_ART[song.sel & 3u][k / 15] >> (14 - k % 15) & 1u)
             cv_rect(84 + k % 15, y + 2 + k / 15, 1, 1, TE_COL[song.sel & 3u]);
     }
     te_play_icon(104, y + 1, song.playing, !song.rec ? 0u : (song.rec >> song.sel) & 1u ? jg_mix(TE_RED, C_WHITE, cv_glow * 80) : jg_mix(TE_RED, 0, 110));    /* (red: it records, lighter on the beats; dark: another track does) */
@@ -287,24 +288,38 @@ UI_SMALL __attribute__((noinline)) static void head_bar(char tile, uint16_t tc)
     }
     /* the battery, as high as the track's tile: how full it is, a point about 4 %, behind its percentage (a bolt while the
      * USB feeds it), in the theme's colours */
-    cv_card(204, 1, 30, 17, 4, C_AMB);
-    cv_card(205, 2, 28, 15, 4, C_INK);
-    cv_rect(234, 6, 2, 7, C_AMB);
-    if (usb_on) {
+    g = look_art(4);
+    if (g) {
+        for (k = 0; k < 32 * 17; k++)
+            if (art_bit(g, (uint32_t)k))
+                cv_rect(204 + k % 32, 1 + k / 32, 1, 1, C_AMB);
+    } else {
+        cv_card(204, 1, 30, 17, 4, C_AMB);
+        cv_card(205, 2, 28, 15, 4, C_INK);
+        cv_rect(234, 6, 2, 7, C_AMB);
+    }
+    k = g ? look->arts : 0;
+    if (k & 64)
+        lvl = -1;
+    else if (usb_on) {
         for (k = 0; k < 5; k++)
             cv_rect(220 - k / 2, 4 + k, 3, 1, C_WHITE), cv_rect(220 - k / 2, 10 + k, 3, 1, C_WHITE);
         cv_rect(217, 8, 6, 2, C_WHITE);
-    } else if (lvl >= 0) {
+    } else if (lvl >= 0 && !(k & 32)) {
         fmt_int(b, lvl);
         if (lvl < 100)
             str_cpy(b + str_len(b), "%", 2);
         cv_text(219 - text_w(&FONT_S, b) / 2, y + 1, &FONT_S, b, C_WHITE);
     }
-    for (k = 0; k < 24 * 11; k++) {                     /* (the figures stay white, on a deeper fill) */
-        int32_t x = k % 24;
-        uint16_t *q = cv_px + (4 + k / 24) * 240 + 207 + x;
-        if (x * 100 < lvl * 24 && *q != swap16(C_WHITE))
-            *q = swap16(jg_mix(0, lvl < 15 && !usb_on ? TE_RED : jg_mix(pal_low, pal_top, x * 11), 170));
+    for (k = 0; k < 32 * 17; k++) {                     /* (the figures stay white, on a deeper fill) */
+        int32_t x = k % 32 - 3;
+        uint16_t *q = cv_px + (1 + k / 32) * 240 + 207 + x;
+        if (*q != swap16(C_WHITE) && (g ? (int)art_bit(g + 68, (uint32_t)k) : (uint32_t)x < 24u && k / 32 - 3u < 11u)) {
+            if (x * 100 < lvl * 24)
+                *q = swap16(jg_mix(0, lvl < 15 && !usb_on ? TE_RED : jg_mix(pal_low, pal_top, x < 0 ? 0 : x * 9), 170));
+            else if (g)
+                *q = swap16(TE_G1);
+        }
     }
 }
 UI_SMALL static void head_vu(int32_t h, int alone)      /* h: the header's rows; alone: the column by itself, when it moved */
@@ -400,6 +415,13 @@ UI_SMALL __attribute__((noinline)) static void trk_tile(uint32_t i, int32_t x, i
     uint32_t a = art_left[i], note = art_note[i], k, kind = TRK_ART[i];
     uint16_t bg = selected ? TE_COL[i] : TE_DIM[i], fg = selected ? C_INK : jg_mix(TE_COL[i], VJ_WHITE, 40);
     cv_tile(x, y, 26, 30, bg);
+    const uint8_t *g = look_art(i);
+    if (g) {                                           /* the owner's: a note makes it jump */
+        for (k = 0; k < 576u; k++)
+            if (art_bit(g, k))
+                cv_rect(x + 1 + (int32_t)(k % 24u), y + 3 - (int32_t)(a >> 2) + (int32_t)(k / 24u), 1, 1, fg);
+        return;
+    }
     if (i == 0u) {                                     /* level bars: a note sends them up, higher ones more to the right */
         static const uint8_t REST[4] = {10, 18, 14, 7};
         for (k = 0; k < 4u; k++) {

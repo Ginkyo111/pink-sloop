@@ -1,6 +1,7 @@
 name "WARP";
 palette #000000 #ff3a8a #ff7a3a #ffc83a #7aff5a #3affc0 #3ab8ff #6a6aff #b04aff #ffffff #ff3030 #30ffe0 #ffffff #203040 #ff4060 #ffffff;
 bytes C = "1STEER", "GLEFT", "DRIGHT", "";
+const GOAL = 35;                                 // the score to beat, at least
 use "game";
 const N = 11;
 int ob[11], px[12], py[12], qx[12], qy[12];
@@ -9,7 +10,7 @@ fn fresh() { var i; for (i = 0; i < N; i++) ob[i] = 0; v = 0; near = 0; lvs = 3;
 fn start() { fresh(); }
 fn block() { var m, k, i; k = rnd(12); m = 0; near++;
   if (score > 40 && near % 6 == 5) return 0x333 << (k & 1);
-  for (i = 0; i < 4 + min(4, score / 10) + rnd(2); i++) m |= 1 << ((k + i) % 12);
+  for (i = 0; i < 5 + min(4, score / 8) + rnd(2); i++) m |= 1 << ((k + i) % 12);
   if (score > 12 && rnd(3) == 0) m = (0x7 | 0x7 << 6) << (k % 6) | (0xE07 >> (12 - k % 6)) * (k % 6 > 3);
   return m & 0xFFF; }
 fn draw() {
@@ -20,7 +21,7 @@ fn draw() {
     if (k < 5) for (i = 0; i < 7; i++) { q = ((256 - to) & 1023) * 12 / 1024; if (!(ob[k] >> ((q + i) % 12) & 1)) { if (i) turn = -1; break; } if (!(ob[k] >> ((q + 12 - i) % 12) & 1)) { turn = 1; break; } }
   }
   to += turn * 42; a += (to - a) / 3; tilt = (to - a) / 3;
-  if (over < 1 || on != 2) { v = min(v + 1, min(60 + score * 3 / 2, 140)); d += dt * (v + 34) / 72; }
+  if (over < 1 || on != 2) { v = min(v + 1, min(70 + score * 2, 160)); d += dt * (v + 34) / 72; }
   while (d >= 256) {
     d -= 256; lap++;
     if (ob[1]) { i = ((256 - to + 22) & 1023) * 12 / 1024; k = ((256 - to - 22) & 1023) * 12 / 1024; if (ob[1] >> i & ob[1] >> k & 1) { bang = 24; lvs--; if (lvs <= 0) lose(); } else score++; }

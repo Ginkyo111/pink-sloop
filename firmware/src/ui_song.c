@@ -69,7 +69,7 @@ UI_SMALL static void song_screen_draw(void)
             uint16_t sc = SC[e->scene & 3u];
             int32_t w;
             uint16_t c = jg_mix(sc, pal[1], used ? 0 : 60), lo = jg_mix(pal_bg, sc, used ? 110 : 60);
-            cv_card(1, 0, 238, 23, 6, jg_mix(pal_bg, c, selected ? 104 : used ? 44 : 30));
+            cv_card(1, 0, 238, 23, 6, cv_ground(jg_mix(pal_bg, c, selected ? 104 : used ? 44 : 30)));
             fmt_int(b, (int32_t)pos + 1);
             cv_text(8, 4, &FONT_S, b, selected ? C_WHITE : jg_mix(sc, pal_bg, used ? 30 : 64));
             if (used) cv_tile(30, 2, 22, 19, sc); else cv_card(30, 2, 22, 19, 4, lo);   /* the section tile */

@@ -16,7 +16,9 @@ jump | SKY JUMP | 1 | 0 | Saute de plus en plus haut, jusqu'à l'espace. | 1 Se 
 cave | DEEP CAVE | 1 | 1 | Un sous-marin dans une grotte que la musique dessine. | 1 Monter, descendre; G Monter; D Descendre
 tower | SKY TOWER | 1 | 1 | Empile les étages au bon moment. | 1 Poser; T Poser
 snake | SNAKE | 1 | 3 | Le serpent avance sur le tempo. | 1 Tourner; G Gauche; D Droite
+escape | CODE ESCAPE | 1 | 4 | Le code tombe : attrape les signes clairs, évite les rouges. | 1 Bouger; G Ralentir le temps; D Tout effacer autour
 vinyl | TURNTABLE | 2 | 1 | Fais tourner le disque avec le doigt : la musique scratche. | 1 Scratcher; X Scratcher; T Jouer
+rain | CODE RAIN | 0 | 5 | Une pluie de code qui suit la musique. | 1 Vitesse; 2 Pluie; 3 Couleur; 4 Glitch; T Orage
 laser | LASER DESK | 2 | 1 | Deux lyres laser et un éventail par touche. | 1 Faisceaux; 2 Ouverture; 3 Vitesse; 4 Couleur; T Éclair
 swarm | STAR SWARM | 2 | 2 | Un essaim d'étoiles attiré par ton astre. | 1 Horizontal; 2 Vertical; 3 Attraction; 4 Traînée; T Étincelles
 spiro | SPIROGRAPH | 2 | 3 | Des rosaces qui se dessinent à l'infini. | 1 Roue A; 2 Roue B; 3 Zoom; 4 Couleur; T Rosace

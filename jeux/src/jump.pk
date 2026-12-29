@@ -1,6 +1,7 @@
 name "SKY JUMP";
 palette #000000 #ff8a3a #ffd86a #8a5aff #3ad8c8 #ff5a8a #6ab8ff #ffffff #2a3a8a #ff9ab0 #4a8a3a #7a5a3a #fff0c0 #b8e0ff #ff3a3a #1a1a40;
 bytes C = "1MOVE", "GLEFT", "DRIGHT", "";
+const GOAL = 120;                                 // the score to beat, at least
 use "game";
 int qx[14], qy[14];
 byte qt[14], qf[14];
@@ -37,7 +38,7 @@ fn draw() {
     if (Y < cam - 16) { lose(); if (on != 1 && !over) fresh(); }
   }
   for (i = 0; i < 14; i++) {
-    if (qy[i] < cam - 12) { top += 24 + min(h / 3, 22) + rnd(8); plat(i, 24 + rnd(192), top); }
+    if (qy[i] < cam - 12) { top += 24 + min(h / 2, 25) + rnd(8); plat(i, 24 + rnd(192), top); }
     if (qt[i] == 1) qx[i] = 120 + (sin((t >> 3) + i * 220) * 90 >> 8);
     k = 240 - (qy[i] - cam) + (qf[i] >> 1); if (qf[i]) qf[i] = qf[i] - 1; a = qx[i]; c = qt[i] == 1 ? 0x60 : qt[i] == 3 ? 0x50 : qt[i] ? 0xb0 : 0xa0; if (qt[i] > 8) { qy[i] -= 5; }
     if (k < -20) continue;

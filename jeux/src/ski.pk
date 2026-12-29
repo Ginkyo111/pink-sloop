@@ -1,6 +1,7 @@
 name "SLALOM";
 palette #000000 #e8f4ff #a8c8f0 #ff4a5a #3a8aff #1a6a4a #2a9a5a #6a4a30 #ffc84a #ff5ab0 #283a6a #ffffff #7ad0ff #ff8a3a #ff4a6a #ffffff;
 bytes C = "1STEER", "GLEFT", "DRIGHT", "";
+const GOAL = 150;                                 // the score to beat, at least
 use "game";
 int ox[26], oy[26], ot[26];
 byte tr[52], tk[52];
@@ -27,7 +28,7 @@ fn draw() {
   }
   tgt = max(-7, min(7, tgt + turn)); hd += (tgt * 32 - hd) / 5;
   if (fall) { fall--; sp = 0; if (!fall && on != 2) sp = 14; }
-  else if (on != 2) sp += (44 + min(score / 2, 40) - abs(hd) / 14 - sp) / 12 + 1;
+  else if (on != 2) sp += (50 + min(score / 2, 48) - abs(hd) / 14 - sp) / 12 + 1;
   if (on == 2) sp = max(sp - 2, 0);
   off += sp; x += hd * sp >> 6; x = max(32 * 16, min(206 * 16, x)); next_ -= sp;
   if (next_ <= 0) {
