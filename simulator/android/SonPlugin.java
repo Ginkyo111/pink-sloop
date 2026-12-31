@@ -16,6 +16,7 @@ import android.media.MediaRecorder;
 import android.os.Build;
 import android.os.Environment;
 import android.os.Process;
+import android.util.Base64;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
@@ -24,6 +25,7 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -36,6 +38,7 @@ import java.util.Locale;
 /**
  * The real FM-1's sound (its USB audio input) on the phone's speaker, or on what is connected to the phone, while the
  * FM-1 goes on playing on its own. Never the phone's microphone: silent until the input is known to be the USB one.
+ * And, for the studio's samples only, that microphone (Mic): with the FM-1 plugged in Android would give its USB input instead.
  */
 @CapacitorPlugin(name = "Son", permissions = {@Permission(strings = {Manifest.permission.RECORD_AUDIO}, alias = "son"),
     @Permission(strings = {"android.permission.POST_NOTIFICATIONS"}, alias = "avis")})
@@ -198,8 +201,129 @@ public class SonPlugin extends Plugin {
         call.resolve(o);
     }
 
+    /** the phone's own microphone, one channel, 30 s at most; the FM-1's relay may go on beside it */
+    private static final class Mic {
+        volatile boolean go = true, on;
+        volatile float peak;
+        volatile int frames, rate;
+        volatile String why = "";
+        final ByteArrayOutputStream kept = new ByteArrayOutputStream(1 << 18);
+        Thread thread;
+    }
+    private Mic mic;
+
+    /** resolves once it is heard; refused: "refuse" (permission), "pris" (Android gives another input, or silence) */
+    @PluginMethod
+    public void micStart(PluginCall call) {
+        if (getPermissionState("son") != PermissionState.GRANTED) requestPermissionForAlias("son", call, "askedMic");
+        else micBegin(call);
+    }
+
+    @PermissionCallback
+    private void askedMic(PluginCall call) {
+        if (getPermissionState("son") == PermissionState.GRANTED) micBegin(call);
+        else call.reject("refuse");
+    }
+
+    private synchronized void micBegin(PluginCall call) {
+        micOff();
+        boolean trial = Boolean.TRUE.equals(call.getBoolean("trial", false));
+        Mic k = mic = new Mic();
+        k.thread = new Thread(() -> {
+            try { micRun(k, trial, call); }
+            catch (Exception e) { if (!k.on) call.reject("pris"); }
+            k.on = false;
+        }, "fm1-micro");
+        k.thread.start();
+    }
+
+    private synchronized Mic micOff() {
+        Mic k = mic;
+        mic = null;
+        if (k == null) return null;
+        k.go = false;
+        try { k.thread.join(1500); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+        return k;
+    }
+
+    /** {on, s, p}: still recording, its seconds, the loudest since the last time */
+    @PluginMethod
+    public void micState(PluginCall call) {
+        Mic k = mic;
+        JSObject o = new JSObject();
+        if (k == null) { call.resolve(o.put("on", false)); return; }
+        o.put("on", k.on).put("s", k.rate == 0 ? 0 : (double) k.frames / k.rate).put("p", k.peak);
+        k.peak = 0;
+        call.resolve(o);
+    }
+
+    /** {keep}: it stops; {rate, pcm}: 16 bits, one channel, base64 */
+    @PluginMethod
+    public void micStop(PluginCall call) {
+        Mic k = micOff();
+        JSObject o = new JSObject();
+        if (k != null && Boolean.TRUE.equals(call.getBoolean("keep", false)))
+            o.put("rate", k.rate).put("pcm", Base64.encodeToString(k.kept.toByteArray(), Base64.NO_WRAP));
+        call.resolve(o);
+    }
+
+    @SuppressLint("MissingPermission")
+    private void micRun(Mic k, boolean trial, PluginCall call) throws Exception {
+        Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO);
+        AudioManager m = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
+        AudioDeviceInfo own = null;
+        for (AudioDeviceInfo d : m.getDevices(AudioManager.GET_DEVICES_INPUTS)) if (d.getType() == AudioDeviceInfo.TYPE_BUILTIN_MIC && own == null) own = d;
+        int ch = AudioFormat.CHANNEL_IN_MONO, f = AudioFormat.ENCODING_PCM_16BIT;
+        for (int source : new int[] {MediaRecorder.AudioSource.VOICE_RECOGNITION, MediaRecorder.AudioSource.MIC, MediaRecorder.AudioSource.CAMCORDER})     // (the first: no gain or filter of Android's)
+            for (int rate : new int[] {48000, 44100}) {
+                if (!k.go) { call.reject("arret"); return; }
+                AudioRecord a = null;
+                try {
+                    a = new AudioRecord(source, rate, ch, f, Math.max(AudioRecord.getMinBufferSize(rate, ch, f), rate / 5 * 2));
+                    if (a.getState() != AudioRecord.STATE_INITIALIZED || own != null && !a.setPreferredDevice(own)) continue;
+                    a.startRecording();
+                    if (a.getRecordingState() != AudioRecord.RECORDSTATE_RECORDING) continue;
+                    k.rate = rate;
+                    k.frames = 0;
+                    k.kept.reset();
+                    if (micRead(k, a, trial, call)) return;
+                } catch (IllegalArgumentException | IllegalStateException e) { /* the next one */ }
+                finally { if (a != null) { try { a.stop(); } catch (Exception e) { /* gone */ } a.release(); } }
+            }
+        call.reject("pris");
+    }
+
+    /** false: it is not the microphone, or nothing at all comes from it (0.4 s to know) */
+    private static boolean micRead(Mic k, AudioRecord a, boolean trial, PluginCall call) {
+        short[] in = new short[k.rate / 50];
+        byte[] b = new byte[in.length * 2];
+        boolean any = false;
+        while (k.go && k.frames < 30 * k.rate) {
+            int n = a.read(in, 0, in.length);
+            if (n <= 0) return k.on;
+            float pk = k.peak;
+            for (int i = 0; i < n; i++) {
+                any |= in[i] != 0;
+                pk = Math.max(pk, Math.abs(in[i]) / 32768f);
+                b[2 * i] = (byte) in[i];
+                b[2 * i + 1] = (byte) (in[i] >> 8);
+            }
+            k.peak = pk;
+            k.kept.write(b, 0, 2 * n);
+            k.frames += n;
+            if (!k.on && k.frames >= k.rate * 2 / 5) {
+                AudioDeviceInfo now = a.getRoutedDevice();
+                if (!trial && (usb(now) || !any)) return false;
+                k.on = true;
+                call.resolve(new JSObject().put("name", now == null ? "" : now.getType() + " " + now.getProductName()).put("rate", k.rate));
+            }
+        }
+        if (!k.on) call.reject("arret");
+        return true;
+    }
+
     @Override
-    protected void handleOnDestroy() { end(); }
+    protected void handleOnDestroy() { micOff(); end(); }
 
     @SuppressLint("MissingPermission")
     private static AudioRecord input(int rate, AudioDeviceInfo from) {

@@ -55,6 +55,13 @@ async function sonStart(auto){
 /* by itself each time the FM-1 is plugged in (a refused permission is not asked again and again); stopped by hand: until the next time */
 function sonAuto(){if(!due||!sonOk||document.hidden||flashing||rst||was!=='connectée')return;due=false;if(pref('fm1-non')==='1'||!wantSon())return;$('rs').value='auto';sonStart(true)}
 async function sonStop(){quiet(false);away2=mute1=false;mirOn();son('stop').catch(()=>{});sonEnd()}
+/* the studio's samples: the phone's own microphone, the FM-1 left plugged in (Android would give its USB input). Its relay to the speaker goes on; where the phone cannot do both,
+   it waits and starts again by itself. undefined: an older application, the page asks for the microphone as before */
+micApp=async tick=>{const relay=!!rst;let paused=false;const again=async()=>{if(!relay)return;await nap(300);if(paused||!rst)await sonStart(true)};
+  const on=()=>son('micStart');try{await on()}catch(e){const w=String(e.message||e);if(w!=='refuse'&&w!=='pris'&&w!=='arret')return;if(w!=='pris'||!relay)throw e;
+    paused=true;await sonStop();try{await nap(400);await on()}catch(e){await again();throw e}}
+  return new Promise((ok,no)=>{let over=false;const end=async keep=>{if(over)return;over=true;clearInterval(t);mic=null;try{const r=await son('micStop',{keep});if(!keep||!r.pcm)return ok(null);const b=unb64(r.pcm),d=new DataView(b.buffer),n=b.length>>1,a=new AudioBuffer({length:Math.max(1,n),sampleRate:r.rate}),c=a.getChannelData(0);for(let i=0;i<n;i++)c[i]=d.getInt16(2*i,true)/32768;ok(await mono(a))}catch(e){no(e)}finally{again()}};
+    const t=setInterval(async()=>{try{const q=await son('micState');if(over)return;tick(q.s||0,q.p||0);if(!q.on)end(true)}catch(e){}},90);mic={stop:()=>end(false),done:()=>end(true)}})};
 /* the recorder: what the FM-1 plays, as it comes, in a WAV of the phone's Music */
 let taping=false;
 function taped(s){const on=s>=0;if(on===taping&&!on)return;taping=on;$('rec-b').textContent=on?'Arrêter ('+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+')':'Enregistrer';$('rec-b').classList.toggle('bad',on);$('t-lib').lastElementChild.hidden=!on;$('t-lib').lastElementChild.style.setProperty('--c','var(--bad)')}

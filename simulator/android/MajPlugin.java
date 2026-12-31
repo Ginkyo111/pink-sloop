@@ -27,7 +27,7 @@ import java.util.zip.ZipInputStream;
  */
 @CapacitorPlugin(name = "Maj")
 public class MajPlugin extends Plugin {
-    static final int API = 1;                               // raise when a page needs something new of this file: www-<API>.zip
+    static final int API = 2;                               // raise when a page needs something new of this file: www-<API>.zip
     static final String FROM = "https://github.com/Ginkyo111/pink-sloop/releases/download/";
     static final int MAX = 40 * 1024 * 1024;
     static volatile boolean busy;                           // the FM-1 is being written: Back does nothing

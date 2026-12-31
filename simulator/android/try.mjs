@@ -22,8 +22,8 @@ let ev = await page();
 const info = "Capacitor.nativePromise('Maj','info',{}).then(JSON.stringify)";
 console.log('TRY info', await ev(info), await ev('navigator.userAgent'));
 console.log('TRY refused', await ev("Capacitor.nativePromise('Maj','get',{url:'https://example.com/x',sha256:'" + '0'.repeat(64) + "'}).then(()=>'NO',e=>'yes: '+e.message)"),
-  '|', await ev(`Capacitor.nativePromise('Maj','install',{url:'${repo}apk-${N}/www-1.zip',sha256:'${'0'.repeat(64)}',version:${N + 1}}).then(()=>'NO',e=>'yes: '+e.message)`));
-console.log('TRY newer pages', await ev(`window.OLD=1;Capacitor.nativePromise('Maj','install',{url:'${repo}apk-${N}/www-1.zip',sha256:'${sha}',version:${N + 1}}).then(()=>Capacitor.nativePromise('Maj','apply',{})).then(()=>'applied',e=>e.message)`));
+  '|', await ev(`Capacitor.nativePromise('Maj','install',{url:'${repo}apk-${N}/www-2.zip',sha256:'${'0'.repeat(64)}',version:${N + 1}}).then(()=>'NO',e=>'yes: '+e.message)`));
+console.log('TRY newer pages', await ev(`window.OLD=1;Capacitor.nativePromise('Maj','install',{url:'${repo}apk-${N}/www-2.zip',sha256:'${sha}',version:${N + 1}}).then(()=>Capacitor.nativePromise('Maj','apply',{})).then(()=>'applied',e=>e.message)`));
 await sleep(9000); ev = await page();
 console.log('TRY after', await ev(info), 'fresh page:', await ev('!window.OLD'), 'started:', await ev('!!x&&ac.state'), 'finish:', await ev("fetch('f/b3.webp').then(r=>r.status)"));
 await ev("localStorage.setItem('fm1-copie','0')");      // (no copy by itself in the middle of the trial)
@@ -82,6 +82,8 @@ await ev("window.TAPE='';Capacitor.nativeCallback('Son','addListener',{eventName
 console.log('TRY sound, trial', await son('start', { out: 'speaker', trial: true }));
 await sleep(2000); console.log('TRY record', await son('record', { on: true }));
 for (let i = 0; i < 4; i++) { await sleep(3000); console.log('TRY sound', await son('state')); }
+console.log('TRY microphone beside it', await son('micStart', { trial: true })); await sleep(2500);
+console.log('TRY microphone', await son('micState'), await ev("Capacitor.nativePromise('Son','micStop',{keep:true}).then(r=>r.rate+' Hz, '+(atob(r.pcm).length/2/r.rate).toFixed(1)+' s',e=>'refused: '+e.message)"), 'relay', await son('state'));
 console.log('TRY record, stopped', await son('record', { on: false })); await sleep(2500);
 const L = JSON.parse(await prises('list')).list, id = L[0] && L[0].id; console.log('TRY takes', JSON.stringify(L));
 const pk = JSON.parse(await prises('peaks', { id, n: 40 })); console.log('TRY peaks', pk.peaks && pk.peaks.length, pk.seconds, 'cut', await prises('cut', { id, from: 1, to: 4.5 }), 'light', await prises('share', { id, light: true, dry: true }), 'whole', await prises('share', { id, light: false, dry: true }), 'bad', await prises('peaks', { id: '999999' }));

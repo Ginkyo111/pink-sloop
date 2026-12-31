@@ -1,3 +1,5 @@
+- Studio, Samples : enregistrer au micro du téléphone sans débrancher la FM-1. Le son sur l'enceinte Bluetooth continue, ou reprend tout seul après
+- Cette version demande d'installer l'APK : la mise à jour depuis l'application ne suffit pas
 - Le simulateur suit le nouveau firmware : nouvelle façon de poser les notes dans le piano roll, et ADD NOTE pour compléter un accord
 - Style : un bouton lecture sur l'aperçu, pour voir les animations en musique
 - Style, Animations : les logos peuvent garder leur mouvement par défaut, séparé du saut
