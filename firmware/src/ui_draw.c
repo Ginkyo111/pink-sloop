@@ -299,23 +299,26 @@ UI_SMALL static void graph_steps(const track_t *t, uint16_t c)
 /* STEP page: the cursor's 16-step bank as a little piano roll */
 /* (2.7.2) SEQ > NOTES: the pattern as a piano roll (cv_oy 0, the whole strip). Each note a bar as long as its
  * step and TIEs, its FORCE as its fill (GHOST dark, SOFT hollow, NORM / HARD full, ACC a white cap), a SLIDE's line to
- * the next; the cursor a white frame; the C rows named on the left, the beats ruled;
- * the playhead a line. The rows follow the cursor when the pattern spans more than 18 semitones */
+ * the next; the note under edit outlined in white, its name over it; the C rows named on the left, the beats ruled;
+ * the playhead a line. The rows follow the note under edit when the pattern spans more than 18 semitones */
 UI_SMALL __attribute__((noinline)) static void graph_roll(const track_t *t, uint16_t c)
 {
     uint32_t len = trk_len(t), nv = NV_ZOOM[clamp(1 + (int8_t)ui.zoom, 0, 3)], v0, i, j;
-    int32_t lo, hi, x0 = 22, w = 240 - 22 - 2, top = 14, bot = H_GRAPH - 4 - (ui.sheet ? 18 : 0), rh, sel_note = last_note, cx;
+    int32_t lo = 127, hi = 0, x0 = 22, w = 240 - 22 - 2, top = 14, bot = H_GRAPH - 4 - (ui.sheet ? 18 : 0), rh, sel_note = last_note, cx;
     const step_t *cs = &t->step[ui.cursor];
     char b[12];
     if (nv > len)
         nv = len;
     v0 = ui.cursor / nv * nv;
-    lo = hi = sel_note;                                 /* (the row under edit is always in view) */
     for (i = 0; i < len; i++)
         for (j = 0; j < t->step[i].n; j++) {
             if (t->step[i].note[j] < lo) lo = t->step[i].note[j];
             if (t->step[i].note[j] > hi) hi = t->step[i].note[j];
         }
+    if (step_on(cs))
+        sel_note = cs->note[ui.note_k % cs->n];
+    if (lo > hi)
+        lo = hi = sel_note;
     if (hi - lo < 11) {                                 /* (an octave at least: rows of a sane height) */
         lo = clamp((lo + hi) / 2 - 6, 0, 115);
         hi = lo + 11;
@@ -330,7 +333,8 @@ UI_SMALL __attribute__((noinline)) static void graph_roll(const track_t *t, uint
     str_cpy(b, "ZOOM ", 12);
     fmt_int(b + 5, (int32_t)nv);
     cv_text(238 - text_w(&FONT_S, b), 0, &FONT_S, b, C_DIM);
-    cv_text(92, 0, &FONT_S, note_at(t, &i) < 0 ? "EDIT: ADD" : "EDIT: DEL", ui_acc());
+    if (!step_on(cs))                                   /* an empty step: how to fill it */
+        cv_text(88, 0, &FONT_S, "KNOB 2: ADD", ui_acc());
     for (i = (uint32_t)lo; i <= (uint32_t)hi; i++) {    /* rows: the scale's notes (none: the black keys' bands), the C's ruled and named */
         int32_t y = bot - ((int32_t)i - lo + 1) * rh;
         uint32_t pc = i % 12u;
@@ -377,13 +381,19 @@ UI_SMALL __attribute__((noinline)) static void graph_roll(const track_t *t, uint
                 cv_rect(xa, y, xb - xa, 2, C_WHITE);
             if ((st->flags & SF_SLIDE) && j == 0u)
                 cv_rect(xb, y + rh / 2 - 1, 4, 2, c);
+            if (i == ui.cursor && j == ui.note_k % st->n) {   /* the note under edit */
+                cv_rect(xa - 2, y - 2, xb - xa + 4, 1, C_WHITE), cv_rect(xa - 2, y + rh - 1, xb - xa + 4, 1, C_WHITE);
+                cv_rect(xa - 2, y - 2, 1, rh + 2, C_WHITE), cv_rect(xb + 1, y - 2, 1, rh + 2, C_WHITE);
+                note_name(b, st->note[j]);
+                cv_text(xa, y - 15 < top ? y + rh + 1 : y - 15, &FONT_S, b, C_WHITE);
+            }
         }
     }
     cx = x0 + ((int32_t)ui.cursor - (int32_t)v0) * w / (int32_t)nv;
-    {                                                   /* the cursor: a white frame (its note's name: PITCH, above) */
-        int32_t y = bot - (sel_note - lo + 1) * rh + 1, xw = w / (int32_t)nv + 1;
-        cv_rect(cx - 1, y - 2, xw, 1, C_WHITE), cv_rect(cx - 1, y + rh - 1, xw, 1, C_WHITE);
-        cv_rect(cx - 1, y - 2, 1, rh + 2, C_WHITE), cv_rect(cx + xw - 1, y - 2, 1, rh + 2, C_WHITE);
+    if (!step_on(cs) && sel_note >= lo && sel_note <= hi) {   /* an empty step: a frame where a note would go */
+        int32_t y = bot - (sel_note - lo + 1) * rh + 1, xw = w / (int32_t)nv - 2;
+        cv_rect(cx + 1, y - 1, xw, 1, C_WHITE), cv_rect(cx + 1, y + rh - 1, xw, 1, C_WHITE);
+        cv_rect(cx + 1, y - 1, 1, rh, C_WHITE), cv_rect(cx + xw, y - 1, 1, rh, C_WHITE);
     }
     if (song.playing && t->seq_idx >= v0 && t->seq_idx < v0 + nv) {   /* the playhead */
         int32_t x = x0 + ((int32_t)t->seq_idx - (int32_t)v0) * w / (int32_t)nv;
@@ -521,7 +531,7 @@ UI_SMALL __attribute__((noinline)) static uint32_t graph_signature(void)
     if (pg->graph == GR_STEPS || pg->graph == GR_ROLL) {
         uint32_t ph = song.playing ? t->seq_idx : 0xFFFFu;
         if (pg->graph == GR_ROLL)                    /* (2.7.2 NOTES: the note under edit, the zoom, the sheet) */
-            h ^= ui.zoom * 7u + ui.sheet * 977u + (uint32_t)t->micro[ui.cursor] * 31337u +
+            h ^= ui.note_k * 104729u + ui.zoom * 7u + ui.sheet * 977u + (uint32_t)t->micro[ui.cursor] * 31337u +
                  step_fill(t, ui.cursor) * 3u + last_note * 65537u;
         h ^= steps_hash(t) + ph * 31u + ui.cursor * 7919u;
     }
@@ -1024,22 +1034,33 @@ UI_SMALL __attribute__((noinline)) static void draw_columns(void)
             go_column(c, c == 1u ? "LOAD" : c == 2u ? "ERASE" : "SAVE", used || c == 3u, ui.arm == 0xE0u + c);
         return;
     }
-    if (cur_page()->scope == SC_STEP) {                 /* (2.7.2) NOTES: STEP PITCH of the cursor, LEN FORCE of the note there */
-        char sn[8], sl[8], ln[8];
-        uint32_t i = 0;
-        int32_t k = note_at(TSEL, &i);
-        int on = k >= 0;
+    if (cur_page()->scope == SC_STEP) {                 /* (2.7.2) NOTES: NOTE PITCH LEN FORCE of the note under edit */
+        const step_t *st = &TSEL->step[ui.cursor];
+        char sn[8], sl[8], u[8], ln[8];
+        int on = step_on(st);
+        uint32_t k = on ? ui.note_k % st->n : 0u;
         fmt_int(sn, (int32_t)ui.cursor + 1);
         str_cpy(sl, "/", 8);
         fmt_int(sl + 1, TSEL->p[P_SLEN]);
-        draw_column(0, "STEP", sn, sl, VAL(0u), -1, ICON_AUTO);
-        note_name(val, last_note);
-        draw_column(1, "PITCH", val, "", VAL(1u), -1, ICON_AUTO);
-        str_cpy(ln, "--", 8);
+        draw_column(0, "NOTE", sn, sl, VAL(0u), -1, ICON_AUTO);
+        u[0] = 0;
+        if (on) {
+            note_name(val, st->note[k]);
+            if (st->n > 1u) {                             /* a chord: which of its notes */
+                fmt_int(u, (int32_t)k + 1);
+                str_cpy(u + str_len(u), "/", 2);
+                fmt_int(u + str_len(u), st->n);
+            }
+        } else {
+            str_cpy(val, "--", 12);
+        }
+        draw_column(1, "PITCH", val, u, on ? VAL(1u) : C_DIM, -1, ICON_AUTO);
         if (on)
-            fmt_int(ln, (int32_t)note_span(TSEL, i));
+            fmt_int(ln, (int32_t)note_span(TSEL, ui.cursor));
+        else
+            str_cpy(ln, "--", 8);
         draw_column(2, "LEN", ln, on ? "STEP" : "", on ? VAL(2u) : C_DIM, -1, ICON_AUTO);
-        draw_column(3, "FORCE", on ? FORCE_N[note_force(&TSEL->step[i], (uint32_t)k)] : "--", "", on ? VAL(3u) : C_DIM, -1, ICON_AUTO);
+        draw_column(3, "FORCE", on ? FORCE_N[note_force(st, k)] : "--", "", on ? VAL(3u) : C_DIM, -1, ICON_AUTO);
         return;
     }
     for (c = 0; c < 4u; c++) {

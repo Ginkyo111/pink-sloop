@@ -1,4 +1,6 @@
 - IMPORTANT : au premier démarrage, cette version efface une fois tous les morceaux et remet les réglages d'origine. Les sons (échantillons, presets, banques) restent. Une copie est faite avant l'installation
+- Piano roll : retour à la manière de SLOOP. KNOB 1 va de note en note, KNOB 2 règle la hauteur et pose une note sur un pas vide, EDIT efface
+- Les touches écrivent aussi la note ou l'accord dans le pas choisi, comme avant
 - STYLE : image de fond, mouvements des logos, rythme de la lumière et dessin des notes au choix (depuis l'application)
 - STYLE : logos des pistes et de la batterie au choix, option sans cartes (depuis l'application)
 - JEUX et VISUALISEURS : dessin nettement plus rapide (fonds, dégradés, lueurs, fondus)
@@ -14,6 +16,8 @@
 
 <!-- (the same lines, for the app in the other languages)
 en - IMPORTANT: on its first start, this version erases all the songs once and restores the original settings. The sounds (samples, presets, banks) stay. A backup is made before installing
+en - Piano roll: SLOOP's own way is back. KNOB 1 goes from note to note, KNOB 2 sets the pitch and adds a note on an empty step, EDIT deletes
+en - The keys still write the note or chord in the chosen step, as before
 en - STYLE: a picture behind the pages, movements of the logos, rhythm of the light and drawing of the notes of your choice (from the app)
 en - STYLE: pictures of the tracks and of the battery of your choice, an option without cards (from the app)
 en - GAMES and VISUALISERS: much faster drawing (grounds, gradients, glows, fades)
@@ -27,6 +31,8 @@ en - GAMES and VISUALISERS: KNOB 1 works in the visualisers too, a very short ta
 en - GAMES: they can draw their characters and scenes larger
 en - TURNTABLE: a real scratch, back and forth, with the groove's noise; the sound stops while you hold the record
 es - IMPORTANTE: en su primer arranque, esta versión borra una vez todas las canciones y restablece los ajustes. Los sonidos (muestras, presets, bancos) se quedan. Se hace una copia antes de instalar
+es - Piano roll: vuelve la forma de SLOOP. KNOB 1 va de nota en nota, KNOB 2 ajusta la altura y pone una nota en un paso vacío, EDIT borra
+es - Las teclas también escriben la nota o el acorde en el paso elegido, como antes
 es - ESTILO: imagen de fondo, movimientos de los logos, ritmo de la luz y dibujo de las notas a elegir (desde la aplicación)
 es - ESTILO: logos de las pistas y de la batería a elegir, opción sin tarjetas (desde la aplicación)
 es - JUEGOS y VISUALIZADORES: dibujo mucho más rápido (fondos, degradados, brillos, fundidos)
@@ -40,6 +46,8 @@ es - JUEGOS y VISUALIZADORES: KNOB 1 funciona también en los visualizadores, un
 es - JUEGOS: pueden agrandar sus personajes y decorados
 es - TURNTABLE: un scratch de verdad, adelante y atrás, con el ruido del surco; el sonido se detiene al sujetar el disco
 pt - IMPORTANTE: no primeiro arranque, esta versão apaga uma vez todas as músicas e repõe os ajustes. Os sons (amostras, presets, bancos) ficam. É feita uma cópia antes de instalar
+pt - Piano roll: volta o modo do SLOOP. KNOB 1 vai de nota em nota, KNOB 2 ajusta a altura e coloca uma nota num passo vazio, EDIT apaga
+pt - As teclas também escrevem a nota ou o acorde no passo escolhido, como antes
 pt - ESTILO: imagem de fundo, movimentos dos logos, ritmo da luz e desenho das notas à escolha (a partir da aplicação)
 pt - ESTILO: logos das pistas e da bateria à escolha, opção sem cartões (a partir da aplicação)
 pt - JOGOS e VISUALIZADORES: desenho muito mais rápido (fundos, gradientes, brilhos, transições)
@@ -53,6 +61,8 @@ pt - JOGOS e VISUALIZADORES: o KNOB 1 funciona também nos visualizadores, um to
 pt - JOGOS: podem ampliar as personagens e os cenários
 pt - TURNTABLE: um scratch a sério, para a frente e para trás, com o ruído do sulco; o som para quando seguras o disco
 de - WICHTIG: Beim ersten Start löscht diese Version einmalig alle Songs und setzt die Einstellungen zurück. Die Klänge (Samples, Presets, Bänke) bleiben. Vor der Installation wird eine Sicherung gemacht
+de - Piano Roll: wieder wie in SLOOP. KNOB 1 geht von Note zu Note, KNOB 2 stellt die Tonhöhe ein und setzt auf einem leeren Schritt eine Note, EDIT löscht
+de - Die Tasten schreiben weiterhin Note oder Akkord in den gewählten Schritt
 de - STIL: Hintergrundbild, Bewegung der Logos, Rhythmus des Lichts und Form der Noten nach Wahl (über die App)
 de - STIL: Logos der Spuren und des Akkus nach Wahl, Option ohne Karten (über die App)
 de - SPIELE und VISUALIZER: deutlich schnelleres Zeichnen (Flächen, Verläufe, Leuchten, Blenden)
@@ -66,6 +76,8 @@ de - SPIELE und VISUALIZER: KNOB 1 wirkt auch in den Visualizern, ein sehr kurze
 de - SPIELE: Figuren und Kulissen können größer gezeichnet werden
 de - TURNTABLE: echtes Scratchen, vor und zurück, mit dem Geräusch der Rille; hältst du die Platte fest, verstummt sie
 it - IMPORTANTE: al primo avvio questa versione cancella una volta tutti i brani e ripristina le impostazioni. I suoni (campioni, preset, banchi) restano. Prima dell'installazione viene fatta una copia
+it - Piano roll: torna il modo di SLOOP. KNOB 1 va di nota in nota, KNOB 2 regola l'altezza e mette una nota su un passo vuoto, EDIT elimina
+it - I tasti scrivono anche la nota o l'accordo nel passo scelto, come prima
 it - STILE: immagine di sfondo, movimenti dei loghi, ritmo della luce e disegno delle note a scelta (dall'app)
 it - STILE: loghi delle tracce e della batteria a scelta, opzione senza schede (dall'app)
 it - GIOCHI e VISUALIZZATORI: disegno molto più veloce (sfondi, sfumature, bagliori, dissolvenze)
@@ -79,6 +91,8 @@ it - GIOCHI e VISUALIZZATORI: KNOB 1 funziona anche nei visualizzatori, un tocco
 it - GIOCHI: possono ingrandire personaggi e scenari
 it - TURNTABLE: un vero scratch, avanti e indietro, con il rumore del solco; il suono si ferma quando tieni il disco
 ru - ВАЖНО: при первом включении эта версия один раз удаляет все песни и сбрасывает настройки. Звуки (сэмплы, пресеты, банки) остаются. Перед установкой делается копия
+ru - Пианоролл: снова как в SLOOP. KNOB 1 переходит от ноты к ноте, KNOB 2 меняет высоту и ставит ноту на пустой шаг, EDIT удаляет
+ru - Клавиши по-прежнему записывают ноту или аккорд в выбранный шаг
 ru - СТИЛЬ: фоновая картинка, движение логотипов, ритм света и вид нот на выбор (через приложение)
 ru - СТИЛЬ: логотипы дорожек и батареи на выбор, вариант без карточек (через приложение)
 ru - ИГРЫ и ВИЗУАЛИЗАТОРЫ: гораздо более быстрая отрисовка (фоны, градиенты, свечение, затухание)
@@ -92,6 +106,8 @@ ru - ИГРЫ и ВИЗУАЛИЗАТОРЫ: KNOB 1 работает и в ви�
 ru - ИГРЫ: персонажи и декорации могут быть крупнее
 ru - TURNTABLE: настоящий скрэтч вперёд и назад, с шумом дорожки; звук замирает, пока держишь пластинку
 ar - مهم: عند أول تشغيل يمسح هذا الإصدار كل الأغاني مرة واحدة ويعيد الإعدادات الأصلية. تبقى الأصوات (العينات والإعدادات المسبقة والبنوك). تُحفظ نسخة قبل التثبيت
+ar - لفافة البيانو: عودة إلى طريقة SLOOP. ينتقل KNOB 1 من نغمة إلى نغمة، ويضبط KNOB 2 الارتفاع ويضع نغمة على خطوة فارغة، ويحذف EDIT
+ar - تكتب المفاتيح أيضًا النغمة أو التآلف في الخطوة المختارة، كما كان
 ar - النمط: صورة خلفية وحركات الشعارات وإيقاع الضوء وشكل النغمات حسب اختيارك (من التطبيق)
 ar - النمط: شعارات المسارات والبطارية حسب اختيارك، وخيار بدون بطاقات (من التطبيق)
 ar - الألعاب والمؤثرات: رسم أسرع بكثير (الخلفيات والتدرجات والتوهج والتلاشي)
@@ -105,6 +121,8 @@ ar - الألعاب والمؤثرات المرئية: يعمل KNOB 1 في ال
 ar - الألعاب: يمكنها تكبير الشخصيات والمشاهد
 ar - TURNTABLE: سكراتش حقيقي إلى الأمام والخلف مع صوت الأخدود، ويتوقف الصوت حين تمسك الأسطوانة
 zh - 重要：此版本首次启动时会一次性清空所有歌曲并恢复默认设置。声音（采样、预设、音色库）保留。安装前会自动备份
+zh - 钢琴卷帘：恢复 SLOOP 原来的方式。KNOB 1 逐个音符移动，KNOB 2 调整音高并在空步上放置音符，EDIT 删除
+zh - 按键仍可把音符或和弦写入所选的步
 zh - 风格：可选背景图片、图标动作、灯光节奏和音符样式（通过应用）
 zh - 风格：可选音轨和电池图标，可去掉卡片（通过应用）
 zh - 游戏和可视化：绘制速度大幅提升（背景、渐变、光晕、淡出）
@@ -118,6 +136,8 @@ zh - 游戏和可视化：KNOB 1 在可视化中也有效，极短的按键也�
 zh - 游戏：角色和场景可以放大显示
 zh - TURNTABLE：真正的搓碟，可前后搓动，带有沟槽噪声；按住唱片时声音停止
 ja - 重要：このバージョンは最初の起動時に一度だけ、すべての曲を消して設定を初期化します。音（サンプル、プリセット、バンク）は残ります。インストール前にバックアップします
+ja - ピアノロール：SLOOP 本来の方法に戻りました。KNOB 1 で音符を順に移動、KNOB 2 で音高を変え、空のステップには音符を置きます。EDIT で削除
+ja - 鍵盤で選んだステップに音符や和音を書き込めるのも以前と同じです
 ja - スタイル：背景画像、ロゴの動き、光のリズム、音符の形を選択可能（アプリから）
 ja - スタイル：トラックと電池のロゴを選択、カードなしも可能（アプリから）
 ja - ゲームとビジュアライザー：描画を大幅に高速化（背景、グラデーション、光、フェード）
