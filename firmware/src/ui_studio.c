@@ -840,7 +840,7 @@ UI_SMALL __attribute__((noinline)) static void drum_screen_draw(void)
                     r[1] = (char)('1' + dstep_rat(s, drum_lane));
                 fmt_int(nu, m);
                 if (m > 0) { nu[0] = '+'; fmt_int(nu + 1, m); }
-                sheet_bar(84, DSHEET_N, val, ui.sheet - 1u, TE_DIM[3]);
+                sheet_bar(84, DSHEET_N, val, ui.sheet - 1u, 6, TE_DIM[3]);
             }
         } else {                                       /* KIT: 16 pads, lit on each hit; SOUND (2.7): the one KNOB 1 picks
                                                         * framed, a tuned or shortened / lengthened one marked */
@@ -1030,7 +1030,7 @@ UI_SMALL __attribute__((noinline)) static void drum_screen_input(uint32_t presse
         uint32_t ev, ob = 1u << panel.btn[B_OCTDN];
         pressed = octp_filter(pressed, &ev);
         if (ev == 2u && !ui.sheet)
-            ui.sheet = (uint8_t)(1u + ui.sheet_last);      /* (2.8.1) reopen on the row last used */
+            ui.sheet = (uint8_t)(1u + ui.sheet_last % 6u);      /* (2.8.1) reopen on the row last used */
         else if (ev == 1u && ui.sheet)
             drum_sheet_do();
         else if (ev == 1u)

@@ -1,4 +1,4 @@
-- Le simulateur suit le nouveau firmware : dans le piano roll, les notes se posent de nouveau comme dans SLOOP
+- Le simulateur suit le nouveau firmware : nouvelle façon de poser les notes dans le piano roll, et ADD NOTE pour compléter un accord
 - Style : un bouton lecture sur l'aperçu, pour voir les animations en musique
 - Style, Animations : les logos peuvent garder leur mouvement par défaut, séparé du saut
 - Style, Animations : les effets visibles seulement dans l'application sont retirés, il reste ceux de la FM-1

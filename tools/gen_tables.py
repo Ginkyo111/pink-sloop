@@ -46,7 +46,6 @@ def main(path):
           "}"]
     # times 1 ms .. 10 s (exponential), env in Q24 (1.0 = 1<<24)
     ms = [1.0 * (10000 ** (v / 127)) for v in range(128)]
-    L += arr("ENV_LIN", "uint32_t", [max(1, int((1 << 24) * CTL / (m * FS / 1000))) for m in ms], 8)
     exp_k = []
     for m in ms:
         tau = m / 1000 / 4.6                       # ~99 % of the way after "m" ms

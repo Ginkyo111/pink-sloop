@@ -304,21 +304,20 @@ UI_SMALL static void graph_steps(const track_t *t, uint16_t c)
 UI_SMALL __attribute__((noinline)) static void graph_roll(const track_t *t, uint16_t c)
 {
     uint32_t len = trk_len(t), nv = NV_ZOOM[clamp(1 + (int8_t)ui.zoom, 0, 3)], v0, i, j;
-    int32_t lo = 127, hi = 0, x0 = 22, w = 240 - 22 - 2, top = 14, bot = H_GRAPH - 4 - (ui.sheet ? 18 : 0), rh, sel_note = last_note, cx;
+    int32_t lo, hi, x0 = 22, w = 240 - 22 - 2, top = 14, bot = H_GRAPH - 4 - (ui.sheet ? 18 : 0), rh, sel_note = last_note, cx;
     const step_t *cs = &t->step[ui.cursor];
     char b[12];
     if (nv > len)
         nv = len;
     v0 = ui.cursor / nv * nv;
+    if (step_on(cs))
+        sel_note = cs->note[ui.note_k % cs->n];
+    lo = hi = sel_note;                                 /* (the row under edit is always in view) */
     for (i = 0; i < len; i++)
         for (j = 0; j < t->step[i].n; j++) {
             if (t->step[i].note[j] < lo) lo = t->step[i].note[j];
             if (t->step[i].note[j] > hi) hi = t->step[i].note[j];
         }
-    if (step_on(cs))
-        sel_note = cs->note[ui.note_k % cs->n];
-    if (lo > hi)
-        lo = hi = sel_note;
     if (hi - lo < 11) {                                 /* (an octave at least: rows of a sane height) */
         lo = clamp((lo + hi) / 2 - 6, 0, 115);
         hi = lo + 11;
@@ -334,7 +333,7 @@ UI_SMALL __attribute__((noinline)) static void graph_roll(const track_t *t, uint
     fmt_int(b + 5, (int32_t)nv);
     cv_text(238 - text_w(&FONT_S, b), 0, &FONT_S, b, C_DIM);
     if (!step_on(cs))                                   /* an empty step: how to fill it */
-        cv_text(88, 0, &FONT_S, "KNOB 2: ADD", ui_acc());
+        cv_text(92, 0, &FONT_S, "EDIT: ADD", ui_acc());
     for (i = (uint32_t)lo; i <= (uint32_t)hi; i++) {    /* rows: the scale's notes (none: the black keys' bands), the C's ruled and named */
         int32_t y = bot - ((int32_t)i - lo + 1) * rh;
         uint32_t pc = i % 12u;
@@ -402,10 +401,10 @@ UI_SMALL __attribute__((noinline)) static void graph_roll(const track_t *t, uint
     }
     if (ui.sheet) {                                     /* OCT+ held: the note's sheet */
         char nu[8];
-        const char *val[6] = {cs->flags & SF_SLIDE ? "ON" : "OFF", nu, FILL_N[step_fill(t, ui.cursor) % 3u], "", "", ""};
+        const char *val[7] = {cs->flags & SF_SLIDE ? "ON" : "OFF", nu, FILL_N[step_fill(t, ui.cursor) % 3u]};
         fmt_int(nu, t->micro[ui.cursor]);
         if (t->micro[ui.cursor] > 0) { nu[0] = '+'; fmt_int(nu + 1, t->micro[ui.cursor]); }
-        sheet_bar(H_GRAPH - 16, SHEET_N, val, ui.sheet - 1u, TE_DIM[song.sel & 3u]);
+        sheet_bar(H_GRAPH - 16, SHEET_N, val, ui.sheet - 1u, 7, TE_DIM[song.sel & 3u]);
     }
 }
 UI_SMALL static void graph_scale(const track_t *t, uint16_t c)    /* an octave of a keyboard: the scale's keys lit */
@@ -1052,9 +1051,9 @@ UI_SMALL __attribute__((noinline)) static void draw_columns(void)
                 fmt_int(u + str_len(u), st->n);
             }
         } else {
-            str_cpy(val, "--", 12);
+            note_name(val, last_note);
         }
-        draw_column(1, "PITCH", val, u, on ? VAL(1u) : C_DIM, -1, ICON_AUTO);
+        draw_column(1, "PITCH", val, u, VAL(1u), -1, ICON_AUTO);
         if (on)
             fmt_int(ln, (int32_t)note_span(TSEL, ui.cursor));
         else

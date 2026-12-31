@@ -61,6 +61,8 @@ static inline int32_t fm6_exp2(int32_t x)
 }
 /* three tables of 128 values, reckoned: the LFO's 0.05 .. 40 Hz as a phase step a tick; a level, 1/2 dB a step, 112 as it is (Q12), 0 off; the drums'
  * decay a sample, 5 ms .. 4 s to -60 dB (Q16). Within 1 in 400000, the same and within one of what gen_tables.py wrote */
+/* (an envelope's linear step a tick, 1 ms .. 10 s, Q24: the same way) */
+UI_SMALL __attribute__((noinline)) static uint32_t env_lin(uint32_t v) { return (uint32_t)fm6_exp2(-7762931 - (int32_t)(v & 127u) * 1755361); }
 UI_SMALL __attribute__((noinline)) static uint32_t lfo_inc(uint32_t v) { return (uint32_t)fm6_exp2(-113253240 + (int32_t)v * 1273993); }
 UI_SMALL __attribute__((noinline)) static int32_t level_q12(int32_t v) { return v ? (fm6_exp2((v - 112) * 1393300) + 2048) >> 12 : 0; }
 UI_SMALL __attribute__((noinline)) static uint32_t decay_k(uint32_t v)

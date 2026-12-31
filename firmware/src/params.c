@@ -287,7 +287,7 @@ UI_SMALL static void param_format(const param_desc_t *d, int32_t v, char *val, c
         *unit = "%";
         break;
     case F_TIME: {
-        uint32_t ms10 = (121720000u + ENV_LIN[v & 127] / 2u) / ENV_LIN[v & 127];     /* (the steps' own times, not kept twice) */
+        uint32_t ms10 = (121720000u + env_lin(v) / 2u) / env_lin(v);     /* (the steps' own times, not kept twice) */
         if (ms10 < 100u) {
             fmt_fix(val, (int32_t)ms10, 1);
             *unit = "ms";
