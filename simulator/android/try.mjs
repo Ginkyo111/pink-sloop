@@ -22,8 +22,8 @@ let ev = await page();
 const info = "Capacitor.nativePromise('Maj','info',{}).then(JSON.stringify)";
 console.log('TRY info', await ev(info), await ev('navigator.userAgent'));
 console.log('TRY refused', await ev("Capacitor.nativePromise('Maj','get',{url:'https://example.com/x',sha256:'" + '0'.repeat(64) + "'}).then(()=>'NO',e=>'yes: '+e.message)"),
-  '|', await ev(`Capacitor.nativePromise('Maj','install',{url:'${repo}apk-${N}/www-2.zip',sha256:'${'0'.repeat(64)}',version:${N + 1}}).then(()=>'NO',e=>'yes: '+e.message)`));
-console.log('TRY newer pages', await ev(`window.OLD=1;Capacitor.nativePromise('Maj','install',{url:'${repo}apk-${N}/www-2.zip',sha256:'${sha}',version:${N + 1}}).then(()=>Capacitor.nativePromise('Maj','apply',{})).then(()=>'applied',e=>e.message)`));
+  '|', await ev(`Capacitor.nativePromise('Maj','install',{url:'${repo}apk-${N}/www-3.zip',sha256:'${'0'.repeat(64)}',version:${N + 1}}).then(()=>'NO',e=>'yes: '+e.message)`));
+console.log('TRY newer pages', await ev(`window.OLD=1;Capacitor.nativePromise('Maj','install',{url:'${repo}apk-${N}/www-3.zip',sha256:'${sha}',version:${N + 1}}).then(()=>Capacitor.nativePromise('Maj','apply',{})).then(()=>'applied',e=>e.message)`));
 await sleep(9000); ev = await page();
 console.log('TRY after', await ev(info), 'fresh page:', await ev('!window.OLD'), 'started:', await ev('!!x&&ac.state'), 'finish:', await ev("fetch('f/b3.webp').then(r=>r.status)"));
 await ev("localStorage.setItem('fm1-copie','0')");      // (no copy by itself in the middle of the trial)

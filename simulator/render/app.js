@@ -54,7 +54,7 @@ async function sonStart(auto){
   rbusy=false}
 /* by itself each time the FM-1 is plugged in (a refused permission is not asked again and again); stopped by hand: until the next time */
 function sonAuto(){if(!due||!sonOk||document.hidden||flashing||rst||was!=='connectée')return;due=false;if(pref('fm1-non')==='1'||!wantSon())return;$('rs').value='auto';sonStart(true)}
-async function sonStop(){quiet(false);away2=mute1=false;mirOn();son('stop').catch(()=>{});sonEnd()}
+async function sonStop(){sonRun++;await son('stop').catch(()=>{});quiet(false);away2=mute1=false;mirOn();sonEnd()}      /* (the phone silent first, then the FM-1's own output: never both) */
 /* the studio's samples: the phone's own microphone, the FM-1 left plugged in (Android would give its USB input). Its relay to the speaker goes on; where the phone cannot do both,
    it waits and starts again by itself. undefined: an older application, the page asks for the microphone as before */
 micApp=async tick=>{const relay=!!rst;let paused=false;const again=async()=>{if(!relay)return;await nap(300);if(paused||!rst)await sonStart(true)};

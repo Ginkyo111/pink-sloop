@@ -6,6 +6,7 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.media.AudioAttributes;
+import android.media.AudioDeviceCallback;
 import android.media.AudioDeviceInfo;
 import android.media.AudioFormat;
 import android.media.AudioManager;
@@ -15,6 +16,8 @@ import android.media.AudioTrack;
 import android.media.MediaRecorder;
 import android.os.Build;
 import android.os.Environment;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.Process;
 import android.util.Base64;
 import com.getcapacitor.JSObject;
@@ -354,6 +357,12 @@ public class SonPlugin extends Plugin {
             if (from == null) Thread.sleep(200);
         }
         if (from == null && !trial) { call.reject("absente"); return; }
+        final int id = from == null ? -1 : from.getId();                        // gone: told at once, before Android gives the phone's microphone in its place (a real feedback)
+        final boolean[] gone = {false};
+        AudioDeviceCallback eye = new AudioDeviceCallback() {
+            @Override public void onAudioDevicesRemoved(AudioDeviceInfo[] l) { for (AudioDeviceInfo d : l) if (d.getId() == id) gone[0] = true; }
+        };
+        m.registerAudioDeviceCallback(eye, new Handler(Looper.getMainLooper()));
         int rate = 48000;
         try { rate = Integer.parseInt(m.getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE)); } catch (Exception e) { /* 48000 */ }
         if (!speaker) rate = AudioTrack.getNativeOutputSampleRate(AudioManager.STREAM_MUSIC);     // (the Bluetooth's own rate: a fast track needs it)
@@ -385,23 +394,27 @@ public class SonPlugin extends Plugin {
             short[] in = new short[block * 2], out = new short[2 * (block + block / 100 + 2)], quiet = new short[most * 2];
             long written = play.write(quiet, 0, g.target * 2) / 2, head = 0;
             int lastHead = 0, checks = 0, unknown = 0, still = 0;
-            boolean heard = false, sure = false, drop = false;
+            boolean heard = false, sure = false, drop = false, ours = trial;
             play.play();
             while (r.go) {
                 int n = rec.read(in, 0, in.length) / 2;
-                if (n <= 0) { r.why = "debranchee"; break; }
+                if (n <= 0 || gone[0]) { play.setVolume(0); r.why = "debranchee"; break; }
                 r.in += n;
                 Bande b = r.tape;
-                if (b != null && sure && !b.add(in, n)) { r.tape = null; keep(b); }
-                if (checks++ % 10 == 0) {                                       // is it still the USB input?
+                if (b != null && sure && ours && !b.add(in, n)) { r.tape = null; keep(b); }
+                if (checks++ % 10 == 0) {
                     AudioDeviceInfo to = play.getRoutedDevice();
                     r.far = to != null && to.getType() != AudioDeviceInfo.TYPE_BUILTIN_SPEAKER && to.getType() != AudioDeviceInfo.TYPE_BUILTIN_EARPIECE;
+                }
+                if (checks % 2 == 1) {                                          // is it still the USB input? Not sure: silence meanwhile
                     AudioDeviceInfo now = rec.getRoutedDevice();
+                    ours = trial || usb(now);
                     if (trial) sure = true;
                     else if (usb(now)) { sure = true; unknown = 0; }
-                    else if (sure && now != null || ++unknown > (sure ? 4 : 30)) { play.setVolume(0); r.why = sure ? "debranchee" : "occupee"; break; }
+                    else if (sure && now != null || ++unknown > (sure ? 20 : 150)) { play.setVolume(0); r.why = sure ? "debranchee" : "occupee"; break; }
                 }
                 if (sure && !heard) { heard = true; if (!trial) play.setVolume(1); r.on = true; call.resolve(new JSObject().put("name", from == null ? "" : String.valueOf(from.getProductName()))); }
+                if (!ours) java.util.Arrays.fill(in, 0, 2 * n, (short) 0);
                 int h = play.getPlaybackHeadPosition();
                 still = h == lastHead ? still + 1 : 0;                          // not moving: it waits for more, nothing may be dropped
                 head += h - lastHead;                                           // (the 32 bits may wrap)
@@ -448,6 +461,8 @@ public class SonPlugin extends Plugin {
             Bande b = r.tape;
             r.tape = null;
             if (b != null) keep(b);
+            m.unregisterAudioDeviceCallback(eye);
+            if (play != null) { play.setVolume(0); try { Thread.sleep(25); } catch (InterruptedException e) { /* (no click) */ } }
             if (rec != null) { try { rec.stop(); } catch (Exception e) { /* gone */ } rec.release(); }
             if (play != null) { try { play.pause(); play.flush(); } catch (Exception e) { /* gone */ } play.release(); }
         }
