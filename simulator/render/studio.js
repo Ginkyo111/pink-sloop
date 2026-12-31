@@ -257,14 +257,9 @@ function slotOf(r,a,z,kind,name,held1,hits){const X=r.x,room=2*SMP.MAX_DATA,cut=
 {const b=window.back;window.back=()=>{if(!st.hidden){studioOff();return true}return b()}}
 $('renew').onclick=()=>{const b=$('renew'),t='Remettre le simulateur à neuf';if(!b.on1){b.on1=setTimeout(()=>{b.on1=0;b.textContent=t},4000);b.textContent='Tout effacer dans le simulateur ?';return}clearTimeout(b.on1);b.on1=0;b.textContent=t;held.forEach(f=>f());boot(true).then(()=>say('Simulateur remis à neuf'))};
 {const V=['auto','1','0'];$('ec-s').replaceWith(Object.assign(seg(['Auto','Toujours','Jamais'],Math.max(0,V.indexOf(mem2('fm1-eco'))),i=>{mem2('fm1-eco',V[i]);ecoSet()}),{id:'ec-s'}));ecoSet()}
-/* the FM-1 is plugged in: the studio is offered (or opens by itself, as one likes); once a page that is open is closed, and not again for a cable that comes loose */
-{const V=['offre','ouvre','non'],how=()=>mem2('fm1-stu')||'offre',box=$('bid');let due=false,gone=-1e9,tm=0;
-  const shut=()=>{due=false;clearInterval(tm);if(!box.hidden)box.hidden=true},
-    look=()=>{if(!due)return;if(!st.hidden)return shut();const free=(!page||page==='fm1')&&!helping&&les<0&&!document.hidden&&!intro&&real();if(!free){if(!real()||page)box.hidden=true;return}
-      if(how()==='ouvre'){shut();studio();return}if(box.hidden)box.hidden=false};
-  bid=on=>{if(!on){if(st.hidden&&!due)gone=performance.now();shut();return}if(how()==='non'||performance.now()-gone<15000)return;due=true;clearInterval(tm);tm=setInterval(look,300);look()};
-  $('bi-a').onclick=()=>{shut();studio()};$('bi-b').onclick=shut;
-  const S3=seg(['Proposer','Ouvrir','Rien'],Math.max(0,V.indexOf(how())),i=>mem2('fm1-stu',V[i]));S3.id='bi-s';if($('bi-s'))$('bi-s').replaceWith(S3);
-  $('bi-c').onclick=()=>{S3.children[1].click();shut();studio()};
-  const b=window.back;window.back=()=>{if(!box.hidden){shut();return true}return b()}}
+/* the FM-1 is plugged in: the studio opens by itself for who asked for it (Réglages), nothing otherwise; not again for a cable that comes loose */
+{const on1=()=>mem2('fm1-stu')==='ouvre';let due=false,gone=-1e9,tm=0;const shut=()=>{due=false;clearInterval(tm)},
+    look=()=>{if(!due)return;if(!st.hidden)return shut();if((!page||page==='fm1')&&!helping&&les<0&&!document.hidden&&!intro&&real()){shut();studio()}};
+  bid=on=>{if(!on){if(st.hidden&&!due)gone=performance.now();shut();return}if(!on1()||performance.now()-gone<15000)return;due=true;clearInterval(tm);tm=setInterval(look,300);look()};
+  const b=$('bi-s');if(b){b.setAttribute('aria-checked',on1());b.onclick=()=>{const v=!on1();mem2('fm1-stu',v?'ouvre':'non');b.setAttribute('aria-checked',v);if(!v)shut()}}}
 tempoGo();try{document.fonts.load('16px "Pink Sloop"').then(()=>S&&grid())}catch(e){}

@@ -698,9 +698,6 @@ Copié à la suite | Copied to the next | Copiado a continuación | Copiado em s
 Joue une section, ou garde la boucle | Play a section, or keep the loop | Toca una sección o guarda el bucle | Toque uma seção ou guarde o loop | Abschnitt spielen oder Loop behalten | Suona una sezione o conserva il loop | Включите часть или сохраните петлю | شغّل مقطعًا أو احفظ الحلقة | 播放段落，或保存循环 | セクションを鳴らす、ループを保存
 Tant que tu appuies | While you hold | Mientras pulsas | Enquanto pressiona | Solange du drückst | Finché premi | Пока держите | ما دمت تضغط | 按住时生效 | 押している間
 Appuie encore pour remplacer la section {0} | Press again to replace section {0} | Pulsa otra vez para reemplazar la sección {0} | Pressione de novo para substituir a seção {0} | Erneut drücken, um Abschnitt {0} zu ersetzen | Premi ancora per sostituire la sezione {0} | Нажмите ещё раз, чтобы заменить часть {0} | اضغط مجددًا لاستبدال المقطع {0} | 再按一次以替换段落 {0} | もう一度押すとセクション {0} を置き換えます
-Plus tard | Later | Más tarde | Mais tarde | Später | Più tardi | Позже | لاحقًا | 稍后 | あとで
-Toujours ouvrir le studio | Always open the studio | Abrir siempre el estudio | Abrir sempre o estúdio | Studio immer öffnen | Apri sempre lo studio | Всегда открывать студию | افتح الاستوديو دائمًا | 始终打开工作室 | いつもスタジオを開く
-Proposer | Offer | Proponer | Propor | Vorschlagen | Proponi | Предложить | اقتراح | 提示 | 提案
 Rien | Nothing | Nada | Nada | Nichts | Niente | Ничего | لا شيء | 无 | 何もしない
 Créer un morceau | Create a song | Crear un tema | Criar uma música | Song erstellen | Crea un brano | Создать трек | إنشاء مقطوعة | 创建乐曲 | 曲を作る
 Style | Style | Estilo | Estilo | Stil | Stile | Стиль | النمط | 风格 | スタイル

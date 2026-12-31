@@ -30,7 +30,7 @@ await ev("localStorage.setItem('fm1-copie','0')");      // (no copy by itself in
 console.log('TRY midi', await ev("navigator.requestMIDIAccess({sysex:true}).then(m=>JSON.stringify([...m.inputs.values()].map(i=>i.name+' '+i.state)),e=>String(e))"));
 await ev("page==='maj'||show('maj')"); await sleep(4000);
 const hash = "(async()=>live?[...new Uint8Array(await crypto.subtle.digest('SHA-256',live.slice().buffer))].map(b=>b.toString(16).padStart(2,'0')).join(''):'not live')()";
-console.log('TRY studio offered', await ev("(page&&show(page),new Promise(k=>setTimeout(()=>k(!$('bid').hidden),900)))")); await ev("$('bi-b').click();localStorage.setItem('fm1-stu','non');show('maj')"); await sleep(1500);
+console.log('TRY nothing opens by itself', await ev("(page&&show(page),new Promise(k=>setTimeout(()=>k($('studio').hidden&&!document.querySelector('#bid')),1500)))")); await ev("show('maj')"); await sleep(1500);
 console.log('TRY at first', await ev("$('dev').className+' / eye '+(!$('eye').hidden)+' / live '+!!live"));
 await ev("$('eye').click()"); await sleep(6000); let seen = ''; const due = readFileSync('simulator/android/fake/mirror.sha256', 'utf8').trim();
 for (let i = 0; i < 40 && seen !== due; i++) { seen = await ev(hash); await sleep(250); }          // (the recording is played again and again: caught at its end)
