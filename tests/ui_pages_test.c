@@ -2085,6 +2085,50 @@ int main(int argc, char **argv)
         check(!step_on(&t->step[5]) && t->step[6].time == ST_REST, "NOTES: the chord's last note: the step and its TIEs go");
         press(B_EDIT); press(B_OCTDN); release(B_OCTDN); release(B_EDIT); frames(2);
         check(step_on(&t->step[5]), "NOTES: EDIT + OCT- brings it back (undo)");
+        {   /* an empty step: KNOB 2 writes nothing, EDIT writes; the scale; ADD NOTE; over a held note; MONO */
+            step_t was[16]; memcpy(was, t->step, sizeof was);
+            const int32_t v = t->p[P_VOICE], sc = t->p[P_SCALE], ro = t->p[P_ROOT];
+            for (j = 0; j < 16; j++) step_clear(&t->step[j]);
+            t->p[P_VOICE] = V_POLY; t->p[P_SCALE] = 1; t->p[P_ROOT] = 0;                /* C major */
+            cursor_set(4); last_note = 60; frames(40);
+            encs[panel.enc[EN_K2]] = 2; frame();
+            ok = last_note == 64u && step_free(t, 4);
+            encs[panel.enc[EN_K2]] = -3; frame();
+            ok &= last_note == 59u && step_free(t, 4);                                /* C D E, then B under C */
+            encs[panel.enc[EN_K2]] = 1; frame();
+            ui.force = 1; frame(); ppm("notes-empty");
+            tap(B_EDIT); frames(40);
+            ok &= t->step[4].n == 1u && t->step[4].note[0] == 60u && t->step[4].time == ST_NOTE;
+            encs[panel.enc[EN_K2]] = 3; frame(); ok &= t->step[4].note[0] == 65u;      /* C -> F: D E F */
+            encs[panel.enc[EN_K2]] = -3; frame(); ok &= t->step[4].note[0] == 60u;
+            check(ok, "NOTES: on an empty step KNOB 2 writes nothing, EDIT does; KNOB 2 keeps to the scale");
+            ui.sheet_last = 0;
+            for (j = 0; j < 4; j++) {
+                press(B_OCTUP); frames(30); release(B_OCTUP); frame();
+                if (!j) { frames(40); encs[panel.enc[EN_K1]] = -1; frame(); ui.force = 1; frame(); ppm("notes-add"); }
+                ok &= ui.sheet == 7u;
+                tap(B_OCTUP); frame();
+            }
+            ok &= t->step[4].n == 4u && t->step[4].note[1] == 64u && t->step[4].note[2] == 67u && t->step[4].note[3] == 71u &&
+                  !strcmp(ui.msg, "STEP FULL: 4 NOTES") && !ui.sheet;
+            frames(40); encs[panel.enc[EN_K2]] = -1; frame();
+            ok &= t->step[4].note[3] == 69u;                                          /* (the one added is under edit) */
+            check(ok, "NOTES sheet: ADD NOTE stacks thirds in the scale, 4 at most, the new one under KNOB 2");
+            for (j = 0; j < 16; j++) step_clear(&t->step[j]);
+            t->step[0].n = 1; t->step[0].note[0] = 40; t->step[0].time = ST_NOTE;
+            for (j = 1; j < 8; j++) t->step[j].time = ST_TIE;
+            cursor_set(3); last_note = 60; tap(B_EDIT); frames(2);
+            ok = t->step[3].n == 2u && t->step[3].note[0] == 40u && (t->step[3].flags & SF_CONT(0)) && t->step[3].note[1] == 60u &&
+                 ui.note_k == 1u && note_span(t, 0) == 8u && note_span(t, 3) == 1u;
+            t->p[P_VOICE] = V_LEGATO;
+            cursor_set(10); last_note = 50; tap(B_EDIT); frames(2);
+            press(B_OCTUP); frames(30); release(B_OCTUP); frame(); tap(B_OCTUP); frame();
+            ok &= t->step[10].n == 1u && t->step[10].note[0] == 50u && !strcmp(ui.msg, "MONO: SET VOICE POLY");
+            check(ok, "NOTES: EDIT over a held note (it goes on); ADD NOTE on a MONO sound says why not");
+            t->p[P_VOICE] = (int16_t)v; t->p[P_SCALE] = (int16_t)sc; t->p[P_ROOT] = (int16_t)ro;
+            memcpy(t->step, was, sizeof was);
+            cursor_set(5);
+        }
         /* (2.8.1) the sheet reopens on the row last used (quick MOVE) */
         ui.sheet_last = 0;
         press(B_OCTUP); frames(30); release(B_OCTUP); frame();

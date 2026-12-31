@@ -60,7 +60,7 @@ static void track_lfo_tick(track_t *t)
     if (t->p[P_LPOL])                                   /* UNI: 0..+1 (the depths reach as far, one way only) */
         t->lfo_val = (t->lfo_val + 32768) >> 1;
     if (t->lfo_fade < 32767) {
-        int32_t step = (int32_t)(ENV_LIN[t->p[P_LFADE] & 127] >> 9);
+        int32_t step = (int32_t)(env_lin(t->p[P_LFADE]) >> 9);
         t->lfo_fade = t->p[P_LFADE] ? clamp(t->lfo_fade + (step ? step : 1), 0, 32767) : 32767;
     }
 }
@@ -258,7 +258,7 @@ static voice_t *voice_alloc(track_t *t, uint32_t note)
 #define SLIDE_T 54                                       /* TIME_MS index: ~50 ms */
 static int32_t glide_ticks(int32_t g)                    /* control ticks of TIME_MS index g */
 {
-    int32_t k = (int32_t)ENV_LIN[g & 127];
+    int32_t k = (int32_t)env_lin(g);
     return k ? (int32_t)((1u << 24) / (uint32_t)k) : 1;
 }
 static void glide_set(track_t *t, voice_t *v, int glide)
@@ -704,7 +704,7 @@ static uint32_t esync_one(uint32_t quarter, int32_t v, uint32_t i)
 {
     uint32_t u = ESYNC_UNITS[esync_idx(v)], T = quarter * u / 96u, x, x2, x3, x4;   /* T: samples */
     if (T < CTL)
-        return i ? ENV_EXP[0] : ENV_LIN[0];
+        return i ? ENV_EXP[0] : env_lin(0);
     if (!i)
         return ((1u << 24) * CTL + T / 2u) / T;
     x = (9646899u + T / 2u) / T;                        /* 4.6 CTL (CTL 32), Q16, rounded */
@@ -727,7 +727,7 @@ static __attribute__((noinline)) void esync_coef(const track_t *t)   /* (not inl
         ek[1] = esync_one(q, p[P_DEC], 1);
         ek[2] = esync_one(q, p[P_REL], 2);
     } else {                                            /* OFF: the tables, as always */
-        ek[0] = ENV_LIN[p[P_ATK] & 127];
+        ek[0] = env_lin(p[P_ATK]);
         ek[1] = ENV_EXP[p[P_DEC] & 127];
         ek[2] = ENV_EXP[p[P_REL] & 127];
     }
@@ -854,7 +854,7 @@ static uint32_t track_render(track_t *t, int32_t *out, uint32_t n)
         }
         if (v->pitch_cur != v->pitch16 || v->pitch_frac) {   /* glide, in 1/4096 semitone */
             int32_t q = (v->pitch_cur << 8) + v->pitch_frac, d = (v->pitch16 << 8) - q;
-            int32_t st = v->gstep ? v->gstep : (int32_t)((ENV_LIN[p[P_GLIDE] & 127] * 3u) >> 10);   /* RATE: an octave in GLIDE */
+            int32_t st = v->gstep ? v->gstep : (int32_t)((env_lin(p[P_GLIDE]) * 3u) >> 10);   /* RATE: an octave in GLIDE */
             if (st < 1)
                 st = 1;
             q += d > 0 ? (d < st ? d : st) : (-d < st ? d : -st);

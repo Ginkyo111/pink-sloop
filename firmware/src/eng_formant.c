@@ -26,6 +26,7 @@
 /* formants (Hz) of A E I O U: adult male means, Hillenbrand et al., JASA 97
  * (1995) (/a/ hod, /E/ head, /i/ heed, /o/ hoed, /u/ who'd); bandwidths (Hz)
  * in the range of Klatt (1980) and of measured vowel bandwidths */
+static uint32_t env_lin(uint32_t v);                    /* (fm6_core.c) */
 static const uint16_t VOWEL_F[5][3] = {
     {768, 1333, 2522}, {580, 1799, 2605}, {342, 2322, 3000}, {497, 910, 2459}, {378, 997, 2343},
 };
@@ -111,7 +112,7 @@ static void formant_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, con
     /* vowel: VOWEL -> VOWL2 over TALK after note-on; ENV / LFO -> FLT move both */
     k = 0;
     if (p[P_E2]) {
-        uint32_t g = ((uint32_t)v->s[7] & FMT_TALK_MASK) + ENV_LIN[p[P_E2] & 127];
+        uint32_t g = ((uint32_t)v->s[7] & FMT_TALK_MASK) + env_lin(p[P_E2]);
         g = g > (1u << 24) ? 1u << 24 : g;
         v->s[7] = (int32_t)(((uint32_t)v->s[7] & ~(uint32_t)FMT_TALK_MASK) | g);
         k = (int32_t)(g >> 9);                          /* Q15 */

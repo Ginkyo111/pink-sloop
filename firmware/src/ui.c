@@ -330,12 +330,12 @@ UI_SMALL static void cursor_fix(void)                           /* LEN got short
 /* ---- SLOOP 2.7.2: SEQ > NOTES, the synth tracks' note editor (after Melodee's NOTES page, keremimo, GPL-3.0: the
  * idea, not its code; SLOOP keeps its steps). The note under edit: step ui.cursor, note ui.note_k of its chord. KNOB 1
  * walks the notes (a chord's one by one) and the empty steps; a note's TIEs are its length, not stops. KNOB 2 its
- * pitch, KNOB 3 its length (note_set_len), KNOB 4 its FORCE, PRESETS the zoom; OCT+ held its sheet (SLIDE, NUDGE,
- * FILL, MOVE, COPY, DELETE). The drum grid (ui_studio.c) has the same sheet for a hit */
+ * pitch (in the track's scale), on an empty step the row EDIT would write at; EDIT writes there, else deletes. KNOB 3 its length (note_set_len), KNOB 4 its FORCE, PRESETS the zoom; OCT+ held its sheet (SLIDE, NUDGE,
+ * FILL, MOVE, COPY, DELETE, ADD NOTE). The drum grid (ui_studio.c) has the same sheet for a hit */
 static const uint8_t NV_ZOOM[4] = {8, 16, 32, 64};
 static const char *const FORCE_N[5] = {"GHOST", "SOFT", "NORM", "HARD", "ACC"};
 static const uint8_t F_LVL[4] = {LV_GHOST, LV_SOFT, LV_NORM, LV_HARD};
-static const char *const SHEET_N[6] = {"SLIDE", "NUDGE", "FILL", "MOVE", "COPY", "DELETE"};
+static const char *const SHEET_N[7] = {"SLIDE", "NUDGE", "FILL", "MOVE", "COPY", "DELETE", "ADD NOTE"};
 static const char *const FILL_N[3] = {"NORMAL", "FILL", "NO FILL"};
 static const char *const DSHEET_N[6] = {"RATCHET", "NUDGE", "FILL", "MOVE", "COPY", "DELETE"};
 UI_SMALL static void note_walk(int32_t dir)
@@ -415,6 +415,36 @@ UI_SMALL static void note_del(track_t *t, uint32_t i, uint32_t k)   /* one note 
     c = (c & ((1u << k) - 1u)) | ((c >> (k + 1u)) << k);
     st->flags = (uint8_t)((st->flags & ~SF_CONT_ALL) | c * SF_CONT0);
     st->n--;
+}
+/* a pitch some detents up or down, over the scale's notes only (CHR: every one) */
+UI_SMALL __attribute__((noinline)) static uint8_t note_by(const track_t *t, uint32_t n, int32_t steps)
+{
+    int32_t d = steps < 0 ? -1 : 1, m = (int32_t)n;
+    while (steps && m + d > 0 && m + d < 128) {
+        m += d;
+        if ((scale_mask(t) >> (uint32_t)((m - t->p[P_ROOT] + 120) % 12)) & 1u)
+            n = (uint32_t)m, steps -= d;
+    }
+    return (uint8_t)n;
+}
+UI_SMALL __attribute__((noinline)) static void note_put(track_t *t)   /* last_note into the step under edit, with what it holds (POLY) */
+{
+    uint32_t c = ui.cursor, n = 0, poly = t->p[P_VOICE] == V_POLY;
+    step_t *st = &t->step[c];
+    uint8_t h[4];
+    if (st->time == ST_TIE && poly)
+        n = chain_notes(t, c, h);
+    if (n > 3u || (step_on(st) && (!poly || st->n > 3u))) {
+        ui_message(poly ? "STEP FULL: 4 NOTES" : "MONO: SET VOICE POLY");
+        return;
+    }
+    fm1_irq_off();
+    if (c + 1u < trk_len(t))                            /* (over a held note: it goes on under the new one, and after it) */
+        chain_end(t, c + 1u, h, n);
+    chain_end(t, c, h, n);
+    step_add(t, c, last_note, 0, 0, 0);
+    fm1_irq_on();
+    ui.note_k = (uint8_t)(st->n - 1u);
 }
 UI_SMALL static int step_free(const track_t *t, uint32_t i)   /* nothing there: no note, no TIE */
 {
@@ -497,9 +527,9 @@ UI_SMALL static uint32_t octp_filter(uint32_t pressed, uint32_t *ev)
 /* (2.8.1) the sheet (NOTES, the drum grid) as a strip along the bottom, over the knob area, so the
  * sequencer itself stays fully visible: the row KNOB 1 picks is lit in the middle with its value, the
  * rows before and after it faint on each side, and six dots for the place in the list. OCT+ acts, OCT- closes. */
-UI_SMALL static void sheet_bar(int32_t y, const char *const *lab, const char *const *val, uint32_t sel, uint16_t acc)
+UI_SMALL static void sheet_bar(int32_t y, const char *const *lab, const char *const *val, uint32_t sel, uint32_t n, uint16_t acc)
 {
-    uint32_t prev = (sel + 5u) % 6u, next = (sel + 1u) % 6u, i;
+    uint32_t prev = (sel + n - 1u) % n, next = (sel + 1u) % n, i;
     int32_t x = 6, lw = text_w(&FONT_S, lab[sel]);
     int32_t vw = val[sel] && val[sel][0] ? text_w(&FONT_S, val[sel]) + 6 : 0;
     cv_rect(0, y, 240, 16, C_BLACK);                   /* the strip */
@@ -512,8 +542,8 @@ UI_SMALL static void sheet_bar(int32_t y, const char *const *lab, const char *co
         cv_text(x + lw + 6, y + 2, &FONT_S, val[sel], C_WHITE);
     x += lw + vw + 10;
     cv_text(x, y + 2, &FONT_S, lab[next], C_DIM);      /* the row after (faint) */
-    for (i = 0; i < 6u; i++)                            /* the place in the six */
-        cv_rect(200 + (int32_t)i * 6, y + 6, 4, 4, i == sel ? C_WHITE : C_DIM);
+    for (i = 0; i < n; i++)                             /* the place in the list */
+        cv_rect(236 - (int32_t)(n - i) * 6, y + 6, 4, 4, i == sel ? C_WHITE : C_DIM);
 }
 
 UI_SMALL static void note_name(char *b, uint32_t n)

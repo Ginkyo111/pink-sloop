@@ -1,0 +1,17 @@
+name: Taille
+on: {push: {branches: [taille]}}
+permissions: {contents: read}
+jobs:
+  t:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install pillow numpy scipy soundfile fonttools
+      - uses: actions/cache@v4
+        with: {path: ~/.jieli, key: jieli-linux-toolchain-1}
+      - run: python3 tools/sdk_from_package.py docs/firmware/sloop-2.8.5.fwsc "$HOME/sdk"
+      - run: |
+          cd firmware/src; N="python3 ../../tools/noinl.py"
+          while read -r v; do git checkout -q -- . ; eval "$v" </dev/null 2>&1 | tail -1; git diff --stat | tail -1; (cd ../..; rm -rf build; touch firmware/src/*; PINK_BUILD=130 AC79_SDK="$HOME/sdk" sh build.sh </dev/null > /tmp/log 2>&1 || true); R=$(grep -a "overflowed\|ok    image [0-9]\|error:" /tmp/log | head -1 | sed 's/.*XIP. //'); echo "VAR $R $(cksum ../../build/felucca.o | cut -c1-12) $(grep -c . /tmp/log) ## $v"; done < ../../tools/varia.txt
