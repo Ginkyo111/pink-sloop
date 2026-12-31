@@ -57,9 +57,10 @@ function sonAuto(){if(!due||!sonOk||document.hidden||flashing||rst||was!=='conne
 async function sonStop(){sonRun++;await son('stop').catch(()=>{});quiet(false);away2=mute1=false;mirOn();sonEnd()}      /* (the phone silent first, then the FM-1's own output: never both) */
 /* the studio's samples: the phone's own microphone, the FM-1 left plugged in (Android would give its USB input). Its relay to the speaker goes on; where the phone cannot do both,
    it waits and starts again by itself. undefined: an older application, the page asks for the microphone as before */
-micApp=async tick=>{const relay=!!rst;let paused=false;const again=async()=>{if(!relay)return;await nap(300);if(paused||!rst)await sonStart(true)};
+micApp=async(tick,here)=>{const relay=!!rst;let paused=false;const again=async()=>{if(!relay)return;await nap(300);if(paused||!rst)await sonStart(true)};
   const on=()=>son('micStart');try{await on()}catch(e){const w=String(e.message||e);if(w!=='refuse'&&w!=='pris'&&w!=='arret')return;if(w!=='pris'||!relay)throw e;
     paused=true;await sonStop();try{await nap(400);await on()}catch(e){await again();throw e}}
+  if(!here()){await son('micStop').catch(()=>{});again();return null}
   return new Promise((ok,no)=>{let over=false;const end=async keep=>{if(over)return;over=true;clearInterval(t);mic=null;try{const r=await son('micStop',{keep});if(!keep||!r.pcm)return ok(null);const b=unb64(r.pcm),d=new DataView(b.buffer),n=b.length>>1,a=new AudioBuffer({length:Math.max(1,n),sampleRate:r.rate}),c=a.getChannelData(0);for(let i=0;i<n;i++)c[i]=d.getInt16(2*i,true)/32768;ok(await mono(a))}catch(e){no(e)}finally{again()}};
     const t=setInterval(async()=>{try{const q=await son('micState');if(over)return;tick(q.s||0,q.p||0);if(!q.on)end(true)}catch(e){}},90);mic={stop:()=>end(false),done:()=>end(true)}})};
 /* the recorder: what the FM-1 plays, as it comes, in a WAV of the phone's Music */

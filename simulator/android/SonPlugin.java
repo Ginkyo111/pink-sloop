@@ -325,6 +325,10 @@ public class SonPlugin extends Plugin {
         return true;
     }
 
+    /** the application left: the microphone never goes on behind it (the relay does) */
+    @Override
+    protected void handleOnStop() { if (mic != null) new Thread(this::micOff).start(); }
+
     @Override
     protected void handleOnDestroy() { micOff(); end(); }
 

@@ -1,3 +1,4 @@
+- Le micro se coupe dès que tu quittes l'onglet des échantillons, le studio ou l'application
 - Son de la FM-1 sur le téléphone : plus de sifflement quand la musique s'arrête, quand tu coupes le son ou quand la FM-1 est débranchée
 - Studio, Samples : enregistrer au micro du téléphone sans débrancher la FM-1. Le son sur l'enceinte Bluetooth continue, ou reprend tout seul après
 - Cette version demande d'installer l'APK : la mise à jour depuis l'application ne suffit pas
